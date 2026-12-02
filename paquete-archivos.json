@@ -1,5 +1,5 @@
 {
- "version": "1.0.2",
+ "version": "1.0.3",
  "archivos": [
   "404.html",
   "agenda-de-citas.html",
@@ -25,6 +25,7 @@
   "js/datos.js",
   "js/iasyn.js",
   "js/instalar.js",
+  "js/ojo.js",
   "js/panel.js",
   "manifest.json",
   "marketing-digital.html",

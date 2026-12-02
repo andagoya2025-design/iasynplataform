@@ -48,3 +48,8 @@
 .marca-estado.ok{border-color:var(--verde);color:var(--verde)}.marca-estado.mal{border-color:var(--rojo);color:var(--rojo)}.marca-estado.revisar{border-color:#e0a23b;color:#e0a23b}
 .resultado{text-align:center;font-weight:800;font-size:1.3rem;margin:14px 0 4px}
 .resultado.ok{color:var(--verde)}
+/* Ojito para ver la clave · v1.0.3 */
+.con-ojo{position:relative}
+.con-ojo input{padding-right:48px!important}
+.btn-ojo{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:10px;background:transparent;color:var(--suave);cursor:pointer;display:grid;place-items:center}
+.btn-ojo:hover{color:var(--oro);background:rgba(212,175,55,.1)}
