@@ -86,5 +86,6 @@
   function falta(id, msg) { $(id).focus(); I.aviso(msg, "error"); }
 
   pintarSistemas(); pintarOpciones();
+  document.addEventListener("iasyn:listo", function () { pintarOpciones(); pintarPago(); });
   I.listo.then(function () { pintarOpciones(); pintarPago(); });
 })();

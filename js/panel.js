@@ -1,4 +1,4 @@
-/* IASYN · panel de administración · v1.0.1 */
+/* IASYN · panel de administración · v1.1.0 (rápido: muestra lo último y actualiza por detrás) */
 (function () {
   "use strict";
   var CFG = window.IASYN_CONFIG || {};
@@ -22,10 +22,26 @@
 
   function conectado() { return /^https:\/\/script\.google(usercontent)?\.com\//.test(CFG.URL_SCRIPT || ""); }
   function api(accion, datos, get) {
+    if (!get && LECTURAS.indexOf(accion) < 0 && ["login", "cerrar"].indexOf(accion) < 0) CACHE = {};
     if (get) return fetch(CFG.URL_SCRIPT + "?" + new URLSearchParams(Object.assign({ accion: accion }, datos || {}))).then(function (r) { return r.json(); });
     return fetch(CFG.URL_SCRIPT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ accion: accion, token: S.token }, datos || {})) })
       .then(function (r) { return r.json(); })
       .then(function (r) { if (r && r.sesion === false) { salir(true); throw new Error("sesion"); } return r; });
+  }
+  /* Lecturas rápidas: muestra al instante lo último que se vio y actualiza por detrás */
+  var LECTURAS = ["resumen", "ventas", "clientes", "licencias", "citas", "precios", "contenido", "config", "usuarios", "bitacora"];
+  var CACHE = {};
+  function leer(accion) {
+    var h = {}, sec = S.sec, obj = { then: function (fn) { h.fn = fn; return obj; }, catch: function (f) { h.err = f; return obj; } };
+    setTimeout(function () {
+      var c = CACHE[accion];
+      if (c) { try { h.fn(c); } catch (e) {} }
+      api(accion).then(function (r) {
+        if (S.sec !== sec || !r || !r.ok) { if (!c && h.err && (!r || !r.ok)) h.err(new Error("lectura")); return; }
+        if (!c || JSON.stringify(c) !== JSON.stringify(r)) { CACHE[accion] = r; h.fn(r); }
+      }).catch(function (e) { if (!c && h.err) h.err(e); });
+    }, 0);
+    return obj;
   }
   function aviso(m, t) { var a = $("aviso"); a.textContent = m; a.className = "aviso ver" + (t === "error" ? " error" : ""); clearTimeout(aviso.t); aviso.t = setTimeout(function () { a.className = "aviso"; }, 3600); }
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
@@ -54,7 +70,7 @@
   $("lClave").addEventListener("keydown", function (e) { if (e.key === "Enter") $("btnIngresar").click(); });
   function salir(vencida) {
     if (!vencida && S.token) api("cerrar").catch(function () {});
-    S.token = ""; guardarSesion();
+    S.token = ""; CACHE = {}; guardarSesion();
     $("vApp").classList.add("oculto"); $("vAcceso").classList.remove("oculto");
     ["fInstalar", "fSinScript"].forEach(function (i) { $(i).classList.add("oculto"); });
     $("cargando").classList.add("oculto"); $("fIngreso").classList.remove("oculto");
@@ -88,7 +104,7 @@
 
   var VISTAS = {
     resumen: function () {
-      api("resumen").then(function (r) {
+      leer("resumen").then(function (r) {
         var d = r.datos || {}; marcarPagos(d.por_confirmar);
         $("sec").innerHTML = '<div class="cifras">' +
           '<div class="cifra" data-ir="pagos"><b style="color:var(--oro)">' + d.por_confirmar + "</b><span>Pagos por confirmar</span></div>" +
@@ -102,7 +118,7 @@
     pagos: function () { ventas(true); },
     ventas: function () { ventas(false); },
     clientes: function () {
-      api("clientes").then(function (r) {
+      leer("clientes").then(function (r) {
         $("sec").innerHTML = buscador("qCli", "Buscar cliente…") + lista(r.datos || [], function (c) {
           return '<div class="item cli"><div class="cab"><div><h3>' + esc(c.nombre) + '</h3><div class="meta">' + esc(c.negocio) + " · " + esc(c.ciudad) + "</div><div class=\"meta\">" + esc(c.celular) + " · " + esc(c.correo) + (c.ruc ? " · " + esc(c.ruc) : "") + '</div></div><a class="btn btn-verde btn-peq" target="_blank" rel="noopener" href="' + wa(c.celular, "Hola " + c.nombre + ", te saluda IASYN.") + '">WhatsApp</a></div></div>';
         }, "Todavía no hay clientes. Aparecen al confirmar la primera venta.");
@@ -110,7 +126,7 @@
       }).catch(falla);
     },
     licencias: function () {
-      api("licencias").then(function (r) {
+      leer("licencias").then(function (r) {
         var hoy = new Date().toISOString().slice(0, 10);
         $("sec").innerHTML = buscador("qLic", "Buscar licencia, cliente o sistema…") + lista(r.datos || [], function (l) {
           var vencida = l.vence !== "Sin vencimiento" && l.vence < hoy;
@@ -120,7 +136,7 @@
       }).catch(falla);
     },
     citas: function () {
-      api("citas").then(function (r) {
+      leer("citas").then(function (r) {
         var est = r.estados || [];
         $("sec").innerHTML = buscador("qCit", "Buscar cita…") + lista(r.datos || [], function (c) {
           var ops = est.map(function (e) { return "<option" + (e === c.estado ? " selected" : "") + ">" + e + "</option>"; }).join("");
@@ -133,7 +149,7 @@
       }).catch(falla);
     },
     precios: function () {
-      api("precios").then(function (r) {
+      leer("precios").then(function (r) {
         $("sec").innerHTML = '<p class="nota" style="margin-bottom:14px">Precio por 1 año. La página calcula 3 años y sin vencimiento con los multiplicadores de Configuración. Los cambios se ven en la página en unos minutos.</p><div class="desliza"><table class="tabla"><thead><tr><th>Sistema</th><th>Licencia</th><th>Precio 1 año</th><th>Activa</th></tr></thead><tbody>' +
           (r.datos || []).map(function (p) { return '<tr data-p="' + esc(p.sistema_id) + "|" + esc(p.opcion_id) + '"><td>' + esc(p.sistema) + "</td><td>" + esc(p.opcion) + '</td><td><input inputmode="decimal" value="' + esc(p.precio) + '"></td><td><select><option value="sí"' + (p.activo !== "no" ? " selected" : "") + '>Sí</option><option value="no"' + (p.activo === "no" ? " selected" : "") + ">No</option></select></td></tr>"; }).join("") +
           '</tbody></table></div><div class="guardar"><button class="btn btn-oro" id="gPrecios">Guardar precios</button></div>';
@@ -144,7 +160,7 @@
       }).catch(falla);
     },
     contenido: function () {
-      api("contenido").then(function (r) {
+      leer("contenido").then(function (r) {
         var m = {}; (r.datos || []).forEach(function (x) { m[x.clave] = x.texto; });
         $("sec").innerHTML = '<p class="nota" style="margin-bottom:14px">Deja vacío para usar el texto original de la página.</p><div class="rejilla-campos">' +
           TEXTOS.map(function (t) { return '<div class="campo"><label>' + t[1] + '</label><textarea rows="3" data-c="' + t[0] + '" placeholder="' + esc(t[2] || "Texto original") + '">' + esc(m[t[0]] || "") + "</textarea></div>"; }).join("") +
@@ -156,7 +172,7 @@
       }).catch(falla);
     },
     config: function () {
-      api("config").then(function (r) {
+      leer("config").then(function (r) {
         $("sec").innerHTML = '<div class="rejilla-campos">' + (r.datos || []).map(function (c) {
           return '<div class="campo"><label>' + esc(c.descripcion || c.clave) + '</label><input data-k="' + esc(c.clave) + '" value="' + esc(c.valor) + '"></div>';
         }).join("") + '</div><div class="guardar"><button class="btn btn-oro" id="gConf">Guardar configuración</button></div>';
@@ -167,7 +183,7 @@
       }).catch(falla);
     },
     usuarios: function () {
-      api("usuarios").then(function (r) {
+      leer("usuarios").then(function (r) {
         $("sec").innerHTML = lista(r.datos || [], function (u) {
           return '<div class="item"><div class="cab"><div><h3>' + esc(u.nombre) + '</h3><div class="meta">Usuario ' + esc(u.usuario) + " · " + esc(u.rol) + "</div></div>" + chipEstado(u.activo === "no" ? "Inactivo" : "Activo") + '</div><div class="fila-btn"><button class="btn btn-gris btn-peq" data-clave="' + esc(u.usuario) + '">Cambiar clave</button><button class="btn btn-gris btn-peq" data-act="' + esc(u.usuario) + '" data-v="' + (u.activo === "no" ? "sí" : "no") + '">' + (u.activo === "no" ? "Activar" : "Desactivar") + "</button></div></div>";
         }, "") + '<div class="item"><h3>Nuevo usuario</h3><div class="rejilla-campos" style="margin-top:10px"><div class="campo"><label>Nombre</label><input id="nuNombre"></div><div class="campo"><label>Usuario</label><input id="nuUsuario" autocapitalize="none"></div><div class="campo"><label>Clave (mín. 8)</label><input id="nuClave" type="password" autocomplete="new-password"></div><div class="campo"><label>Rol</label><select id="nuRol"><option>Ventas</option><option>Administrador</option></select></div></div><div class="fila-btn"><button class="btn btn-oro btn-peq" id="gUsu">Crear usuario</button></div></div>';
@@ -178,7 +194,7 @@
       }).catch(falla);
     },
     bitacora: function () {
-      api("bitacora").then(function (r) {
+      leer("bitacora").then(function (r) {
         $("sec").innerHTML = '<div class="desliza"><table class="tabla"><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>' +
           (r.datos || []).map(function (b) { return "<tr><td>" + esc(b.fecha) + "</td><td>" + esc(b.usuario) + "</td><td>" + esc(b.accion) + "</td><td>" + esc(b.detalle) + "</td></tr>"; }).join("") + "</tbody></table></div>";
       }).catch(falla);
@@ -186,7 +202,7 @@
   };
   function marcarPagos(n) { var e = $("numPagos"); if (!e) return; e.textContent = n; e.classList.toggle("oculto", !n); }
   function ventas(soloPend) {
-    api("ventas").then(function (r) {
+    leer("ventas").then(function (r) {
       var v = (r.datos || []).filter(function (x) { return !soloPend || x.estado === "Por confirmar"; });
       if (soloPend) marcarPagos(v.length);
       $("sec").innerHTML = (soloPend ? "" : buscador("qVen", "Buscar venta, cliente o código…")) + lista(v, function (x) {

@@ -78,5 +78,6 @@
   });
 
   pintarMes();
+  document.addEventListener("iasyn:listo", function () { pintarMes(); pintarHoras(); });
   I.listo.then(cargarOcupados).then(function () { pintarMes(); pintarHoras(); });
 })();

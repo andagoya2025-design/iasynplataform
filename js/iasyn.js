@@ -1,13 +1,13 @@
-/* IASYN · funciones comunes · v1.0.0 */
+/* IASYN · funciones comunes · v1.1.0 */
 (function () {
   "use strict";
   var CFG = window.IASYN_CONFIG || {};
   var D = window.IASYN_DATOS || { sistemas: [], duracion: [] };
-  var CLAVE = "iasyn_publico_v1";
+  var CLAVE = "iasyn_publico_v2";
   var I = (window.IASYN = { config: {}, contenido: {}, precios: null, listo: null });
 
-  function guardar(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  function leer(k) { try { return JSON.parse(sessionStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function guardar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function leer(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
 
   I.conectado = function () { return /^https:\/\/script\.google(usercontent)?\.com\//.test(CFG.URL_SCRIPT || ""); };
   I.api = function (accion, datos, metodo) {
@@ -90,14 +90,20 @@
   function cargar(datos) {
     I.config = datos.config || {}; I.contenido = datos.contenido || {}; I.precios = datos.precios || null; aplicar();
   }
+  /* Rápido: usa al instante lo último guardado y actualiza por detrás (máx. cada 2 minutos) */
   I.listo = new Promise(function (res) {
     var cache = leer(CLAVE);
-    if (cache && cache.t > Date.now() - 600000) { cargar(cache.d); return res(); }
-    if (!I.conectado()) { aplicar(); return res(); }
+    if (cache && cache.d) { cargar(cache.d); res(); }
+    if (!I.conectado()) { if (!cache) aplicar(); return res(); }
+    if (cache && cache.t > Date.now() - 120000) return;
     I.api("publico", {}, "GET").then(function (r) {
-      if (r && r.ok) { guardar(CLAVE, { t: Date.now(), d: r.datos }); cargar(r.datos); } else aplicar();
+      if (r && r.ok) {
+        var nuevo = JSON.stringify(r.datos) !== JSON.stringify(cache && cache.d);
+        guardar(CLAVE, { t: Date.now(), d: r.datos });
+        if (nuevo || !cache) cargar(r.datos);
+      } else if (!cache) aplicar();
       res();
-    }).catch(function () { aplicar(); res(); });
+    }).catch(function () { if (!cache) aplicar(); res(); });
   });
 
   // Menú celular y año
