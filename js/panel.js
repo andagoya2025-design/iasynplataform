@@ -1,0 +1,237 @@
+/* IASYN · panel de administración · v1.0.0 */
+(function () {
+  "use strict";
+  var CFG = window.IASYN_CONFIG || {};
+  var $ = function (id) { return document.getElementById(id); };
+  var S = { token: "", nombre: "", sec: "resumen", cache: {} };
+  try { S.token = sessionStorage.getItem("iasyn_t") || ""; S.nombre = sessionStorage.getItem("iasyn_n") || ""; } catch (e) {}
+
+  var SECCIONES = [
+    ["resumen", "Resumen"], ["pagos", "Pagos por confirmar"], ["ventas", "Ventas"], ["clientes", "Clientes"],
+    ["licencias", "Licencias"], ["citas", "Citas"], ["precios", "Precios"], ["contenido", "Textos de la página"],
+    ["config", "Configuración"], ["usuarios", "Usuarios"], ["bitacora", "Bitácora"]
+  ];
+  var TEXTOS = [
+    ["inicio_lineas", "Inicio · línea superior", "Sistemas · Páginas web · Marketing digital · Inteligencia artificial · Capacitación"],
+    ["inicio_titulo", "Inicio · título grande", "Tu negocio, digital de verdad"],
+    ["inicio_subtitulo", "Inicio · texto bajo el título", "Sistemas listos para usar, páginas web, marketing digital e inteligencia artificial. Instalados con tu marca, en tu propio Google Drive y con soporte en Ecuador."],
+    ["nosotros_intro", "Nosotros · introducción", ""], ["nosotros_mision", "Nosotros · misión", ""], ["nosotros_compromiso", "Nosotros · compromiso", ""], ["nosotros_equipo", "Nosotros · equipo", ""],
+    ["contacto_horario", "Contacto · horario", "Lunes a viernes de 09:00 a 18:00 · Sábados de 09:00 a 13:00"], ["contacto_ciudad", "Contacto · ciudad", "Quito, Ecuador · Atención en todo el país y en línea."],
+    ["pie_texto", "Pie de página · texto", ""], ["terminos_fecha", "Términos · fecha de vigencia", "Vigente desde diciembre de 2026."]
+  ];
+
+  function conectado() { return /^https:\/\/script\.google(usercontent)?\.com\//.test(CFG.URL_SCRIPT || ""); }
+  function api(accion, datos, get) {
+    if (get) return fetch(CFG.URL_SCRIPT + "?" + new URLSearchParams(Object.assign({ accion: accion }, datos || {}))).then(function (r) { return r.json(); });
+    return fetch(CFG.URL_SCRIPT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ accion: accion, token: S.token }, datos || {})) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { if (r && r.sesion === false) { salir(true); throw new Error("sesion"); } return r; });
+  }
+  function aviso(m, t) { var a = $("aviso"); a.textContent = m; a.className = "aviso ver" + (t === "error" ? " error" : ""); clearTimeout(aviso.t); aviso.t = setTimeout(function () { a.className = "aviso"; }, 3600); }
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
+  function dinero(n) { return "$" + Number(String(n).replace(/[^0-9.]/g, "") || 0).toLocaleString("es-EC", { maximumFractionDigits: 2 }); }
+  function wa(cel, txt) { var n = String(cel || "").replace(/\D/g, ""); if (n.charAt(0) === "0") n = "593" + n.slice(1); return "https://wa.me/" + n + "?text=" + encodeURIComponent(txt); }
+  function guardarSesion() { try { sessionStorage.setItem("iasyn_t", S.token); sessionStorage.setItem("iasyn_n", S.nombre); } catch (e) {} }
+  function falla() { aviso("Sin conexión por ahora. Inténtalo otra vez.", "error"); }
+
+  /* ----- Acceso ----- */
+  function inicio() {
+    if (!conectado()) { $("cargando").classList.add("oculto"); $("fSinScript").classList.remove("oculto"); return; }
+    if (S.token) return abrirApp();
+    api("estado", {}, true).then(function (r) {
+      $("cargando").classList.add("oculto");
+      (r && r.instalado ? $("fIngreso") : $("fInstalar")).classList.remove("oculto");
+    }).catch(function () { $("cargando").textContent = "No pudimos conectar con el script. Revisa la dirección en js/config.js y que el acceso sea «Cualquiera»."; });
+  }
+  $("btnIngresar").onclick = function () {
+    var b = this; b.disabled = true;
+    api("login", { usuario: $("lUsuario").value, clave: $("lClave").value }).then(function (r) {
+      b.disabled = false;
+      if (!r.ok) return aviso(r.mensaje, "error");
+      S.token = r.token; S.nombre = r.nombre; guardarSesion(); $("lClave").value = ""; abrirApp();
+    }).catch(function () { b.disabled = false; falla(); });
+  };
+  $("lClave").addEventListener("keydown", function (e) { if (e.key === "Enter") $("btnIngresar").click(); });
+  $("btnInstalar").onclick = function () {
+    var b = this; b.disabled = true; b.textContent = "Instalando…";
+    api("instalar", { nombre: $("iNombre").value, usuario: $("iUsuario").value, clave: $("iClave").value }).then(function (r) {
+      b.disabled = false; b.textContent = "Instalar";
+      if (!r.ok) return aviso(r.mensaje, "error");
+      $("diag").innerHTML = ["Hoja preparada", "Precios cargados", "Configuración creada", "Carpeta de comprobantes", "Usuario administrador"].map(function (t) { return "<div><b>✓</b> " + t + "</div>"; }).join("");
+      aviso("¡Instalación completa! Ya puedes ingresar.");
+      setTimeout(function () { $("fInstalar").classList.add("oculto"); $("fIngreso").classList.remove("oculto"); $("lUsuario").value = $("iUsuario").value; }, 1800);
+    }).catch(function () { b.disabled = false; b.textContent = "Instalar"; falla(); });
+  };
+  function salir(vencida) {
+    if (!vencida && S.token) api("cerrar").catch(function () {});
+    S.token = ""; guardarSesion();
+    $("vApp").classList.add("oculto"); $("vAcceso").classList.remove("oculto");
+    ["fInstalar", "fSinScript"].forEach(function (i) { $(i).classList.add("oculto"); });
+    $("cargando").classList.add("oculto"); $("fIngreso").classList.remove("oculto");
+    if (vencida) aviso("Tu sesión terminó. Ingresa otra vez.");
+  }
+  $("btnSalir").onclick = function () { salir(false); };
+
+  /* ----- App ----- */
+  function abrirApp() {
+    $("vAcceso").classList.add("oculto"); $("vApp").classList.remove("oculto"); $("quien").textContent = S.nombre;
+    $("nav").innerHTML = SECCIONES.map(function (s) { return '<a data-s="' + s[0] + '">' + s[1] + (s[0] === "pagos" ? ' <span class="num oculto" id="numPagos"></span>' : "") + "</a>"; }).join("");
+    ir(S.sec);
+  }
+  $("nav").addEventListener("click", function (e) { var a = e.target.closest("a[data-s]"); if (a) { ir(a.dataset.s); $("lateral").classList.remove("abierto"); } });
+  $("btnLateral").onclick = function () { $("lateral").classList.toggle("abierto"); };
+  $("btnRecargar").onclick = function () { ir(S.sec); };
+  function ir(sec) {
+    S.sec = sec;
+    document.querySelectorAll("#nav a").forEach(function (a) { a.classList.toggle("activo", a.dataset.s === sec); });
+    $("tituloSec").textContent = (SECCIONES.filter(function (s) { return s[0] === sec; })[0] || ["", ""])[1];
+    $("sec").innerHTML = '<p class="vacio">Cargando…</p>';
+    (VISTAS[sec] || VISTAS.resumen)();
+  }
+  function lista(arr, fn, vacio) { return arr.length ? arr.map(fn).join("") : '<p class="vacio">' + vacio + "</p>"; }
+  function buscador(id, ph) { return '<div class="buscar"><input id="' + id + '" placeholder="' + ph + '"></div>'; }
+  function filtrar(inputId, sel) {
+    var i = $(inputId); if (!i) return;
+    i.oninput = function () { var q = i.value.toLowerCase(); document.querySelectorAll(sel).forEach(function (el) { el.style.display = el.textContent.toLowerCase().indexOf(q) >= 0 ? "" : "none"; }); };
+  }
+  function chipEstado(e) { var c = { "Por confirmar": "oro", Confirmada: "verde", Activa: "verde", Rechazada: "rojo", Cancelada: "rojo", Pendiente: "oro", Atendida: "verde", "No asistió": "rojo" }[e] || ""; return '<span class="chip ' + c + '">' + esc(e) + "</span>"; }
+
+  var VISTAS = {
+    resumen: function () {
+      api("resumen").then(function (r) {
+        var d = r.datos || {}; marcarPagos(d.por_confirmar);
+        $("sec").innerHTML = '<div class="cifras">' +
+          '<div class="cifra" data-ir="pagos"><b style="color:var(--oro)">' + d.por_confirmar + "</b><span>Pagos por confirmar</span></div>" +
+          '<div class="cifra" data-ir="licencias"><b style="color:var(--verde)">' + d.licencias_activas + "</b><span>Licencias activas</span></div>" +
+          '<div class="cifra" data-ir="licencias"><b style="color:#e0763b">' + d.vencen_pronto + "</b><span>Vencen en 30 días</span></div>" +
+          '<div class="cifra" data-ir="citas"><b>' + d.citas_semana + "</b><span>Citas esta semana</span></div>" +
+          '<div class="cifra" data-ir="ventas"><b>' + dinero(d.ventas_mes) + "</b><span>Ventas confirmadas del mes</span></div></div>" +
+          '<div class="item"><h3>Accesos rápidos</h3><div class="fila-btn"><a class="btn btn-borde btn-peq" href="index.html" target="_blank">Ver mi página</a><button class="btn btn-gris btn-peq" data-ir="precios">Cambiar precios</button><button class="btn btn-gris btn-peq" data-ir="config">WhatsApp y cuenta bancaria</button></div><p class="nota" style="margin-top:10px">Versión ' + esc(d.version) + "</p></div>";
+      }).catch(falla);
+    },
+    pagos: function () { ventas(true); },
+    ventas: function () { ventas(false); },
+    clientes: function () {
+      api("clientes").then(function (r) {
+        $("sec").innerHTML = buscador("qCli", "Buscar cliente…") + lista(r.datos || [], function (c) {
+          return '<div class="item cli"><div class="cab"><div><h3>' + esc(c.nombre) + '</h3><div class="meta">' + esc(c.negocio) + " · " + esc(c.ciudad) + "</div><div class=\"meta\">" + esc(c.celular) + " · " + esc(c.correo) + (c.ruc ? " · " + esc(c.ruc) : "") + '</div></div><a class="btn btn-verde btn-peq" target="_blank" rel="noopener" href="' + wa(c.celular, "Hola " + c.nombre + ", te saluda IASYN.") + '">WhatsApp</a></div></div>';
+        }, "Todavía no hay clientes. Aparecen al confirmar la primera venta.");
+        filtrar("qCli", ".cli");
+      }).catch(falla);
+    },
+    licencias: function () {
+      api("licencias").then(function (r) {
+        var hoy = new Date().toISOString().slice(0, 10);
+        $("sec").innerHTML = buscador("qLic", "Buscar licencia, cliente o sistema…") + lista(r.datos || [], function (l) {
+          var vencida = l.vence !== "Sin vencimiento" && l.vence < hoy;
+          return '<div class="item lic"><div class="cab"><div><h3>' + esc(l.sistema) + " · " + esc(l.opcion) + '</h3><div class="meta">' + esc(l.cliente) + " · " + esc(l.negocio) + '</div><div class="meta">Código <b>' + esc(l.codigo) + "</b> · " + esc(l.duracion) + " · desde " + esc(l.inicio) + " · vence " + esc(l.vence) + "</div></div>" + chipEstado(vencida ? "Vencida" : l.estado) + '</div><div class="fila-btn"><a class="btn btn-verde btn-peq" target="_blank" rel="noopener" href="' + wa(l.celular, "Hola " + l.cliente + ", te escribe IASYN sobre tu licencia " + l.sistema + " (" + l.codigo + ").") + '">WhatsApp</a></div></div>';
+        }, "Todavía no hay licencias. Se crean solas al confirmar un pago.");
+        filtrar("qLic", ".lic");
+      }).catch(falla);
+    },
+    citas: function () {
+      api("citas").then(function (r) {
+        var est = r.estados || [];
+        $("sec").innerHTML = buscador("qCit", "Buscar cita…") + lista(r.datos || [], function (c) {
+          var ops = est.map(function (e) { return "<option" + (e === c.estado ? " selected" : "") + ">" + e + "</option>"; }).join("");
+          return '<div class="item cit"><div class="cab"><div><h3>' + esc(c.fecha) + " · " + esc(c.hora) + " · " + esc(c.nombre) + '</h3><div class="meta">' + esc(c.interes) + " · " + esc(c.modalidad) + " · " + esc(c.celular) + "</div>" + (c.nota ? '<div class="meta">' + esc(c.nota) + "</div>" : "") + "</div>" + chipEstado(c.estado) + '</div><div class="fila-btn"><select data-cita="' + esc(c.id) + '" class="btn btn-gris btn-peq">' + ops + '</select><a class="btn btn-verde btn-peq" target="_blank" rel="noopener" href="' + wa(c.celular, "Hola " + c.nombre + ", te confirmamos tu cita con IASYN el " + c.fecha + " a las " + c.hora + ". ¡Te esperamos!") + '">Confirmar por WhatsApp</a></div></div>';
+        }, "Todavía no hay citas.");
+        filtrar("qCit", ".cit");
+        document.querySelectorAll("[data-cita]").forEach(function (s) {
+          s.onchange = function () { api("estadoCita", { id: s.dataset.cita, estado: s.value }).then(function (x) { aviso(x.ok ? "Cita actualizada." : x.mensaje, x.ok ? "" : "error"); if (x.ok) ir("citas"); }).catch(falla); };
+        });
+      }).catch(falla);
+    },
+    precios: function () {
+      api("precios").then(function (r) {
+        $("sec").innerHTML = '<p class="nota" style="margin-bottom:14px">Precio por 1 año. La página calcula 3 años y sin vencimiento con los multiplicadores de Configuración. Los cambios se ven en la página en unos minutos.</p><div class="desliza"><table class="tabla"><thead><tr><th>Sistema</th><th>Licencia</th><th>Precio 1 año</th><th>Activa</th></tr></thead><tbody>' +
+          (r.datos || []).map(function (p) { return '<tr data-p="' + esc(p.sistema_id) + "|" + esc(p.opcion_id) + '"><td>' + esc(p.sistema) + "</td><td>" + esc(p.opcion) + '</td><td><input inputmode="decimal" value="' + esc(p.precio) + '"></td><td><select><option value="sí"' + (p.activo !== "no" ? " selected" : "") + '>Sí</option><option value="no"' + (p.activo === "no" ? " selected" : "") + ">No</option></select></td></tr>"; }).join("") +
+          '</tbody></table></div><div class="guardar"><button class="btn btn-oro" id="gPrecios">Guardar precios</button></div>';
+        $("gPrecios").onclick = function () {
+          var datos = [].map.call(document.querySelectorAll("tr[data-p]"), function (tr) { var k = tr.dataset.p.split("|"); return { sistema_id: k[0], opcion_id: k[1], precio: tr.querySelector("input").value, activo: tr.querySelector("select").value }; });
+          api("guardarPrecios", { datos: datos }).then(function (x) { aviso(x.ok ? "Precios guardados." : x.mensaje, x.ok ? "" : "error"); }).catch(falla);
+        };
+      }).catch(falla);
+    },
+    contenido: function () {
+      api("contenido").then(function (r) {
+        var m = {}; (r.datos || []).forEach(function (x) { m[x.clave] = x.texto; });
+        $("sec").innerHTML = '<p class="nota" style="margin-bottom:14px">Deja vacío para usar el texto original de la página.</p><div class="rejilla-campos">' +
+          TEXTOS.map(function (t) { return '<div class="campo"><label>' + t[1] + '</label><textarea rows="3" data-c="' + t[0] + '" placeholder="' + esc(t[2] || "Texto original") + '">' + esc(m[t[0]] || "") + "</textarea></div>"; }).join("") +
+          '</div><div class="guardar"><button class="btn btn-oro" id="gCont">Guardar textos</button></div>';
+        $("gCont").onclick = function () {
+          var d = {}; document.querySelectorAll("[data-c]").forEach(function (t) { d[t.dataset.c] = t.value; });
+          api("guardarContenido", { datos: d }).then(function (x) { aviso(x.ok ? "Textos guardados." : x.mensaje, x.ok ? "" : "error"); }).catch(falla);
+        };
+      }).catch(falla);
+    },
+    config: function () {
+      api("config").then(function (r) {
+        $("sec").innerHTML = '<div class="rejilla-campos">' + (r.datos || []).map(function (c) {
+          return '<div class="campo"><label>' + esc(c.descripcion || c.clave) + '</label><input data-k="' + esc(c.clave) + '" value="' + esc(c.valor) + '"></div>';
+        }).join("") + '</div><div class="guardar"><button class="btn btn-oro" id="gConf">Guardar configuración</button></div>';
+        $("gConf").onclick = function () {
+          var d = {}; document.querySelectorAll("[data-k]").forEach(function (i) { d[i.dataset.k] = i.value; });
+          api("guardarConfig", { datos: d }).then(function (x) { aviso(x.ok ? "Configuración guardada." : x.mensaje, x.ok ? "" : "error"); }).catch(falla);
+        };
+      }).catch(falla);
+    },
+    usuarios: function () {
+      api("usuarios").then(function (r) {
+        $("sec").innerHTML = lista(r.datos || [], function (u) {
+          return '<div class="item"><div class="cab"><div><h3>' + esc(u.nombre) + '</h3><div class="meta">Usuario ' + esc(u.usuario) + " · " + esc(u.rol) + "</div></div>" + chipEstado(u.activo === "no" ? "Inactivo" : "Activo") + '</div><div class="fila-btn"><button class="btn btn-gris btn-peq" data-clave="' + esc(u.usuario) + '">Cambiar clave</button><button class="btn btn-gris btn-peq" data-act="' + esc(u.usuario) + '" data-v="' + (u.activo === "no" ? "sí" : "no") + '">' + (u.activo === "no" ? "Activar" : "Desactivar") + "</button></div></div>";
+        }, "") + '<div class="item"><h3>Nuevo usuario</h3><div class="rejilla-campos" style="margin-top:10px"><div class="campo"><label>Nombre</label><input id="nuNombre"></div><div class="campo"><label>Usuario</label><input id="nuUsuario" autocapitalize="none"></div><div class="campo"><label>Clave (mín. 8)</label><input id="nuClave" type="password" autocomplete="new-password"></div><div class="campo"><label>Rol</label><select id="nuRol"><option>Ventas</option><option>Administrador</option></select></div></div><div class="fila-btn"><button class="btn btn-oro btn-peq" id="gUsu">Crear usuario</button></div></div>';
+        var ok = function (x) { aviso(x.ok ? "Listo." : x.mensaje, x.ok ? "" : "error"); if (x.ok) ir("usuarios"); };
+        $("gUsu").onclick = function () { api("guardarUsuario", { nombre: $("nuNombre").value, usuario: $("nuUsuario").value, clave: $("nuClave").value, rol: $("nuRol").value }).then(ok).catch(falla); };
+        document.querySelectorAll("[data-clave]").forEach(function (b) { b.onclick = function () { var c = prompt("Nueva clave para " + b.dataset.clave + " (mínimo 8 caracteres):"); if (c) api("guardarUsuario", { usuario: b.dataset.clave, clave: c }).then(ok).catch(falla); }; });
+        document.querySelectorAll("[data-act]").forEach(function (b) { b.onclick = function () { api("guardarUsuario", { usuario: b.dataset.act, activo: b.dataset.v }).then(ok).catch(falla); }; });
+      }).catch(falla);
+    },
+    bitacora: function () {
+      api("bitacora").then(function (r) {
+        $("sec").innerHTML = '<div class="desliza"><table class="tabla"><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>' +
+          (r.datos || []).map(function (b) { return "<tr><td>" + esc(b.fecha) + "</td><td>" + esc(b.usuario) + "</td><td>" + esc(b.accion) + "</td><td>" + esc(b.detalle) + "</td></tr>"; }).join("") + "</tbody></table></div>";
+      }).catch(falla);
+    }
+  };
+  function marcarPagos(n) { var e = $("numPagos"); if (!e) return; e.textContent = n; e.classList.toggle("oculto", !n); }
+  function ventas(soloPend) {
+    api("ventas").then(function (r) {
+      var v = (r.datos || []).filter(function (x) { return !soloPend || x.estado === "Por confirmar"; });
+      if (soloPend) marcarPagos(v.length);
+      $("sec").innerHTML = (soloPend ? "" : buscador("qVen", "Buscar venta, cliente o código…")) + lista(v, function (x) {
+        var pend = x.estado === "Por confirmar";
+        return '<div class="item ven' + (pend ? " pend" : "") + '"><div class="cab"><div><h3>' + esc(x.nombre) + " · " + esc(x.negocio) + '</h3><div class="meta">' + esc(x.sistema) + " · " + esc(x.opcion) + " · " + esc(x.duracion) + " · <b style=\"color:var(--oro)\">" + dinero(x.total) + '</b></div><div class="meta">' + esc(x.codigo) + " · " + esc(x.fecha) + " · " + esc(x.medio) + " · " + esc(x.modalidad) + '</div><div class="meta">' + esc(x.celular) + " · " + esc(x.correo) + (x.ruc ? " · RUC/CI " + esc(x.ruc) : "") + (x.ciudad ? " · " + esc(x.ciudad) : "") + "</div>" + (x.nota ? '<div class="meta">Nota: ' + esc(x.nota) + "</div>" : "") + (x.licencia ? '<div class="meta">Licencia <b>' + esc(x.licencia) + "</b></div>" : "") + (x.motivo ? '<div class="meta">Motivo: ' + esc(x.motivo) + "</div>" : "") + "</div>" + chipEstado(x.estado) + "</div>" +
+          '<div class="comp">' + (x.comprobante ? '<a target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + encodeURIComponent(x.comprobante) + '/view"><img loading="lazy" alt="Comprobante" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(x.comprobante) + '&sz=w400" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'btn btn-gris btn-peq\',textContent:\'Ver comprobante\'}))"></a>' : "") +
+          (pend ? '<div class="fila-btn" style="align-items:flex-start"><button class="btn btn-verde btn-peq" data-conf="' + esc(x.codigo) + '">Confirmar</button><button class="btn btn-gris btn-peq" data-rech="' + esc(x.codigo) + '" data-cel="' + esc(x.celular) + '" data-nom="' + esc(x.nombre) + '">Rechazar</button></div>' : "") + "</div></div>";
+      }, soloPend ? "No hay pagos por confirmar. ¡Todo al día!" : "Todavía no hay ventas.");
+      filtrar("qVen", ".ven");
+      document.querySelectorAll("[data-conf]").forEach(function (b) {
+        b.onclick = function () {
+          if (!confirm("¿Confirmar este pago? Se creará la licencia.")) return;
+          b.disabled = true;
+          api("confirmarVenta", { codigo: b.dataset.conf }).then(function (x) {
+            if (!x.ok) { b.disabled = false; return aviso(x.mensaje, "error"); }
+            aviso("Pago confirmado. Licencia " + x.licencia + " activa.");
+            window.open(wa(x.celular, "Hola " + x.nombre + ", tu pago fue confirmado. Tu licencia " + x.sistema + " ya está activa.\nCódigo: " + x.licencia + "\nVigencia: " + x.vence + "\nEn breve coordinamos tu instalación. ¡Gracias por confiar en IASYN!"), "_blank");
+            ir(S.sec);
+          }).catch(function () { b.disabled = false; falla(); });
+        };
+      });
+      document.querySelectorAll("[data-rech]").forEach(function (b) {
+        b.onclick = function () {
+          var m = prompt("Motivo del rechazo (lo verá el cliente):", "No pudimos validar el comprobante.");
+          if (m === null) return;
+          api("rechazarVenta", { codigo: b.dataset.rech, motivo: m }).then(function (x) {
+            if (!x.ok) return aviso(x.mensaje, "error");
+            aviso("Venta rechazada.");
+            window.open(wa(b.dataset.cel, "Hola " + b.dataset.nom + ", no pudimos validar tu comprobante (" + b.dataset.rech + "). Motivo: " + m + ". Escríbenos y lo revisamos juntos."), "_blank");
+            ir(S.sec);
+          }).catch(falla);
+        };
+      });
+    }).catch(falla);
+  }
+  document.addEventListener("click", function (e) { var t = e.target.closest("[data-ir]"); if (t) ir(t.dataset.ir); });
+  inicio();
+})();

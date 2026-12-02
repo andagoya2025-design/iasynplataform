@@ -1,0 +1,82 @@
+/* IASYN · agenda una cita · v1.0.0 */
+(function () {
+  "use strict";
+  var I = window.IASYN, D = window.IASYN_DATOS;
+  var $ = function (id) { return document.getElementById(id); };
+  var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  var vista = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+  var sel = { fecha: "", hora: "" }, ocupados = {};
+  var MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+
+  function conf() {
+    var c = I.config;
+    return { dias: String(c.agenda_dias || "1,2,3,4,5").split(",").map(Number), desde: c.agenda_desde || "09:00",
+      hasta: c.agenda_hasta || "17:00", min: Number(c.agenda_minutos || 30), adelante: Number(c.agenda_dias_adelante || 30) };
+  }
+  function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function aMin(h) { var p = h.split(":"); return Number(p[0]) * 60 + Number(p[1]); }
+  function aHora(m) { return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
+  function horasDe(fecha) {
+    var c = conf(), out = [], ahora = new Date();
+    for (var m = aMin(c.desde); m + c.min <= aMin(c.hasta); m += c.min) {
+      var h = aHora(m);
+      if (fecha === iso(ahora) && m <= ahora.getHours() * 60 + ahora.getMinutes() + 60) continue;
+      if (!ocupados[fecha + " " + h]) out.push(h);
+    }
+    return out;
+  }
+  function pintarMes() {
+    var c = conf(), limite = new Date(hoy); limite.setDate(limite.getDate() + c.adelante);
+    $("mesNombre").textContent = MESES[vista.getMonth()] + " " + vista.getFullYear();
+    var h = ["L","M","M","J","V","S","D"].map(function (d) { return '<div class="dia-sem">' + d + "</div>"; }).join("");
+    var primero = (vista.getDay() + 6) % 7, dias = new Date(vista.getFullYear(), vista.getMonth() + 1, 0).getDate();
+    for (var i = 0; i < primero; i++) h += "<div></div>";
+    for (var d = 1; d <= dias; d++) {
+      var f = new Date(vista.getFullYear(), vista.getMonth(), d), k = iso(f);
+      var ok = f >= hoy && f <= limite && c.dias.indexOf(f.getDay() === 0 ? 7 : f.getDay()) >= 0 && horasDe(k).length > 0;
+      h += '<button type="button" data-f="' + k + '" class="' + (ok ? "libre" : "") + (sel.fecha === k ? " sel" : "") + '"' + (ok ? "" : " disabled") + ">" + d + "</button>";
+    }
+    $("calendario").innerHTML = h;
+    $("mesAnt").disabled = vista <= new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+  }
+  function pintarHoras() {
+    if (!sel.fecha) return;
+    var hs = horasDe(sel.fecha);
+    $("horas").innerHTML = hs.length ? hs.map(function (h) { return '<button type="button" data-h="' + h + '" class="' + (sel.hora === h ? "sel" : "") + '">' + h + "</button>"; }).join("") : '<span class="nota">No hay horas libres este día.</span>';
+  }
+  function cargarOcupados() {
+    if (!I.conectado()) return Promise.resolve();
+    var fin = new Date(hoy); fin.setDate(fin.getDate() + conf().adelante);
+    return I.api("ocupados", { desde: iso(hoy), hasta: iso(fin) }, "GET").then(function (r) {
+      ocupados = {}; ((r && r.datos) || []).forEach(function (k) { ocupados[k] = 1; });
+    }).catch(function () {});
+  }
+  $("calendario").addEventListener("click", function (e) { var b = e.target.closest("button[data-f]"); if (!b) return; sel.fecha = b.dataset.f; sel.hora = ""; pintarMes(); pintarHoras(); });
+  $("horas").addEventListener("click", function (e) { var b = e.target.closest("button[data-h]"); if (!b) return; sel.hora = b.dataset.h; pintarHoras(); });
+  $("mesAnt").onclick = function () { vista.setMonth(vista.getMonth() - 1); pintarMes(); };
+  $("mesSig").onclick = function () { vista.setMonth(vista.getMonth() + 1); pintarMes(); };
+  $("cInteres").innerHTML = D.sistemas.map(function (s) { return "<option>" + s.nombre + "</option>"; }).join("") + D.servicios.map(function (s) { return "<option>" + s.nombre + "</option>"; }).join("") + "<option>Asesoría general</option>";
+  var pre = new URLSearchParams(location.search).get("i"); if (pre) $("cInteres").value = pre;
+
+  $("formCita").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!sel.fecha || !sel.hora) return I.aviso("Elige el día y la hora de tu cita.", "error");
+    var n = $("cNombre").value.trim(), c = $("cCelular").value.trim();
+    if (!n) { $("cNombre").focus(); return I.aviso("Escribe tu nombre.", "error"); }
+    if (I.soloNumeros(c).length < 9) { $("cCelular").focus(); return I.aviso("Revisa tu número de celular.", "error"); }
+    if (!I.conectado()) return I.aviso("Estamos actualizando el sistema. Escríbenos por WhatsApp.", "error");
+    var b = $("btnCita"); b.disabled = true; b.textContent = "Agendando…";
+    I.api("crearCita", { fecha: sel.fecha, hora: sel.hora, nombre: n, celular: c, interes: $("cInteres").value, modalidad: $("cModo").value, nota: $("cNota").value.trim() })
+      .then(function (r) {
+        b.disabled = false; b.textContent = "Agendar mi cita";
+        if (r && r.ok) {
+          var p = sel.fecha.split("-");
+          I.aviso("Tu cita quedó agendada para el " + p[2] + "/" + p[1] + " a las " + sel.hora + ". Te escribiremos un día antes.");
+          ocupados[sel.fecha + " " + sel.hora] = 1; sel.hora = ""; $("formCita").reset(); pintarMes(); pintarHoras();
+        } else { I.aviso((r && r.mensaje) || "Esa hora acaba de ocuparse. Elige otra.", "error"); cargarOcupados().then(function () { pintarMes(); pintarHoras(); }); }
+      }).catch(function () { b.disabled = false; b.textContent = "Agendar mi cita"; I.aviso("Sin internet por ahora. Inténtalo otra vez.", "error"); });
+  });
+
+  pintarMes();
+  I.listo.then(cargarOcupados).then(function () { pintarMes(); pintarHoras(); });
+})();
