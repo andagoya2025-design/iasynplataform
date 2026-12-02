@@ -1,4 +1,5 @@
 User-agent: *
 Disallow: /panel
 Disallow: /instalar
+Disallow: /herramientas
 Sitemap: https://iasyn.com/sitemap.xml

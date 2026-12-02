@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generador de paquete | IASYN</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../iconos/favicon.png">
+<link rel="stylesheet" href="../css/iasyn.css?v=1.0.2">
+<link rel="stylesheet" href="../css/panel.css?v=1.0.2">
+</head>
+<body class="panel">
+<div class="acceso">
+  <div class="tarjeta caja-acceso" style="width:min(560px,100%)">
+    <a class="marca" href="../index.html"><svg viewBox="0 0 32 32"><path d="M16 2l12 14-12 14L4 16z" fill="#d4af37"/><path d="M16 8l6 8-6 8-6-8z" fill="#0b0d12"/></svg><b>IA<span>SYN</span></b></a>
+    <h2>Generador de paquete</h2>
+    <p class="nota" style="margin-bottom:14px">Arma la copia de la plataforma para un cliente nuevo, con la dirección de SU script. Esta página es solo para ti.</p>
+    <form class="form" id="formPaquete" novalidate>
+      <div class="campo"><label for="gUrl">1. Dirección /exec del script del cliente</label><input id="gUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></div>
+      <div class="campo"><label for="gNombre">2. Nombre del negocio</label><input id="gNombre" placeholder="ej. Plataforma Pérez"></div>
+      <button class="btn btn-oro" id="btnGenerar" type="submit">Generar paquete</button>
+    </form>
+    <h3 style="color:var(--oro);margin:18px 0 8px">Revisión automática</h3>
+    <div class="diagnostico" id="revision"></div>
+    <div class="item oculto" id="listo" style="margin-top:14px;border-color:var(--oro)">
+      <h3 id="nombreZip" style="color:var(--oro)"></h3>
+      <ul class="lista"><li>La página completa con SU dirección</li><li>script/Codigo.gs.txt para pegar en SU hoja</li><li>LEEME-INSTALACION.txt con los pasos</li></ul>
+      <p class="nota" style="color:#e0a23b;font-weight:700">Al subir a GitHub: arrastra TAMBIÉN las carpetas (css, js, img, iconos, script).</p>
+    </div>
+  </div>
+</div>
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+<script src="../js/config.js?v=1.0.2"></script>
+<script src="paquete.js?v=1.0.2"></script>
+<script src="generador.js?v=1.0.2"></script>
+</body>
+</html>

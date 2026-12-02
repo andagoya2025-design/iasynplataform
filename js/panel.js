@@ -96,7 +96,7 @@
           '<div class="cifra" data-ir="licencias"><b style="color:#e0763b">' + d.vencen_pronto + "</b><span>Vencen en 30 días</span></div>" +
           '<div class="cifra" data-ir="citas"><b>' + d.citas_semana + "</b><span>Citas esta semana</span></div>" +
           '<div class="cifra" data-ir="ventas"><b>' + dinero(d.ventas_mes) + "</b><span>Ventas confirmadas del mes</span></div></div>" +
-          '<div class="item"><h3>Accesos rápidos</h3><div class="fila-btn"><a class="btn btn-borde btn-peq" href="index.html" target="_blank">Ver mi página</a><button class="btn btn-gris btn-peq" data-ir="precios">Cambiar precios</button><button class="btn btn-gris btn-peq" data-ir="config">WhatsApp y cuenta bancaria</button></div><p class="nota" style="margin-top:10px">Versión ' + esc(d.version) + "</p></div>";
+          '<div class="item"><h3>Accesos rápidos</h3><div class="fila-btn"><a class="btn btn-borde btn-peq" href="index.html" target="_blank">Ver mi página</a><a class="btn btn-gris btn-peq" href="herramientas/generador-paquete.html" target="_blank">Generador de paquete</a><button class="btn btn-gris btn-peq" data-ir="precios">Cambiar precios</button><button class="btn btn-gris btn-peq" data-ir="config">WhatsApp y cuenta bancaria</button></div><p class="nota" style="margin-top:10px">Versión ' + esc(d.version) + "</p></div>";
       }).catch(falla);
     },
     pagos: function () { ventas(true); },

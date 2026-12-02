@@ -1,0 +1,349 @@
+/**
+ * IASYN · Script de la plataforma · v1.0.1
+ * Pegar TODO este archivo en Apps Script (reemplaza lo que haya) y publicar:
+ * Implementar > Nueva implementación > Aplicación web > Ejecutar como: Yo > Acceso: Cualquiera.
+ */
+var VERSION = "1.0.1";
+var HOJAS = {
+  Configuracion: ["clave", "valor", "descripcion"],
+  Contenido: ["clave", "texto"],
+  Precios: ["sistema_id", "opcion_id", "sistema", "opcion", "precio", "activo"],
+  Ventas: ["codigo", "fecha", "estado", "sistema_id", "sistema", "opcion_id", "opcion", "duracion_id", "duracion", "total", "medio", "modalidad", "nombre", "celular", "correo", "negocio", "ruc", "ciudad", "nota", "comprobante", "revisado_por", "fecha_revision", "motivo", "licencia"],
+  Clientes: ["id", "fecha", "nombre", "celular", "correo", "negocio", "ruc", "ciudad"],
+  Licencias: ["codigo", "fecha", "cliente", "negocio", "celular", "sistema", "opcion", "duracion", "inicio", "vence", "estado", "venta", "total"],
+  Citas: ["id", "creada", "fecha", "hora", "estado", "nombre", "celular", "interes", "modalidad", "nota"],
+  Usuarios: ["usuario", "nombre", "sal", "hash", "rol", "activo", "creado"],
+  Bitacora: ["fecha", "usuario", "accion", "detalle"]
+};
+var CONFIG_INICIAL = [
+  ["empresa", "IASYN", "Nombre de tu empresa"],
+  ["whatsapp", "", "Tu número de WhatsApp (ej. 0991234567)"],
+  ["correo", "", "Correo de contacto"],
+  ["banco", "", "Banco para transferencias"],
+  ["tipo_cuenta", "", "Ahorros o corriente"],
+  ["numero_cuenta", "", "Número de cuenta"],
+  ["titular", "", "Titular de la cuenta"],
+  ["cedula_titular", "", "Cédula o RUC del titular"],
+  ["payphone", "", "Enlace de pago de Payphone (opcional)"],
+  ["mult_3a", "2", "Multiplicador licencia 3 años"],
+  ["mult_sv", "3", "Multiplicador licencia sin vencimiento"],
+  ["agenda_dias", "1,2,3,4,5", "Días de citas (1=lunes … 7=domingo)"],
+  ["agenda_desde", "09:00", "Hora de inicio de citas"],
+  ["agenda_hasta", "17:00", "Hora de fin de citas"],
+  ["agenda_minutos", "30", "Duración de cada cita"],
+  ["agenda_dias_adelante", "30", "Cuántos días adelante se puede agendar"],
+  ["facebook", "", "Enlace de Facebook"],
+  ["instagram", "", "Enlace de Instagram"],
+  ["tiktok", "", "Enlace de TikTok"],
+  ["video_nosotros", "", "Enlace de YouTube o Drive para Nosotros"],
+  ["ejemplo_iasyn-medico", "", "Enlace «Míralo funcionando» IASYN Médico"],
+  ["ejemplo_aurosanax-erp", "", "Enlace «Míralo funcionando» AUROSANAX ERP"],
+  ["ejemplo_mipedido", "", "Enlace «Míralo funcionando» MiPedido"],
+  ["ejemplo_toque-urbano", "", "Enlace «Míralo funcionando» Toque Urbano"],
+  ["ejemplo_agenda-de-citas", "", "Enlace «Míralo funcionando» Agenda de citas"],
+  ["intentos_max", "10", "Intentos de ingreso antes de esperar"],
+  ["intentos_minutos", "5", "Minutos de espera tras muchos intentos"]
+];
+var PRECIOS_INICIALES = [
+  ["iasyn-medico", "1", "IASYN Médico", "1 médico", 500], ["iasyn-medico", "2-3", "IASYN Médico", "2 a 3 médicos", 800], ["iasyn-medico", "4-10", "IASYN Médico", "4 a 10 médicos", 1500],
+  ["aurosanax-erp", "1", "AUROSANAX ERP", "1 médico", 500], ["aurosanax-erp", "2-3", "AUROSANAX ERP", "2 a 3 médicos", 800], ["aurosanax-erp", "4-10", "AUROSANAX ERP", "4 a 10 médicos", 1500],
+  ["mipedido", "1", "MiPedido", "1 local", 500], ["mipedido", "2-3", "MiPedido", "2 a 3 locales", 800], ["mipedido", "4-5", "MiPedido", "4 a 5 locales", 1200],
+  ["toque-urbano", "tienda", "Toque Urbano", "Tienda", 500], ["toque-urbano", "ilimitada", "Toque Urbano", "Tienda ilimitada", 800],
+  ["agenda-de-citas", "agenda", "Agenda de citas", "Agenda de citas", 300]
+];
+var ESTADOS_CITA = ["Pendiente", "Confirmada", "Atendida", "No asistió", "Cancelada"];
+
+/* ============ Entrada ============ */
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  try {
+    if (p.accion === "publico") return salida(publico());
+    if (p.accion === "ocupados") return salida(ocupados(p.desde, p.hasta));
+    if (p.accion === "estado") return salida(estado());
+    return salida({ ok: true, version: VERSION });
+  } catch (err) { return error(err); }
+}
+function doPost(e) {
+  var d = {};
+  try { d = JSON.parse((e && e.postData && e.postData.contents) || "{}"); } catch (x) { return salida({ ok: false, mensaje: "Solicitud no válida." }); }
+  try {
+    switch (d.accion) {
+      case "crearCompra": return salida(crearCompra(d));
+      case "crearCita": return salida(crearCita(d));
+      case "instalar": return salida(instalar(d));
+      case "login": return salida(login(d));
+    }
+    var u = sesion(d.token);
+    if (!u) return salida({ ok: false, sesion: false, mensaje: "Tu sesión terminó. Ingresa otra vez." });
+    switch (d.accion) {
+      case "resumen": return salida(resumen());
+      case "ventas": return salida({ ok: true, datos: filas("Ventas").reverse() });
+      case "confirmarVenta": return salida(confirmarVenta(d, u));
+      case "rechazarVenta": return salida(rechazarVenta(d, u));
+      case "clientes": return salida({ ok: true, datos: filas("Clientes").reverse() });
+      case "licencias": return salida({ ok: true, datos: filas("Licencias").reverse() });
+      case "citas": return salida({ ok: true, datos: filas("Citas").reverse(), estados: ESTADOS_CITA });
+      case "estadoCita": return salida(estadoCita(d, u));
+      case "precios": return salida({ ok: true, datos: filas("Precios") });
+      case "guardarPrecios": return salida(guardarPrecios(d, u));
+      case "config": return salida({ ok: true, datos: filas("Configuracion") });
+      case "guardarConfig": return salida(guardarClaves("Configuracion", "valor", d.datos, u));
+      case "contenido": return salida({ ok: true, datos: filas("Contenido") });
+      case "guardarContenido": return salida(guardarClaves("Contenido", "texto", d.datos, u));
+      case "usuarios": return salida({ ok: true, datos: filas("Usuarios").map(function (x) { return { usuario: x.usuario, nombre: x.nombre, rol: x.rol, activo: x.activo }; }) });
+      case "guardarUsuario": return salida(guardarUsuario(d, u));
+      case "bitacora": return salida({ ok: true, datos: filas("Bitacora").reverse().slice(0, 300) });
+      case "cerrar": CacheService.getScriptCache().remove("t_" + d.token); return salida({ ok: true });
+    }
+    return salida({ ok: false, mensaje: "Acción no reconocida." });
+  } catch (err) { return error(err); }
+}
+function salida(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function error(err) { try { bitacora("sistema", "error", String(err && err.stack || err).slice(0, 400)); } catch (x) {} return salida({ ok: false, mensaje: "No pudimos completar la acción. Inténtalo otra vez." }); }
+
+/* ============ Hoja ============ */
+function libro() { return SpreadsheetApp.getActiveSpreadsheet(); }
+function hoja(n) {
+  var h = libro().getSheetByName(n);
+  if (!h) {
+    h = libro().insertSheet(n);
+    h.getRange(1, 1, h.getMaxRows(), HOJAS[n].length).setNumberFormat("@"); // todo como texto: fechas y horas no se transforman
+    h.appendRow(HOJAS[n]); h.setFrozenRows(1); h.getRange(1, 1, 1, HOJAS[n].length).setFontWeight("bold").setBackground("#d4af37");
+  }
+  return h;
+}
+function filas(n) {
+  var h = hoja(n), v = h.getDataRange().getDisplayValues(), cab = v.shift();
+  return v.filter(function (r) { return r.join("") !== ""; }).map(function (r) { var o = {}; cab.forEach(function (c, i) { o[c] = r[i]; }); return o; });
+}
+function limpio(t, max) { t = String(t == null ? "" : t).trim().slice(0, max || 300); return /^[=+\-@]/.test(t) ? "'" + t : t; }
+function agregar(n, obj) { hoja(n).appendRow(HOJAS[n].map(function (c) { return obj[c] == null ? "" : obj[c]; })); }
+function buscarFila(n, col, valor) {
+  var h = hoja(n), v = h.getDataRange().getValues(), i = HOJAS[n].indexOf(col);
+  for (var r = 1; r < v.length; r++) if (String(v[r][i]) === String(valor)) return { h: h, fila: r + 1, datos: v[r] };
+  return null;
+}
+function poner(ref, n, col, valor) { ref.h.getRange(ref.fila, HOJAS[n].indexOf(col) + 1).setValue(valor); }
+function mapa(n, k, v) { var o = {}; filas(n).forEach(function (r) { if (r[k]) o[r[k]] = r[v]; }); return o; }
+function ahora() { return Utilities.formatDate(new Date(), "America/Guayaquil", "yyyy-MM-dd HH:mm"); }
+function codigo(pref) { var a = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", s = ""; for (var i = 0; i < 5; i++) s += a.charAt(Math.floor(Math.random() * a.length)); return pref + "-" + Utilities.formatDate(new Date(), "America/Guayaquil", "yyMMdd") + "-" + s; }
+function bitacora(u, a, det) { agregar("Bitacora", { fecha: ahora(), usuario: u, accion: a, detalle: limpio(det, 400) }); }
+function instalado() { var h = libro().getSheetByName("Usuarios"); return !!h && h.getLastRow() > 1; }
+function existeCarpeta(nombre) {
+  var id = PropertiesService.getScriptProperties().getProperty("carpeta_" + nombre);
+  if (!id) return false;
+  try { return !DriveApp.getFolderById(id).isTrashed(); } catch (x) { return false; }
+}
+/* Diagnóstico para la página /instalar: solo lee, no crea nada */
+function estado() {
+  var hojas = Object.keys(HOJAS).map(function (n) { return { nombre: n, existe: !!libro().getSheetByName(n) }; });
+  var ins = instalado(), empresa = "";
+  if (ins && libro().getSheetByName("Configuracion")) empresa = mapa("Configuracion", "clave", "valor").empresa || "";
+  return { ok: true, version: VERSION, instalado: ins, hojas: hojas, carpeta: existeCarpeta("IASYN · Comprobantes"), empresa: empresa, hoja: libro().getName() };
+}
+
+/* ============ Público ============ */
+function publico() {
+  var c = CacheService.getScriptCache(), g = c.get("publico");
+  if (g) return JSON.parse(g);
+  var cfg = mapa("Configuracion", "clave", "valor"), pub = {};
+  ["whatsapp", "correo", "banco", "tipo_cuenta", "numero_cuenta", "titular", "cedula_titular", "payphone", "mult_3a", "mult_sv", "agenda_dias", "agenda_desde", "agenda_hasta", "agenda_minutos", "agenda_dias_adelante", "facebook", "instagram", "tiktok", "video_nosotros"].forEach(function (k) { if (cfg[k]) pub[k] = cfg[k]; });
+  Object.keys(cfg).forEach(function (k) { if (k.indexOf("ejemplo_") === 0 && cfg[k]) pub[k] = cfg[k]; });
+  var pr = {}; filas("Precios").forEach(function (r) { if (String(r.activo).toLowerCase() !== "no" && r.precio !== "") pr[r.sistema_id + "|" + r.opcion_id] = Number(String(r.precio).replace(/[^0-9.]/g, "")); });
+  var out = { ok: true, datos: { config: pub, contenido: mapa("Contenido", "clave", "texto"), precios: pr } };
+  c.put("publico", JSON.stringify(out), 300);
+  return out;
+}
+function borrarCachePublico() { CacheService.getScriptCache().remove("publico"); }
+function ocupados(desde, hasta) {
+  var out = [];
+  filas("Citas").forEach(function (r) { if (r.estado !== "Cancelada" && (!desde || r.fecha >= desde) && (!hasta || r.fecha <= hasta)) out.push(r.fecha + " " + r.hora); });
+  return { ok: true, datos: out };
+}
+function carpeta(nombre) {
+  var p = PropertiesService.getScriptProperties(), id = p.getProperty("carpeta_" + nombre);
+  if (id) { try { return DriveApp.getFolderById(id); } catch (x) {} }
+  var raiz = DriveApp.getFileById(libro().getId()).getParents();
+  var base = raiz.hasNext() ? raiz.next() : DriveApp.getRootFolder();
+  var it = base.getFoldersByName(nombre), f = it.hasNext() ? it.next() : base.createFolder(nombre);
+  p.setProperty("carpeta_" + nombre, f.getId());
+  return f;
+}
+function crearCompra(d) {
+  var req = ["sistema_id", "opcion_id", "duracion_id", "nombre", "celular", "correo", "negocio"];
+  for (var i = 0; i < req.length; i++) if (!String(d[req[i]] || "").trim()) return { ok: false, mensaje: "Faltan datos. Revisa el formulario." };
+  if (!d.archivo || !d.archivo.b64) return { ok: false, mensaje: "Sube la foto de tu comprobante." };
+  if (String(d.archivo.b64).length > 11000000) return { ok: false, mensaje: "El comprobante es muy grande." };
+  var tipo = /^(image\/(jpeg|png|webp)|application\/pdf)$/.test(d.archivo.tipo) ? d.archivo.tipo : "image/jpeg";
+  var pr = publico().datos.precios, base = pr[d.sistema_id + "|" + d.opcion_id];
+  if (base == null) return { ok: false, mensaje: "Esa licencia no está disponible. Elige otra." };
+  var cfg = mapa("Configuracion", "clave", "valor");
+  var mult = d.duracion_id === "3a" ? Number(cfg.mult_3a || 2) : d.duracion_id === "sv" ? Number(cfg.mult_sv || 3) : 1;
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var cod = codigo("V");
+    var blob = Utilities.newBlob(Utilities.base64Decode(d.archivo.b64), tipo, cod + (tipo === "application/pdf" ? ".pdf" : ".jpg"));
+    var f = carpeta("IASYN · Comprobantes").createFile(blob);
+    agregar("Ventas", { codigo: cod, fecha: ahora(), estado: "Por confirmar", sistema_id: limpio(d.sistema_id, 40), sistema: limpio(d.sistema, 60),
+      opcion_id: limpio(d.opcion_id, 20), opcion: limpio(d.opcion, 60), duracion_id: limpio(d.duracion_id, 5), duracion: limpio(d.duracion, 30),
+      total: base * mult, medio: limpio(d.medio, 30), modalidad: limpio(d.modalidad, 40), nombre: limpio(d.nombre, 100), celular: limpio(d.celular, 20),
+      correo: limpio(d.correo, 100), negocio: limpio(d.negocio, 100), ruc: limpio(d.ruc, 20), ciudad: limpio(d.ciudad, 60), nota: limpio(d.nota, 400), comprobante: f.getId() });
+    bitacora("público", "compra", cod + " · " + d.sistema + " · " + d.nombre);
+    return { ok: true, codigo: cod };
+  } finally { lock.releaseLock(); }
+}
+function crearCita(d) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.fecha || "") || !/^\d{2}:\d{2}$/.test(d.hora || "")) return { ok: false, mensaje: "Elige el día y la hora." };
+  if (!String(d.nombre || "").trim() || String(d.celular || "").replace(/\D/g, "").length < 9) return { ok: false, mensaje: "Revisa tu nombre y celular." };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    if (ocupados(d.fecha, d.fecha).datos.indexOf(d.fecha + " " + d.hora) >= 0) return { ok: false, mensaje: "Esa hora acaba de ocuparse. Elige otra." };
+    var id = codigo("C");
+    agregar("Citas", { id: id, creada: ahora(), fecha: d.fecha, hora: d.hora, estado: "Pendiente", nombre: limpio(d.nombre, 100), celular: limpio(d.celular, 20),
+      interes: limpio(d.interes, 60), modalidad: limpio(d.modalidad, 40), nota: limpio(d.nota, 400) });
+    bitacora("público", "cita", id + " · " + d.fecha + " " + d.hora + " · " + d.nombre);
+    return { ok: true, id: id };
+  } finally { lock.releaseLock(); }
+}
+
+/* ============ Instalación y acceso ============ */
+function instalar(d) {
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    Object.keys(HOJAS).forEach(hoja);
+    if (instalado()) return { ok: false, mensaje: "El sistema ya está instalado. Ingresa con tu usuario." };
+    var us = String(d.usuario || "").trim().toLowerCase();
+    if (!/^[a-z0-9._-]{3,30}$/.test(us)) return { ok: false, mensaje: "El usuario debe tener de 3 a 30 letras o números, sin espacios." };
+    if (String(d.clave || "").length < 8) return { ok: false, mensaje: "La clave debe tener al menos 8 caracteres." };
+    if (filas("Configuracion").length === 0) CONFIG_INICIAL.forEach(function (r) { agregar("Configuracion", { clave: r[0], valor: r[0] === "empresa" ? limpio(d.empresa || "IASYN", 80) : r[1], descripcion: r[2] }); });
+    if (filas("Precios").length === 0) PRECIOS_INICIALES.forEach(function (r) { agregar("Precios", { sistema_id: r[0], opcion_id: r[1], sistema: r[2], opcion: r[3], precio: r[4], activo: "sí" }); });
+    var h = libro().getSheetByName("Hoja 1") || libro().getSheetByName("Sheet1");
+    if (h && h.getLastRow() === 0 && libro().getSheets().length > 1) libro().deleteSheet(h);
+    carpeta("IASYN · Comprobantes");
+    crearUsuario(us, d.nombre || "Administrador", d.clave, "Administrador");
+    bitacora(us, "instalación", "Plataforma IASYN " + VERSION + " instalada");
+    borrarCachePublico();
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+function hashClave(sal, clave) {
+  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, sal + "|" + clave, Utilities.Charset.UTF_8));
+}
+function crearUsuario(us, nombre, clave, rol) {
+  var sal = Utilities.getUuid();
+  agregar("Usuarios", { usuario: us, nombre: limpio(nombre, 60), sal: sal, hash: hashClave(sal, clave), rol: rol, activo: "sí", creado: ahora() });
+}
+function login(d) {
+  var us = String(d.usuario || "").trim().toLowerCase(), c = CacheService.getScriptCache();
+  var cfg = mapa("Configuracion", "clave", "valor"), max = Number(cfg.intentos_max || 10), mins = Number(cfg.intentos_minutos || 5);
+  var k = "i_" + us, n = Number(c.get(k) || 0);
+  if (n >= max) return { ok: false, mensaje: "Muchos intentos seguidos. Espera " + mins + " minutos e inténtalo otra vez." };
+  var r = buscarFila("Usuarios", "usuario", us);
+  if (!r || String(r.datos[HOJAS.Usuarios.indexOf("activo")]).toLowerCase() === "no" ||
+      hashClave(r.datos[HOJAS.Usuarios.indexOf("sal")], String(d.clave || "")) !== r.datos[HOJAS.Usuarios.indexOf("hash")]) {
+    c.put(k, String(n + 1), mins * 60);
+    return { ok: false, mensaje: "Usuario o clave incorrectos." };
+  }
+  c.remove(k);
+  var token = Utilities.getUuid() + Utilities.getUuid().slice(0, 8);
+  var nombre = r.datos[HOJAS.Usuarios.indexOf("nombre")];
+  c.put("t_" + token, JSON.stringify({ usuario: us, nombre: nombre, rol: r.datos[HOJAS.Usuarios.indexOf("rol")] }), 21600);
+  bitacora(us, "ingreso", "");
+  return { ok: true, token: token, nombre: nombre };
+}
+function sesion(token) {
+  if (!token) return null;
+  var c = CacheService.getScriptCache(), v = c.get("t_" + token);
+  if (!v) return null;
+  c.put("t_" + token, v, 21600);
+  return JSON.parse(v);
+}
+function guardarUsuario(d, u) {
+  if (u.rol !== "Administrador") return { ok: false, mensaje: "Solo el administrador puede manejar usuarios." };
+  var us = String(d.usuario || "").trim().toLowerCase();
+  if (!/^[a-z0-9._-]{3,30}$/.test(us)) return { ok: false, mensaje: "Usuario no válido." };
+  var r = buscarFila("Usuarios", "usuario", us);
+  if (!r) {
+    if (String(d.clave || "").length < 8) return { ok: false, mensaje: "La clave debe tener al menos 8 caracteres." };
+    crearUsuario(us, d.nombre || us, d.clave, d.rol === "Administrador" ? "Administrador" : "Ventas");
+  } else {
+    if (d.nombre) poner(r, "Usuarios", "nombre", limpio(d.nombre, 60));
+    if (d.rol) poner(r, "Usuarios", "rol", d.rol === "Administrador" ? "Administrador" : "Ventas");
+    if (d.activo) { if (us === u.usuario && d.activo === "no") return { ok: false, mensaje: "No puedes desactivar tu propio usuario." }; poner(r, "Usuarios", "activo", d.activo === "no" ? "no" : "sí"); }
+    if (d.clave) {
+      if (String(d.clave).length < 8) return { ok: false, mensaje: "La clave debe tener al menos 8 caracteres." };
+      var sal = Utilities.getUuid(); poner(r, "Usuarios", "sal", sal); poner(r, "Usuarios", "hash", hashClave(sal, d.clave));
+    }
+  }
+  bitacora(u.usuario, "usuario", us);
+  return { ok: true };
+}
+
+/* ============ Panel ============ */
+function resumen() {
+  var v = filas("Ventas"), l = filas("Licencias"), c = filas("Citas");
+  var hoy = Utilities.formatDate(new Date(), "America/Guayaquil", "yyyy-MM-dd"), mes = hoy.slice(0, 7);
+  var en30 = Utilities.formatDate(new Date(Date.now() + 30 * 864e5), "America/Guayaquil", "yyyy-MM-dd");
+  var en7 = Utilities.formatDate(new Date(Date.now() + 7 * 864e5), "America/Guayaquil", "yyyy-MM-dd");
+  return { ok: true, datos: {
+    por_confirmar: v.filter(function (x) { return x.estado === "Por confirmar"; }).length,
+    licencias_activas: l.filter(function (x) { return x.estado === "Activa" && (x.vence === "Sin vencimiento" || x.vence >= hoy); }).length,
+    vencen_pronto: l.filter(function (x) { return x.estado === "Activa" && x.vence !== "Sin vencimiento" && x.vence >= hoy && x.vence <= en30; }).length,
+    citas_semana: c.filter(function (x) { return x.fecha >= hoy && x.fecha <= en7 && (x.estado === "Pendiente" || x.estado === "Confirmada"); }).length,
+    ventas_mes: v.filter(function (x) { return x.estado === "Confirmada" && x.fecha.slice(0, 7) === mes; }).reduce(function (s, x) { return s + Number(String(x.total).replace(/[^0-9.]/g, "") || 0); }, 0),
+    version: VERSION } };
+}
+function confirmarVenta(d, u) {
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var r = buscarFila("Ventas", "codigo", d.codigo); if (!r) return { ok: false, mensaje: "No encontramos esa venta." };
+    var V = {}; HOJAS.Ventas.forEach(function (c, i) { V[c] = r.datos[i]; });
+    if (V.estado !== "Por confirmar") return { ok: false, mensaje: "Esta venta ya fue revisada." };
+    var hoy = new Date(), fin = new Date(hoy);
+    if (V.duracion_id === "3a") fin.setFullYear(fin.getFullYear() + 3); else fin.setFullYear(fin.getFullYear() + 1);
+    var f = function (x) { return Utilities.formatDate(x, "America/Guayaquil", "yyyy-MM-dd"); };
+    var lic = codigo("IAS");
+    var cli = buscarFila("Clientes", "celular", V.celular);
+    if (!cli) agregar("Clientes", { id: codigo("CL"), fecha: ahora(), nombre: V.nombre, celular: V.celular, correo: V.correo, negocio: V.negocio, ruc: V.ruc, ciudad: V.ciudad });
+    agregar("Licencias", { codigo: lic, fecha: ahora(), cliente: V.nombre, negocio: V.negocio, celular: V.celular, sistema: V.sistema, opcion: V.opcion,
+      duracion: V.duracion, inicio: f(hoy), vence: V.duracion_id === "sv" ? "Sin vencimiento" : f(fin), estado: "Activa", venta: V.codigo, total: V.total });
+    poner(r, "Ventas", "estado", "Confirmada"); poner(r, "Ventas", "revisado_por", u.usuario); poner(r, "Ventas", "fecha_revision", ahora()); poner(r, "Ventas", "licencia", lic);
+    bitacora(u.usuario, "venta confirmada", V.codigo + " → " + lic);
+    return { ok: true, licencia: lic, vence: V.duracion_id === "sv" ? "Sin vencimiento" : f(fin), celular: V.celular, nombre: V.nombre, sistema: V.sistema };
+  } finally { lock.releaseLock(); }
+}
+function rechazarVenta(d, u) {
+  var r = buscarFila("Ventas", "codigo", d.codigo); if (!r) return { ok: false, mensaje: "No encontramos esa venta." };
+  if (r.datos[HOJAS.Ventas.indexOf("estado")] !== "Por confirmar") return { ok: false, mensaje: "Esta venta ya fue revisada." };
+  poner(r, "Ventas", "estado", "Rechazada"); poner(r, "Ventas", "revisado_por", u.usuario); poner(r, "Ventas", "fecha_revision", ahora()); poner(r, "Ventas", "motivo", limpio(d.motivo, 200));
+  bitacora(u.usuario, "venta rechazada", d.codigo + " · " + (d.motivo || ""));
+  return { ok: true };
+}
+function estadoCita(d, u) {
+  if (ESTADOS_CITA.indexOf(d.estado) < 0) return { ok: false, mensaje: "Estado no válido." };
+  var r = buscarFila("Citas", "id", d.id); if (!r) return { ok: false, mensaje: "No encontramos esa cita." };
+  poner(r, "Citas", "estado", d.estado); bitacora(u.usuario, "cita", d.id + " → " + d.estado);
+  return { ok: true };
+}
+function guardarPrecios(d, u) {
+  if (u.rol !== "Administrador") return { ok: false, mensaje: "Solo el administrador puede cambiar precios." };
+  (d.datos || []).forEach(function (p) {
+    var h = hoja("Precios"), v = h.getDataRange().getValues();
+    for (var i = 1; i < v.length; i++) if (v[i][0] === p.sistema_id && String(v[i][1]) === String(p.opcion_id)) {
+      var n = Number(String(p.precio).replace(/[^0-9.]/g, "")); if (!isNaN(n) && n >= 0) h.getRange(i + 1, 5).setValue(n);
+      if (p.activo) h.getRange(i + 1, 6).setValue(p.activo === "no" ? "no" : "sí");
+    }
+  });
+  borrarCachePublico(); bitacora(u.usuario, "precios", (d.datos || []).length + " cambios");
+  return { ok: true };
+}
+function guardarClaves(n, col, datos, u) {
+  if (u.rol !== "Administrador") return { ok: false, mensaje: "Solo el administrador puede hacer este cambio." };
+  Object.keys(datos || {}).forEach(function (k) {
+    if (!/^[a-z0-9_\-]{2,50}$/.test(k)) return;
+    var r = buscarFila(n, "clave", k), val = limpio(datos[k], 2000);
+    if (r) poner(r, n, col, val); else { var o = { clave: k }; o[col] = val; agregar(n, o); }
+  });
+  borrarCachePublico(); bitacora(u.usuario, n.toLowerCase(), Object.keys(datos || {}).join(", ").slice(0, 300));
+  return { ok: true };
+}
