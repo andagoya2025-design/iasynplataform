@@ -40,3 +40,11 @@
 .tabla input{width:110px;background:var(--fondo2);border:1px solid var(--linea);border-radius:8px;padding:8px;color:var(--texto)}
 .tabla select{background:var(--fondo2);border:1px solid var(--linea);border-radius:8px;padding:8px;color:var(--texto)}
 @media(max-width:600px){.barra-sup h1{font-size:1.1rem}}
+/* Instalador · v1.0.1 */
+.diagnostico{display:grid;gap:8px}
+.estado-fila{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--fondo2);border:1px solid var(--linea);border-radius:12px;padding:12px 14px;font-weight:600;font-size:.95rem}
+.estado-fila small{display:block;color:var(--suave);font-weight:400;font-size:.82rem;margin-top:2px}
+.estado-fila .marca-estado{flex-shrink:0;border:1px solid var(--suave);color:var(--suave);border-radius:999px;padding:3px 12px;font-size:.78rem;font-weight:800}
+.marca-estado.ok{border-color:var(--verde);color:var(--verde)}.marca-estado.mal{border-color:var(--rojo);color:var(--rojo)}.marca-estado.revisar{border-color:#e0a23b;color:#e0a23b}
+.resultado{text-align:center;font-weight:800;font-size:1.3rem;margin:14px 0 4px}
+.resultado.ok{color:var(--verde)}

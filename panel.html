@@ -9,8 +9,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="iconos/favicon.png">
 <link rel="apple-touch-icon" href="iconos/icono-192.png">
-<link rel="stylesheet" href="css/iasyn.css?v=1.0.0">
-<link rel="stylesheet" href="css/panel.css?v=1.0.0">
+<link rel="stylesheet" href="css/iasyn.css?v=1.0.1">
+<link rel="stylesheet" href="css/panel.css?v=1.0.1">
 </head>
 <body class="panel">
 <!-- Ingreso / instalación -->
@@ -23,18 +23,15 @@
       <div class="campo"><label for="lClave">Clave</label><input id="lClave" type="password" autocomplete="current-password"></div>
       <button class="btn btn-oro" id="btnIngresar">Ingresar</button>
     </div>
-    <div id="fInstalar" class="form oculto">
-      <h2>Instalación</h2>
-      <p class="nota">Primera vez: crea tu usuario administrador. El sistema preparará tu hoja de Google automáticamente.</p>
-      <div class="campo"><label for="iNombre">Tu nombre</label><input id="iNombre" autocomplete="name"></div>
-      <div class="campo"><label for="iUsuario">Usuario</label><input id="iUsuario" autocapitalize="none" placeholder="ej. admin"></div>
-      <div class="campo"><label for="iClave">Clave (mínimo 8 caracteres)</label><input id="iClave" type="password" autocomplete="new-password"></div>
-      <button class="btn btn-oro" id="btnInstalar">Instalar</button>
-      <div class="diag" id="diag"></div>
+    <div id="fInstalar" class="oculto">
+      <h2>Falta instalar</h2>
+      <p class="nota" style="margin-bottom:14px">Tu sistema todavía no está instalado. Abre el instalador: revisa todo paso a paso y crea tu usuario.</p>
+      <a class="btn btn-oro" href="instalar.html" style="width:100%">Abrir el instalador</a>
     </div>
     <div id="fSinScript" class="oculto">
       <h2>Falta conectar el script</h2>
-      <p class="nota">Abre el archivo <b>js/config.js</b> y pega la dirección /exec de tu Apps Script entre las comillas de <b>URL_SCRIPT</b>. Luego vuelve a abrir esta página.</p>
+      <p class="nota" style="margin-bottom:14px">Abre el archivo <b>js/config.js</b> y pega la dirección /exec de tu Apps Script entre las comillas de <b>URL_SCRIPT</b>.</p>
+      <a class="btn btn-gris" href="instalar.html" style="width:100%">Ver el diagnóstico</a>
     </div>
     <p class="nota centro" id="cargando">Cargando…</p>
   </div>
@@ -52,9 +49,9 @@
   </main>
 </div>
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
-<script src="js/config.js?v=1.0.0"></script>
-<script src="js/datos.js?v=1.0.0"></script>
-<script src="js/panel.js?v=1.0.0"></script>
+<script src="js/config.js?v=1.0.1"></script>
+<script src="js/datos.js?v=1.0.1"></script>
+<script src="js/panel.js?v=1.0.1"></script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
 </body>
 </html>

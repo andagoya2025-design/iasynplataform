@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalación | IASYN</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="iconos/favicon.png">
+<link rel="stylesheet" href="css/iasyn.css?v=1.0.1">
+<link rel="stylesheet" href="css/panel.css?v=1.0.1">
+</head>
+<body class="panel">
+<div class="acceso">
+  <div class="tarjeta caja-acceso" style="width:min(520px,100%)">
+    <a class="marca" href="index.html"><svg viewBox="0 0 32 32"><path d="M16 2l12 14-12 14L4 16z" fill="#d4af37"/><path d="M16 8l6 8-6 8-6-8z" fill="#0b0d12"/></svg><b>IA<span>SYN</span></b></a>
+    <h2>Instalación del sistema</h2>
+    <p class="nota" style="margin-bottom:14px">Revisamos todo paso a paso. Si algo falta, te decimos qué hacer.</p>
+    <div class="diagnostico" id="diagnostico"></div>
+    <p class="resultado" id="resultado"></p>
+    <form class="form oculto" id="formInstalar" novalidate>
+      <h3 style="color:var(--oro);margin-top:6px">Datos del administrador</h3>
+      <div class="campo"><label for="iEmpresa">Nombre de tu empresa</label><input id="iEmpresa" value="IASYN" autocomplete="organization"></div>
+      <div class="campo"><label for="iNombre">Tu nombre</label><input id="iNombre" autocomplete="name"></div>
+      <div class="campo"><label for="iUsuario">Usuario</label><input id="iUsuario" autocapitalize="none" autocomplete="username" placeholder="ej. admin"></div>
+      <div class="campo"><label for="iClave">Clave (mínimo 8 caracteres)</label><input id="iClave" type="password" autocomplete="new-password"></div>
+      <div class="campo"><label for="iClave2">Repite la clave</label><input id="iClave2" type="password" autocomplete="new-password"></div>
+      <button class="btn btn-oro" id="btnInstalar" type="submit">Instalar ahora</button>
+    </form>
+    <div class="form oculto" id="listo">
+      <a class="btn btn-oro" href="panel.html">Ir al panel</a>
+      <a class="btn btn-gris" href="index.html" target="_blank">Ver mi página</a>
+    </div>
+    <button class="btn btn-gris" id="btnRevisar" type="button" style="width:100%;margin-top:12px">Volver a revisar</button>
+  </div>
+</div>
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+<script src="js/config.js?v=1.0.1"></script>
+<script src="js/instalar.js?v=1.0.1"></script>
+</body>
+</html>

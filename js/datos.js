@@ -1,6 +1,6 @@
 /* IASYN · catálogo base (los precios del panel tienen prioridad) */
 window.IASYN_DATOS = {
- "version": "1.0.0",
+ "version": "1.0.1",
  "sistemas": [
   {
    "id": "iasyn-medico",

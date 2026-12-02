@@ -1,4 +1,4 @@
-/* IASYN · panel de administración · v1.0.0 */
+/* IASYN · panel de administración · v1.0.1 */
 (function () {
   "use strict";
   var CFG = window.IASYN_CONFIG || {};
@@ -41,7 +41,7 @@
     api("estado", {}, true).then(function (r) {
       $("cargando").classList.add("oculto");
       (r && r.instalado ? $("fIngreso") : $("fInstalar")).classList.remove("oculto");
-    }).catch(function () { $("cargando").textContent = "No pudimos conectar con el script. Revisa la dirección en js/config.js y que el acceso sea «Cualquiera»."; });
+    }).catch(function () { $("cargando").innerHTML = 'No pudimos conectar con el script. <a class="mas" href="instalar.html">Ver el diagnóstico →</a>'; });
   }
   $("btnIngresar").onclick = function () {
     var b = this; b.disabled = true;
@@ -52,16 +52,6 @@
     }).catch(function () { b.disabled = false; falla(); });
   };
   $("lClave").addEventListener("keydown", function (e) { if (e.key === "Enter") $("btnIngresar").click(); });
-  $("btnInstalar").onclick = function () {
-    var b = this; b.disabled = true; b.textContent = "Instalando…";
-    api("instalar", { nombre: $("iNombre").value, usuario: $("iUsuario").value, clave: $("iClave").value }).then(function (r) {
-      b.disabled = false; b.textContent = "Instalar";
-      if (!r.ok) return aviso(r.mensaje, "error");
-      $("diag").innerHTML = ["Hoja preparada", "Precios cargados", "Configuración creada", "Carpeta de comprobantes", "Usuario administrador"].map(function (t) { return "<div><b>✓</b> " + t + "</div>"; }).join("");
-      aviso("¡Instalación completa! Ya puedes ingresar.");
-      setTimeout(function () { $("fInstalar").classList.add("oculto"); $("fIngreso").classList.remove("oculto"); $("lUsuario").value = $("iUsuario").value; }, 1800);
-    }).catch(function () { b.disabled = false; b.textContent = "Instalar"; falla(); });
-  };
   function salir(vencida) {
     if (!vencida && S.token) api("cerrar").catch(function () {});
     S.token = ""; guardarSesion();
