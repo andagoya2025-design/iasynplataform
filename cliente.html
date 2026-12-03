@@ -57,9 +57,9 @@
 </div></footer>
 <a class="wa oculto" id="waFlotante" href="#" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg></a>
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
-<script src="js/config.js?v=1.4.2"></script>
+<script src="js/config.js?v=1.5.2"></script>
 <script src="js/datos.js?v=1.2.0"></script>
-<script src="js/iasyn.js?v=1.4.2"></script>
+<script src="js/iasyn.js?v=1.5.2"></script>
 <script>
 (function () {
   var $ = function (i) { return document.getElementById(i); }, I = window.IASYN;
@@ -68,11 +68,29 @@
   if (mias.length) $("mias").innerHTML = "Tus compras en este teléfono: " + mias.map(function (c) { return '<button class="btn btn-gris btn-peq" type="button" data-c="' + esc(c) + '">' + esc(c) + "</button>"; }).join("");
   $("mias").addEventListener("click", function (e) { var b = e.target.closest("[data-c]"); if (b) { $("cod").value = b.dataset.c; ver(); } });
   function paso(n, t, s, est) { return '<li class="' + est + '"><i>' + (est === "hecho" ? "✓" : n) + "</i><div><b>" + t + "</b><small>" + s + "</small></div></li>"; }
+  function avisarCambio(r) {
+    var t = r.estado === "Rechazada" ? "No pudimos confirmar tu pago" : (r.tarjeta && r.tarjeta.estado === "Publicada") ? "¡Tu tarjeta ya está lista!" : r.estado === "Confirmada" ? "¡Tu pago fue confirmado!" : "Tu compra se actualizó";
+    I.aviso(t, r.estado === "Rechazada" ? "error" : "");
+    try { var A = new (window.AudioContext || window.webkitAudioContext)(), o = A.createOscillator(), g = A.createGain(); o.connect(g); g.connect(A.destination); o.frequency.value = 880; g.gain.value = .15; o.start(); o.stop(A.currentTime + .25); } catch (e) {}
+    try { if (window.Notification && Notification.permission === "granted") new Notification("IASYN", { body: t, icon: "iconos/icono-192.png" }); } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate([150, 80, 150]); } catch (e) {}
+  }
   function ver() {
     var c = $("cod").value.trim().toUpperCase(); if (!c) return I.aviso("Escribe el código de tu compra.", "error");
     $("btnVer").disabled = true;
+    var auto = ver.auto; ver.auto = false;
     I.api("estadoCompra", { codigo: c }, "GET").then(function (r) {
+      /* Como MiPedido: se actualiza solo y avisa cuando cambia el estado */
+      clearTimeout(ver.t);
+      if (r && r.ok) {
+        var firma = r.estado + "|" + (r.tarjeta ? r.tarjeta.estado : "");
+        if (auto && ver.firma && ver.firma !== firma) avisarCambio(r);
+        ver.firma = firma;
+        var fin = r.estado === "Rechazada" || (r.estado === "Confirmada" && (!r.tarjeta || r.tarjeta.estado === "Publicada"));
+        if (!fin) ver.t = setTimeout(function () { if (!document.hidden) { ver.auto = true; ver(); } else ver.t = setTimeout(arguments.callee, 20000); }, 20000);
+      }
       $("btnVer").disabled = false; var R = $("res"); R.classList.remove("oculto");
+      if (r && !r.ok && /^V-\d{6}-[A-Z0-9]{5}$/.test(c) && /Revisa el c/.test(r.mensaje || "")) r.mensaje = "Estamos actualizando el seguimiento. Escríbenos por WhatsApp con tu código " + c + " y te contamos al instante.";
       if (!r || !r.ok) { R.innerHTML = '<div class="tarjeta"><p>' + esc((r && r.mensaje) || "No encontramos esa compra.") + "</p></div>"; return; }
       try { localStorage.setItem("iasyn_mis_compras", JSON.stringify([r.codigo].concat(mias.filter(function (x) { return x !== r.codigo; })).slice(0, 10))); } catch (e) {}
       var conf = r.estado === "Confirmada", rech = r.estado === "Rechazada", t = r.tarjeta, pub = t && t.estado === "Publicada";
@@ -89,9 +107,9 @@
       R.innerHTML = h;
     }).catch(function () { $("btnVer").disabled = false; I.aviso("Sin conexión. Inténtalo otra vez.", "error"); });
   }
-  $("btnVer").addEventListener("click", ver);
+  $("btnVer").addEventListener("click", function () { try { if (window.Notification && Notification.permission === "default") Notification.requestPermission(); } catch (e) {} ver(); });
   $("cod").addEventListener("keydown", function (e) { if (e.key === "Enter") ver(); });
-  var c0 = new URLSearchParams(location.search).get("c"); if (c0) { $("cod").value = c0; I.listo.then(ver, ver); }
+  var c0 = new URLSearchParams(location.search).get("c") || mias[0]; if (c0) { $("cod").value = c0; I.listo.then(ver, ver); }
 })();
 </script></body>
 </html>
