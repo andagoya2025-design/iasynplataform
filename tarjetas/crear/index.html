@@ -567,9 +567,21 @@ $('bGuardar').addEventListener('click', () => {
     if (r && r.ok) { irAPagar(true); return; }
     const m = (r && r.mensaje) || '';
     if (r && r.sesion === false || /no reconocida|no pudimos guardar|sesión/i.test(m) || !m) { sinSistema(); return; }
+    if (/no encontramos tu dise/i.test(m) && G.id && !EDITAR) { disenoPerdido(); return; }
     errorEn('err1', m);
   }).catch(() => { fin(); sinSistema(); });
 });
+/* 36 · El diseño que el navegador recordaba ya no existe (p. ej. se borró de la hoja):
+   se olvida, se guarda como diseño NUEVO con todo lo llenado, sin trabar la compra */
+function disenoPerdido() {
+  G = {}; try { localStorage.removeItem(GK); } catch (e) {}
+  ['logo', 'portada', 'fondoFoto'].forEach(k => { if (String(D[k] || '').startsWith('data:')) pend[k] = true; });
+  $('boxPin').hidden = false;
+  if (/^\d{4}$/.test(ultimoPin)) { $('pin').value = ultimoPin; $('bGuardar').click(); return; }
+  $('err1').textContent = '';
+  errorEn('err1', 'Tu diseño anterior ya no está guardado. No pasa nada: escribe una clave de 4 números y lo guardamos como nuevo, con todo lo que llenaste.');
+  $('pin').focus();
+}
 /* «Diseñar otra»: mismo logo, colores, diseño, servicios y horario; solo cambian nombre, cargo y WhatsApp */
 $('bOtra').addEventListener('click', () => {
   G = {}; try { localStorage.removeItem(GK); } catch (e) {}
