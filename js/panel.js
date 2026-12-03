@@ -254,7 +254,9 @@
     },
     config: function () {
       leer("config").then(function (r) {
-        $("sec").innerHTML = '<div class="rejilla-campos">' + (r.datos || []).map(function (c) {
+        var VIEJAS = ["banco", "tipo_cuenta", "numero_cuenta", "titular", "cedula_titular"];
+        $("sec").innerHTML = '<div class="item" style="border-color:var(--oro)"><div class="cab"><div><h3>💳 Cuentas bancarias</h3><div class="meta">Registra hasta 6 cuentas. Tus clientes las ven al pagar, con botón «Copiar», y eligen a cuál pagaron.</div></div><button class="btn btn-oro btn-peq" data-ir="cuentas">Administrar cuentas →</button></div></div>' +
+          '<div class="rejilla-campos">' + (r.datos || []).filter(function (c) { return VIEJAS.indexOf(c.clave) < 0; }).map(function (c) {
           return '<div class="campo"><label>' + esc(c.descripcion || c.clave) + '</label><input data-k="' + esc(c.clave) + '" value="' + esc(c.valor) + '"></div>';
         }).join("") + '</div><div class="guardar"><button class="btn btn-oro" id="gConf">Guardar configuración</button></div>';
         $("gConf").onclick = function () {
