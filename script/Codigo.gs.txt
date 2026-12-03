@@ -1,11 +1,11 @@
 /**
- * IASYN · Script de la plataforma · v1.4.1
+ * IASYN · Script de la plataforma · v1.4.2
  * Pegar TODO este archivo en Apps Script (reemplaza lo que haya).
  * Primera vez: Implementar > Nueva implementación > Aplicación web > Ejecutar como: Yo > Acceso: Cualquiera.
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.4.1";
+var VERSION = "1.4.2";
 var URL_PANEL = "https://andagoya2025-design.github.io/iasynplataform/panel.html";
 var URL_TARJETAS = "https://andagoya2025-design.github.io/tarjetas/";
 var ESTADOS_TARJETA = ["Borrador", "Pago en revisión", "Publicada", "Suspendida"];
@@ -217,9 +217,11 @@ function carpeta(nombre) {
 function crearCompra(d) {
   var req = ["sistema_id", "opcion_id", "duracion_id", "nombre", "celular", "correo", "negocio"];
   for (var i = 0; i < req.length; i++) if (!String(d[req[i]] || "").trim()) return { ok: false, mensaje: "Faltan datos. Revisa el formulario." };
-  if (!d.archivo || !d.archivo.b64) return { ok: false, mensaje: "Sube la foto de tu comprobante." };
-  if (String(d.archivo.b64).length > 11000000) return { ok: false, mensaje: "El comprobante es muy grande." };
-  var tipo = /^(image\/(jpeg|png|webp)|application\/pdf)$/.test(d.archivo.tipo) ? d.archivo.tipo : "image/jpeg";
+  /* 1.4.2: el cliente puede enviar el comprobante por WhatsApp en lugar de subirlo */
+  var porWa = d.comprobante_whatsapp === true && !(d.archivo && d.archivo.b64);
+  if (!porWa && (!d.archivo || !d.archivo.b64)) return { ok: false, mensaje: "Sube la foto de tu comprobante." };
+  if (!porWa && String(d.archivo.b64).length > 11000000) return { ok: false, mensaje: "El comprobante es muy grande." };
+  var tipo = !porWa && /^(image\/(jpeg|png|webp)|application\/pdf)$/.test(d.archivo.tipo) ? d.archivo.tipo : "image/jpeg";
   var pr = publico().datos.precios, base = pr[d.sistema_id + "|" + d.opcion_id];
   if (base == null) return { ok: false, mensaje: "Esa licencia no está disponible. Elige otra." };
   var cfg = mapa("Configuracion", "clave", "valor");
@@ -228,18 +230,18 @@ function crearCompra(d) {
   var cod;
   try {
     cod = codigo("V");
-    var blob = Utilities.newBlob(Utilities.base64Decode(d.archivo.b64), tipo, cod + (tipo === "application/pdf" ? ".pdf" : ".jpg"));
-    var f = carpeta("IASYN · Comprobantes").createFile(blob);
+    var f = porWa ? { getId: function () { return ""; } } : carpeta("IASYN · Comprobantes").createFile(Utilities.newBlob(Utilities.base64Decode(d.archivo.b64), tipo, cod + (tipo === "application/pdf" ? ".pdf" : ".jpg")));
     agregar("Ventas", { codigo: cod, fecha: ahora(), estado: "Por confirmar", sistema_id: limpio(d.sistema_id, 40), sistema: limpio(d.sistema, 60),
       opcion_id: limpio(d.opcion_id, 20), opcion: limpio(d.opcion, 60), duracion_id: limpio(d.duracion_id, 5), duracion: limpio(d.duracion, 30),
       total: base * mult, medio: limpio(d.medio, 30), modalidad: limpio(d.modalidad, 40), nombre: limpio(d.nombre, 100), celular: limpio(d.celular, 20),
-      correo: limpio(d.correo, 100), negocio: limpio(d.negocio, 100), ruc: limpio(d.ruc, 20), ciudad: limpio(d.ciudad, 60), nota: limpio(d.nota, 400), comprobante: f.getId() });
+      correo: limpio(d.correo, 100), negocio: limpio(d.negocio, 100), ruc: limpio(d.ruc, 20), ciudad: limpio(d.ciudad, 60), nota: limpio((porWa ? "📲 Comprobante por WhatsApp. " : "") + (d.nota || ""), 400), comprobante: f.getId() });
     bitacora("público", "compra", cod + " · " + d.sistema + " · " + d.nombre);
     if (d.tarjeta_id) vincularTarjeta(d.tarjeta_id, cod, d.opcion_id);
   } finally { lock.releaseLock(); }
   avisar("Nueva compra " + cod + " · " + limpio(d.sistema, 60) + " " + limpio(d.opcion, 60),
     "<p><b>Llegó una compra nueva por confirmar.</b></p><p>" + limpio(d.sistema, 60) + " · " + limpio(d.opcion, 60) + " · <b>$" + (base * mult) + "</b><br>" +
     limpio(d.nombre, 100) + " · " + limpio(d.negocio, 100) + " · " + limpio(d.celular, 20) + "</p>" +
+    (porWa ? "<p><b>El cliente enviará el comprobante por WhatsApp.</b></p>" : "") +
     (d.tarjeta_id ? "<p>Trae el diseño de tarjeta <b>" + limpio(d.tarjeta_id, 40) + "</b>.</p>" : "") +
     '<p><a href="' + urlPanel() + '">Abrir mi panel IASYN</a> para revisar el comprobante y confirmar.</p>');
   return { ok: true, codigo: cod };

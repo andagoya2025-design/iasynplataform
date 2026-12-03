@@ -39,12 +39,13 @@
 <div class="total"><span>Total a pagar <small class="nota">(más IVA)</small></span><b id="total">$0</b></div>
 <p class="nota" id="notaCuotas">Puedes pagar 50% al firmar y 50% al instalar, o en 3 cuotas. Indícalo en la nota.</p></div>
 <div class="tarjeta"><h3>2. Paga como prefieras</h3><p class="nota" style="margin:6px 0 12px">Transferencia, Payphone u otro medio.</p>
-<div class="datos-pago" id="datosPago"><div class="nota">Escríbenos por WhatsApp y te enviamos los datos de pago.</div></div>
+<div class="datos-pago" id="datosPago"><div class="nota">Escríbenos por WhatsApp y te enviamos los datos de pago.</div><a class="btn btn-verde btn-peq" style="margin-top:10px" data-wa="Hola IASYN, ¿me envían los datos para pagar mi compra?">Pedir datos de pago por WhatsApp</a></div>
 <a class="btn btn-verde oculto" id="btnPayphone" target="_blank" rel="noopener" style="margin-top:12px">Pagar con Payphone</a>
 <div class="campo" style="margin-top:14px"><label for="selMedio">¿Cómo pagaste?</label><select id="selMedio"><option>Transferencia</option><option>Depósito</option><option>Payphone</option><option>Otro</option></select></div>
 <div class="campo" id="campoModalidad"><label for="selModalidad">Modalidad</label><select id="selModalidad"><option>Pago completo</option><option>50% ahora y 50% al instalar</option><option>3 cuotas</option></select></div>
 <label class="subir" id="zonaSubir" for="archivo" style="margin-top:14px"><b>Sube la foto de tu comprobante</b><small>Puedes tomarla con el celular o elegirla de tu computadora.</small><img id="vista" class="oculto" alt="Comprobante"></label>
-<input type="file" id="archivo" accept="image/*,application/pdf" class="oculto"></div>
+<input type="file" id="archivo" accept="image/*,application/pdf" class="oculto">
+<label class="nota porwa" style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;cursor:pointer"><input type="checkbox" id="porWa" style="margin-top:3px;width:20px;height:20px;flex-shrink:0;accent-color:var(--oro)"> <span><b>Prefiero enviar mi comprobante por WhatsApp</b><br>Al terminar te abrimos WhatsApp con el mensaje listo; solo adjuntas la foto.</span></label></div>
 <div class="tarjeta"><h3>3. Tus datos</h3>
 <div class="form" style="margin-top:12px"><div class="dos"><div class="campo"><label for="nombre">Nombre completo</label><input id="nombre" autocomplete="name" required></div><div class="campo"><label for="celular">Celular (WhatsApp)</label><input id="celular" type="tel" autocomplete="tel" required></div></div>
 <div class="dos"><div class="campo"><label for="correo">Correo</label><input id="correo" type="email" autocomplete="email" required></div><div class="campo"><label for="negocio">Negocio o consultorio</label><input id="negocio" required></div></div>
@@ -79,5 +80,5 @@
 <script src="js/config.js?v=1.4.0"></script>
 <script src="js/datos.js?v=1.2.0"></script>
 <script src="js/iasyn.js?v=1.1.0"></script>
-<script src="js/comprar.js?v=1.4.3"></script></body>
+<script src="js/comprar.js?v=1.4.4"></script></body>
 </html>

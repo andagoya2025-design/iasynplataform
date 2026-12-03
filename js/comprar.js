@@ -106,7 +106,8 @@
     if (!v("negocio")) return falta("negocio", "Escribe el nombre de tu negocio.");
     if (I.soloNumeros(v("ruc")).length < 10) return falta("ruc", "Escribe tu cédula o RUC (10 o 13 números).");
     if (!v("ciudad")) return falta("ciudad", "Escribe tu ciudad.");
-    if (!estado.archivo) { I.aviso("Sube la foto de tu comprobante.", "error"); return; }
+    var porWa = $("porWa").checked && !estado.archivo;
+    if (!estado.archivo && !porWa) { I.aviso("Sube la foto de tu comprobante o marca «Prefiero enviarlo por WhatsApp».", "error"); $("zonaSubir").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     var Lc = estado.cuentas || [], selC = document.querySelector('input[name="cta"]:checked');
     if (Lc.length > 1 && /Transferencia|Depósito/.test(v("selMedio")) && !selC) { I.aviso("Toca la cuenta a la que pagaste.", "error"); $("datosPago").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     var aCta = Lc.length ? (Lc[selC ? +selC.value : 0]) : null;
@@ -118,9 +119,9 @@
     I.api("crearCompra", {
       sistema_id: s.id, sistema: s.nombre, opcion_id: o.id, opcion: o.nombre, duracion_id: d.id, duracion: s.unico ? "Pago único" : d.nombre, total: total(),
       medio: v("selMedio"), modalidad: v("selModalidad"), nombre: v("nombre"), celular: v("celular"), correo: v("correo"),
-      negocio: v("negocio"), ruc: v("ruc"), ciudad: v("ciudad"), nota: (notaPago + v("nota")).slice(0, 400), archivo: estado.archivo, tarjeta_id: s.id === "tarjeta-digital" ? estado.t : ""
+      negocio: v("negocio"), ruc: v("ruc"), ciudad: v("ciudad"), nota: (notaPago + v("nota")).slice(0, 400), archivo: estado.archivo, comprobante_whatsapp: porWa, tarjeta_id: s.id === "tarjeta-digital" ? estado.t : ""
     }).then(function (r) {
-      if (r && r.ok) location.href = "gracias.html?c=" + encodeURIComponent(r.codigo);
+      if (r && r.ok) location.href = "gracias.html?c=" + encodeURIComponent(r.codigo) + (porWa ? "&wa=1&t=" + encodeURIComponent(total()) + "&p=" + encodeURIComponent(s.nombre + " " + o.nombre) : "");
       else { I.aviso((r && r.mensaje) || "No pudimos enviar tu compra. Inténtalo otra vez.", "error"); b.disabled = false; b.textContent = "Enviar compra"; }
     }).catch(function () { I.aviso("Sin internet por ahora. Revisa tu conexión e inténtalo otra vez.", "error"); b.disabled = false; b.textContent = "Enviar compra"; });
   });
