@@ -150,7 +150,9 @@ details p{color:var(--suave);margin-top:10px}
 .oculto{display:none!important}
 
 /* Fotografías editoriales IASYN */
-.portada-premium-inicio{background:linear-gradient(90deg,#0b0d12 8%,rgba(11,13,18,.94) 35%,rgba(11,13,18,.58) 70%,rgba(11,13,18,.35)),url('../img/premium/portada-iasyn.webp') center right/cover no-repeat;}
-.pantalla-premium{overflow:hidden;aspect-ratio:16/10;padding:0;margin:0;box-shadow:0 20px 56px rgba(0,0,0,.35);border-color:rgba(212,175,55,.28);}
+.portada-premium-inicio .ficha-cabeza{grid-template-columns:1.12fr .88fr;}
+.portada-premium-inicio h1{font-size:clamp(2.2rem,4.8vw,3.85rem);}
+.portada-premium-inicio .confianza{gap:12px 20px;margin-top:28px;}
+.pantalla-premium{overflow:hidden;aspect-ratio:16/9;padding:0;margin:0;min-width:0;box-shadow:0 20px 56px rgba(0,0,0,.35);border-color:rgba(212,175,55,.28);}
 .pantalla-premium img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;}
-@media(max-width:900px){.portada-premium-inicio{background-image:linear-gradient(90deg,rgba(11,13,18,.94),rgba(11,13,18,.78)),url('../img/premium/portada-iasyn.webp');}.pantalla-premium{width:100%;max-width:720px;margin:auto;}}
+@media(max-width:900px){.portada-premium-inicio .ficha-cabeza{grid-template-columns:1fr;}.portada:has(.pantalla-premium){padding:52px 0 44px;}.ficha-cabeza:has(.pantalla-premium){gap:28px;}.pantalla-premium{width:100%;max-width:720px;margin:auto;}}
