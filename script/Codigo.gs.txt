@@ -1,11 +1,11 @@
 /**
- * IASYN · Script de la plataforma · v1.4.0
+ * IASYN · Script de la plataforma · v1.4.1
  * Pegar TODO este archivo en Apps Script (reemplaza lo que haya).
  * Primera vez: Implementar > Nueva implementación > Aplicación web > Ejecutar como: Yo > Acceso: Cualquiera.
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.4.0";
+var VERSION = "1.4.1";
 var URL_PANEL = "https://andagoya2025-design.github.io/iasynplataform/panel.html";
 var URL_TARJETAS = "https://andagoya2025-design.github.io/tarjetas/";
 var ESTADOS_TARJETA = ["Borrador", "Pago en revisión", "Publicada", "Suspendida"];
@@ -442,7 +442,9 @@ function avisar(asunto, html) {
 function slug(t) {
   return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30) || "tarjeta";
 }
-function celularOk(t) { var n = String(t || "").replace(/\D/g, ""); if (n.indexOf("593") === 0) n = "0" + n.slice(3); return n; }
+/* 1.4.1: números de cualquier país (solo dígitos con código). Ecuador 0991234567 → 593991234567 */
+function celularOk(t) { var n = String(t || "").replace(/\D/g, ""); if (n.charAt(0) === "0" && n.length === 10) n = "593" + n.slice(1); return n; }
+function celularValido(n) { return n.length >= 9 && n.length <= 15 && (n.indexOf("593") !== 0 || /^5939\d{8}$/.test(n)); }
 function limite(clave, max, seg) {
   var c = CacheService.getScriptCache(), n = Number(c.get(clave) || 0);
   if (n >= max) return false; c.put(clave, String(n + 1), seg); return true;
@@ -467,7 +469,7 @@ function guardarTarjeta(d) {
   var datos; try { datos = JSON.parse(String(d.datos || "")); } catch (e) { return { ok: false, mensaje: "Diseño no válido." }; }
   if (!datos || typeof datos !== "object" || String(d.datos).length > 20000) return { ok: false, mensaje: "Diseño no válido." };
   var cel = celularOk(datos.whatsapp);
-  if (!String(datos.nombre || "").trim() || cel.length !== 10) return { ok: false, mensaje: "Revisa el nombre y el WhatsApp de tu negocio." };
+  if (!String(datos.nombre || "").trim() || !celularValido(cel)) return { ok: false, mensaje: "Revisa el nombre y el WhatsApp de tu negocio." };
   if (!limite("gt_" + cel, 30, 600)) return { ok: false, mensaje: "Muchos intentos seguidos. Espera unos minutos." };
   ["logo", "portada", "fondoFoto"].forEach(function (k) { if (typeof datos[k] === "string" && datos[k].indexOf("data:") === 0) datos[k] = ""; });
   var plan = ["basica", "pro", "elite"].indexOf(d.plan) >= 0 ? d.plan : "";
@@ -508,7 +510,7 @@ function guardarTarjeta(d) {
 }
 function recuperarTarjeta(d) {
   var cel = celularOk(d.celular);
-  if (cel.length !== 10 || !/^\d{4}$/.test(String(d.pin || ""))) return { ok: false, mensaje: "Escribe tu WhatsApp y tu clave de 4 números." };
+  if (!celularValido(cel) || !/^\d{4}$/.test(String(d.pin || ""))) return { ok: false, mensaje: "Escribe tu WhatsApp y tu clave de 4 números." };
   if (!limite("rt_" + cel, 6, 900)) return { ok: false, mensaje: "Muchos intentos. Espera 15 minutos." };
   var L = filas("Tarjetas").filter(function (t) { return t.celular === cel && t.pin === hashClave(t.id, String(d.pin)); });
   if (!L.length) return { ok: false, mensaje: "No encontramos un diseño con ese WhatsApp y esa clave." };
