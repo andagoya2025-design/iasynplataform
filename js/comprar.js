@@ -68,7 +68,7 @@
     var L = cuentas(), c0 = I.config || {}, pay = /^https:\/\//.test(c0.payphone || "");
     estado.cuentas = L;
     /* Formas de pago: Transferencia solo si hay cuentas (igual que MiPedido) */
-    var F = [["Transferencia", "🏦", "Transferencia", L.length > 1 ? L.length + " bancos" : "A nuestra cuenta"], ["Depósito", "🏧", "Depósito", "En ventanilla o agente"]];
+    var F = [["Transferencia", "🏦", "Transferencia", L.length > 1 ? L.length + " bancos" : "A nuestra cuenta"], ["Depósito", "💵", "Depósito", "En ventanilla o agente"]];
     if (pay) F.push(["Payphone", "💳", "Payphone", "Tarjeta de crédito o débito"]);
     F.push(["Otro", "💬", "Otro medio", "Te ayudamos por WhatsApp"]);
     if (!estado.medioUsuario || !F.some(function (f) { return f[0] === estado.medio; })) estado.medio = "Transferencia";
@@ -84,13 +84,13 @@
         var t = tonoBanco(c), sel = estado.cta === i, doc = String(c.cedula || "");
         return '<div class="cuenta-banco' + (sel ? " elegida" : "") + '" style="--banco:' + t.fondo + ";--banco-texto:" + t.texto + '">' +
           '<div class="cb-cabeza">' + logoBanco(c.banco) + '<div><b>' + esc(c.banco) + "</b><small>Cuenta " + (c.tipo === "Corriente" ? "corriente" : "de ahorros") + "</small></div></div>" +
-          '<div class="cb-numero"><span>' + esc(c.numero) + '</span><button type="button" class="cb-copiar" data-copia="' + esc(String(c.numero).replace(/[ -]/g, "")) + '" aria-label="Copiar número de cuenta">📋</button></div>' +
-          '<div class="cb-dato"><span>Titular</span><b>' + esc(c.titular) + '</b><button type="button" class="cb-copiar" data-copia="' + esc(c.titular) + '" aria-label="Copiar titular">📋</button></div>' +
-          (doc ? '<div class="cb-dato"><span>' + (doc.length === 13 ? "RUC" : "Cédula") + "</span><b>" + esc(doc) + '</b><button type="button" class="cb-copiar" data-copia="' + esc(doc) + '" aria-label="Copiar documento">📋</button></div>' : "") +
+          '<div class="cb-numero"><span>' + esc(c.numero) + '</span><button type="button" class="cb-copiar" data-copia="' + esc(String(c.numero).replace(/[ -]/g, "")) + '" aria-label="Copiar número de cuenta">📋 Copiar</button></div>' +
+          '<div class="cb-dato"><span>Titular</span><b>' + esc(c.titular) + "</b></div>" +
+          (doc ? '<div class="cb-dato"><span>' + (doc.length === 13 ? "RUC" : "Cédula") + "</span><b>" + esc(doc) + '</b><button type="button" class="cb-copiar" data-copia="' + esc(doc) + '" aria-label="Copiar documento">📋 Copiar</button></div>' : "") +
           (c.correo ? '<div class="cb-dato"><span>Correo</span><b>' + esc(c.correo) + "</b></div>" : "") +
           (L.length > 1 ? '<button type="button" class="cb-elegir" data-cta="' + i + '">' + (sel ? "✓ Pagaré a esta cuenta" : "Pagaré a esta cuenta") + "</button>" : "") + "</div>";
       }).join("") + "</div>" +
-        '<div class="cb-monto"><span>Monto exacto</span><b>' + I.dinero(tot) + '</b><button type="button" class="cb-copiar" data-copia="' + Number(tot).toFixed(2) + '" aria-label="Copiar monto">📋</button></div>' +
+        '<div class="cb-monto"><span>Monto exacto</span><b>' + I.dinero(tot) + '</b><button type="button" class="cb-copiar" data-copia="' + Number(tot).toFixed(2) + '" aria-label="Copiar monto">📋 Copiar</button></div>' +
         (L.length > 1 ? '<p class="nota" style="margin:6px 0 0">💡 Si pagas desde el mismo banco, se acredita al instante.</p>' : "");
     } else if (estado.medio === "Payphone" && pay) {
       h = '<div class="cb-monto"><span>Monto</span><b>' + I.dinero(tot) + '</b></div><a class="btn btn-verde" style="margin-top:10px" target="_blank" rel="noopener" href="' + esc(c0.payphone) + '">Pagar con Payphone</a><p class="nota" style="margin-top:8px">Al terminar, toma captura del pago y súbela abajo.</p>';

@@ -59,18 +59,19 @@
 </main>
 <style>
 .formas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:4px 0 14px}
-.forma{display:grid;gap:2px;text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid var(--linea);background:transparent;color:inherit;font:inherit;cursor:pointer;min-height:44px}
-.forma span{font-size:1.4rem}.forma small{opacity:.7;font-size:.82rem}
+.forma{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 10px;text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid var(--linea);background:transparent;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+.forma span{font-size:1.15rem;grid-row:span 2;line-height:1}.forma b{font-size:.98rem}.forma small{opacity:.7;font-size:.8rem}
 .forma.sel{border-color:var(--oro);box-shadow:0 0 0 2px rgba(212,175,55,.25)}
 .cuentas{display:grid;gap:10px}
+#datosPago .cuenta-banco{padding:14px 16px}#datosPago .cb-monto{padding:10px 12px}#datosPago .cuentas{padding:0}#datosPago .cb-cabeza,#datosPago .cb-numero{padding:0}
 .cuenta-banco{border-radius:18px;padding:14px 16px;color:var(--banco-texto,#fff);background:linear-gradient(135deg,var(--banco,#2b2b2b),color-mix(in srgb,var(--banco,#2b2b2b) 70%,#000));box-shadow:0 8px 22px rgba(0,0,0,.25);text-align:left;min-width:0}
 .cuenta-banco.elegida{outline:3px solid var(--oro);outline-offset:2px}
 .cb-cabeza{display:flex;align-items:center;gap:10px;margin-bottom:10px}.cb-cabeza b{display:block;font-size:16px}.cb-cabeza small{opacity:.85;font-size:12px}
-.banco-marca{position:relative;display:grid;place-items:center;flex:none;width:104px;height:56px;border-radius:10px;overflow:hidden;background:#fff;color:#334155}.banco-marca img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:4px}.banco-inicial{font-weight:800;font-size:18px}@media(max-width:360px){.banco-marca{width:88px;height:50px}}
+.banco-marca{position:relative;display:grid;place-items:center;flex:none;width:72px;height:40px;border-radius:10px;overflow:hidden;background:#fff;color:#334155}.banco-marca img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:4px}.banco-inicial{font-weight:800;font-size:18px}@media(max-width:360px){.banco-marca{width:60px;height:34px}}
 .cb-logo{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
 .cb-numero{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:22px;font-weight:800;letter-spacing:1.5px;font-variant-numeric:tabular-nums;margin-bottom:8px}
 .cb-dato{display:flex;align-items:center;gap:8px;font-size:13px;padding:2px 0}.cb-dato span{opacity:.8;min-width:56px}.cb-dato b{flex:1;min-width:0;overflow-wrap:anywhere}
-.cb-copiar{border:0;background:rgba(255,255,255,.22);color:inherit;border-radius:10px;min-width:40px;min-height:36px;font-size:16px;cursor:pointer}
+.cb-copiar{border:0;background:rgba(255,255,255,.22);color:inherit;border-radius:10px;min-width:40px;min-height:36px;padding:0 12px;font-weight:700;font-size:13px;letter-spacing:0;cursor:pointer;white-space:nowrap}
 .cb-elegir{display:block;width:100%;margin-top:10px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.5);background:transparent;color:inherit;font:700 15px inherit;cursor:pointer}
 .cuenta-banco.elegida .cb-elegir{background:#fff;color:#111}
 .cb-monto{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--linea)}
@@ -99,5 +100,5 @@
 <script src="js/config.js?v=1.4.2"></script>
 <script src="js/datos.js?v=1.2.0"></script>
 <script src="js/iasyn.js?v=1.4.2"></script>
-<script src="js/comprar.js?v=1.4.9"></script></body>
+<script src="js/comprar.js?v=1.5.1"></script></body>
 </html>
