@@ -86,6 +86,29 @@ window.IASYN_DATOS = {
    ]
   },
   {
+   "id": "tarjeta-digital",
+   "nombre": "Tarjeta digital",
+   "unidad": "tarjeta",
+   "unico": true,
+   "opciones": [
+    {
+     "id": "basica",
+     "nombre": "Básica",
+     "precio": 15
+    },
+    {
+     "id": "pro",
+     "nombre": "Pro",
+     "precio": 29
+    },
+    {
+     "id": "elite",
+     "nombre": "Premium Elite (1er año)",
+     "precio": 59
+    }
+   ]
+  },
+  {
    "id": "agenda-de-citas",
    "nombre": "Agenda de citas",
    "unidad": "agenda",

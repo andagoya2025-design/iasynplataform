@@ -13,9 +13,11 @@
   }
   function pintarOpciones() {
     var s = sistema();
+    if (s.unico) estado.d = "1a";
+    $("tDuracion").classList.toggle("oculto", !!s.unico); $("opDuracion").classList.toggle("oculto", !!s.unico);
     if (!s.opciones.some(function (o) { return o.id === estado.o; })) estado.o = s.opciones[0].id;
     $("opTamano").innerHTML = s.opciones.map(function (o) {
-      return '<button type="button" class="opcion' + (o.id === estado.o ? " sel" : "") + '" data-o="' + o.id + '"><b>' + o.nombre + "</b><span>" + I.dinero(I.precio(s.id, o.id)) + "</span><small>por 1 año</small></button>";
+      return '<button type="button" class="opcion' + (o.id === estado.o ? " sel" : "") + '" data-o="' + o.id + '"><b>' + o.nombre + "</b><span>" + I.dinero(I.precio(s.id, o.id)) + "</span><small>" + (s.unico ? "pago único" : "por 1 año") + "</small></button>";
     }).join("");
     $("opDuracion").innerHTML = D.duracion.map(function (d) {
       return '<button type="button" class="opcion' + (d.id === estado.d ? " sel" : "") + '" data-d="' + d.id + '"><b>' + d.nombre + "</b><small>" + d.nota + "</small></button>";
@@ -75,7 +77,7 @@
     var b = $("btnEnviar"); b.disabled = true; b.textContent = "Enviando…";
     var s = sistema(), o = s.opciones.filter(function (x) { return x.id === estado.o; })[0], d = D.duracion.filter(function (x) { return x.id === estado.d; })[0];
     I.api("crearCompra", {
-      sistema_id: s.id, sistema: s.nombre, opcion_id: o.id, opcion: o.nombre, duracion_id: d.id, duracion: d.nombre, total: total(),
+      sistema_id: s.id, sistema: s.nombre, opcion_id: o.id, opcion: o.nombre, duracion_id: d.id, duracion: s.unico ? "Pago único" : d.nombre, total: total(),
       medio: v("selMedio"), modalidad: v("selModalidad"), nombre: v("nombre"), celular: v("celular"), correo: v("correo"),
       negocio: v("negocio"), ruc: v("ruc"), ciudad: v("ciudad"), nota: v("nota"), archivo: estado.archivo
     }).then(function (r) {
