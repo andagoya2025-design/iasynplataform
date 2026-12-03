@@ -56,15 +56,17 @@
     var L = cuentas(), c0 = I.config || {}, pay = /^https:\/\//.test(c0.payphone || "");
     estado.cuentas = L;
     /* Formas de pago: Transferencia solo si hay cuentas (igual que MiPedido) */
-    var F = [];
-    if (L.length || c0.numero_cuenta) F.push(["Transferencia", "🏦", "Transferencia", L.length > 1 ? L.length + " bancos" : "A nuestra cuenta"]);
+    var F = [["Transferencia", "🏦", "Transferencia", L.length > 1 ? L.length + " bancos" : "A nuestra cuenta"], ["Depósito", "🏧", "Depósito", "En ventanilla o agente"]];
     if (pay) F.push(["Payphone", "💳", "Payphone", "Tarjeta de crédito o débito"]);
     F.push(["Otro", "💬", "Otro medio", "Te ayudamos por WhatsApp"]);
-    if (!F.some(function (f) { return f[0] === estado.medio; })) estado.medio = F[0][0];
-    $("selMedio").value = estado.medio === "Otro" ? "Otro" : estado.medio;
+    if (!estado.medioUsuario || !F.some(function (f) { return f[0] === estado.medio; })) estado.medio = "Transferencia";
+    $("selMedio").value = estado.medio;
     $("formas").innerHTML = F.map(function (f) { return '<button type="button" class="forma' + (estado.medio === f[0] ? " sel" : "") + '" data-forma="' + f[0] + '"><span>' + f[1] + "</span><b>" + f[2] + "</b><small>" + f[3] + "</small></button>"; }).join("");
     var tot = total(), h = "";
-    if (estado.medio === "Transferencia" && L.length) {
+    if ((estado.medio === "Transferencia" || estado.medio === "Depósito") && !L.length && !c0.numero_cuenta) {
+      h = estado.buscando ? '<p class="nota">Cargando nuestras cuentas…</p>' :
+        '<p class="nota">Escríbenos y te enviamos los datos de la cuenta al instante.</p><a class="btn btn-verde btn-peq" style="margin-top:8px" target="_blank" rel="noopener" href="' + I.linkWa("Hola IASYN, quiero pagar mi compra de " + I.dinero(tot) + " por " + estado.medio.toLowerCase() + ". ¿Me envían los datos de la cuenta?") + '">Pedir datos de pago por WhatsApp</a>';
+    } else if ((estado.medio === "Transferencia" || estado.medio === "Depósito") && L.length) {
       if (L.length === 1) estado.cta = 0;
       h = '<div class="cuentas">' + L.map(function (c, i) {
         var t = tonoBanco(c), sel = estado.cta === i, doc = String(c.cedula || "");
@@ -97,11 +99,11 @@
     if (c.numero_cuenta) filas.push("<div><b>Cuenta:</b> " + esc(c.numero_cuenta) + "</div>");
     if (c.titular) filas.push("<div><b>Titular:</b> " + esc(c.titular) + "</div>");
     if (c.cedula_titular) filas.push("<div><b>Cédula/RUC:</b> " + esc(c.cedula_titular) + "</div>");
-    if (filas.length && estado.medio === "Transferencia") $("datosPago").innerHTML = filas.join("") + '<div class="cb-monto"><span>Monto exacto</span><b>' + I.dinero(total()) + "</b></div>";
+    if (filas.length && (estado.medio === "Transferencia" || estado.medio === "Depósito")) $("datosPago").innerHTML = filas.join("") + '<div class="cb-monto"><span>Monto exacto</span><b>' + I.dinero(total()) + "</b></div>";
   }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
 
-  $("formas").addEventListener("click", function (e) { var b = e.target.closest("[data-forma]"); if (!b) return; estado.medio = b.dataset.forma; pintarPago(); });
+  $("formas").addEventListener("click", function (e) { var b = e.target.closest("[data-forma]"); if (!b) return; estado.medio = b.dataset.forma; estado.medioUsuario = true; pintarPago(); });
   $("selSistema").addEventListener("change", function () { estado.s = this.value; estado.o = ""; pintarOpciones(); });
   document.addEventListener("click", function (e) {
     var b = e.target.closest(".opcion"); if (!b) return;
@@ -141,8 +143,8 @@
     var porWa = $("porWa").checked && !estado.archivo;
     if (!estado.archivo && !porWa) { I.aviso("Sube la foto de tu comprobante o marca «Prefiero enviarlo por WhatsApp».", "error"); $("zonaSubir").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     var Lc = estado.cuentas || [];
-    if (estado.medio === "Transferencia" && Lc.length > 1 && estado.cta == null) { I.aviso("Toca «Pagaré a esta cuenta» en la cuenta a la que pagaste.", "error"); $("datosPago").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-    var aCta = estado.medio === "Transferencia" && Lc.length ? Lc[estado.cta || 0] : null;
+    if ((estado.medio === "Transferencia" || estado.medio === "Depósito") && Lc.length > 1 && estado.cta == null) { I.aviso("Toca «Pagaré a esta cuenta» en la cuenta a la que pagaste.", "error"); $("datosPago").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    var aCta = (estado.medio === "Transferencia" || estado.medio === "Depósito") && Lc.length ? Lc[estado.cta || 0] : null;
     var notaPago = aCta ? "Pagó a: " + aCta.banco + " " + aCta.tipo + " ****" + String(aCta.numero).slice(-4) + ". " : "";
     if (!$("acepto").checked) { I.aviso("Acepta los términos para continuar.", "error"); return; }
     if (!I.conectado()) { I.aviso("Estamos actualizando el sistema. Escríbenos por WhatsApp.", "error"); return; }
@@ -150,7 +152,7 @@
     var s = sistema(), o = s.opciones.filter(function (x) { return x.id === estado.o; })[0], d = D.duracion.filter(function (x) { return x.id === estado.d; })[0];
     I.api("crearCompra", {
       sistema_id: s.id, sistema: s.nombre, opcion_id: o.id, opcion: o.nombre, duracion_id: d.id, duracion: s.unico ? "Pago único" : d.nombre, total: total(),
-      medio: estado.medio === "Otro" ? "Otro" : estado.medio, modalidad: v("selModalidad"), nombre: v("nombre"), celular: v("celular"), correo: v("correo"),
+      medio: estado.medio, modalidad: v("selModalidad"), nombre: v("nombre"), celular: v("celular"), correo: v("correo"),
       negocio: v("negocio"), ruc: v("ruc"), ciudad: v("ciudad"), nota: (notaPago + v("nota")).slice(0, 400), archivo: estado.archivo, comprobante_whatsapp: porWa, tarjeta_id: s.id === "tarjeta-digital" ? estado.t : ""
     }).then(function (r) {
       if (r && r.ok) location.href = "gracias.html?c=" + encodeURIComponent(r.codigo) + (porWa ? "&wa=1&t=" + encodeURIComponent(total()) + "&p=" + encodeURIComponent(s.nombre + " " + o.nombre) : "");
@@ -162,4 +164,13 @@
   pintarSistemas(); pintarOpciones();
   document.addEventListener("iasyn:listo", function () { pintarOpciones(); pintarPago(); });
   I.listo.then(function () { pintarOpciones(); pintarPago(); });
+  /* Pago: siempre trae las cuentas recién guardadas (sin esperar el guardado del navegador) */
+  if (I.conectado && I.conectado()) {
+    estado.buscando = true;
+    I.api("publico", {}, "GET").then(function (r) {
+      estado.buscando = false;
+      if (r && r.ok && r.datos) { I.config = r.datos.config || I.config; I.contenido = r.datos.contenido || I.contenido; if (r.datos.precios) I.precios = r.datos.precios; try { localStorage.setItem("iasyn_publico_v2", JSON.stringify({ t: Date.now(), d: r.datos })); } catch (e) {} pintarOpciones(); }
+      pintarPago();
+    }).catch(function () { estado.buscando = false; pintarPago(); });
+  }
 })();
