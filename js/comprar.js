@@ -52,6 +52,18 @@
     var l = .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
     return { fondo: col, texto: (l + .05) / .05 >= 1.05 / (l + .05) ? "#000000" : "#ffffff" };
   }
+  /* Logos de bancos (los mismos de MiPedido); si no carga, queda la inicial */
+  function logoBanco(nombre) {
+    var c = String(nombre || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/\s+/g, " ").replace(/^banco\s+(?:de(?:l)?\s+)?/, "");
+    var L = {
+      pichincha: "https://brandemia.org/sites/default/files/inline/images/logo_banco_pichincha_portada.jpg",
+      guayaquil: "https://seeklogo.com/images/B/banco-guayaquil-2020-fondo-blanco-logo-097425DE72-seeklogo.com.png",
+      pacifico: "https://iconlogovector.com/uploads/images/2026/04/lg-69f29264c62b8-Banco-del-Pacifico.webp",
+      bolivariano: "https://www.temenos.com/wp-content/uploads/2019/05/Bolivariano-Casestudy-logo.jpg",
+      produbanco: "https://diariobusinessnews.com/wp-content/uploads/2023/06/Produbanco.jpg"
+    };
+    return '<span class="banco-marca" aria-hidden="true"><span class="banco-inicial">' + esc(c.charAt(0).toUpperCase() || "B") + "</span>" + (L[c] ? '<img src="' + L[c] + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "</span>";
+  }
   function pintarPago() {
     var L = cuentas(), c0 = I.config || {}, pay = /^https:\/\//.test(c0.payphone || "");
     estado.cuentas = L;
@@ -71,7 +83,7 @@
       h = '<div class="cuentas">' + L.map(function (c, i) {
         var t = tonoBanco(c), sel = estado.cta === i, doc = String(c.cedula || "");
         return '<div class="cuenta-banco' + (sel ? " elegida" : "") + '" style="--banco:' + t.fondo + ";--banco-texto:" + t.texto + '">' +
-          '<div class="cb-cabeza"><span class="cb-logo">' + esc(String(c.banco).replace(/^banco\s+(de(l)?\s+)?/i, "").charAt(0).toUpperCase()) + '</span><div><b>' + esc(c.banco) + "</b><small>Cuenta " + (c.tipo === "Corriente" ? "corriente" : "de ahorros") + "</small></div></div>" +
+          '<div class="cb-cabeza">' + logoBanco(c.banco) + '<div><b>' + esc(c.banco) + "</b><small>Cuenta " + (c.tipo === "Corriente" ? "corriente" : "de ahorros") + "</small></div></div>" +
           '<div class="cb-numero"><span>' + esc(c.numero) + '</span><button type="button" class="cb-copiar" data-copia="' + esc(String(c.numero).replace(/[ -]/g, "")) + '" aria-label="Copiar número de cuenta">📋</button></div>' +
           '<div class="cb-dato"><span>Titular</span><b>' + esc(c.titular) + '</b><button type="button" class="cb-copiar" data-copia="' + esc(c.titular) + '" aria-label="Copiar titular">📋</button></div>' +
           (doc ? '<div class="cb-dato"><span>' + (doc.length === 13 ? "RUC" : "Cédula") + "</span><b>" + esc(doc) + '</b><button type="button" class="cb-copiar" data-copia="' + esc(doc) + '" aria-label="Copiar documento">📋</button></div>' : "") +
