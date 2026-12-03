@@ -1,11 +1,11 @@
 /**
- * IASYN · Script de la plataforma · v1.4.2
+ * IASYN · Script de la plataforma · v1.4.3
  * Pegar TODO este archivo en Apps Script (reemplaza lo que haya).
  * Primera vez: Implementar > Nueva implementación > Aplicación web > Ejecutar como: Yo > Acceso: Cualquiera.
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.4.2";
+var VERSION = "1.4.3";
 var URL_PANEL = "https://andagoya2025-design.github.io/iasynplataform/panel.html";
 var URL_TARJETAS = "https://andagoya2025-design.github.io/tarjetas/";
 var ESTADOS_TARJETA = ["Borrador", "Pago en revisión", "Publicada", "Suspendida"];
@@ -72,7 +72,7 @@ function doGet(e) {
     if (p.accion === "ocupados") return salida(ocupados(p.desde, p.hasta));
     if (p.accion === "estado") return salida(estado());
     if (p.accion === "tarjeta") return salida(verTarjeta(p.id, p.k));
-    if (p.accion === "estadoCompra") return salida(estadoCompra(p.c));
+    if (p.accion === "estadoCompra") return salida(estadoCompra(p.codigo || p.compra)); // 1.4.3: Google reserva el parámetro «c»
     return salida({ ok: true, version: VERSION });
   } catch (err) { return error(err); }
 }
@@ -87,6 +87,7 @@ function doPost(e) {
       case "login": return salida(login(d));
       case "guardarTarjeta": return salida(guardarTarjeta(d));
       case "recuperarTarjeta": return salida(recuperarTarjeta(d));
+      case "estadoCompra": return salida(estadoCompra(d.codigo)); // 1.4.3
     }
     var u = sesion(d.token);
     if (!u) return salida({ ok: false, sesion: false, mensaje: "Tu sesión terminó. Ingresa otra vez." });

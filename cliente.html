@@ -71,7 +71,7 @@
   function ver() {
     var c = $("cod").value.trim().toUpperCase(); if (!c) return I.aviso("Escribe el código de tu compra.", "error");
     $("btnVer").disabled = true;
-    I.api("estadoCompra", { c: c }, "GET").then(function (r) {
+    I.api("estadoCompra", { codigo: c }, "GET").then(function (r) {
       $("btnVer").disabled = false; var R = $("res"); R.classList.remove("oculto");
       if (!r || !r.ok) { R.innerHTML = '<div class="tarjeta"><p>' + esc((r && r.mensaje) || "No encontramos esa compra.") + "</p></div>"; return; }
       try { localStorage.setItem("iasyn_mis_compras", JSON.stringify([r.codigo].concat(mias.filter(function (x) { return x !== r.codigo; })).slice(0, 10))); } catch (e) {}
