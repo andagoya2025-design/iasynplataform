@@ -15,6 +15,8 @@
     var s = sistema();
     if (s.unico) estado.d = "1a";
     $("tDuracion").classList.toggle("oculto", !!s.unico); $("opDuracion").classList.toggle("oculto", !!s.unico);
+    $("campoModalidad").classList.toggle("oculto", !!s.unico); $("notaCuotas").classList.toggle("oculto", !!s.unico);
+    if (s.unico) $("selModalidad").value = "Pago completo";
     if (!s.opciones.some(function (o) { return o.id === estado.o; })) estado.o = s.opciones[0].id;
     $("opTamano").innerHTML = s.opciones.map(function (o) {
       return '<button type="button" class="opcion' + (o.id === estado.o ? " sel" : "") + '" data-o="' + o.id + '"><b>' + o.nombre + "</b><span>" + I.dinero(I.precio(s.id, o.id)) + "</span><small>" + (s.unico ? "pago único" : "por 1 año") + "</small></button>";
@@ -71,6 +73,8 @@
     if (I.soloNumeros(v("celular")).length < 9) return falta("celular", "Revisa tu número de celular.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("correo"))) return falta("correo", "Revisa tu correo.");
     if (!v("negocio")) return falta("negocio", "Escribe el nombre de tu negocio.");
+    if (I.soloNumeros(v("ruc")).length < 10) return falta("ruc", "Escribe tu cédula o RUC (10 o 13 números).");
+    if (!v("ciudad")) return falta("ciudad", "Escribe tu ciudad.");
     if (!estado.archivo) { I.aviso("Sube la foto de tu comprobante.", "error"); return; }
     if (!$("acepto").checked) { I.aviso("Acepta los términos para continuar.", "error"); return; }
     if (!I.conectado()) { I.aviso("Estamos actualizando el sistema. Escríbenos por WhatsApp.", "error"); return; }
