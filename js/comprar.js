@@ -18,6 +18,11 @@
     $("tDuracion").classList.toggle("oculto", !!s.unico); $("opDuracion").classList.toggle("oculto", !!s.unico);
     $("campoModalidad").classList.toggle("oculto", !!s.unico); $("notaCuotas").classList.toggle("oculto", !!s.unico);
     if (s.unico) $("selModalidad").value = "Pago completo";
+    var sinDiseno = s.id === "tarjeta-digital" && !estado.t;
+    $("primeroDisena").classList.toggle("oculto", !sinDiseno);
+    $("aDisenar").href = "https://andagoya2025-design.github.io/tarjetas/crear/?plan=" + encodeURIComponent(estado.o || "pro");
+    document.querySelectorAll("#formCompra > .tarjeta:not(:first-child)").forEach(function (el) { el.classList.toggle("oculto", sinDiseno); });
+    $("opTamano").classList.toggle("oculto", sinDiseno); $("btnEnviar").classList.toggle("oculto", sinDiseno); $("total").parentNode.classList.toggle("oculto", sinDiseno);
     if (!s.opciones.some(function (o) { return o.id === estado.o; })) estado.o = s.opciones[0].id;
     $("opTamano").innerHTML = s.opciones.map(function (o) {
       return '<button type="button" class="opcion' + (o.id === estado.o ? " sel" : "") + '" data-o="' + o.id + '"><b>' + o.nombre + "</b><span>" + I.dinero(I.precio(s.id, o.id)) + "</span><small>" + (s.unico ? "pago único" : "por 1 año") + "</small></button>";
