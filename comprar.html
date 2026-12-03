@@ -55,6 +55,14 @@
 <p class="nota centro">Tus datos se usan solo para tu compra, tu factura y tu instalación.</p>
 </form></div></section>
 </main>
+<style>
+.cta{display:block;border:1px solid var(--linea);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;position:relative}
+.cta.sel{border-color:var(--oro);box-shadow:0 0 0 2px rgba(212,175,55,.25)}
+.cta input[type=radio]{position:absolute;top:16px;right:16px;width:20px;height:20px;accent-color:var(--oro)}
+.cta-b{display:flex;gap:8px;align-items:baseline;margin-bottom:8px;padding-right:30px}.cta-b small{opacity:.7}
+.cta-f{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--linea)}
+.cta-f span{font-size:.85rem;opacity:.7}.cta-f b{overflow-wrap:anywhere}
+</style>
 <footer class="pie"><div class="contenedor">
 <div class="rejilla">
 <div><a class="marca" href="index.html"><svg viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d77a"/><stop offset="1" stop-color="#b8922a"/></linearGradient></defs><path d="M16 2l12 14-12 14L4 16z" fill="url(#g)"/><path d="M16 8l6 8-6 8-6-8z" fill="#0b0d12"/></svg><b>IA<span>SYN</span></b></a>
@@ -71,5 +79,5 @@
 <script src="js/config.js?v=1.4.0"></script>
 <script src="js/datos.js?v=1.2.0"></script>
 <script src="js/iasyn.js?v=1.1.0"></script>
-<script src="js/comprar.js?v=1.4.2"></script></body>
+<script src="js/comprar.js?v=1.4.3"></script></body>
 </html>

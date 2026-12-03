@@ -34,14 +34,38 @@
     $("total").textContent = I.dinero(total());
   }
   function total() { return I.precio(estado.s, estado.o) * I.mult(estado.d); }
+  function cuentas() {
+    var L = []; try { L = JSON.parse((I.contenido || {}).cuentas_bancarias || "[]") || []; } catch (e) {}
+    return L.filter(function (c) { return c && c.activa !== "no" && c.banco && c.numero; });
+  }
+  function copiar(t, b) {
+    var ok = function () { var o = b.textContent; b.textContent = "✓ Copiado"; setTimeout(function () { b.textContent = o; }, 1500); };
+    try { navigator.clipboard.writeText(t).then(ok, function () { prompt("Copia este dato:", t); }); } catch (e) { prompt("Copia este dato:", t); }
+  }
   function pintarPago() {
+    var L = cuentas();
+    if (L.length) {
+      $("datosPago").innerHTML = L.map(function (c, i) {
+        return '<label class="cta' + (L.length === 1 ? " sel" : "") + '">' + (L.length > 1 ? '<input type="radio" name="cta" value="' + i + '"' + (i === 0 ? "" : "") + '>' : "") +
+          '<div class="cta-b"><b>' + esc(c.banco) + "</b><small>" + esc(c.tipo) + "</small></div>" +
+          '<div class="cta-f"><span>Cuenta</span><b>' + esc(c.numero) + '</b><button type="button" class="btn btn-gris btn-peq" data-copia="' + esc(c.numero) + '">Copiar</button></div>' +
+          '<div class="cta-f"><span>Titular</span><b>' + esc(c.titular) + '</b><button type="button" class="btn btn-gris btn-peq" data-copia="' + esc(c.titular) + '">Copiar</button></div>' +
+          (c.cedula ? '<div class="cta-f"><span>Cédula/RUC</span><b>' + esc(c.cedula) + '</b><button type="button" class="btn btn-gris btn-peq" data-copia="' + esc(c.cedula) + '">Copiar</button></div>' : "") +
+          (c.correo ? '<div class="cta-f"><span>Correo</span><b>' + esc(c.correo) + "</b></div>" : "") + "</label>";
+      }).join("") + (L.length > 1 ? '<p class="nota" style="margin-top:6px">Toca la cuenta a la que vas a pagar.</p>' : "");
+      $("datosPago").onclick = function (e) {
+        var b = e.target.closest("[data-copia]"); if (b) { e.preventDefault(); copiar(b.dataset.copia, b); return; }
+        var r = e.target.closest(".cta"); if (r && L.length > 1) { document.querySelectorAll(".cta").forEach(function (x) { x.classList.toggle("sel", x === r); }); var i = r.querySelector("input"); if (i) i.checked = true; }
+      };
+      estado.cuentas = L;
+    }
     var c = I.config, filas = [];
     if (c.banco) filas.push("<div><b>Banco:</b> " + esc(c.banco) + "</div>");
     if (c.tipo_cuenta) filas.push("<div><b>Tipo:</b> " + esc(c.tipo_cuenta) + "</div>");
     if (c.numero_cuenta) filas.push("<div><b>Cuenta:</b> " + esc(c.numero_cuenta) + "</div>");
     if (c.titular) filas.push("<div><b>Titular:</b> " + esc(c.titular) + "</div>");
     if (c.cedula_titular) filas.push("<div><b>Cédula/RUC:</b> " + esc(c.cedula_titular) + "</div>");
-    if (filas.length) $("datosPago").innerHTML = filas.join("");
+    if (filas.length && !L.length) $("datosPago").innerHTML = filas.join("");
     if (c.payphone && /^https:\/\//.test(c.payphone)) { $("btnPayphone").href = c.payphone; $("btnPayphone").classList.remove("oculto"); }
   }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
@@ -83,6 +107,10 @@
     if (I.soloNumeros(v("ruc")).length < 10) return falta("ruc", "Escribe tu cédula o RUC (10 o 13 números).");
     if (!v("ciudad")) return falta("ciudad", "Escribe tu ciudad.");
     if (!estado.archivo) { I.aviso("Sube la foto de tu comprobante.", "error"); return; }
+    var Lc = estado.cuentas || [], selC = document.querySelector('input[name="cta"]:checked');
+    if (Lc.length > 1 && /Transferencia|Depósito/.test(v("selMedio")) && !selC) { I.aviso("Toca la cuenta a la que pagaste.", "error"); $("datosPago").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    var aCta = Lc.length ? (Lc[selC ? +selC.value : 0]) : null;
+    var notaPago = aCta && /Transferencia|Depósito/.test(v("selMedio")) ? "Pagó a: " + aCta.banco + " " + aCta.tipo + " ****" + String(aCta.numero).slice(-4) + ". " : "";
     if (!$("acepto").checked) { I.aviso("Acepta los términos para continuar.", "error"); return; }
     if (!I.conectado()) { I.aviso("Estamos actualizando el sistema. Escríbenos por WhatsApp.", "error"); return; }
     var b = $("btnEnviar"); b.disabled = true; b.textContent = "Enviando…";
@@ -90,7 +118,7 @@
     I.api("crearCompra", {
       sistema_id: s.id, sistema: s.nombre, opcion_id: o.id, opcion: o.nombre, duracion_id: d.id, duracion: s.unico ? "Pago único" : d.nombre, total: total(),
       medio: v("selMedio"), modalidad: v("selModalidad"), nombre: v("nombre"), celular: v("celular"), correo: v("correo"),
-      negocio: v("negocio"), ruc: v("ruc"), ciudad: v("ciudad"), nota: v("nota"), archivo: estado.archivo, tarjeta_id: s.id === "tarjeta-digital" ? estado.t : ""
+      negocio: v("negocio"), ruc: v("ruc"), ciudad: v("ciudad"), nota: (notaPago + v("nota")).slice(0, 400), archivo: estado.archivo, tarjeta_id: s.id === "tarjeta-digital" ? estado.t : ""
     }).then(function (r) {
       if (r && r.ok) location.href = "gracias.html?c=" + encodeURIComponent(r.codigo);
       else { I.aviso((r && r.mensaje) || "No pudimos enviar tu compra. Inténtalo otra vez.", "error"); b.disabled = false; b.textContent = "Enviar compra"; }

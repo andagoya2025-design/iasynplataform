@@ -9,7 +9,7 @@
   var SECCIONES = [
     ["resumen", "Resumen"], ["pagos", "Pagos por confirmar"], ["tarjetas", "Tarjetas"], ["ventas", "Ventas"], ["clientes", "Clientes"],
     ["licencias", "Licencias"], ["citas", "Citas"], ["precios", "Precios"], ["contenido", "Textos de la página"],
-    ["config", "Configuración"], ["usuarios", "Usuarios"], ["bitacora", "Bitácora"]
+    ["cuentas", "Cuentas bancarias"], ["config", "Configuración"], ["usuarios", "Usuarios"], ["bitacora", "Bitácora"]
   ];
   var TEXTOS = [
     ["inicio_lineas", "Inicio · línea superior", "Sistemas · Páginas web · Marketing digital · Inteligencia artificial · Capacitación"],
@@ -114,7 +114,7 @@
           '<div class="cifra" data-ir="licencias"><b style="color:#e0763b">' + d.vencen_pronto + "</b><span>Vencen en 30 días</span></div>" +
           '<div class="cifra" data-ir="citas"><b>' + d.citas_semana + "</b><span>Citas esta semana</span></div>" +
           '<div class="cifra" data-ir="ventas"><b>' + dinero(d.ventas_mes) + "</b><span>Ventas confirmadas del mes</span></div></div>" +
-          '<div class="item"><h3>Accesos rápidos</h3><div class="fila-btn"><a class="btn btn-borde btn-peq" href="index.html" target="_blank">Ver mi página</a><a class="btn btn-gris btn-peq" href="herramientas/generador-paquete.html" target="_blank">Generador de paquete</a><button class="btn btn-gris btn-peq" data-ir="precios">Cambiar precios</button><button class="btn btn-gris btn-peq" data-ir="config">WhatsApp y cuenta bancaria</button></div><p class="nota" style="margin-top:10px">Versión ' + esc(d.version) + "</p></div>";
+          '<div class="item"><h3>Accesos rápidos</h3><div class="fila-btn"><a class="btn btn-borde btn-peq" href="index.html" target="_blank">Ver mi página</a><a class="btn btn-gris btn-peq" href="herramientas/generador-paquete.html" target="_blank">Generador de paquete</a><button class="btn btn-gris btn-peq" data-ir="precios">Cambiar precios</button><button class="btn btn-gris btn-peq" data-ir="cuentas">Cuentas bancarias</button><button class="btn btn-gris btn-peq" data-ir="config">WhatsApp y correo</button></div><p class="nota" style="margin-top:10px">Versión ' + esc(d.version) + "</p></div>";
       }).catch(falla);
     },
     pagos: function () { ventas(true); },
@@ -220,6 +220,36 @@
           var d = {}; document.querySelectorAll("[data-c]").forEach(function (t) { d[t.dataset.c] = t.value; });
           api("guardarContenido", { datos: d }).then(function (x) { aviso(x.ok ? "Textos guardados." : x.mensaje, x.ok ? "" : "error"); }).catch(falla);
         };
+      }).catch(falla);
+    },
+    cuentas: function () {
+      leer("contenido").then(function (r) {
+        var C = []; (r.datos || []).forEach(function (x) { if (x.clave === "cuentas_bancarias") { try { C = JSON.parse(x.texto) || []; } catch (e) {} } });
+        var vacia = { banco: "", tipo: "Ahorros", numero: "", titular: "", cedula: "", correo: "", activa: "si" };
+        if (!C.length) C = [Object.assign({}, vacia)];
+        function pintar() {
+          $("sec").innerHTML = '<p class="nota" style="margin-bottom:14px">Hasta 6 cuentas. Tus clientes las ven en la página de pago como tarjetas con botón «Copiar» y eligen a cuál pagaron. Esa elección te aparece en la venta.</p>' +
+            C.map(function (c, i) {
+              var f = function (k, t, ph) { return '<div class="campo"><label>' + t + '</label><input data-i="' + i + '" data-k="' + k + '" value="' + esc(c[k]) + '" placeholder="' + (ph || "") + '"></div>'; };
+              return '<div class="item"><div class="cab"><h3>Cuenta ' + (i + 1) + "</h3>" + chipEstado(c.activa === "no" ? "Inactiva" : "Activa") + '</div><div class="rejilla-campos">' +
+                f("banco", "Banco", "Banco Pichincha") +
+                '<div class="campo"><label>Tipo de cuenta</label><select data-i="' + i + '" data-k="tipo"><option' + (c.tipo === "Ahorros" ? " selected" : "") + '>Ahorros</option><option' + (c.tipo === "Corriente" ? " selected" : "") + ">Corriente</option></select></div>" +
+                f("numero", "Número de cuenta", "2200000000") + f("titular", "Titular", "Nombre como sale en el banco") + f("cedula", "Cédula o RUC del titular", "") + f("correo", "Correo para avisos (opcional)", "") +
+                '</div><div class="fila-btn"><button class="btn btn-gris btn-peq" data-onoff="' + i + '">' + (c.activa === "no" ? "Activar" : "Desactivar") + '</button><button class="btn btn-gris btn-peq" data-del="' + i + '">Quitar</button></div></div>';
+            }).join("") +
+            '<div class="fila-btn" style="margin-top:6px">' + (C.length < 6 ? '<button class="btn btn-borde" id="addCta">+ Agregar cuenta</button>' : "") + '</div><div class="guardar"><button class="btn btn-oro" id="gCtas">Guardar cuentas</button></div>';
+          document.querySelectorAll("#sec [data-k]").forEach(function (el) { el.oninput = el.onchange = function () { C[+el.dataset.i][el.dataset.k] = el.value; }; });
+          document.querySelectorAll("[data-onoff]").forEach(function (b) { b.onclick = function () { var c = C[+b.dataset.onoff]; c.activa = c.activa === "no" ? "si" : "no"; pintar(); }; });
+          document.querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () { if (confirm("¿Quitar esta cuenta?")) { C.splice(+b.dataset.del, 1); if (!C.length) C.push(Object.assign({}, vacia)); pintar(); } }; });
+          if ($("addCta")) $("addCta").onclick = function () { C.push(Object.assign({}, vacia)); pintar(); };
+          $("gCtas").onclick = function () {
+            var L = C.filter(function (c) { return String(c.banco).trim() && String(c.numero).trim(); }).map(function (c) {
+              return { banco: c.banco.trim().slice(0, 40), tipo: c.tipo === "Corriente" ? "Corriente" : "Ahorros", numero: String(c.numero).replace(/[^0-9-]/g, "").slice(0, 20), titular: String(c.titular).trim().slice(0, 60), cedula: String(c.cedula).replace(/\D/g, "").slice(0, 13), correo: String(c.correo || "").trim().slice(0, 60), activa: c.activa === "no" ? "no" : "si" };
+            });
+            api("guardarContenido", { datos: { cuentas_bancarias: JSON.stringify(L) } }).then(function (x) { aviso(x.ok ? "Cuentas guardadas. Se ven en la página de pago en unos minutos." : x.mensaje, x.ok ? "" : "error"); if (x.ok) { CACHE = {}; } }).catch(falla);
+          };
+        }
+        pintar();
       }).catch(falla);
     },
     config: function () {
