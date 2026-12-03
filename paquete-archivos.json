@@ -67,6 +67,12 @@
   "_redirects",
   "_headers",
   ".htaccess",
-  ".nojekyll"
+  ".nojekyll",
+  "img/premium/catalogo-iasyn-medico.webp",
+  "img/premium/catalogo-aurosanax-erp.webp",
+  "img/premium/catalogo-mipedido.webp",
+  "img/premium/catalogo-toque-urbano.webp",
+  "img/premium/catalogo-agenda-de-citas.webp",
+  "img/premium/catalogo-tarjeta-digital.webp"
  ]
 }

@@ -17,6 +17,21 @@
 <link rel="icon" href="iconos/favicon.png">
 <link rel="apple-touch-icon" href="iconos/icono-192.png">
 <link rel="stylesheet" href="css/iasyn.css?v=1.6.0">
+
+<style>
+/* Catálogo premium: solo afecta la página Sistemas */
+#listaSistemas>div{min-width:0}
+#listaSistemas .tarjeta{display:flex;flex-direction:column;min-width:0;padding:0 22px 22px;overflow:hidden;transition:border-color .2s,transform .2s,box-shadow .2s}
+#listaSistemas .catalogo-visual{position:relative;overflow:hidden;margin:0 -22px 20px;aspect-ratio:16/9;background:var(--tarjeta);border-bottom:1px solid var(--linea)}
+#listaSistemas .catalogo-visual img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+#listaSistemas .catalogo-ilustracion{position:absolute;right:8px;bottom:8px;padding:3px 7px;border-radius:6px;background:rgba(11,13,18,.85);color:#fff;font-size:.65rem;line-height:1.4}
+#listaSistemas .tarjeta h3{font-size:1.25rem;line-height:1.3}
+#listaSistemas .tarjeta .lista{flex:1}
+#listaSistemas .tarjeta .mas{margin-top:14px;padding-top:12px;border-top:1px solid var(--linea)}
+#listaSistemas .tarjeta:focus-visible{outline:2px solid var(--oro);outline-offset:3px}
+@media(hover:hover){#listaSistemas .tarjeta:hover{box-shadow:0 10px 28px rgba(0,0,0,.24)}#listaSistemas .tarjeta:hover img{transform:scale(1.035)}}
+@media(prefers-reduced-motion:reduce){#listaSistemas .tarjeta,#listaSistemas .catalogo-visual img{transition:none;transform:none!important}}
+</style>
 </head>
 <body>
 <header class="cabecera"><div class="contenedor">
@@ -27,22 +42,22 @@
 <main>
 
 <section class="portada portada-mini"><div class="contenedor"><span class="etiqueta">Sistemas</span><h1>Sistemas listos para <em>trabajar</em></h1><p>Elige el tuyo: lo instalamos con tu marca, en tu propio Google Drive.</p></div></section>
-<section style="padding-top:10px"><div class="contenedor"><div class="acciones" id="filtros" style="margin-bottom:24px"><button class="btn btn-oro btn-peq" data-f="">Todos</button><button class="btn btn-gris btn-peq" data-f="Salud">Salud</button><button class="btn btn-gris btn-peq" data-f="Restaurantes">Restaurantes</button><button class="btn btn-gris btn-peq" data-f="Tiendas">Tiendas</button><button class="btn btn-gris btn-peq" data-f="Express">Express</button></div><div class="rejilla r3" id="listaSistemas"><div data-tipo="Salud"><a class="tarjeta" href="iasyn-medico.html"><div class="icono"><svg viewBox="0 0 24 24"><path d="M6 3v5a5 5 0 0 0 10 0V3"/><path d="M11 13v3a5 5 0 0 0 10 0v-2"/><circle cx="21" cy="12" r="2"/></svg></div>
+<section style="padding-top:10px"><div class="contenedor"><div class="acciones" id="filtros" style="margin-bottom:24px"><button class="btn btn-oro btn-peq" data-f="">Todos</button><button class="btn btn-gris btn-peq" data-f="Salud">Salud</button><button class="btn btn-gris btn-peq" data-f="Restaurantes">Restaurantes</button><button class="btn btn-gris btn-peq" data-f="Tiendas">Tiendas</button><button class="btn btn-gris btn-peq" data-f="Express">Express</button></div><div class="rejilla r3" id="listaSistemas"><div data-tipo="Salud"><a class="tarjeta" href="iasyn-medico.html"><div class="catalogo-visual"><img src="img/premium/catalogo-iasyn-medico.webp" width="800" height="450" alt="Médica con panel clínico ilustrativo" loading="eager" decoding="async"><span class="catalogo-ilustracion">Vista ilustrativa</span></div>
 <h3>IASYN Médico</h3><p>Tu consultorio completo, firmado y en orden.</p><ul class="lista"><li>Historia clínica, receta y certificados</li><li>Firma electrónica con QR verificable</li><li>Funciona en todas tus computadoras y celular</li></ul>
 <div class="precio-desde" data-desde="iasyn-medico">Desde $500 <small>· pago único</small></div><span class="mas">Ver sistema →</span></a>
-</div><div data-tipo="Salud"><a class="tarjeta" href="aurosanax-erp.html"><div class="icono"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M12 8v8M8 12h8"/></svg></div>
+</div><div data-tipo="Salud"><a class="tarjeta" href="aurosanax-erp.html"><div class="catalogo-visual"><img src="img/premium/catalogo-aurosanax-erp.webp" width="800" height="450" alt="Equipo clínico con panel administrativo ilustrativo" loading="eager" decoding="async"><span class="catalogo-ilustracion">Vista ilustrativa</span></div>
 <h3>AUROSANAX ERP</h3><p>El ERP clínico que trabaja contigo.</p><ul class="lista"><li>Consulta completa por especialidad</li><li>Varios médicos y equipos a la vez</li><li>Respaldo automático y seguridad avanzada</li></ul>
 <div class="precio-desde" data-desde="aurosanax-erp">Desde $500 <small>· pago único</small></div><span class="mas">Ver sistema →</span></a>
-</div><div data-tipo="Restaurantes"><a class="tarjeta" href="mipedido.html"><div class="icono"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M8.5 17h6l3-7h-4M5.5 17l3-6h5"/></svg></div>
+</div><div data-tipo="Restaurantes"><a class="tarjeta" href="mipedido.html"><div class="catalogo-visual"><img src="img/premium/catalogo-mipedido.webp" width="800" height="450" alt="Restaurante con gestión de pedidos y monitoreo ilustrativos" loading="eager" decoding="async"><span class="catalogo-ilustracion">Vista ilustrativa</span></div>
 <h3>MiPedido</h3><p>Pedidos y entregas bajo control.</p><ul class="lista"><li>App para clientes, motorizados, caja y administrador</li><li>Seguimiento del motorizado y botón de pánico</li><li>Hasta 5 locales en un solo sistema</li></ul>
 <div class="precio-desde" data-desde="mipedido">Desde $500 <small>· pago único</small></div><span class="mas">Ver sistema →</span></a>
-</div><div data-tipo="Tiendas"><a class="tarjeta" href="toque-urbano.html"><div class="icono"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></div>
+</div><div data-tipo="Tiendas"><a class="tarjeta" href="toque-urbano.html"><div class="catalogo-visual"><img src="img/premium/catalogo-toque-urbano.webp" width="800" height="450" alt="Boutique con catálogo digital ilustrativo" loading="lazy" decoding="async"><span class="catalogo-ilustracion">Vista ilustrativa</span></div>
 <h3>Toque Urbano</h3><p>Tu tienda en línea, sin comisiones.</p><ul class="lista"><li>Catálogo con tallas, colores y stock</li><li>Pedidos directos a tu WhatsApp</li><li>Tu propio dominio</li></ul>
 <div class="precio-desde" data-desde="toque-urbano">Desde $500 <small>· pago único</small></div><span class="mas">Ver sistema →</span></a>
-</div><div data-tipo="Salud"><a class="tarjeta" href="agenda-de-citas.html"><div class="icono"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+</div><div data-tipo="Salud"><a class="tarjeta" href="agenda-de-citas.html"><div class="catalogo-visual"><img src="img/premium/catalogo-agenda-de-citas.webp" width="800" height="450" alt="Recepción con agenda digital ilustrativa" loading="lazy" decoding="async"><span class="catalogo-ilustracion">Vista ilustrativa</span></div>
 <h3>Agenda de citas</h3><p>Tus pacientes agendan solos, a cualquier hora.</p><ul class="lista"><li>Calendario con horarios disponibles</li><li>Elige médico y especialidad</li><li>Aviso inmediato por WhatsApp</li></ul>
 <div class="precio-desde" data-desde="agenda-de-citas">Desde $300 <small>· pago único</small></div><span class="mas">Ver sistema →</span></a>
-</div><div data-tipo="Express"><a class="tarjeta" href="tarjetas/crear/"><div class="icono"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.5"/><path d="M13 10h6M13 14h4"/></svg></div>
+</div><div data-tipo="Express"><a class="tarjeta" href="tarjetas/crear/"><div class="catalogo-visual"><img src="img/premium/catalogo-tarjeta-digital.webp" width="800" height="450" alt="Tarjeta profesional digital ilustrativa" loading="lazy" decoding="async"><span class="catalogo-ilustracion">Vista ilustrativa</span></div>
 <h3>Tarjeta digital</h3><p>Tu negocio en un link y un QR, lista el mismo día.</p><ul class="lista"><li>5 diseños para elegir</li><li>WhatsApp, redes, ubicación y servicios</li><li>QR para imprimir en tu local</li></ul>
 <div class="precio-desde" data-desde="tarjeta-digital">Desde $15 <small>· pago único</small></div><span class="mas">Diseña la tuya gratis →</span></a>
 </div></div></div></section>
