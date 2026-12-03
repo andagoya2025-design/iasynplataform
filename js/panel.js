@@ -237,10 +237,19 @@
                 f("numero", "Número de cuenta", "2200000000") + f("titular", "Titular", "Nombre como sale en el banco") + f("cedula", "Cédula o RUC del titular", "") + f("correo", "Correo para avisos (opcional)", "") +
                 '</div><div class="fila-btn"><button class="btn btn-gris btn-peq" data-onoff="' + i + '">' + (c.activa === "no" ? "Activar" : "Desactivar") + '</button><button class="btn btn-gris btn-peq" data-del="' + i + '">Quitar</button></div></div>';
             }).join("") +
-            '<div class="fila-btn" style="margin-top:6px">' + (C.length < 6 ? '<button class="btn btn-borde" id="addCta">+ Agregar cuenta</button>' : "") + '</div><div class="guardar"><button class="btn btn-oro" id="gCtas">Guardar cuentas</button></div>';
+            '<div class="fila-btn" style="margin-top:6px">' + (C.length < 6 ? '<button class="btn btn-borde" id="addCta">+ Agregar cuenta</button>' : "") + '<button class="btn btn-gris" id="demoCtas">🧪 Cargar cuentas de prueba</button></div><div class="guardar"><button class="btn btn-oro" id="gCtas">Guardar cuentas</button></div>';
           document.querySelectorAll("#sec [data-k]").forEach(function (el) { el.oninput = el.onchange = function () { C[+el.dataset.i][el.dataset.k] = el.value; }; });
           document.querySelectorAll("[data-onoff]").forEach(function (b) { b.onclick = function () { var c = C[+b.dataset.onoff]; c.activa = c.activa === "no" ? "si" : "no"; pintar(); }; });
           document.querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () { if (confirm("¿Quitar esta cuenta?")) { C.splice(+b.dataset.del, 1); if (!C.length) C.push(Object.assign({}, vacia)); pintar(); } }; });
+          $("demoCtas").onclick = function () {
+            if (C.some(function (c) { return String(c.numero).trim(); }) && !confirm("Esto reemplaza las cuentas que ves por cuentas de PRUEBA. ¿Seguir?")) return;
+            C = [
+              { banco: "Banco Pichincha", tipo: "Ahorros", numero: "2200000000", titular: "PRUEBA IASYN", cedula: "0900000000", correo: "", activa: "si" },
+              { banco: "Banco Guayaquil", tipo: "Corriente", numero: "0000000000", titular: "PRUEBA IASYN", cedula: "", correo: "", activa: "si" },
+              { banco: "Banco Pacífico", tipo: "Ahorros", numero: "1000000000", titular: "PRUEBA IASYN", cedula: "", correo: "", activa: "si" }
+            ];
+            pintar(); aviso("Cuentas de prueba cargadas. Toca «Guardar cuentas». Cámbialas por las reales antes de vender.", "");
+          };
           if ($("addCta")) $("addCta").onclick = function () { C.push(Object.assign({}, vacia)); pintar(); };
           $("gCtas").onclick = function () {
             var L = C.filter(function (c) { return String(c.banco).trim() && String(c.numero).trim(); }).map(function (c) {
