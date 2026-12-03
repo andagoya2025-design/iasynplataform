@@ -1,9 +1,10 @@
 /**
- * IASYN · Script de la plataforma · v1.1.0
- * Pegar TODO este archivo en Apps Script (reemplaza lo que haya) y publicar:
- * Implementar > Nueva implementación > Aplicación web > Ejecutar como: Yo > Acceso: Cualquiera.
+ * IASYN · Script de la plataforma · v1.3.0
+ * Pegar TODO este archivo en Apps Script (reemplaza lo que haya).
+ * Primera vez: Implementar > Nueva implementación > Aplicación web > Ejecutar como: Yo > Acceso: Cualquiera.
+ * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  */
-var VERSION = "1.1.0";
+var VERSION = "1.3.0";
 var HOJAS = {
   Configuracion: ["clave", "valor", "descripcion"],
   Contenido: ["clave", "texto"],
@@ -37,20 +38,25 @@ var CONFIG_INICIAL = [
   ["tiktok", "", "Enlace de TikTok"],
   ["video_nosotros", "", "Enlace de YouTube o Drive para Nosotros"],
   ["ejemplo_iasyn-medico", "", "Enlace «Míralo funcionando» IASYN Médico"],
-  ["ejemplo_aurosanax-erp", "", "Enlace «Míralo funcionando» AUROSANAX ERP"],
   ["ejemplo_mipedido", "", "Enlace «Míralo funcionando» MiPedido"],
-  ["ejemplo_toque-urbano", "", "Enlace «Míralo funcionando» Toque Urbano"],
+  ["ejemplo_toque-urbano", "", "Enlace «Míralo funcionando» Página Boutique (Toque Urbano)"],
   ["ejemplo_agenda-de-citas", "", "Enlace «Míralo funcionando» Agenda de citas"],
+  ["ejemplo_pagina-clinica", "", "Enlace «Míralo funcionando» Página Clínica"],
+  ["ejemplo_pagina-odontologia", "", "Enlace «Míralo funcionando» Página Odontología"],
+  ["ejemplo_tarjeta-digital", "https://andagoya2025-design.github.io/tarjetas/disenos/", "Enlace «Míralo funcionando» Tarjeta digital"],
   ["intentos_max", "10", "Intentos de ingreso antes de esperar"],
   ["intentos_minutos", "5", "Minutos de espera tras muchos intentos"]
 ];
 var PRECIOS_INICIALES = [
-  ["iasyn-medico", "1", "IASYN Médico", "1 médico", 500], ["iasyn-medico", "2-3", "IASYN Médico", "2 a 3 médicos", 800], ["iasyn-medico", "4-10", "IASYN Médico", "4 a 10 médicos", 1500],
-  ["aurosanax-erp", "1", "AUROSANAX ERP", "1 médico", 500], ["aurosanax-erp", "2-3", "AUROSANAX ERP", "2 a 3 médicos", 800], ["aurosanax-erp", "4-10", "AUROSANAX ERP", "4 a 10 médicos", 1500],
+  ["iasyn-medico", "1", "IASYN Médico", "Consultorio · 1 médico", 1000], ["iasyn-medico", "2-5", "IASYN Médico", "Clínica · 2 a 5 médicos", 1800], ["iasyn-medico", "6-10", "IASYN Médico", "Centro médico · 6 a 10 médicos", 2800],
   ["mipedido", "1", "MiPedido", "1 local", 500], ["mipedido", "2-3", "MiPedido", "2 a 3 locales", 800], ["mipedido", "4-5", "MiPedido", "4 a 5 locales", 1200],
-  ["toque-urbano", "tienda", "Toque Urbano", "Tienda", 500], ["toque-urbano", "ilimitada", "Toque Urbano", "Tienda ilimitada", 800],
-  ["agenda-de-citas", "agenda", "Agenda de citas", "Agenda de citas", 300]
+  ["agenda-de-citas", "agenda", "Agenda de citas", "Agenda de citas", 300],
+  ["toque-urbano", "tienda", "Página Boutique (Toque Urbano)", "Tienda", 500], ["toque-urbano", "ilimitada", "Página Boutique (Toque Urbano)", "Tienda ilimitada", 800],
+  ["pagina-clinica", "pagina", "Página Clínica", "Página Clínica", 500], ["pagina-odontologia", "pagina", "Página Odontología", "Página Odontología", 500],
+  ["tarjeta-digital", "basica", "Tarjeta digital", "Básica", 15], ["tarjeta-digital", "pro", "Tarjeta digital", "Pro", 29], ["tarjeta-digital", "elite", "Tarjeta digital", "Premium Elite (1er año)", 59]
 ];
+/* Licencias del catálogo anterior (1.1.x) que se desactivan al actualizar: no se borran */
+var PRECIOS_RETIRADOS = ["aurosanax-erp|1", "aurosanax-erp|2-3", "aurosanax-erp|4-10", "iasyn-medico|2-3", "iasyn-medico|4-10"];
 var ESTADOS_CITA = ["Pendiente", "Confirmada", "Atendida", "No asistió", "Cancelada"];
 
 /* ============ Entrada ============ */
@@ -84,7 +90,7 @@ function doPost(e) {
       case "licencias": return salida({ ok: true, datos: filas("Licencias").reverse() });
       case "citas": return salida({ ok: true, datos: filas("Citas").reverse(), estados: ESTADOS_CITA });
       case "estadoCita": return salida(estadoCita(d, u));
-      case "precios": return salida({ ok: true, datos: filas("Precios") });
+      case "precios": migrarCatalogo(); return salida({ ok: true, datos: filas("Precios") });
       case "guardarPrecios": return salida(guardarPrecios(d, u));
       case "config": return salida({ ok: true, datos: filas("Configuracion") });
       case "guardarConfig": return salida(guardarClaves("Configuracion", "valor", d.datos, u));
@@ -146,6 +152,7 @@ function estado() {
 function publico() {
   var c = CacheService.getScriptCache(), g = c.get("publico");
   if (g) return JSON.parse(g);
+  migrarCatalogo();
   var cfg = mapa("Configuracion", "clave", "valor"), pub = {};
   ["whatsapp", "correo", "banco", "tipo_cuenta", "numero_cuenta", "titular", "cedula_titular", "payphone", "mult_3a", "mult_sv", "agenda_dias", "agenda_desde", "agenda_hasta", "agenda_minutos", "agenda_dias_adelante", "facebook", "instagram", "tiktok", "video_nosotros"].forEach(function (k) { if (cfg[k]) pub[k] = cfg[k]; });
   Object.keys(cfg).forEach(function (k) { if (k.indexOf("ejemplo_") === 0 && cfg[k]) pub[k] = cfg[k]; });
@@ -153,6 +160,32 @@ function publico() {
   var out = { ok: true, datos: { config: pub, contenido: mapa("Contenido", "clave", "texto"), precios: pr } };
   c.put("publico", JSON.stringify(out), 1800); // 30 min; se borra solo al guardar cambios
   return out;
+}
+/* Actualiza la hoja Precios al catálogo de esta versión una sola vez.
+   No borra filas ni cambia precios que el dueño ya haya modificado. Solo agrega lo que falta. */
+function migrarCatalogo() {
+  var pr = PropertiesService.getScriptProperties();
+  if (pr.getProperty("catalogo") === VERSION || !instalado()) return;
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    if (pr.getProperty("catalogo") === VERSION) return;
+    var h = hoja("Precios"), v = h.getDataRange().getValues(), hay = {};
+    for (var i = 1; i < v.length; i++) {
+      var k = v[i][0] + "|" + String(v[i][1]); hay[k] = true;
+      if (PRECIOS_RETIRADOS.indexOf(k) >= 0) h.getRange(i + 1, 6).setValue("no");
+      if (k === "iasyn-medico|1") {
+        h.getRange(i + 1, 4).setValue("Consultorio · 1 médico");
+        if (Number(String(v[i][4]).replace(/[^0-9.]/g, "")) === 500) h.getRange(i + 1, 5).setValue(1000);
+      }
+      if (v[i][0] === "toque-urbano") h.getRange(i + 1, 3).setValue("Página Boutique (Toque Urbano)");
+    }
+    PRECIOS_INICIALES.forEach(function (r) { if (!hay[r[0] + "|" + r[1]]) agregar("Precios", { sistema_id: r[0], opcion_id: r[1], sistema: r[2], opcion: r[3], precio: r[4], activo: "sí" }); });
+    var cfg = mapa("Configuracion", "clave", "valor");
+    CONFIG_INICIAL.forEach(function (r) { if (!(r[0] in cfg) && r[0].indexOf("ejemplo_") === 0) agregar("Configuracion", { clave: r[0], valor: r[1], descripcion: r[2] }); });
+    pr.setProperty("catalogo", VERSION);
+    borrarCachePublico();
+    bitacora("sistema", "catálogo", "Catálogo actualizado a " + VERSION);
+  } finally { lock.releaseLock(); }
 }
 function borrarCachePublico() { CacheService.getScriptCache().remove("publico"); }
 function ocupados(desde, hasta) {
@@ -339,17 +372,28 @@ function estadoCita(d, u) {
   poner(r, "Citas", "estado", d.estado); bitacora(u.usuario, "cita", d.id + " → " + d.estado);
   return { ok: true };
 }
+/* 1.3.0: si un producto no existe en la hoja Precios, se crea (productos nuevos desde el panel). */
 function guardarPrecios(d, u) {
   if (u.rol !== "Administrador") return { ok: false, mensaje: "Solo el administrador puede cambiar precios." };
-  (d.datos || []).forEach(function (p) {
-    var h = hoja("Precios"), v = h.getDataRange().getValues();
-    for (var i = 1; i < v.length; i++) if (v[i][0] === p.sistema_id && String(v[i][1]) === String(p.opcion_id)) {
-      var n = Number(String(p.precio).replace(/[^0-9.]/g, "")); if (!isNaN(n) && n >= 0) h.getRange(i + 1, 5).setValue(n);
-      if (p.activo) h.getRange(i + 1, 6).setValue(p.activo === "no" ? "no" : "sí");
-    }
-  });
-  borrarCachePublico(); bitacora(u.usuario, "precios", (d.datos || []).length + " cambios");
-  return { ok: true };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  var nuevos = 0;
+  try {
+    (d.datos || []).forEach(function (p) {
+      var h = hoja("Precios"), v = h.getDataRange().getValues(), hallado = false;
+      var n = Number(String(p.precio).replace(/[^0-9.]/g, ""));
+      for (var i = 1; i < v.length; i++) if (v[i][0] === p.sistema_id && String(v[i][1]) === String(p.opcion_id)) {
+        hallado = true;
+        if (!isNaN(n) && n >= 0) h.getRange(i + 1, 5).setValue(n);
+        if (p.activo) h.getRange(i + 1, 6).setValue(p.activo === "no" ? "no" : "sí");
+      }
+      if (!hallado && /^[a-z0-9-]{1,40}$/.test(String(p.sistema_id || "")) && /^[a-z0-9-]{1,20}$/.test(String(p.opcion_id || "")) && String(p.precio).trim() !== "" && !isNaN(n) && n >= 0) {
+        agregar("Precios", { sistema_id: p.sistema_id, opcion_id: p.opcion_id, sistema: limpio(p.sistema || p.sistema_id, 60), opcion: limpio(p.opcion || p.opcion_id, 60), precio: n, activo: p.activo === "no" ? "no" : "sí" });
+        nuevos++;
+      }
+    });
+  } finally { lock.releaseLock(); }
+  borrarCachePublico(); bitacora(u.usuario, "precios", (d.datos || []).length + " cambios" + (nuevos ? " · " + nuevos + " nuevos" : ""));
+  return { ok: true, nuevos: nuevos };
 }
 function guardarClaves(n, col, datos, u) {
   if (u.rol !== "Administrador") return { ok: false, mensaje: "Solo el administrador puede hacer este cambio." };

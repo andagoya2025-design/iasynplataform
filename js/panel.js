@@ -150,12 +150,21 @@
     },
     precios: function () {
       leer("precios").then(function (r) {
-        $("sec").innerHTML = '<p class="nota" style="margin-bottom:14px">Precio por 1 año. La página calcula 3 años y sin vencimiento con los multiplicadores de Configuración. Los cambios se ven en la página en unos minutos.</p><div class="desliza"><table class="tabla"><thead><tr><th>Sistema</th><th>Licencia</th><th>Precio 1 año</th><th>Activa</th></tr></thead><tbody>' +
-          (r.datos || []).map(function (p) { return '<tr data-p="' + esc(p.sistema_id) + "|" + esc(p.opcion_id) + '"><td>' + esc(p.sistema) + "</td><td>" + esc(p.opcion) + '</td><td><input inputmode="decimal" value="' + esc(p.precio) + '"></td><td><select><option value="sí"' + (p.activo !== "no" ? " selected" : "") + '>Sí</option><option value="no"' + (p.activo === "no" ? " selected" : "") + ">No</option></select></td></tr>"; }).join("") +
+        // 1.3.0: productos del catálogo de la página que aún no están en la hoja aparecen como «nuevo»
+        var lista = (r.datos || []).slice(), hay = {};
+        lista.forEach(function (p) { hay[p.sistema_id + "|" + p.opcion_id] = 1; });
+        ((window.IASYN_DATOS || {}).sistemas || []).forEach(function (s) { (s.opciones || []).forEach(function (o) {
+          if (!hay[s.id + "|" + o.id]) lista.push({ sistema_id: s.id, opcion_id: o.id, sistema: s.nombre, opcion: o.nombre, precio: o.precio, activo: "sí", nuevo: 1 });
+        }); });
+        var nNuevos = lista.filter(function (p) { return p.nuevo; }).length;
+        $("sec").innerHTML = '<p class="nota" style="margin-bottom:14px">Precio por 1 año (en productos de pago único, es el precio total). La página calcula 3 años y sin vencimiento con los multiplicadores de Configuración. Los cambios se ven en la página en unos minutos.</p>' +
+          (nNuevos ? '<p class="nota" style="margin-bottom:14px;color:#b8860b"><b>Hay ' + nNuevos + ' producto(s) nuevo(s).</b> Revisa sus precios y toca «Guardar precios» para activarlos en la venta.</p>' : "") +
+          '<div class="desliza"><table class="tabla"><thead><tr><th>Sistema</th><th>Licencia</th><th>Precio 1 año</th><th>Activa</th></tr></thead><tbody>' +
+          lista.map(function (p) { return '<tr data-p="' + esc(p.sistema_id) + "|" + esc(p.opcion_id) + '" data-s="' + esc(p.sistema) + '" data-o="' + esc(p.opcion) + '"><td>' + esc(p.sistema) + (p.nuevo ? ' <b style="color:#b8860b">· nuevo</b>' : "") + "</td><td>" + esc(p.opcion) + '</td><td><input inputmode="decimal" value="' + esc(p.precio) + '"></td><td><select><option value="sí"' + (p.activo !== "no" ? " selected" : "") + '>Sí</option><option value="no"' + (p.activo === "no" ? " selected" : "") + ">No</option></select></td></tr>"; }).join("") +
           '</tbody></table></div><div class="guardar"><button class="btn btn-oro" id="gPrecios">Guardar precios</button></div>';
         $("gPrecios").onclick = function () {
-          var datos = [].map.call(document.querySelectorAll("tr[data-p]"), function (tr) { var k = tr.dataset.p.split("|"); return { sistema_id: k[0], opcion_id: k[1], precio: tr.querySelector("input").value, activo: tr.querySelector("select").value }; });
-          api("guardarPrecios", { datos: datos }).then(function (x) { aviso(x.ok ? "Precios guardados." : x.mensaje, x.ok ? "" : "error"); }).catch(falla);
+          var datos = [].map.call(document.querySelectorAll("tr[data-p]"), function (tr) { var k = tr.dataset.p.split("|"); return { sistema_id: k[0], opcion_id: k[1], sistema: tr.dataset.s, opcion: tr.dataset.o, precio: tr.querySelector("input").value, activo: tr.querySelector("select").value }; });
+          api("guardarPrecios", { datos: datos }).then(function (x) { aviso(x.ok ? (x.nuevos ? "Precios guardados. Productos nuevos activados: " + x.nuevos + "." : "Precios guardados.") : x.mensaje, x.ok ? "" : "error"); if (x.ok && x.nuevos) ir("precios"); }).catch(falla);
         };
       }).catch(falla);
     },
