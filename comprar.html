@@ -39,9 +39,10 @@
 <div class="total"><span>Total a pagar <small class="nota">(más IVA)</small></span><b id="total">$0</b></div>
 <p class="nota" id="notaCuotas">Puedes pagar 50% al firmar y 50% al instalar, o en 3 cuotas. Indícalo en la nota.</p></div>
 <div class="tarjeta"><h3>2. Paga como prefieras</h3><p class="nota" style="margin:6px 0 12px">Transferencia, Payphone u otro medio.</p>
+<div class="formas" id="formas"></div>
 <div class="datos-pago" id="datosPago"><div class="nota">Escríbenos por WhatsApp y te enviamos los datos de pago.</div><a class="btn btn-verde btn-peq" style="margin-top:10px" data-wa="Hola IASYN, ¿me envían los datos para pagar mi compra?">Pedir datos de pago por WhatsApp</a></div>
 <a class="btn btn-verde oculto" id="btnPayphone" target="_blank" rel="noopener" style="margin-top:12px">Pagar con Payphone</a>
-<div class="campo" style="margin-top:14px"><label for="selMedio">¿Cómo pagaste?</label><select id="selMedio"><option>Transferencia</option><option>Depósito</option><option>Payphone</option><option>Otro</option></select></div>
+<div class="campo oculto" style="margin-top:14px"><label for="selMedio">¿Cómo pagaste?</label><select id="selMedio"><option>Transferencia</option><option>Depósito</option><option>Payphone</option><option>Otro</option></select></div>
 <div class="campo" id="campoModalidad"><label for="selModalidad">Modalidad</label><select id="selModalidad"><option>Pago completo</option><option>50% ahora y 50% al instalar</option><option>3 cuotas</option></select></div>
 <label class="subir" id="zonaSubir" for="archivo" style="margin-top:14px"><b>Sube la foto de tu comprobante</b><small>Puedes tomarla con el celular o elegirla de tu computadora.</small><img id="vista" class="oculto" alt="Comprobante"></label>
 <input type="file" id="archivo" accept="image/*,application/pdf" class="oculto">
@@ -57,6 +58,23 @@
 </form></div></section>
 </main>
 <style>
+.formas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:4px 0 14px}
+.forma{display:grid;gap:2px;text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid var(--linea);background:transparent;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+.forma span{font-size:1.4rem}.forma small{opacity:.7;font-size:.82rem}
+.forma.sel{border-color:var(--oro);box-shadow:0 0 0 2px rgba(212,175,55,.25)}
+.cuentas{display:grid;gap:10px}
+.cuenta-banco{border-radius:18px;padding:14px 16px;color:var(--banco-texto,#fff);background:linear-gradient(135deg,var(--banco,#2b2b2b),color-mix(in srgb,var(--banco,#2b2b2b) 70%,#000));box-shadow:0 8px 22px rgba(0,0,0,.25);text-align:left;min-width:0}
+.cuenta-banco.elegida{outline:3px solid var(--oro);outline-offset:2px}
+.cb-cabeza{display:flex;align-items:center;gap:10px;margin-bottom:10px}.cb-cabeza b{display:block;font-size:16px}.cb-cabeza small{opacity:.85;font-size:12px}
+.cb-logo{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.cb-numero{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:22px;font-weight:800;letter-spacing:1.5px;font-variant-numeric:tabular-nums;margin-bottom:8px}
+.cb-dato{display:flex;align-items:center;gap:8px;font-size:13px;padding:2px 0}.cb-dato span{opacity:.8;min-width:56px}.cb-dato b{flex:1;min-width:0;overflow-wrap:anywhere}
+.cb-copiar{border:0;background:rgba(255,255,255,.22);color:inherit;border-radius:10px;min-width:40px;min-height:36px;font-size:16px;cursor:pointer}
+.cb-elegir{display:block;width:100%;margin-top:10px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.5);background:transparent;color:inherit;font:700 15px inherit;cursor:pointer}
+.cuenta-banco.elegida .cb-elegir{background:#fff;color:#111}
+.cb-monto{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--linea)}
+.cb-monto span{opacity:.75;font-size:13px}.cb-monto b{font-size:20px;flex:1}.cb-monto .cb-copiar{background:rgba(255,255,255,.1)}
+.politica{display:flex;gap:8px;margin-top:12px;font-size:.9rem;opacity:.9}
 .cta{display:block;border:1px solid var(--linea);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;position:relative}
 .cta.sel{border-color:var(--oro);box-shadow:0 0 0 2px rgba(212,175,55,.25)}
 .cta input[type=radio]{position:absolute;top:16px;right:16px;width:20px;height:20px;accent-color:var(--oro)}

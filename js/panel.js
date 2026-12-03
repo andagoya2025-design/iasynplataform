@@ -335,7 +335,8 @@
       filtrar("qVen", ".ven");
       document.querySelectorAll("[data-conf]").forEach(function (b) {
         b.onclick = function () {
-          if (!confirm("¿Confirmar este pago? Se creará la licencia.")) return;
+          var it = b.closest(".ven"), tot = it ? (it.querySelector(".meta b") || {}).textContent : "", pa = it && /Pagó a: ([^.]+)/.exec(it.textContent);
+          if (!confirm("Abre la app de tu banco y confirma que llegaron " + (tot || "el pago") + (pa ? " a " + pa[1] : "") + ".\n\n¿Ya verificaste el ingreso real en tu cuenta? Al confirmar se activa la compra.")) return;
           b.disabled = true;
           api("confirmarVenta", { codigo: b.dataset.conf }).then(function (x) {
             if (!x.ok) { b.disabled = false; return aviso(x.mensaje, "error"); }
