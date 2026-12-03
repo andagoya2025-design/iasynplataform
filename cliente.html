@@ -40,6 +40,7 @@
 .pasos i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2)}
 .pasos li.hecho i{background:var(--verde);border-color:var(--verde);color:#0b0d12}
 .pasos li.ahora i{border-color:var(--oro);color:var(--oro)}
+.pago-estado{display:flex;gap:10px;margin-top:14px;padding:12px 14px;border-radius:14px;font-size:.93rem}.pago-estado.ok{background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.4)}.pago-estado.espera{background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.35)}
 .pasos b{display:block}.pasos small{color:var(--gris,#a9b0c0)}
 #mias button{margin:6px 6px 0 0}
 </style>
@@ -76,12 +77,14 @@
       try { localStorage.setItem("iasyn_mis_compras", JSON.stringify([r.codigo].concat(mias.filter(function (x) { return x !== r.codigo; })).slice(0, 10))); } catch (e) {}
       var conf = r.estado === "Confirmada", rech = r.estado === "Rechazada", t = r.tarjeta, pub = t && t.estado === "Publicada";
       var h = '<div class="tarjeta"><p class="nota">Compra ' + esc(r.codigo) + "</p><h3>" + esc(r.sistema) + " · " + esc(r.opcion) + '</h3><ul class="pasos">' +
-        paso(1, "Recibimos tu comprobante", "Tu pago está guardado.", "hecho") +
+        paso(1, "Recibimos tu compra", "Total: " + esc(I.dinero(r.total)), "hecho") +
         (rech ? paso(2, "Pago no validado", esc(r.motivo || "Escríbenos para revisarlo juntos."), "ahora") :
           paso(2, conf ? "Pago confirmado" : "Revisando tu pago", conf ? "¡Gracias por tu compra!" : "Te confirmamos en menos de 24 horas.", conf ? "hecho" : "ahora") +
           (t ? paso(3, pub ? "¡Tu tarjeta está lista!" : "Preparando tu tarjeta", pub ? "Ya está en línea. Compártela con tus clientes." : "La publicamos apenas confirmemos tu pago.", pub ? "hecho" : (conf ? "ahora" : "")) :
                paso(3, conf ? "Licencia activa" : "Activación", conf ? "Coordinamos tu instalación por WhatsApp." : "Se activa al confirmar tu pago.", conf ? "hecho" : ""))) + "</ul>" +
-        '<div class="acciones" style="margin-top:16px">' + (pub ? '<a class="btn btn-oro" target="_blank" rel="noopener" href="' + esc(t.url) + '">Ver mi tarjeta</a>' : "") +
+        (conf ? '<div class="pago-estado ok">✅ <span><b>Pago confirmado en nuestra cuenta.</b></span></div>' : rech ? "" :
+          '<div class="pago-estado espera">⏳ <span><b>Pago por confirmar.</b> Tu compra se activa cuando confirmemos el pago de <b>' + esc(I.dinero(r.total)) + '</b> en nuestra cuenta. Si pagaste desde otro banco puede tardar un poco.</span></div>') +
+        '<div class="acciones" style="margin-top:16px">' + (!conf && !rech ? '<a class="btn btn-verde" target="_blank" rel="noopener" href="' + I.linkWa("Hola IASYN 👋 Envío el comprobante de mi compra " + r.codigo + " por " + I.dinero(r.total) + ". Adjunto la foto 👇") + '">📲 Enviar comprobante por WhatsApp</a>' : "") + (pub ? '<a class="btn btn-oro" target="_blank" rel="noopener" href="' + esc(t.url) + '">Ver mi tarjeta</a>' : "") +
         '<a class="btn btn-verde" target="_blank" rel="noopener" href="' + I.linkWa("Hola IASYN, consulto por mi compra " + r.codigo) + '">Escribir por WhatsApp</a></div></div>';
       R.innerHTML = h;
     }).catch(function () { $("btnVer").disabled = false; I.aviso("Sin conexión. Inténtalo otra vez.", "error"); });

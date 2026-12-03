@@ -155,7 +155,7 @@
       medio: estado.medio, modalidad: v("selModalidad"), nombre: v("nombre"), celular: v("celular"), correo: v("correo"),
       negocio: v("negocio"), ruc: v("ruc"), ciudad: v("ciudad"), nota: (notaPago + v("nota")).slice(0, 400), archivo: estado.archivo, comprobante_whatsapp: porWa, tarjeta_id: s.id === "tarjeta-digital" ? estado.t : ""
     }).then(function (r) {
-      if (r && r.ok) location.href = "gracias.html?c=" + encodeURIComponent(r.codigo) + (porWa ? "&wa=1&t=" + encodeURIComponent(total()) + "&p=" + encodeURIComponent(s.nombre + " " + o.nombre) : "");
+      if (r && r.ok) location.href = "gracias.html?c=" + encodeURIComponent(r.codigo) + "&t=" + encodeURIComponent(total()) + "&p=" + encodeURIComponent(s.nombre + " " + o.nombre) + (aCta ? "&a=" + encodeURIComponent(aCta.banco + " ****" + String(aCta.numero).slice(-4)) : "") + (porWa ? "&wa=1" : "");
       else { I.aviso((r && r.mensaje) || "No pudimos enviar tu compra. Inténtalo otra vez.", "error"); b.disabled = false; b.textContent = "Enviar compra"; }
     }).catch(function () { I.aviso("Sin internet por ahora. Revisa tu conexión e inténtalo otra vez.", "error"); b.disabled = false; b.textContent = "Enviar compra"; });
   });

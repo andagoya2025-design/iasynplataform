@@ -46,6 +46,14 @@
   function aviso(m, t) { var a = $("aviso"); a.textContent = m; a.className = "aviso ver" + (t === "error" ? " error" : ""); clearTimeout(aviso.t); aviso.t = setTimeout(function () { a.className = "aviso"; }, 3600); }
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
   function dinero(n) { return "$" + Number(String(n).replace(/[^0-9.]/g, "") || 0).toLocaleString("es-EC", { maximumFractionDigits: 2 }); }
+  /* Como MiPedido: «¿Avisar al cliente?» con botón (el navegador no lo bloquea porque lo tocas tú) */
+  function avisarCliente(titulo, cel, txt) {
+    var v = document.createElement("div"); v.className = "dlg-avisar";
+    v.innerHTML = '<div class="dlg-caja"><h3>' + esc(titulo) + '</h3><p class="nota" style="white-space:pre-line;max-height:40vh;overflow:auto">' + esc(txt) + '</p><div class="fila-btn" style="margin-top:14px"><a class="btn btn-verde" target="_blank" rel="noopener" href="' + wa(cel, txt) + '">💬 Avisar al cliente</a><button class="btn btn-gris" type="button">Ahora no</button></div></div>';
+    v.addEventListener("click", function (e) { if (e.target === v || e.target.closest("button") || e.target.closest("a")) setTimeout(function () { v.remove(); }, 50); });
+    document.body.appendChild(v);
+  }
+  var SEG = location.href.split("?")[0].replace(/[^/]*$/, "") + "cliente.html?c=";
   function wa(cel, txt) { var n = String(cel || "").replace(/\D/g, ""); if (n.charAt(0) === "0") n = "593" + n.slice(1); return "https://wa.me/" + n + "?text=" + encodeURIComponent(txt); }
   function guardarSesion() { try { sessionStorage.setItem("iasyn_t", S.token); sessionStorage.setItem("iasyn_n", S.nombre); } catch (e) {} }
   function falla() { aviso("Sin conexión por ahora. Inténtalo otra vez.", "error"); }
@@ -145,8 +153,8 @@
                 (x.plan === "elite" ? "\n\n✏️ Para editarla cuando quieras (guarda este enlace, es privado):\n" + B + "editar/?id=" + encodeURIComponent(x.id) + "&k=" + encodeURIComponent(x.clave) : "") +
                 (x.venta ? "\n\n📦 Tu pedido: " + seg + "?c=" + encodeURIComponent(x.venta) : "") + "\n\n¡Gracias por confiar en IASYN!";
               aviso("Tarjeta publicada.");
-              window.open(wa(x.celular, msg), "_blank");
               ir("tarjetas");
+              avisarCliente("¿Avisar a " + x.nombre + "?", x.celular, msg);
             }).catch(function () { b.disabled = false; falla(); });
           };
         });
@@ -252,10 +260,17 @@
           };
           if ($("addCta")) $("addCta").onclick = function () { C.push(Object.assign({}, vacia)); pintar(); };
           $("gCtas").onclick = function () {
+            for (var j = 0; j < C.length; j++) { var q = C[j], tiene = String(q.banco).trim() || String(q.numero).trim();
+              if (!tiene) continue;
+              if (!String(q.banco).trim()) return aviso("Cuenta " + (j + 1) + ": escribe el banco.", "error");
+              if (String(q.numero).replace(/\D/g, "").length < 5) return aviso("Cuenta " + (j + 1) + ": revisa el número de cuenta.", "error");
+              if (String(q.titular).trim().length < 3) return aviso("Cuenta " + (j + 1) + ": escribe el titular como sale en el banco.", "error");
+              var dc = String(q.cedula || "").replace(/\D/g, ""); if (dc && dc.length !== 10 && dc.length !== 13) return aviso("Cuenta " + (j + 1) + ": la cédula tiene 10 dígitos y el RUC 13.", "error");
+              if (q.correo && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(q.correo)) return aviso("Cuenta " + (j + 1) + ": revisa el correo.", "error"); }
             var L = C.filter(function (c) { return String(c.banco).trim() && String(c.numero).trim(); }).map(function (c) {
               return { banco: c.banco.trim().slice(0, 40), tipo: c.tipo === "Corriente" ? "Corriente" : "Ahorros", numero: String(c.numero).replace(/[^0-9-]/g, "").slice(0, 20), titular: String(c.titular).trim().slice(0, 60), cedula: String(c.cedula).replace(/\D/g, "").slice(0, 13), correo: String(c.correo || "").trim().slice(0, 60), activa: c.activa === "no" ? "no" : "si" };
             });
-            api("guardarContenido", { datos: { cuentas_bancarias: JSON.stringify(L) } }).then(function (x) { aviso(x.ok ? "Cuentas guardadas. Se ven en la página de pago en unos minutos." : x.mensaje, x.ok ? "" : "error"); if (x.ok) { CACHE = {}; } }).catch(falla);
+            api("guardarContenido", { datos: { cuentas_bancarias: JSON.stringify(L) } }).then(function (x) { aviso(x.ok ? (L.some(function (c) { return /PRUEBA/i.test(c.titular) && c.activa !== "no"; }) ? "Guardadas. Ojo: hay cuentas de PRUEBA activas; cámbialas antes de vender." : "Cuentas guardadas. Ya salen en la página de pago.") : x.mensaje, x.ok ? "" : "error"); if (x.ok) { CACHE = {}; } }).catch(falla);
           };
         }
         pintar();
@@ -336,10 +351,11 @@
       var v = (r.datos || []).filter(function (x) { return !soloPend || x.estado === "Por confirmar"; });
       if (soloPend) marcarPagos(v.length);
       $("sec").innerHTML = (soloPend ? "" : buscador("qVen", "Buscar venta, cliente o código…")) + lista(v, function (x) {
-        var pend = x.estado === "Por confirmar";
-        return '<div class="item ven' + (pend ? " pend" : "") + '"><div class="cab"><div><h3>' + esc(x.nombre) + " · " + esc(x.negocio) + '</h3><div class="meta">' + esc(x.sistema) + " · " + esc(x.opcion) + " · " + esc(x.duracion) + " · <b style=\"color:var(--oro)\">" + dinero(x.total) + '</b></div><div class="meta">' + esc(x.codigo) + " · " + esc(x.fecha) + " · " + esc(x.medio) + " · " + esc(x.modalidad) + '</div><div class="meta">' + esc(x.celular) + " · " + esc(x.correo) + (x.ruc ? " · RUC/CI " + esc(x.ruc) : "") + (x.ciudad ? " · " + esc(x.ciudad) : "") + "</div>" + (x.nota ? '<div class="meta">Nota: ' + esc(x.nota) + "</div>" : "") + (x.licencia ? '<div class="meta">Licencia <b>' + esc(x.licencia) + "</b></div>" : "") + (x.motivo ? '<div class="meta">Motivo: ' + esc(x.motivo) + "</div>" : "") + "</div>" + chipEstado(x.estado) + "</div>" +
+        var pend = x.estado === "Por confirmar", nota = String(x.nota || ""), pa = /Pagó a: ([^.]+)/.exec(nota), porWa = /Comprobante por WhatsApp/.test(nota);
+        var notaLimpia = nota.replace(/📲 Comprobante por WhatsApp\.\s*/, "").replace(/Pagó a: [^.]+\.\s*/, "").trim();
+        return '<div class="item ven' + (pend ? " pend" : "") + '"><div class="cab"><div><h3>' + esc(x.nombre) + " · " + esc(x.negocio) + '</h3><div class="meta">' + esc(x.sistema) + " · " + esc(x.opcion) + " · " + esc(x.duracion) + " · <b style=\"color:var(--oro)\">" + dinero(x.total) + '</b></div><div class="meta">' + esc(x.codigo) + " · " + esc(x.fecha) + " · " + esc(x.medio) + " · " + esc(x.modalidad) + '</div><div class="meta">' + esc(x.celular) + " · " + esc(x.correo) + (x.ruc ? " · RUC/CI " + esc(x.ruc) : "") + (x.ciudad ? " · " + esc(x.ciudad) : "") + "</div>" + (pa ? '<div class="meta pago-a">🏦 Dijo que pagó a: <b>' + esc(pa[1]) + "</b></div>" : "") + (porWa && !x.comprobante ? '<div class="meta pago-wa">📲 Envía el comprobante por WhatsApp' + (pend ? " · revisa tu chat" : "") + "</div>" : "") + (pend ? '<div class="meta pago-bloq">⛔ <b>No actives nada hasta ver el dinero en tu cuenta.</b></div>' : "") + (notaLimpia ? '<div class="meta">Nota: ' + esc(notaLimpia) + "</div>" : "") + (x.licencia ? '<div class="meta">Licencia <b>' + esc(x.licencia) + "</b></div>" : "") + (x.motivo ? '<div class="meta">Motivo: ' + esc(x.motivo) + "</div>" : "") + "</div>" + chipEstado(x.estado) + "</div>" +
           '<div class="comp">' + (x.comprobante ? '<a target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + encodeURIComponent(x.comprobante) + '/view"><img loading="lazy" alt="Comprobante" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(x.comprobante) + '&sz=w400" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'btn btn-gris btn-peq\',textContent:\'Ver comprobante\'}))"></a>' : "") +
-          (pend ? '<div class="fila-btn" style="align-items:flex-start"><button class="btn btn-verde btn-peq" data-conf="' + esc(x.codigo) + '">Confirmar</button><button class="btn btn-gris btn-peq" data-rech="' + esc(x.codigo) + '" data-cel="' + esc(x.celular) + '" data-nom="' + esc(x.nombre) + '">Rechazar</button></div>' : "") + "</div></div>";
+          (pend ? '<div class="fila-btn" style="align-items:flex-start"><button class="btn btn-verde btn-peq" data-conf="' + esc(x.codigo) + '">Confirmar</button><a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + wa(x.celular, "Hola " + x.nombre + " 👋 Recibimos tu compra " + x.codigo + " por " + dinero(x.total) + ". ¿Nos envías la foto del comprobante por aquí para confirmarla más rápido? 🙏") + '">Pedir comprobante</a><button class="btn btn-gris btn-peq" data-rech="' + esc(x.codigo) + '" data-cel="' + esc(x.celular) + '" data-nom="' + esc(x.nombre) + '">Rechazar</button></div>' : "") + "</div></div>";
       }, soloPend ? "No hay pagos por confirmar. ¡Todo al día!" : "Todavía no hay ventas.");
       filtrar("qVen", ".ven");
       document.querySelectorAll("[data-conf]").forEach(function (b) {
@@ -349,10 +365,15 @@
           b.disabled = true;
           api("confirmarVenta", { codigo: b.dataset.conf }).then(function (x) {
             if (!x.ok) { b.disabled = false; return aviso(x.mensaje, "error"); }
+            CACHE = {};
+            if (/tarjeta/i.test(x.sistema)) {
+              aviso("Pago confirmado. Ahora publica su tarjeta."); ir("tarjetas");
+              avisarCliente("¿Avisar a " + x.nombre + "?", x.celular, "Hola " + x.nombre + " 👋 Tu pago de " + (tot || "tu compra") + " ya se confirmó en nuestra cuenta ✅\nEstamos publicando tu tarjeta digital; en un momento te enviamos el enlace.\n\n📦 Sigue tu pedido: " + SEG + encodeURIComponent(b.dataset.conf));
+              return;
+            }
             aviso("Pago confirmado. Licencia " + x.licencia + " activa.");
-            if (/tarjeta/i.test(x.sistema)) { aviso("Pago confirmado. Ahora publica su tarjeta."); CACHE = {}; ir("tarjetas"); return; }
-            window.open(wa(x.celular, "Hola " + x.nombre + ", tu pago fue confirmado. Tu licencia " + x.sistema + " ya está activa.\nCódigo: " + x.licencia + "\nVigencia: " + x.vence + "\nEn breve coordinamos tu instalación. ¡Gracias por confiar en IASYN!"), "_blank");
             ir(S.sec);
+            avisarCliente("¿Avisar a " + x.nombre + "?", x.celular, "Hola " + x.nombre + " 👋 Tu pago de " + (tot || "tu compra") + " ya se confirmó en nuestra cuenta ✅\nTu licencia " + x.sistema + " ya está activa.\nCódigo: " + x.licencia + "\nVigencia: " + x.vence + "\nEn breve coordinamos tu instalación.\n\n📦 Sigue tu pedido: " + SEG + encodeURIComponent(b.dataset.conf) + "\n\n¡Gracias por confiar en IASYN!");
           }).catch(function () { b.disabled = false; falla(); });
         };
       });
@@ -362,9 +383,9 @@
           if (m === null) return;
           api("rechazarVenta", { codigo: b.dataset.rech, motivo: m }).then(function (x) {
             if (!x.ok) return aviso(x.mensaje, "error");
-            aviso("Venta rechazada.");
-            window.open(wa(b.dataset.cel, "Hola " + b.dataset.nom + ", no pudimos validar tu comprobante (" + b.dataset.rech + "). Motivo: " + m + ". Escríbenos y lo revisamos juntos."), "_blank");
+            aviso("Venta rechazada."); CACHE = {};
             ir(S.sec);
+            avisarCliente("¿Avisar a " + b.dataset.nom + "?", b.dataset.cel, "Hola " + b.dataset.nom + ", no pudimos confirmar tu pago de la compra " + b.dataset.rech + " en nuestra cuenta.\nMotivo: " + m + "\nEscríbenos y lo revisamos juntos.");
           }).catch(falla);
         };
       });
