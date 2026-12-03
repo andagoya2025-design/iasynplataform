@@ -27,7 +27,7 @@
   I.dinero = function (n) { return "$" + Number(n || 0).toLocaleString("es-EC", { maximumFractionDigits: 2 }); };
   I.soloNumeros = function (t) { return String(t || "").replace(/\D/g, ""); };
   I.linkWa = function (texto, numero) {
-    var n = I.soloNumeros(numero || I.config.whatsapp);
+    var n = I.soloNumeros(numero || I.config.whatsapp || CFG.WHATSAPP);
     if (!n) return "contacto.html";
     if (n.charAt(0) === "0") n = "593" + n.slice(1);
     return "https://wa.me/" + n + "?text=" + encodeURIComponent(texto || "Hola IASYN");
