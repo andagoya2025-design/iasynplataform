@@ -236,7 +236,8 @@
         var vacia = { banco: "", tipo: "Ahorros", numero: "", titular: "", cedula: "", correo: "", activa: "si" };
         if (!C.length) C = [Object.assign({}, vacia)];
         function pintar() {
-          $("sec").innerHTML = '<p class="nota" style="margin-bottom:14px">Hasta 6 cuentas. Tus clientes las ven en la página de pago como tarjetas con botón «Copiar» y eligen a cuál pagaron. Esa elección te aparece en la venta.</p>' +
+          var nAct = C.filter(function (c) { return c.activa !== "no" && String(c.numero).trim(); }).length;
+          $("sec").innerHTML = (C.some(function (c) { return String(c.numero).trim(); }) && !nAct ? '<p class="nota" style="margin-bottom:14px;padding:12px;border-radius:12px;background:rgba(255,80,80,.12);border:1px solid #ff8a80"><b>⚠️ Todas tus cuentas están INACTIVAS.</b> Por eso los clientes no las ven. Toca «Activar» en cada una y después «Guardar cuentas».</p><div class="fila-btn" style="margin-bottom:14px"><button class="btn btn-oro" id="actTodas">Activar todas</button></div>' : "") + '<p class="nota" style="margin-bottom:14px">Hasta 6 cuentas. Tus clientes las ven en la página de pago como tarjetas con botón «Copiar» y eligen a cuál pagaron. Esa elección te aparece en la venta.</p>' +
             C.map(function (c, i) {
               var f = function (k, t, ph) { return '<div class="campo"><label>' + t + '</label><input data-i="' + i + '" data-k="' + k + '" value="' + esc(c[k]) + '" placeholder="' + (ph || "") + '"></div>'; };
               return '<div class="item"><div class="cab"><h3>Cuenta ' + (i + 1) + "</h3>" + chipEstado(c.activa === "no" ? "Inactiva" : "Activa") + '</div><div class="rejilla-campos">' +
@@ -249,6 +250,7 @@
           document.querySelectorAll("#sec [data-k]").forEach(function (el) { el.oninput = el.onchange = function () { C[+el.dataset.i][el.dataset.k] = el.value; }; });
           document.querySelectorAll("[data-onoff]").forEach(function (b) { b.onclick = function () { var c = C[+b.dataset.onoff]; c.activa = c.activa === "no" ? "si" : "no"; pintar(); }; });
           document.querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () { if (confirm("¿Quitar esta cuenta?")) { C.splice(+b.dataset.del, 1); if (!C.length) C.push(Object.assign({}, vacia)); pintar(); } }; });
+          if ($("actTodas")) $("actTodas").onclick = function () { C.forEach(function (c) { c.activa = "si"; }); pintar(); aviso("Listo. Ahora toca «Guardar cuentas».", ""); };
           $("demoCtas").onclick = function () {
             if (C.some(function (c) { return String(c.numero).trim(); }) && !confirm("Esto reemplaza las cuentas que ves por cuentas de PRUEBA. ¿Seguir?")) return;
             C = [
@@ -267,6 +269,7 @@
               if (String(q.titular).trim().length < 3) return aviso("Cuenta " + (j + 1) + ": escribe el titular como sale en el banco.", "error");
               var dc = String(q.cedula || "").replace(/\D/g, ""); if (dc && dc.length !== 10 && dc.length !== 13) return aviso("Cuenta " + (j + 1) + ": la cédula tiene 10 dígitos y el RUC 13.", "error");
               if (q.correo && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(q.correo)) return aviso("Cuenta " + (j + 1) + ": revisa el correo.", "error"); }
+            if (C.some(function (c) { return String(c.numero).trim(); }) && !C.some(function (c) { return String(c.numero).trim() && c.activa !== "no"; }) && !confirm("Todas las cuentas están INACTIVAS: tus clientes no verán ninguna. ¿Guardar así de todos modos?")) return;
             var L = C.filter(function (c) { return String(c.banco).trim() && String(c.numero).trim(); }).map(function (c) {
               return { banco: c.banco.trim().slice(0, 40), tipo: c.tipo === "Corriente" ? "Corriente" : "Ahorros", numero: String(c.numero).replace(/[^0-9-]/g, "").slice(0, 20), titular: String(c.titular).trim().slice(0, 60), cedula: String(c.cedula).replace(/\D/g, "").slice(0, 13), correo: String(c.correo || "").trim().slice(0, 60), activa: c.activa === "no" ? "no" : "si" };
             });
