@@ -5,6 +5,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var q = new URLSearchParams(location.search);
   var estado = { s: q.get("s") || D.sistemas[0].id, o: q.get("o") || "", d: "1a", archivo: null, t: /^[a-z0-9-]{1,40}$/.test(q.get("t") || "") ? q.get("t") : "" };
+  if (!estado.t && q.get("d") === "wa") { $("notaTarjeta").textContent = "✓ Recibimos tu diseño por WhatsApp. Ahora paga y sube tu comprobante."; $("notaTarjeta").classList.remove("oculto"); }
   if (estado.t) { $("notaTarjeta").textContent = "✓ Tu diseño de tarjeta «" + estado.t + "» quedó guardado. Al pagar, lo publicamos."; $("notaTarjeta").classList.remove("oculto"); }
 
   function sistema() { return D.sistemas.filter(function (x) { return x.id === estado.s; })[0] || D.sistemas[0]; }
@@ -18,7 +19,7 @@
     $("tDuracion").classList.toggle("oculto", !!s.unico); $("opDuracion").classList.toggle("oculto", !!s.unico);
     $("campoModalidad").classList.toggle("oculto", !!s.unico); $("notaCuotas").classList.toggle("oculto", !!s.unico);
     if (s.unico) $("selModalidad").value = "Pago completo";
-    var sinDiseno = s.id === "tarjeta-digital" && !estado.t;
+    var sinDiseno = s.id === "tarjeta-digital" && !estado.t && q.get("d") !== "wa";
     $("primeroDisena").classList.toggle("oculto", !sinDiseno);
     $("aDisenar").href = "https://andagoya2025-design.github.io/tarjetas/crear/?plan=" + encodeURIComponent(estado.o || "pro");
     document.querySelectorAll("#formCompra > .tarjeta:not(:first-child)").forEach(function (el) { el.classList.toggle("oculto", sinDiseno); });
