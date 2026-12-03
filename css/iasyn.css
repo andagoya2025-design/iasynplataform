@@ -48,7 +48,8 @@ section{padding:72px 0}
 .rejilla{display:grid;gap:20px}
 .r2{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
 .r3{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
-.tarjeta{background:var(--tarjeta);border:1px solid var(--linea);border-radius:var(--radio);padding:26px;transition:border-color .2s,transform .2s;position:relative}
+.tarjeta{display:block;background:var(--tarjeta);border:1px solid var(--linea);border-radius:var(--radio);padding:26px;transition:border-color .2s,transform .2s;position:relative}
+#listaSistemas>div{display:flex}#listaSistemas>div>.tarjeta{flex:1}
 a.tarjeta:hover,.tarjeta.enlace:hover{border-color:var(--oro);transform:translateY(-3px)}
 .tarjeta h3{font-size:1.2rem;margin-bottom:6px}
 .tarjeta p{color:var(--suave);font-size:.95rem}
@@ -97,7 +98,7 @@ a.tarjeta:hover,.tarjeta.enlace:hover{border-color:var(--oro);transform:translat
 .campo input:focus,.campo select:focus,.campo textarea:focus{outline:none;border-color:var(--oro)}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:600px){.dos{grid-template-columns:1fr}}
-.subir{border:2px dashed var(--oro);border-radius:16px;padding:26px;text-align:center;cursor:pointer;background:rgba(212,175,55,.04)}
+.subir{display:block;border:2px dashed var(--oro);border-radius:16px;padding:26px;text-align:center;cursor:pointer;background:rgba(212,175,55,.04)}
 .subir b{color:var(--oro);display:block;font-size:1.05rem}
 .subir small{color:var(--suave)}
 .subir img{max-height:220px;margin:12px auto 0;border-radius:10px}
@@ -156,3 +157,18 @@ details p{color:var(--suave);margin-top:10px}
 .pantalla-premium{overflow:hidden;aspect-ratio:16/9;padding:0;margin:0;min-width:0;box-shadow:0 20px 56px rgba(0,0,0,.35);border-color:rgba(212,175,55,.28);}
 .pantalla-premium img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;}
 @media(max-width:900px){.portada-premium-inicio .ficha-cabeza{grid-template-columns:1fr;}.portada:has(.pantalla-premium){padding:52px 0 44px;}.ficha-cabeza:has(.pantalla-premium){gap:28px;}.pantalla-premium{width:100%;max-width:720px;margin:auto;}}
+
+/* Precios en celular: cada licencia como tarjeta · v1.1.2 */
+@media(max-width:640px){
+.desliza{background:none;border:0;padding:0;overflow:visible}
+.tabla thead{display:none}
+.tabla,.tabla tbody,.tabla tr,.tabla td{display:block;width:100%}
+.tabla tr{background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;padding:6px 16px;margin-bottom:10px}
+.tabla td{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--linea)}
+.tabla td:last-child{border-bottom:0;justify-content:flex-end}
+.tabla td::before{content:attr(data-label);color:var(--suave);font-size:.85rem}
+.tabla td[data-label=""]::before{content:none}
+.tabla td[data-label="Sistema"]{font-weight:800;color:var(--oro);font-size:1.05rem}
+.tabla td[data-label="Sistema"]::before{content:none}
+.tabla td.vacia{display:none}
+}
