@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IASYN Tarjetas Express</title>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800;900&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de taller, rápida, sin adornos: llenar, ver, entregar.
+   IDEA: la mesa de imprenta: a la izquierda el pedido, a la derecha la tarjeta ya impresa.
+   PICTURE: la tarjeta del cliente en vivo, dentro de un marco de teléfono.
+   COLOUR and TYPE: azul oxford IASYN, blanco, magenta para la acción; Red Hat Display + Text.
+   LAYOUT: dos columnas desde 900px; en teléfono, pestañas Datos / Vista. */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--card:light-dark(#fff,#0f1d42);--ink:light-dark(#0b1f4b,#eef1fb);--soft:light-dark(#55607a,#a9b3cc);--line:light-dark(#d6dcea,#22335f);--blue:#0b1f4b;--acc:#e0115f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{background:var(--blue);color:#fff;padding:16px max(4vw,14px);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.bar h1{font-size:clamp(22px,5vw,30px)}
+.bar h1 b{color:#ff4d8d}
+.bar p{margin:2px 0 0;color:#c9d3ec;font-size:14px}
+.tabs{display:none;gap:6px;background:rgba(255,255,255,.1);padding:4px;border-radius:14px}
+.tabs button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:transparent;color:#fff;font-weight:600}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--blue)}
+@media(max-width:899px){.tabs{display:flex}}
+</style>
+<header class="bar">
+  <div><h1>IASYN <b>Tarjetas Express</b></h1><p>Centro de control · 5 diseños · entrega en 10 minutos</p></div>
+  <div class="tabs" role="group" aria-label="Ver">
+    <button id="tD" aria-pressed="true">Datos</button>
+    <button id="tV" aria-pressed="false">Vista</button>
+  </div>
+</header>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:22px;max-width:1180px;margin:0 auto;padding:20px max(4vw,14px) 120px;align-items:start}
+@media(max-width:899px){.grid{grid-template-columns:minmax(0,1fr)}.grid[data-v=D] .pv{display:none}.grid[data-v=V] .fm{display:none}}
+fieldset{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:16px;margin:0 0 14px}
+legend{font:800 17px "Red Hat Display",sans-serif;padding:0 6px}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.f .w{grid-column:1/-1}
+@media(max-width:520px){.f{grid-template-columns:minmax(0,1fr)}}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+label small{font-weight:400;color:var(--soft)}
+select{font:16px "Red Hat Text",sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+input,textarea{font:16px "Red Hat Text",sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+textarea{min-height:120px;resize:vertical}
+.pal{display:flex;flex-wrap:wrap;gap:8px}
+.pal button{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);padding:0;overflow:hidden;display:grid;grid-template-rows:2fr 1fr}
+.pal button[aria-pressed=true]{border-color:var(--ink)}
+.pal i{display:block}
+.cols{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.cols label{grid-template-columns:auto 1fr;align-items:center;gap:8px}
+.cols input{width:52px;padding:2px;height:44px}
+.logo-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.logo-row img{width:52px;height:52px;border-radius:12px;object-fit:cover;border:1px solid var(--line)}
+.dis{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.dis button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
+.dis button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.hint{margin:10px 0 0;font-size:14px}.hint a{color:var(--acc);font-weight:600}
+.ghost{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:600}
+</style>
+<main class="grid" id="grid" data-v="D">
+<form class="fm" id="fm" autocomplete="off">
+  <fieldset><legend>Código del cliente</legend>
+    <label>Pega aquí el «Código de diseño» que llegó por WhatsApp <small>empieza con IASYN1:</small><textarea id="codigo" style="min-height:70px" placeholder="IASYN1:..."></textarea></label>
+    <button type="button" class="ghost" id="cargar" style="margin-top:10px">Cargar diseño del cliente</button>
+  </fieldset>
+  <fieldset><legend>Cliente</legend><div class="f">
+    <label>Nombre o negocio<input name="nombre"></label>
+    <label>Iniciales <small>si no hay logo</small><input name="sigla" maxlength="3"></label>
+    <label class="w">Profesión o rubro<input name="cargo"></label>
+    <label class="w">Frase corta<input name="lema" maxlength="110"></label>
+    <div class="w logo-row">
+      <label style="flex:1">Logo o foto <small>se achica solo a 256 px</small><input type="file" name="logoFile" accept="image/png,image/jpeg,image/webp"></label>
+      <img id="logoPrev" alt="" hidden><button type="button" class="ghost" id="logoDel" hidden>Quitar</button>
+    </div>
+    <div class="w logo-row">
+      <label style="flex:1">Foto de portada <small>para el diseño «Portada»</small><input type="file" name="portadaFile" accept="image/png,image/jpeg,image/webp"></label>
+      <img id="portPrev" alt="" hidden><button type="button" class="ghost" id="portDel" hidden>Quitar</button>
+    </div>
+  </div></fieldset>
+
+  <fieldset><legend>Diseño</legend>
+    <div class="dis" id="dis"></div>
+    <p class="hint"><a href="../disenos/" target="_blank" rel="noopener">Ver los 5 diseños →</a></p>
+  </fieldset>
+
+  <fieldset><legend>Estilo</legend><div class="f">
+    <label>Letra<select name="fuente"><option value="">Normal</option><option value="moderna">Moderna</option><option value="elegante">Elegante</option><option value="redonda">Redondeada</option><option value="fuerte">Fuerte</option><option value="clasica">Clásica</option></select></label>
+    <label>Forma de botones<select name="botones"><option value="">Normal</option><option value="redondo">Redondos</option><option value="cuadrado">Cuadrados</option><option value="pildora">Píldora</option></select></label>
+    <label>Estilo de botones<select name="estiloBoton"><option value="">Normal</option><option value="relleno">Relleno</option><option value="borde">Solo borde</option><option value="sombra">Con sombra</option></select></label>
+    <label>Fondo<select name="fondo"><option value="">Normal</option><option value="color">Color</option><option value="degradado">Degradado</option><option value="foto">Foto (fondo.jpg en la carpeta)</option></select></label>
+    <label>Color de fondo<input type="color" name="fondoColor"></label>
+    <label>Redes<select name="redesIconos"><option value="">Botones grandes</option><option value="si">Íconos en fila</option></select></label>
+  </div></fieldset>
+
+  <fieldset><legend>Colores</legend>
+    <div class="pal" id="pal"></div>
+    <div class="cols">
+      <label>Principal <input type="color" name="c1"></label>
+      <label>Acento <input type="color" name="c2"></label>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Contacto</legend><div class="f">
+    <label>WhatsApp <small>ej. 0991234567</small><input name="whatsapp" inputmode="tel"></label>
+    <label>Correo<input name="correo" type="email"></label>
+    <label>Instagram <small>usuario sin @</small><input name="instagram"></label>
+    <label>TikTok <small>usuario sin @</small><input name="tiktok"></label>
+    <label>Facebook <small>usuario o página</small><input name="facebook"></label>
+    <label>Sitio web<input name="web" inputmode="url"></label>
+    <label class="w">Dirección o ciudad<input name="ubicacion"></label>
+    <label class="w">Mensaje de WhatsApp<input name="saludo"></label>
+    <label class="w">Horario <small>opcional, una línea por día</small><textarea name="horario" style="min-height:80px"></textarea></label>
+  </div></fieldset>
+
+  <fieldset><legend>Servicios</legend><div class="f">
+    <label class="w">Uno por línea · opcional: nombre | descripción<textarea name="servicios"></textarea></label>
+    <label class="w">Firma al pie<input name="firma"></label>
+  </div></fieldset>
+  <button type="button" class="ghost" id="nueva">Empezar tarjeta nueva (vacía)</button>
+</form>
+
+<style>
+.pv{position:sticky;top:14px}
+.phone{background:#0b0f1c;border-radius:38px;padding:12px;box-shadow:0 30px 60px -30px rgba(11,31,75,.6)}
+.phone iframe{display:block;width:100%;height:min(720px,74vh);border:0;border-radius:28px;background:#fff}
+.note{font-size:13px;color:var(--soft);margin:10px 4px 0}
+@media(max-width:899px){.pv{position:static}}
+</style>
+<aside class="pv" aria-label="Vista previa">
+  <div class="phone"><iframe id="frame" title="Tarjeta del cliente"></iframe></div>
+  <p class="note">Datos de ejemplo de un negocio inventado: cámbialos por los del cliente.</p>
+</aside>
+</main>
+
+<style>
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;z-index:5}
+.go{min-height:50px;padding:0 22px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;font-size:16px}
+.dock .msg{flex-basis:100%;text-align:center;font-size:14px;color:var(--acc);min-height:0}
+.dock .msg:empty{display:none}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(7,15,38,.6)}
+.dl{padding:20px}
+.dl h2{font-size:24px;margin-bottom:8px}
+.dl ol{padding-left:20px;margin:8px 0 14px}
+.dl li{margin:4px 0}
+.dl textarea{height:160px;font:13px/1.4 ui-monospace,monospace}
+.dl .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+</style>
+<div class="dock">
+  <button class="ghost" id="ver">Cómo entregar</button>
+  <button class="go" id="copiar">Copiar tarjeta lista (HTML)</button>
+  <div class="msg" id="msg" role="status"></div>
+</div>
+
+<dialog id="dlg"><div class="dl">
+  <h2>Entregar al cliente</h2>
+  <ol>
+    <li>Toca <b>Copiar tarjeta lista</b>. Es un archivo corto con los datos; el diseño se carga solo.</li>
+    <li>En el repositorio <b>tarjetas</b>: Add file → Create new file → <b>clientes/nombre-cliente/index.html</b> y pega.</li>
+    <li>Commit changes. En 1 o 2 minutos queda en línea.</li>
+    <li>Envía al cliente: andagoya2025-design.github.io/iasynplataform/tarjetas/clientes/nombre-cliente/</li>
+  </ol>
+  <label>Código de la tarjeta <small>si el botón no copia, mantén presionado y copia todo</small><textarea id="code" readonly></textarea></label>
+  <div class="row"><button class="go" id="copiar2">Copiar</button><button class="ghost" id="cerrar">Cerrar</button></div>
+</div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const fm = $('fm');
+const KEY = 'iasyn-tarjeta-1';
+const MUESTRA = {
+  diseno:'ejecutiva', portada:'', fondoColor:'#f1f3f8', horario:'Lunes a viernes 9:00 a 18:00\nSábados 9:00 a 13:00',
+  nombre:'Estudio Dental Sonrisa', sigla:'SD', cargo:'Odontología general y estética',
+  lema:'Atención con calma, sin dolor y con precios claros.',
+  c1:'#0f4c81', c2:'#14b8a6', logo:'',
+  whatsapp:'0991234567', correo:'citas@sonrisa.ec', instagram:'sonrisa.ec', tiktok:'', facebook:'',
+  web:'', ubicacion:'Av. 9 de Octubre, Guayaquil', saludo:'Hola, vi su tarjeta y quiero agendar una cita',
+  servicios:'Limpieza dental | Profilaxis y revisión completa\nBlanqueamiento | Resultado en una sola sesión\nOrtodoncia | Brackets y alineadores\nExtracciones',
+  firma:'Hecha por IASYN'
+};
+const VACIA = Object.fromEntries(Object.keys(MUESTRA).map(k => [k, '']));
+Object.assign(VACIA, { c1:'#0b1f4b', c2:'#e0115f', firma:'Hecha por IASYN', diseno:'ejecutiva', fondoColor:'#f1f3f8' });
+const DIS = [['ejecutiva','Ejecutiva'],['elegante','Elegante'],['minimal','Minimal'],['portada','Portada'],['vibrante','Vibrante']];
+const BASE = new URL('../', location.href).href; // donde esté alojada la plataforma
+const PAL = [['#0b1f4b','#e0115f'],['#0f4c81','#14b8a6'],['#0f5257','#f2a541'],['#7a1f3d','#f4b6c2'],['#3b2416','#e3a857'],['#111111','#e4002b'],['#14532d','#facc15'],['#1e3a5f','#ff7a59']];
+
+let D;
+try { D = JSON.parse(localStorage.getItem(KEY)) || { ...MUESTRA }; } catch (e) { D = { ...MUESTRA }; }
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lum = h => { const n = parseInt(h.slice(1), 16); const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(n >> 16) + .7152 * f((n >> 8) & 255) + .0722 * f(n & 255); };
+const waNum = s => { let n = String(s).replace(/\D/g, ''); if (n.startsWith('0') && n.length === 10) n = '593' + n.slice(1); return n; };
+const user = s => String(s).trim().replace(/^@/, '').replace(/^https?:\/\/[^/]+\//, '').replace(/\/$/, '');
+
+const I = {
+  wa:'<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z"/><path d="M8.8 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.2.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.1.6-.5.8-1.3.7-3.2.2-5.1-1.7s-2.4-3.8-1.7-5.1Z"/>',
+  tel:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  ig:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/>',
+  tt:'<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.6 2.3 4.3 5 4.5"/>',
+  fb:'<path d="M14 21v-8h3l.5-3.5H14V7.8c0-1 .3-1.8 1.8-1.8h1.8V3a24 24 0 0 0-2.7-.1C12.2 2.9 10.5 4.5 10.5 7.4v2.1H7.5V13h3v8"/>',
+  web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  map:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>'
+};
+const ic = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+
+function tarjeta(d) {
+  const servicios = String(d.servicios || '').split('\n').map(l => l.split('|').map(x => x.trim())).filter(x => x[0]).map(x => [x[0], x[1] || '']);
+  const DATOS = {
+    diseno: d.diseno || 'ejecutiva', nombre: d.nombre || '', iniciales: d.sigla || '', rubro: d.cargo || '', frase: d.lema || '',
+    logo: d.logo || '', portada: d.portada || '', colorPrincipal: d.c1, colorAcento: d.c2,
+    whatsapp: d.whatsapp || '', mensaje: d.saludo || '', correo: d.correo || '', instagram: d.instagram || '', tiktok: d.tiktok || '',
+    facebook: d.facebook || '', web: d.web || '', direccion: d.ubicacion || '', horario: d.horario || '',
+    servicios, galeria: [], firma: d.firma || '',
+    fuente: d.fuente || '', botones: d.botones || '', estiloBoton: d.estiloBoton || '', fondo: d.fondo || '',
+    fondoColor: d.fondoColor || '', fondoFoto: d.fondo === 'foto' ? 'fondo.jpg' : '', redesIconos: d.redesIconos === 'si', mapa: d.mapa || ''
+  };
+  const json = JSON.stringify(DATOS, null, 2).replace(/</g, '\\u003c');
+  return `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(d.nombre || 'Tarjeta digital')}</title>
+<meta name="description" content="${esc(d.cargo || '')}">
+<script>
+/* DATOS DEL CLIENTE - puedes cambiar lo que esta entre comillas */
+window.DATOS = ${json};
+<\/script>
+<link rel="stylesheet" href="${BASE}assets/tarjeta.css">
+</head>
+<body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script>
+<script src="${BASE}assets/tarjeta.js"><\/script>
+</body>
+</html>`;
+}
+
+function pintarForm() {
+  for (const el of fm.elements) if (el.name && el.type !== 'file') el.value = D[el.name] ?? '';
+  $('logoPrev').hidden = $('logoDel').hidden = !D.logo;
+  if (D.logo) $('logoPrev').src = D.logo;
+  $('portPrev').hidden = $('portDel').hidden = !D.portada;
+  if (D.portada) $('portPrev').src = D.portada;
+  $('dis').innerHTML = DIS.map(([k, t]) => `<button type="button" data-k="${k}" aria-pressed="${(D.diseno || 'ejecutiva') === k}">${t}</button>`).join('');
+  $('pal').innerHTML = PAL.map(([a, b], i) => `<button type="button" data-i="${i}" aria-label="Paleta ${i + 1}" aria-pressed="${a === D.c1 && b === D.c2}"><i style="background:${a}"></i><i style="background:${b}"></i></button>`).join('');
+}
+let tm;
+function render() {
+  clearTimeout(tm);
+  tm = setTimeout(() => {
+    $('frame').srcdoc = tarjeta(D);
+    try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {}
+  }, 150);
+}
+const say = t => { $('msg').textContent = t; setTimeout(() => $('msg').textContent = '', 4000); };
+
+fm.addEventListener('input', e => {
+  const el = e.target; if (!el.name || el.type === 'file') return;
+  D[el.name] = el.value;
+  if (el.type === 'color') pintarForm();
+  render();
+});
+fm.addEventListener('submit', e => e.preventDefault());
+$('pal').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  [D.c1, D.c2] = PAL[+b.dataset.i]; pintarForm(); render();
+});
+fm.elements.logoFile.addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const s = 256, c = document.createElement('canvas'); c.width = c.height = s;
+    const x = c.getContext('2d'), m = Math.min(img.width, img.height);
+    x.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s);
+    D.logo = c.toDataURL('image/webp', .88);
+    if (!D.logo.startsWith('data:image/webp')) D.logo = c.toDataURL('image/jpeg', .88);
+    URL.revokeObjectURL(img.src); pintarForm(); render();
+  };
+  img.onerror = () => say('No se pudo leer esa imagen.');
+  img.src = URL.createObjectURL(f);
+});
+$('cargar').addEventListener('click', () => {
+  try {
+    const t = $('codigo').value.trim().replace(/^.*?IASYN1:/s, '').replace(/\s/g, '');
+    const o = JSON.parse(decodeURIComponent(escape(atob(t))));
+    const m = { rubro: 'cargo', frase: 'lema', colorPrincipal: 'c1', colorAcento: 'c2', direccion: 'ubicacion' };
+    D = Object.assign({}, VACIA);
+    Object.keys(o).forEach(k => { if (k === 'servicios') return; D[m[k] || k] = o[k]; });
+    D.servicios = (o.servicios || []).map(x => x[0] + (x[1] ? ' | ' + x[1] : '')).join('\n');
+    D.saludo = 'Hola, vi su tarjeta y quiero información';
+    pintarForm(); render(); say('Diseño del cliente cargado. Agrega su logo si lo envió.');
+  } catch (e) { say('Ese código no es válido. Copia desde IASYN1: hasta el final.'); }
+});
+$('dis').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  D.diseno = b.dataset.k; pintarForm(); render();
+});
+fm.elements.portadaFile.addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const W = 900, H = 450, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'), r = Math.max(W / img.width, H / img.height), w = img.width * r, h = img.height * r;
+    x.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+    D.portada = c.toDataURL('image/jpeg', .82);
+    URL.revokeObjectURL(img.src); pintarForm(); render();
+  };
+  img.onerror = () => say('No se pudo leer esa imagen.');
+  img.src = URL.createObjectURL(f);
+});
+$('portDel').addEventListener('click', () => { D.portada = ''; fm.elements.portadaFile.value = ''; pintarForm(); render(); });
+$('logoDel').addEventListener('click', () => { D.logo = ''; fm.elements.logoFile.value = ''; pintarForm(); render(); });
+$('nueva').addEventListener('click', () => { D = { ...VACIA }; pintarForm(); render(); say('Tarjeta vacía lista para un cliente nuevo.'); });
+
+const vista = v => { $('grid').dataset.v = v; $('tD').setAttribute('aria-pressed', v === 'D'); $('tV').setAttribute('aria-pressed', v === 'V'); };
+$('tD').addEventListener('click', () => vista('D'));
+$('tV').addEventListener('click', () => vista('V'));
+
+async function copiar() {
+  const h = tarjeta(D); $('code').value = h;
+  if (!D.nombre || !waNum(D.whatsapp)) say('Ojo: falta el nombre o el WhatsApp del cliente.');
+  try { await navigator.clipboard.writeText(h); say('Copiado. Pégalo como index.html en GitHub.'); }
+  catch (e) { if (!$('dlg').open) $('dlg').showModal(); $('code').select(); say('Copia el código desde el cuadro.'); }
+}
+$('copiar').addEventListener('click', copiar);
+$('copiar2').addEventListener('click', copiar);
+$('ver').addEventListener('click', () => { $('code').value = tarjeta(D); $('dlg').showModal(); });
+$('cerrar').addEventListener('click', () => $('dlg').close());
+
+pintarForm(); render();
+}
+</script>
+</body>
+</html>

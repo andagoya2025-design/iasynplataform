@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crea tu tarjeta digital · IASYN</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b1f4b">
+<link rel="apple-touch-icon" href="../assets/icono-192.png"><meta name="apple-mobile-web-app-title" content="IASYN Tarjetas">
+<meta name="description" content="Diseña tu tarjeta digital gratis, mírala en vivo y cómprala solo si te gusta.">
+<script src="../../js/config.js"></script>
+<script>
+/* ===== CONFIGURACION (cambia solo lo que esta entre comillas) ===== */
+const CONFIG = {
+  whatsapp: (window.IASYN_CONFIG || {}).WHATSAPP || "0986535080",
+  script: (window.IASYN_CONFIG || {}).URL_SCRIPT || "", // 21: se toma de js/config.js
+  comprar: "../../comprar.html?s=tarjeta-digital&o=",
+  planes: [
+    ["basica", "Básica", "$15", "Para tener tu tarjeta ya.", "", ["Tu logo, nombre y frase", "WhatsApp, llamar, redes y ubicación", "Código QR para imprimir", "Cualquiera de los 5 diseños"]],
+    ["pro", "Pro", "$29", "La más completa para vender.", "Recomendado", ["Todo lo de la Básica", "Lista de servicios o productos con botón «pedir»", "Horario de atención", "1 cambio gratis después de entregada"]],
+    ["elite", "Premium Elite", "$59", "Incluye el primer año. Renovación $24/año.", "", ["Todo lo de la Pro", "Tú la editas cuando quieras", "Galería de fotos", "Cambios ilimitados durante el año"]]
+  ]
+};
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido y simple, como un vendedor que te deja probar antes de pagar.
+   IDEA: un probador: a un lado la tela y los botones, al otro el espejo con tu tarjeta puesta.
+   PICTURE: tu tarjeta en vivo dentro de un teléfono, que cambia con cada letra.
+   COLOUR and TYPE: azul oxford IASYN, blanco, magenta para la acción; Red Hat Display + Text.
+   LAYOUT: teléfono: pestañas Diseñar / Ver mi tarjeta; desde 900px: formulario y teléfono lado a lado. */
+:root{color-scheme:light;--bg:#eef1f7;--card:#fff;--ink:#0b1f4b;--soft:#55607a;--line:#d6dcea;--blue:#0b1f4b;--acc:#e0115f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;margin:0;line-height:1.1}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;padding:18px max(4vw,14px) 14px}
+.top .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.top h1{font-size:clamp(24px,5.5vw,36px)}.top h1 b{color:#ff4d8d}
+.top p{margin:4px 0 0;color:#c9d3ec;font-size:15px}
+.rec{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-weight:700}
+.tabs{display:none;position:sticky;top:0;z-index:6;background:var(--blue);padding:0 14px 12px}
+.tabs div{display:flex;gap:6px;background:rgba(255,255,255,.12);padding:4px;border-radius:14px;max-width:420px;margin:0 auto}
+.tabs button{flex:1;min-height:46px;border:0;border-radius:10px;background:transparent;color:#fff;font-weight:700}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--blue)}
+@media(max-width:899px){.tabs{display:block}}
+</style>
+<header class="top"><div class="in">
+  <div><h1 id="tit">Diseña tu <b>tarjeta digital</b></h1><p id="sub">Gratis hasta que te guste. Pagas solo cuando decidas comprarla.</p></div>
+  <button class="rec" id="bRec" type="button">Ya tengo un diseño</button>
+</div></header>
+<nav class="tabs" aria-label="Vista"><div role="group">
+  <button id="tE" aria-pressed="true">✎ Diseñar</button><button id="tV" aria-pressed="false">Ver mi tarjeta</button>
+</div></nav>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:24px;max-width:1180px;margin:0 auto;padding:20px max(4vw,14px) 120px;align-items:start}
+@media(max-width:899px){.grid{grid-template-columns:minmax(0,1fr)}.grid[data-v=E] .pv{display:none}.grid[data-v=V] .fm{display:none}}
+.paso{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+.paso h2{font-size:19px;display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.paso h2 i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:15px;flex:none}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.f .w{grid-column:1/-1}
+@media(max-width:520px){.f{grid-template-columns:minmax(0,1fr)}}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}label small{font-weight:400;color:var(--soft)}
+input,textarea{font:16px "Red Hat Text",sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#f7f8fb;color:var(--ink);width:100%;min-height:46px}
+textarea{min-height:76px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--blue);background:#fff;outline:none}
+.dis{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.dis button{border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px;text-align:left;color:var(--ink);min-height:44px}
+.dis button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.dis .sw{height:54px;border-radius:10px;margin-bottom:8px}
+.dis b{display:block;font-size:15px}.dis small{color:var(--soft);font-size:13px}
+.pal{display:flex;flex-wrap:wrap;gap:8px}
+.pal button{width:46px;height:46px;border-radius:12px;border:2px solid var(--line);padding:0;overflow:hidden;display:grid;grid-template-rows:2fr 1fr}
+.pal button[aria-pressed=true]{border-color:var(--ink);transform:scale(1.06)}
+.pal i{display:block}
+.cols{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
+.cols label{grid-template-columns:auto auto;align-items:center;gap:8px}
+.cols input{width:56px;padding:2px;height:46px}
+.up{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.up img{width:56px;height:56px;border-radius:12px;object-fit:cover;border:1px solid var(--line)}
+.ghost{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600}
+.nt{margin:-6px 0 12px;color:var(--soft);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-weight:600}
+.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.op{padding:12px 0;border-top:1px solid #edf0f6}.op:first-of-type{border:0;padding-top:0}
+.op>b{display:block;font-size:14px;margin-bottom:8px}
+.tel{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:8px}
+.tel select{font:15px "Red Hat Text",sans-serif;padding:0 8px;border:1px solid var(--line);border-radius:12px;background:#f7f8fb;color:var(--ink);min-height:46px;width:100%}
+.sv{display:grid;gap:8px}
+.sv .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 44px;gap:8px}
+.sv .row button{border:1px solid var(--line);background:#fff;border-radius:12px;color:var(--soft);font-size:20px}
+@media(max-width:520px){.sv .row{grid-template-columns:minmax(0,1fr) 44px}.sv .row input:nth-child(2){grid-column:1}}
+</style>
+<main class="grid" id="grid" data-v="E">
+<form class="fm" id="fm" autocomplete="off">
+  <section class="paso"><h2><i>★</i>Empieza rápido: ¿a qué te dedicas?</h2>
+    <p class="nt">Toca tu rubro y llenamos un ejemplo. Luego solo cambias tus datos.</p>
+    <div class="chips" id="rub"></div>
+  </section>
+
+  <section class="paso"><h2><i>1</i>Elige tu diseño</h2><div class="dis" id="dis"></div></section>
+
+  <section class="paso"><h2><i>2</i>Tu negocio</h2><div class="f">
+    <label class="w">Nombre o negocio<input name="nombre" placeholder="Ej. Panadería Lucy" maxlength="60"></label>
+    <label class="w">¿A qué te dedicas? <small>escribe o elige una sugerencia</small><input name="rubro" list="lRub" placeholder="Ej. Pan artesanal y pasteles por encargo" maxlength="80"></label>
+    <label class="w">Frase corta <small>opcional · elige una idea o escribe la tuya</small><input name="frase" list="lFra" placeholder="Ej. Recién horneado todos los días" maxlength="110"></label>
+    <datalist id="lRub"></datalist><datalist id="lFra"></datalist>
+    <div class="w up">
+      <label style="flex:1">Tu logo o foto <small>opcional · tomamos sus colores automáticamente</small><input type="file" id="fLogo" accept="image/png,image/jpeg,image/webp"></label>
+      <img id="pLogo" alt="" hidden><button type="button" class="ghost" id="xLogo" hidden>Quitar</button>
+    </div>
+    <div class="w up" id="boxPort" hidden>
+      <label style="flex:1">Foto de portada <small>para el diseño Portada</small><input type="file" id="fPort" accept="image/png,image/jpeg,image/webp"></label>
+      <img id="pPort" alt="" hidden><button type="button" class="ghost" id="xPort" hidden>Quitar</button>
+    </div>
+  </div></section>
+
+  <section class="paso"><h2><i>3</i>Tus colores</h2>
+    <div class="pal" id="pal"></div>
+    <div class="cols"><label>Principal <input type="color" name="colorPrincipal"></label><label>Botón <input type="color" name="colorAcento"></label></div>
+  </section>
+
+  <section class="paso"><h2><i>4</i>Personaliza más</h2>
+    <div class="op"><b>Tipo de letra</b><div class="chips" data-g="fuente"></div></div>
+    <div class="op"><b>Forma de botones</b><div class="chips" data-g="botones"></div></div>
+    <div class="op"><b>Estilo de botones</b><div class="chips" data-g="estiloBoton"></div></div>
+    <div class="op"><b>Fondo</b><div class="chips" data-g="fondo"></div>
+      <div class="up" id="boxFc" hidden style="margin-top:10px"><label style="grid-template-columns:auto auto;align-items:center">Color de fondo <input type="color" name="fondoColor" style="width:56px;padding:2px"></label></div>
+      <div class="up" id="boxFf" hidden style="margin-top:10px"><label style="flex:1">Foto de fondo<input type="file" id="fFondo" accept="image/png,image/jpeg,image/webp"></label><img id="pFondo" alt="" hidden></div>
+    </div>
+    <div class="op"><b>Redes sociales</b><div class="chips" data-g="redesIconos"></div></div>
+  </section>
+
+  <section class="paso"><h2><i>5</i>Cómo te contactan</h2><div class="f">
+    <label class="w">WhatsApp de tu negocio <small>elige tu país y escribe tu número</small>
+      <span class="tel"><select name="pais" aria-label="País"><option value="593">🇪🇨 Ecuador +593</option><option value="1">🇺🇸 EE. UU. / Canadá +1</option><option value="57">🇨🇴 Colombia +57</option><option value="51">🇵🇪 Perú +51</option><option value="34">🇪🇸 España +34</option><option value="52">🇲🇽 México +52</option><option value="56">🇨🇱 Chile +56</option><option value="54">🇦🇷 Argentina +54</option><option value="58">🇻🇪 Venezuela +58</option><option value="591">🇧🇴 Bolivia +591</option><option value="595">🇵🇾 Paraguay +595</option><option value="598">🇺🇾 Uruguay +598</option><option value="507">🇵🇦 Panamá +507</option><option value="506">🇨🇷 Costa Rica +506</option><option value="502">🇬🇹 Guatemala +502</option><option value="503">🇸🇻 El Salvador +503</option><option value="504">🇭🇳 Honduras +504</option><option value="505">🇳🇮 Nicaragua +505</option><option value="53">🇨🇺 Cuba +53</option><option value="1809">🇩🇴 Rep. Dominicana +1</option><option value="55">🇧🇷 Brasil +55</option><option value="39">🇮🇹 Italia +39</option><option value="44">🇬🇧 Reino Unido +44</option><option value="49">🇩🇪 Alemania +49</option><option value="33">🇫🇷 Francia +33</option></select><input name="whatsapp" inputmode="tel" placeholder="0991234567"></span></label>
+    <label>Instagram <small>sin @</small><input name="instagram" placeholder="tunegocio"></label>
+    <label>TikTok <small>sin @</small><input name="tiktok"></label>
+    <label>Facebook<input name="facebook"></label>
+    <label>Correo<input name="correo" type="email"></label>
+    <label>Sitio web<input name="web" inputmode="url"></label>
+    <label class="w">Dirección o ciudad<input name="direccion" placeholder="Ej. Urdesa, Guayaquil"></label>
+    <div class="w up"><button type="button" class="ghost" id="gps">📍 Usar mi ubicación actual (GPS)</button><small id="gpsOk" style="color:#1fa855;font-weight:600"></small></div>
+    <div class="w"><label>Horario <small>opcional · toca una opción o escríbelo</small></label>
+      <div class="chips" id="hor" style="margin:6px 0 8px"></div>
+      <textarea name="horario" aria-label="Horario" placeholder="Lunes a sábado 7:00 a 19:00"></textarea></div>
+  </div></section>
+
+  <section class="paso"><h2><i>6</i>Tus servicios o productos <small style="font:400 14px 'Red Hat Text';color:var(--soft)">opcional</small></h2>
+    <div class="sv" id="sv"></div>
+    <button type="button" class="ghost" id="addS" style="margin-top:10px">+ Agregar servicio</button>
+    <p class="nt" style="margin:10px 0 0">Hasta 12. Cada servicio sale en tu tarjeta con un botón que abre tu WhatsApp preguntando por él. Toca × para quitarlo.</p>
+  </section>
+</form>
+
+<style>
+.pv{position:sticky;top:16px}
+.phone{background:#05070d;border-radius:42px;padding:12px;box-shadow:0 30px 60px -28px rgba(11,31,75,.65)}
+.phone iframe{display:block;width:100%;height:min(720px,72vh);border:0;border-radius:31px;background:#fff}
+.pv .tip{text-align:center;font-size:14px;color:var(--soft);margin:10px 0 0}
+@media(max-width:899px){.pv{position:static}.phone{max-width:420px;margin:0 auto}.phone iframe{height:calc(100vh - 230px);min-height:480px}}
+</style>
+<aside class="pv" aria-label="Tu tarjeta en vivo">
+  <div class="phone"><iframe id="frame" title="Tu tarjeta en vivo"></iframe></div>
+  <p class="tip">Así la verán tus clientes. Toca los botones: funcionan de verdad.</p>
+  <button class="vfull" id="vFull" type="button">⤢ Ver en pantalla completa</button>
+</aside>
+</main>
+
+<style>
+.full{position:fixed;inset:0;z-index:20;background:#fff;display:none}
+.full.on{display:block;animation:sube .25s ease-out}
+@keyframes sube{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.full iframe{display:block;width:100%;height:100%;border:0}
+.fbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:21;display:flex;gap:8px;background:rgba(11,31,75,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:6px;border-radius:18px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5)}
+.fbar button{min-height:46px;padding:0 16px;border:0;border-radius:13px;font-weight:700;white-space:nowrap}
+.fbar .e{background:rgba(255,255,255,.14);color:#fff}.fbar .k{background:var(--acc);color:#fff}
+.vfull{display:block;margin:12px auto 0;min-height:46px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700}
+</style>
+<div class="full" id="full" role="dialog" aria-label="Tu tarjeta en pantalla completa"><iframe id="frameFull" title="Tu tarjeta en pantalla completa"></iframe></div>
+<div class="fbar" id="fbar" hidden><button class="e" id="fEdit" type="button">✎ Seguir editando</button><button class="k" id="fBuy" type="button">¡La quiero!</button></div>
+
+<style>
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:7;background:#fff;border-top:1px solid var(--line);padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;align-items:center}
+.go{min-height:52px;padding:0 26px;border:0;border-radius:16px;background:var(--acc);color:#fff;font-weight:700;font-size:17px;box-shadow:0 10px 24px -12px var(--acc)}
+.dock .ghost{min-height:52px;white-space:nowrap}
+.dock .go{white-space:nowrap}
+@media(max-width:520px){.dock .go{flex:1;padding:0 12px;font-size:16px}}
+dialog{border:0;border-radius:24px;padding:0;width:min(560px,94vw);max-height:92vh;background:#fff;color:var(--ink)}
+dialog::backdrop{background:rgba(7,15,38,.6)}
+.dl{padding:22px}
+.dl h2{font-size:26px;margin-bottom:4px}.dl>p{color:var(--soft);margin:0 0 16px}
+.plans{display:grid;gap:10px}
+.plan{position:relative;display:grid;grid-template-columns:1fr auto;gap:4px 12px;text-align:left;border:2px solid var(--line);border-radius:18px;padding:14px 16px;background:#fff;color:var(--ink)}
+.plan[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 15%,transparent)}
+.plan b{font:800 18px "Red Hat Display",sans-serif}.plan .pr{font:900 24px "Red Hat Display",sans-serif;color:var(--acc);grid-row:span 2;align-self:center}
+.plan small{color:var(--soft);font-size:14px}
+.plan ul{grid-column:1/-1;margin:8px 0 0;padding:0;list-style:none;font-size:14px;display:grid;gap:3px}
+.plan li::before{content:"✓ ";color:#1fa855;font-weight:700}
+.plan[aria-pressed=false] ul{display:none}
+.plan .tag{position:absolute;top:-10px;left:14px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px}
+.fin{display:grid;gap:10px;margin-top:18px}
+.fin a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:16px;font-weight:700;text-decoration:none;text-align:center;padding:0 14px}
+.fin .wa{background:#1fa855;color:#fff}.fin .pay{background:var(--blue);color:#fff}
+.fin p{margin:0;font-size:14px;color:var(--soft)}
+.fin button.pay.otra{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.fin button.pay{border:0;min-height:52px;border-radius:16px;font-weight:700;font-size:16px;background:var(--blue);color:#fff}
+.fin button.pay:disabled{opacity:.6}
+.fin .err{color:#c81e3c;font-weight:600;min-height:0}.fin .err:empty{display:none}
+.okbox{background:#e9f8ef;border:1px solid #bfe8cf;color:#14532d;border-radius:16px;padding:14px 16px;font-size:16px}
+.okbox small{color:#2d6a45}
+.ayuda.waok{background:#1fa855;color:#fff;border-radius:16px;min-height:52px;line-height:52px}
+.ayuda{display:block;text-align:center;margin-top:14px;color:var(--soft);font-weight:600;min-height:44px;line-height:44px}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:#eef1f7;color:var(--ink);font-size:20px}
+</style>
+<div class="dock">
+  <button class="ghost" id="reset" type="button">Reiniciar</button>
+  <button class="go" id="buy" type="button">¡Me gusta, la quiero!</button>
+</div>
+
+<dialog id="dlg"><div class="dl" style="position:relative">
+  <button class="x" id="cerrar" aria-label="Cerrar">×</button>
+  <h2>Elige tu plan</h2>
+  <p>Toca un plan para ver qué incluye. Tu diseño queda tal como lo ves y pagas una sola vez.</p>
+  <div class="plans" id="plans"></div>
+  <div class="fin" id="paso1">
+    <label id="boxPin">Crea una clave de 4 números <small>con tu WhatsApp y esta clave vuelves a tu diseño desde cualquier teléfono</small><input id="pin" type="tel" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" autocomplete="off"></label>
+    <button class="pay" id="bGuardar" type="button">Guardar mi diseño y pagar</button>
+    <p class="err" id="err1" role="alert"></p>
+  </div>
+  <div class="fin" id="paso2" hidden>
+    <div class="okbox">✓ <b>Tu diseño quedó guardado</b><br><small>Código: <b id="okId"></b> · vuelve a él con tu WhatsApp y tu clave</small></div>
+    <a class="pay" id="aPay" target="_blank" rel="noopener">Pagar y subir mi comprobante →</a>
+    <button class="pay otra" id="bOtra" type="button" hidden>➕ Diseñar otra tarjeta con el mismo diseño</button>
+    <p class="nt" id="enCarro" hidden></p>
+    <p>Toca el botón para ir a pagar. Cuando confirmemos tu pago, tu tarjeta se publica y te llega su link y su QR por WhatsApp.</p>
+  </div>
+  <a class="ayuda" id="aWa" target="_blank" rel="noopener">¿Dudas? Escríbenos por WhatsApp</a>
+</div></dialog>
+
+<dialog id="dlgR"><div class="dl" style="position:relative">
+  <button class="x" id="cerrarR" aria-label="Cerrar">×</button>
+  <h2>Vuelve a tu diseño</h2>
+  <p>Escribe el WhatsApp de tu negocio y tu clave de 4 números.</p>
+  <div class="fin" style="margin-top:0">
+    <label>WhatsApp<span class="tel"><select id="rPais" aria-label="País"><option value="593">🇪🇨 Ecuador +593</option><option value="1">🇺🇸 EE. UU. / Canadá +1</option><option value="57">🇨🇴 Colombia +57</option><option value="51">🇵🇪 Perú +51</option><option value="34">🇪🇸 España +34</option><option value="52">🇲🇽 México +52</option><option value="56">🇨🇱 Chile +56</option><option value="54">🇦🇷 Argentina +54</option><option value="58">🇻🇪 Venezuela +58</option><option value="591">🇧🇴 Bolivia +591</option><option value="595">🇵🇾 Paraguay +595</option><option value="598">🇺🇾 Uruguay +598</option><option value="507">🇵🇦 Panamá +507</option><option value="506">🇨🇷 Costa Rica +506</option><option value="502">🇬🇹 Guatemala +502</option><option value="503">🇸🇻 El Salvador +503</option><option value="504">🇭🇳 Honduras +504</option><option value="505">🇳🇮 Nicaragua +505</option><option value="53">🇨🇺 Cuba +53</option><option value="1809">🇩🇴 Rep. Dominicana +1</option><option value="55">🇧🇷 Brasil +55</option><option value="39">🇮🇹 Italia +39</option><option value="44">🇬🇧 Reino Unido +44</option><option value="49">🇩🇪 Alemania +49</option><option value="33">🇫🇷 Francia +33</option></select><input id="rCel" inputmode="tel" placeholder="0991234567"></span></label>
+    <label>Clave de 4 números<input id="rPin" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"></label>
+    <button class="pay" id="bRecuperar" type="button">Abrir mi diseño</button>
+    <p class="err" id="err2" role="alert"></p>
+  </div>
+</div></dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const fm = $('fm'), KEY = 'iasyn-crear-tarjeta';
+const DIS = [
+  ['ejecutiva','Ejecutiva','Banda de color','linear-gradient(160deg,#0f4c81 60%,#14b8a6 60%)'],
+  ['elegante','Elegante','Oscuro y dorado','linear-gradient(160deg,#17171b 60%,#c9a45c 60%)'],
+  ['minimal','Minimal','Blanca y limpia','linear-gradient(160deg,#fff 60%,#111 60%)'],
+  ['portada','Portada','Foto grande','linear-gradient(180deg,#14b8a6 0 45%,#fff 45%)'],
+  ['vibrante','Vibrante','Degradado','linear-gradient(135deg,#7c3aed,#ff4d8d)']
+];
+let LOGO = null;
+const PAL = [['#0f4c81','#14b8a6'],['#0b1f4b','#e0115f'],['#0f5257','#f2a541'],['#7a1f3d','#f4b6c2'],['#3b2416','#e3a857'],['#111111','#e4002b'],['#14532d','#facc15'],['#1e3a5f','#ff7a59'],
+  ['#4c1d95','#f59e0b'],['#134e4a','#5eead4'],['#7c2d12','#fb923c'],['#1e40af','#60a5fa'],['#831843','#f472b6'],['#365314','#a3e635'],['#0c4a6e','#38bdf8'],['#3f3f46','#a1a1aa'],
+  ['#9f1239','#fda4af'],['#064e3b','#34d399'],['#1c1917','#d6b36a'],['#0e7490','#fde047'],['#b91c1c','#fef08a'],['#1e293b','#22d3ee'],['#5b21b6','#c4b5fd'],['#166534','#86efac']];
+const OPS = {
+  fuente: [['','Normal'],['moderna','Moderna'],['elegante','Elegante'],['redonda','Redondeada'],['fuerte','Fuerte'],['clasica','Clásica']],
+  botones: [['','Normal'],['redondo','Redondos'],['cuadrado','Cuadrados'],['pildora','Píldora']],
+  estiloBoton: [['','Normal'],['relleno','Relleno'],['borde','Solo borde'],['sombra','Con sombra']],
+  fondo: [['','Normal'],['color','Color'],['degradado','Degradado'],['foto','Foto']],
+  redesIconos: [['','Botones grandes'],['si','Íconos en fila']]
+};
+const RUB = [
+  ['Dentista','portada',['#0f4c81','#14b8a6'],'Odontología general y estética','Sonrisas sanas, sin dolor y con precios claros',[['Limpieza dental','Revisión completa'],['Blanqueamiento','En una sesión'],['Ortodoncia','Brackets y alineadores']],'Lunes a viernes 9:00 a 18:00\nSábados 9:00 a 13:00'],
+  ['Médico','minimal',['#0f5257','#14b8a6'],'Medicina general','Atención cercana y a tiempo',[['Consulta general',''],['Certificados médicos',''],['Control de presión y glucosa','']],'Lunes a viernes 8:00 a 17:00'],
+  ['Panadería','ejecutiva',['#3b2416','#e3a857'],'Pan artesanal y pasteles por encargo','Recién horneado todos los días',[['Pan de yuca','Caliente desde las 6:00'],['Tortas por encargo','Pide con 2 días'],['Bocaditos para eventos','']],'Todos los días 6:00 a 20:00'],
+  ['Restaurante','portada',['#7a1f3d','#f2a541'],'Comida casera y a domicilio','Sabor de casa, listo en minutos',[['Almuerzo del día','Sopa, segundo y jugo'],['Platos a la carta',''],['Pedidos a domicilio','']],'Lunes a sábado 11:00 a 16:00'],
+  ['Salón de belleza','vibrante',['#7a1f3d','#f4b6c2'],'Cortes, color y uñas','Sal sintiéndote increíble',[['Corte y peinado',''],['Tinte y mechas',''],['Manicure y pedicure','']],'Martes a domingo 9:00 a 19:00'],
+  ['Abogado','elegante',['#111111','#c9a45c'],'Abogado · Derecho civil y laboral','Asesoría clara para decisiones seguras',[['Consulta legal',''],['Contratos',''],['Trámites laborales','']],'Lunes a viernes 9:00 a 17:00'],
+  ['Gimnasio','vibrante',['#14532d','#facc15'],'Gimnasio y entrenamiento personal','Tu mejor versión empieza hoy',[['Mensualidad',''],['Entrenador personal',''],['Clases grupales','']],'Lunes a sábado 5:00 a 22:00'],
+  ['Tienda de ropa','portada',['#111111','#e4002b'],'Moda para toda la familia','Lo nuevo de la temporada, a tu medida',[['Ropa de mujer',''],['Ropa de hombre',''],['Envíos a todo el país','']],'Lunes a domingo 10:00 a 20:00'],
+  ['Mecánico','ejecutiva',['#1e3a5f','#ff7a59'],'Mecánica automotriz','Tu carro en buenas manos',[['Cambio de aceite',''],['Frenos y suspensión',''],['Diagnóstico por escáner','']],'Lunes a sábado 8:00 a 18:00'],
+  ['Veterinaria','ejecutiva',['#134e4a','#5eead4'],'Clínica veterinaria','Cuidamos a tu mascota como de la familia',[['Consulta veterinaria',''],['Vacunas y desparasitación',''],['Baño y peluquería','']],'Lunes a sábado 9:00 a 19:00'],
+  ['Farmacia','minimal',['#166534','#86efac'],'Farmacia y productos de salud','Tus medicinas a domicilio',[['Medicinas',''],['Toma de presión',''],['Entregas a domicilio','']],'Todos los días 8:00 a 22:00'],
+  ['Contador','elegante',['#1c1917','#d6b36a'],'Contador · Tributación y SRI','Tus impuestos al día, sin estrés',[['Declaraciones de IVA y renta',''],['Facturación electrónica',''],['Contabilidad para negocios','']],'Lunes a viernes 9:00 a 18:00'],
+  ['Inmobiliaria','portada',['#0c4a6e','#38bdf8'],'Venta y alquiler de propiedades','Encuentra tu próximo hogar',[['Casas en venta',''],['Departamentos en alquiler',''],['Avalúos','']],'Lunes a sábado 9:00 a 18:00'],
+  ['Cafetería','portada',['#3b2416','#d6b36a'],'Café de especialidad y postres','El mejor café para empezar tu día',[['Café de especialidad',''],['Desayunos',''],['Postres caseros','']],'Todos los días 7:00 a 20:00'],
+  ['Pizzería','vibrante',['#b91c1c','#fef08a'],'Pizzas artesanales a domicilio','Recién salida del horno',[['Pizza familiar',''],['Combos para compartir',''],['Delivery gratis cerca','']],'Martes a domingo 16:00 a 23:00'],
+  ['Barbería','elegante',['#111111','#d6b36a'],'Barbería clásica y moderna','Tu estilo, en manos expertas',[['Corte de cabello',''],['Arreglo de barba',''],['Corte + barba','']],'Lunes a sábado 10:00 a 20:00'],
+  ['Spa','minimal',['#831843','#f472b6'],'Spa y masajes','Date el descanso que mereces',[['Masaje relajante',''],['Limpieza facial',''],['Paquetes para parejas','']],'Martes a domingo 10:00 a 19:00'],
+  ['Profesor','ejecutiva',['#1e40af','#60a5fa'],'Clases particulares','Aprende a tu ritmo, con resultados',[['Matemáticas',''],['Inglés',''],['Preparación para exámenes','']],'Con cita previa'],
+  ['Ferretería','ejecutiva',['#7c2d12','#fb923c'],'Ferretería y materiales de construcción','Todo para tu obra en un solo lugar',[['Herramientas',''],['Materiales de construcción',''],['Pintura','']],'Lunes a sábado 7:30 a 18:30'],
+  ['Transporte','vibrante',['#0e7490','#fde047'],'Transporte y mudanzas','Llegamos a tiempo, siempre',[['Mudanzas',''],['Fletes',''],['Viajes a otras ciudades','']],'Todos los días 24 horas'],
+  ['Fotógrafo','minimal',['#111111','#111111'],'Fotografía de eventos y retratos','Momentos que se quedan para siempre',[['Bodas y quinceañeras',''],['Sesiones de retrato',''],['Fotos de producto','']],'Con cita previa']
+];
+const HOR = ['Lunes a viernes 9:00 a 18:00', 'Lunes a sábado 8:00 a 19:00', 'Todos los días 9:00 a 21:00', 'Sábados 9:00 a 13:00', 'Con cita previa', 'Abierto 24 horas'];
+const FRASES = ['Atención rápida y de confianza', 'Calidad que se nota', 'Te atendemos con cariño', 'Precios justos, servicio de primera', 'Pide por WhatsApp y te lo llevamos', 'Más de 10 años de experiencia'];
+const EJ = { nombre:'Tu negocio aquí', rubro:'Lo que haces, en una línea', frase:'', whatsapp:'0991234567' };
+const VACIO = { diseno:'ejecutiva', nombre:'', rubro:'', frase:'', logo:'', portada:'', colorPrincipal:'#0f4c81', colorAcento:'#14b8a6',
+  whatsapp:'', instagram:'', tiktok:'', facebook:'', correo:'', web:'', direccion:'', horario:'', servicios:[['','']],
+  pais:'593', mapa:'', fuente:'', botones:'', estiloBoton:'', fondo:'', fondoColor:'#f1f3f8', fondoFoto:'', redesIconos:'' };
+let D;
+try { D = Object.assign({}, VACIO, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { D = Object.assign({}, VACIO); }
+const q = new URLSearchParams(location.search);
+if (DIS.some(x => x[0] === q.get('d'))) D.diseno = q.get('d');
+let plan = ['basica', 'pro', 'elite'].includes(new URLSearchParams(location.search).get('plan')) ? new URLSearchParams(location.search).get('plan') : 'pro';
+const GK = 'iasyn-crear-id';
+let G = {}; try { G = JSON.parse(localStorage.getItem(GK)) || {}; } catch (e) {}
+const pend = {};
+const api = (accion, datos, get) => get
+  ? fetch(CONFIG.script + '?' + new URLSearchParams(Object.assign({ accion }, datos))).then(r => r.json())
+  : fetch(CONFIG.script, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ accion }, datos)) }).then(r => r.json());
+const EDITAR = q.get('id') && q.get('k');
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say = t => { const b = $('buy'), o = b.textContent; b.textContent = t; setTimeout(() => b.textContent = o, 1800); };
+
+function datosTarjeta() {
+  const s = (D.servicios || []).filter(x => x[0] && x[0].trim());
+  return Object.assign({}, D, {
+    nombre: D.nombre || EJ.nombre, rubro: D.rubro || EJ.rubro, whatsapp: D.whatsapp ? bonito(intl(D.whatsapp, D.pais), D.pais) : EJ.whatsapp,
+    iniciales: '', mensaje: 'Hola, vi tu tarjeta digital', servicios: s, galeria: [], firma: 'Hecha por IASYN',
+    redesIconos: D.redesIconos === 'si'
+  });
+}
+let tm, ultimo = '';
+function render() {
+  clearTimeout(tm);
+  tm = setTimeout(() => {
+    const json = JSON.stringify(datosTarjeta()).replace(/</g, '\\u003c');
+    const doc = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta.css"><style>.tc{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/tarjeta.js"><\/script></body></html>`;
+    $('frame').srcdoc = doc; ultimo = doc;
+    if ($('full').classList.contains('on')) $('frameFull').srcdoc = doc;
+    try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {}
+  }, 180);
+}
+
+function pintar() {
+  for (const el of fm.elements) if (el.name && el.name in D && typeof D[el.name] === 'string') el.value = D[el.name];
+  $('dis').innerHTML = DIS.map(([k, t, s, g]) => `<button type="button" data-k="${k}" aria-pressed="${D.diseno === k}"><div class="sw" style="background:${g}"></div><b>${t}</b><small>${s}</small></button>`).join('');
+  const PL = LOGO ? [LOGO].concat(PAL) : PAL;
+  $('pal').innerHTML = PL.map(([a, b], i) => `<button type="button" data-i="${i}" aria-label="Colores ${i + 1}" aria-pressed="${a === D.colorPrincipal && b === D.colorAcento}"><i style="background:${a}"></i><i style="background:${b}"></i></button>`).join('');
+  $('pLogo').hidden = $('xLogo').hidden = !D.logo; if (D.logo) $('pLogo').src = D.logo;
+  $('pPort').hidden = $('xPort').hidden = !D.portada; if (D.portada) $('pPort').src = D.portada;
+  $('boxPort').hidden = D.diseno !== 'portada';
+  document.querySelectorAll('.chips[data-g]').forEach(c => { const g = c.dataset.g; c.innerHTML = OPS[g].map(([k, t]) => `<button type="button" data-k="${k}" aria-pressed="${(D[g] || '') === k}">${t}</button>`).join(''); });
+  $('lRub').innerHTML = RUB.map(x => `<option value="${esc(x[3])}">`).join('');
+  $('lFra').innerHTML = RUB.map(x => x[4]).concat(FRASES).map(x => `<option value="${esc(x)}">`).join('');
+  $('hor').innerHTML = HOR.map((x, i) => `<button type="button" data-i="${i}">${x}</button>`).join('');
+  $('gpsOk').textContent = D.mapa ? '✓ Ubicación GPS guardada' : '';
+  $('rub').innerHTML = RUB.map((x, i) => `<button type="button" data-i="${i}">${x[0]}</button>`).join('');
+  $('boxFc').hidden = D.fondo !== 'color'; $('boxFf').hidden = D.fondo !== 'foto';
+  $('pFondo').hidden = !D.fondoFoto; if (D.fondoFoto) $('pFondo').src = D.fondoFoto;
+  pintarServ();
+}
+function pintarServ() {
+  if (!D.servicios || !D.servicios.length) D.servicios = [['', '']];
+  $('sv').innerHTML = D.servicios.map((s, i) => `<div class="row" data-i="${i}"><input data-c="0" placeholder="Servicio" value="${esc(s[0])}" maxlength="50"><input data-c="1" placeholder="Detalle o precio (opcional)" value="${esc(s[1])}" maxlength="70"><button type="button" aria-label="Quitar">×</button></div>`).join('');
+}
+
+fm.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.c) { const i = +el.closest('.row').dataset.i; D.servicios[i][+el.dataset.c] = el.value; render(); return; }
+  if (!el.name || el.type === 'file') return;
+  D[el.name] = el.value;
+  if (el.type === 'color') pintar();
+  render();
+});
+fm.addEventListener('submit', e => e.preventDefault());
+$('dis').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; D.diseno = b.dataset.k; pintar(); render(); });
+document.querySelectorAll('.chips[data-g]').forEach(c => c.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; D[c.dataset.g] = b.dataset.k; pintar(); render();
+}));
+$('rub').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const [t, dis, col, rubro, frase, serv, hor] = RUB[+b.dataset.i];
+  Object.assign(D, { diseno: dis, colorPrincipal: col[0], colorAcento: col[1], rubro, frase, servicios: serv.map(x => x.slice()), horario: hor });
+  if (!D.nombre) D.nombre = '';
+  pintar(); render(); say('Ejemplo de ' + t + ' listo');
+});
+$('hor').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const t = HOR[+b.dataset.i]; D.horario = D.horario && !D.horario.includes(t) ? D.horario + '\n' + t : t; pintar(); render();
+});
+$('gps').addEventListener('click', () => {
+  if (!navigator.geolocation) { $('gpsOk').textContent = 'Tu teléfono no permite GPS aquí'; return; }
+  $('gpsOk').textContent = 'Buscando…';
+  navigator.geolocation.getCurrentPosition(p => {
+    D.mapa = p.coords.latitude.toFixed(6) + ',' + p.coords.longitude.toFixed(6);
+    if (!D.direccion) D.direccion = 'Ver en el mapa';
+    pintar(); render();
+  }, () => { $('gpsOk').textContent = 'No se pudo. Activa la ubicación y vuelve a tocar.'; }, { enableHighAccuracy: true, timeout: 12000 });
+});
+$('pal').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; [D.colorPrincipal, D.colorAcento] = (LOGO ? [LOGO].concat(PAL) : PAL)[+b.dataset.i]; pintar(); render(); });
+$('sv').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  D.servicios.splice(+b.closest('.row').dataset.i, 1); pintarServ(); render();
+});
+$('addS').addEventListener('click', () => {
+  if (D.servicios.length >= 12) return;
+  D.servicios.push(['', '']); pintarServ(); render();
+  const r = $('sv').lastElementChild; if (r) r.querySelector('input').focus();
+});
+
+function hex(r, g, b) { return '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join(''); }
+function lumi(r, g, b) { return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; }
+function coloresDe(cv) {
+  const x = cv.getContext('2d'), px = x.getImageData(0, 0, cv.width, cv.height).data, cub = {};
+  for (let i = 0; i < px.length; i += 16) {
+    const [r, g, b, a] = [px[i], px[i + 1], px[i + 2], px[i + 3]]; if (a < 128) continue;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = lumi(r, g, b);
+    if (l > 0.93 || (mx - mn < 18 && l > 0.85)) continue;
+    const k = (r >> 5) + ',' + (g >> 5) + ',' + (b >> 5), c = cub[k] || (cub[k] = { n: 0, r: 0, g: 0, b: 0, s: 0 });
+    c.n++; c.r += r; c.g += g; c.b += b; c.s += mx - mn;
+  }
+  const L = Object.values(cub).map(c => ({ n: c.n, r: c.r / c.n, g: c.g / c.n, b: c.b / c.n, s: c.s / c.n })).sort((a, b) => b.n * (1 + b.s / 80) - a.n * (1 + a.s / 80));
+  if (!L.length) return null;
+  const a = L[0], dist = (p, q) => Math.hypot(p.r - q.r, p.g - q.g, p.b - q.b);
+  let b = L.find(c => dist(c, a) > 90) || { r: Math.min(255, a.r + 90), g: Math.min(255, a.g + 90), b: Math.min(255, a.b + 90) };
+  let p = a, q = b; if (lumi(p.r, p.g, p.b) > lumi(q.r, q.g, q.b)) [p, q] = [q, p];
+  if (lumi(p.r, p.g, p.b) > 0.45) { p = { r: p.r * .55, g: p.g * .55, b: p.b * .55 }; }
+  return [hex(p.r, p.g, p.b), hex(q.r, q.g, q.b)];
+}
+function imagen(input, W, H, campo) {
+  input.addEventListener('change', () => {
+    const f = input.files[0]; if (!f) return;
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const x = c.getContext('2d'), entero = campo === 'logo';
+      const r = entero ? Math.min(W / img.width, H / img.height) * 0.9 : Math.max(W / img.width, H / img.height), w = img.width * r, h = img.height * r;
+      x.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+      D[campo] = entero ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .85); pend[campo] = 1;
+      if (entero) { const col = coloresDe(c); if (col) { [D.colorPrincipal, D.colorAcento] = col; LOGO = col; say('Colores tomados de tu logo'); } }
+      URL.revokeObjectURL(img.src); pintar(); render();
+    };
+    img.onerror = () => say('No se pudo leer la imagen');
+    img.src = URL.createObjectURL(f);
+  });
+}
+imagen($('fLogo'), 256, 256, 'logo');
+imagen($('fPort'), 900, 450, 'portada');
+imagen($('fFondo'), 720, 1280, 'fondoFoto');
+$('xLogo').addEventListener('click', () => { D.logo = ''; pend.logo = 1; $('fLogo').value = ''; pintar(); render(); });
+$('xPort').addEventListener('click', () => { D.portada = ''; pend.portada = 1; $('fPort').value = ''; pintar(); render(); });
+
+const vista = v => { $('grid').dataset.v = v; $('tE').setAttribute('aria-pressed', v === 'E'); $('tV').setAttribute('aria-pressed', v === 'V'); window.scrollTo({ top: 0 }); };
+$('tE').addEventListener('click', () => vista('E'));
+function abrirFull() {
+  clearTimeout(tm); render(); setTimeout(() => { $('frameFull').srcdoc = ultimo; }, 200);
+  $('full').classList.add('on'); $('fbar').hidden = false; document.body.style.overflow = 'hidden';
+  $('tV').setAttribute('aria-pressed', 'true'); $('tE').setAttribute('aria-pressed', 'false');
+}
+function cerrarFull() {
+  $('full').classList.remove('on'); $('fbar').hidden = true; document.body.style.overflow = '';
+  vista('E');
+}
+$('tV').addEventListener('click', abrirFull);
+$('vFull').addEventListener('click', abrirFull);
+$('fEdit').addEventListener('click', cerrarFull);
+$('fBuy').addEventListener('click', () => { cerrarFull(); $('buy').click(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('full').classList.contains('on')) cerrarFull(); });
+$('reset').addEventListener('click', () => { if (EDITAR) { location.reload(); return; } G = {}; try { localStorage.removeItem(GK); } catch (e) {} D = Object.assign({}, VACIO, { servicios: [['', '']] }); $('fLogo').value = $('fPort').value = ''; pintar(); render(); });
+
+/* Número internacional (solo dígitos, con código de país). Ecuador: 0991234567 → 593991234567 */
+function intl(num, pais) {
+  let n = String(num || '').replace(/\D/g, ''); pais = String(pais || '593').replace(/\D/g, '');
+  if (String(num || '').trim().startsWith('+')) return n;
+  if (pais === '1809') pais = '1';
+  if (n.startsWith('00')) return n.slice(2);
+  if (n.startsWith(pais) && n.length >= pais.length + 7) return n;
+  if (n.startsWith('0')) n = n.replace(/^0+/, '');
+  return pais + n;
+}
+function celOk(num, pais) { const n = intl(num, pais); if (n.startsWith('593')) return /^5939\d{8}$/.test(n); return n.length >= 9 && n.length <= 15; }
+function bonito(n, p) { p = String(p || '593') === '1809' ? '1' : String(p || '593'); return n.startsWith(p) ? '+' + p + ' ' + n.slice(p.length) : '+' + n; }
+function resumenWa() {
+  const pl = CONFIG.planes.find(x => x[0] === plan) || CONFIG.planes[1], dis = DIS.find(x => x[0] === D.diseno) || DIS[0];
+  const S = (D.servicios || []).filter(x => x[0] && x[0].trim()).map(x => '• ' + x[0] + (x[1] ? ' – ' + x[1] : '')).join('\n');
+  return [`Hola IASYN, quiero la tarjeta digital *${pl[1]} (${pl[2]})*.`, '', `Diseño: ${dis[1]}`, `Nombre: ${D.nombre}`, D.rubro && `Rubro: ${D.rubro}`,
+    `WhatsApp: ${bonito(intl(D.whatsapp, D.pais), D.pais)}`, D.instagram && `Instagram: @${String(D.instagram).replace(/^@/, '')}`, D.direccion && `Dirección: ${D.direccion}`,
+    D.horario && `Horario: ${D.horario}`, S && `Servicios:\n${S}`, (D.logo || D.portada) && '\nTe envío mi logo aquí en el chat.'].filter(x => typeof x === 'string').join('\n');
+}
+function waNum(s) { let n = String(s).replace(/\D/g, ''); if (n.startsWith('0') && n.length === 10) n = '593' + n.slice(1); return n; }
+function paraGuardar() {
+  const t = datosTarjeta();
+  Object.assign(t, { nombre: D.nombre.trim(), rubro: D.rubro, whatsapp: bonito(intl(D.whatsapp, D.pais), D.pais) });
+  ['logo', 'portada', 'fondoFoto'].forEach(k => { if (String(t[k] || '').startsWith('data:')) t[k] = ''; });
+  return t;
+}
+function imgEnvio(k) {
+  if (!pend[k]) return undefined;
+  const v = D[k] || ''; if (!v) return '';
+  if (!v.startsWith('data:')) return undefined;
+  const [h, b64] = v.split(','); return { tipo: h.slice(5, h.indexOf(';')), b64 };
+}
+function guardar(extra) {
+  const body = Object.assign({ datos: JSON.stringify(paraGuardar()), plan, logo: imgEnvio('logo'), portada: imgEnvio('portada'), fondo: imgEnvio('fondoFoto') }, extra || {});
+  if (G.id) Object.assign(body, { id: G.id, clave: G.clave });
+  return api('guardarTarjeta', body).then(r => {
+    if (r && r.ok) { G = { id: r.id, clave: r.clave }; Object.keys(pend).forEach(k => delete pend[k]); try { localStorage.setItem(GK, JSON.stringify(G)); } catch (e) {} }
+    return r;
+  });
+}
+function pintarPlanes() {
+  $('plans').innerHTML = CONFIG.planes.map(([k, t, p, d, tag, inc]) => `<button type="button" class="plan" data-k="${k}" aria-pressed="${plan === k}">${tag ? `<span class="tag">${tag}</span>` : ''}<b>${t}</b><span class="pr">${p}</span><small>${d}</small>${inc ? `<ul>${inc.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}</button>`).join('');
+  $('boxPin').hidden = !!G.id;
+  $('aWa').href = `https://wa.me/${waNum(CONFIG.whatsapp)}?text=${encodeURIComponent('Hola IASYN, tengo una duda sobre mi tarjeta digital' + (G.id ? ' (' + G.id + ')' : '') + '.')}`;
+  if (G.id) $('aPay').href = CONFIG.comprar + plan + '&t=' + encodeURIComponent(G.id);
+}
+$('plans').addEventListener('click', e => { const b = e.target.closest('.plan'); if (!b) return; plan = b.dataset.k; pintarPlanes(); });
+function errorEn(id, m) { const e = $(id); e.textContent = m; e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+/* 25 · Varias tarjetas en una compra: cada diseño guardado se agrega al carrito de la plataforma */
+const CARRO = 'iasyn_carrito';
+function leerCarro() { try { const l = JSON.parse(localStorage.getItem(CARRO) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+function agregarCarro(id) {
+  const l = leerCarro().filter(x => x.t !== id);
+  if (l.length >= 10) return l.length;
+  l.push({ s: 'tarjeta-digital', o: plan, d: '1a', n: 1, t: id, wa: false });
+  try { localStorage.setItem(CARRO, JSON.stringify(l)); } catch (e) {}
+  return l.length;
+}
+let ultimoPin = '';
+function irAPagar(conDiseno) {
+  const url = CONFIG.comprar + plan + (conDiseno && G.id ? '&t=' + encodeURIComponent(G.id) : '&d=wa');
+  $('aPay').href = url; $('aPay').removeAttribute('target');
+  $('bOtra').hidden = !(conDiseno && G.id); $('enCarro').hidden = true;
+  if (conDiseno && G.id) {
+    agregarCarro(G.id);
+    const n = leerCarro().filter(x => x.s === 'tarjeta-digital').length;
+    $('aPay').href = CONFIG.comprar.split('?')[0];
+    $('aPay').textContent = n > 1 ? `🛒 Ir a pagar mis ${n} tarjetas →` : 'Pagar y subir mi comprobante →';
+    $('enCarro').hidden = n < 2; $('enCarro').textContent = `Tienes ${n} tarjetas en tu carrito. Se pagan juntas en una sola compra.`;
+  }
+  $('paso1').hidden = true; $('paso2').hidden = false;
+  if (conDiseno) $('okId').textContent = G.id;
+  $('paso2').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function sinSistema() {
+  /* No se pudo guardar en el sistema: no se pierde la venta. Envía su diseño por WhatsApp y paga igual. */
+  document.querySelector('#paso2 .okbox').innerHTML = '<b>¡Casi listo!</b><br><small>1) Envíanos tu diseño por WhatsApp con el botón verde. 2) Paga y sube tu comprobante.</small>';
+  $('aWa').href = `https://wa.me/${waNum(CONFIG.whatsapp)}?text=${encodeURIComponent(resumenWa())}`;
+  $('aWa').textContent = '1 · Enviar mi diseño por WhatsApp'; $('aWa').classList.add('waok');
+  $('aPay').textContent = '2 · Pagar y subir mi comprobante →';
+  irAPagar(false);
+}
+$('bGuardar').addEventListener('click', () => {
+  const b = $('bGuardar'), pin = $('pin').value.replace(/\D/g, '') || ultimoPin;
+  if (pin) ultimoPin = pin;
+  $('err1').textContent = '';
+  if (!G.id && !/^\d{4}$/.test(pin)) { errorEn('err1', 'Escribe una clave de 4 números (la usarás para volver a tu diseño).'); $('pin').focus(); return; }
+  b.disabled = true; b.textContent = 'Guardando tu diseño…';
+  const fin = () => { b.disabled = false; b.textContent = 'Guardar mi diseño y pagar'; };
+  guardar({ pin }).then(r => {
+    fin();
+    if (r && r.ok) { irAPagar(true); return; }
+    const m = (r && r.mensaje) || '';
+    if (r && r.sesion === false || /no reconocida|no pudimos guardar|sesión/i.test(m) || !m) { sinSistema(); return; }
+    errorEn('err1', m);
+  }).catch(() => { fin(); sinSistema(); });
+});
+/* «Diseñar otra»: mismo logo, colores, diseño, servicios y horario; solo cambian nombre, cargo y WhatsApp */
+$('bOtra').addEventListener('click', () => {
+  G = {}; try { localStorage.removeItem(GK); } catch (e) {}
+  ['logo', 'portada', 'fondoFoto'].forEach(k => { if (String(D[k] || '').startsWith('data:')) pend[k] = true; });
+  D.nombre = ''; D.whatsapp = ''; D.frase = D.frase || '';
+  $('dlg').close(); pintar(); render(); vista('E');
+  const el = fm.elements.nombre; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus();
+  say('Tarjeta nueva: escribe el nombre y WhatsApp');
+});
+/* 11 · Servicios de ejemplo de otro rubro (p. ej. «Limpieza dental» en una tarjeta de transporte) */
+function serviciosDeEjemplo() {
+  const mios = (D.servicios || []).filter(x => x[0] && x[0].trim()).map(x => x[0].trim()).join('|');
+  if (!mios) return null;
+  const t = RUB.find(r => r[5].map(x => x[0]).join('|') === mios);
+  return t && String(D.rubro || '').trim() !== t[3] ? t : null;
+}
+$('buy').addEventListener('click', () => {
+  const ej = !EDITAR && serviciosDeEjemplo();
+  if (ej && !confirm(`Tus servicios son los del ejemplo «${ej[0]}» (${ej[5].map(x => x[0]).join(', ')}).\n\n¿Son de verdad tus servicios? Toca «Cancelar» para cambiarlos.`)) {
+    vista('E'); const sv = $('sv'); sv.scrollIntoView({ behavior: 'smooth', block: 'center' }); const i = sv.querySelector('input'); if (i) i.focus(); return;
+  }
+  if (!D.nombre.trim() || !celOk(D.whatsapp, D.pais)) {
+    vista('E'); const el = fm.elements[D.nombre.trim() ? 'whatsapp' : 'nombre'];
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus();
+    say(D.nombre.trim() ? 'Revisa tu WhatsApp y el país' : 'Escribe el nombre de tu negocio'); return;
+  }
+  if (EDITAR) {
+    const b = $('buy'); b.disabled = true; b.textContent = 'Guardando…';
+    guardar().then(r => { b.disabled = false; b.textContent = 'Guardar cambios'; say(r.ok ? '✓ Cambios guardados' : (r.mensaje || 'No se pudo guardar')); if (!r.ok) alertar(r.mensaje); })
+      .catch(() => { b.disabled = false; b.textContent = 'Guardar cambios'; say('Sin conexión'); });
+    return;
+  }
+  $('paso1').hidden = false; $('paso2').hidden = true; $('err1').textContent = ''; if (ultimoPin && !$('pin').value) $('pin').value = ultimoPin;
+  pintarPlanes(); $('dlg').showModal();
+});
+function alertar(m) { if (m) { $('sub').textContent = m; window.scrollTo({ top: 0, behavior: 'smooth' }); } }
+function cargar(r) {
+  const d = r.datos || {};
+  D = Object.assign({}, VACIO, d, { redesIconos: d.redesIconos ? 'si' : '', servicios: (d.servicios && d.servicios.length) ? d.servicios : [['', '']] });
+  { const m = String(d.whatsapp || '').match(/^\+(\d+)\s+(\d+)$/); if (m) { D.pais = m[1] === '1' ? '1' : m[1]; D.whatsapp = m[2]; } }
+  ['logo', 'portada', 'fondoFoto'].forEach(k => { D[k] = d[k] || ''; });
+  G = { id: r.id, clave: r.clave || q.get('k') }; try { localStorage.setItem(GK, JSON.stringify(G)); } catch (e) {}
+  if (r.plan) plan = r.plan;
+  pintar(); render();
+}
+$('bRec').addEventListener('click', () => { $('err2').textContent = ''; $('dlgR').showModal(); });
+$('cerrarR').addEventListener('click', () => $('dlgR').close());
+$('bRecuperar').addEventListener('click', () => {
+  const b = $('bRecuperar'); b.disabled = true; $('err2').textContent = '';
+  api('recuperarTarjeta', { celular: intl($('rCel').value, $('rPais').value), pin: $('rPin').value.trim() }).then(r => {
+    b.disabled = false;
+    if (!r.ok) { $('err2').textContent = r.mensaje; return; }
+    cargar(r); $('dlgR').close(); say('✓ Tu diseño está de vuelta');
+  }).catch(() => { b.disabled = false; $('err2').textContent = 'Sin conexión. Inténtalo otra vez.'; });
+});
+if (EDITAR) {
+  document.title = 'Mi Tarjeta · IASYN';
+  $('tit').innerHTML = 'Mi <b>Tarjeta</b>'; $('sub').textContent = 'Cargando tu tarjeta…'; $('bRec').hidden = true;
+  $('buy').textContent = 'Guardar cambios'; $('reset').textContent = 'Deshacer';
+  api('tarjeta', { id: q.get('id'), k: q.get('k') }, true).then(r => {
+    if (!r.ok) { $('sub').textContent = r.mensaje || 'No encontramos tu tarjeta.'; return; }
+    cargar(r);
+    $('sub').innerHTML = r.estado === 'Publicada'
+      ? `Tu tarjeta está en línea: <a style="color:#fff;font-weight:700" target="_blank" rel="noopener" href="../t/?id=${encodeURIComponent(r.id)}">ver mi tarjeta →</a>`
+      : 'Estado: ' + esc(r.estado);
+  }).catch(() => { $('sub').textContent = 'Sin conexión. Recarga la página.'; });
+}
+$('cerrar').addEventListener('click', () => $('dlg').close());
+
+pintar(); render();
+}
+</script>
+</body>
+</html>

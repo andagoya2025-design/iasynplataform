@@ -7,7 +7,7 @@
   try { S.token = sessionStorage.getItem("iasyn_t") || ""; S.nombre = sessionStorage.getItem("iasyn_n") || ""; } catch (e) {}
 
   var SECCIONES = [
-    ["resumen", "Resumen"], ["pagos", "Pagos por confirmar"], ["tarjetas", "Tarjetas"], ["ventas", "Ventas"], ["clientes", "Clientes"],
+    ["resumen", "Resumen"], ["mipagina", "🌐 Mi página"], ["pagos", "💰 Pagos por revisar"], ["tarjetas", "Tarjetas"], ["ventas", "Ventas"], ["clientes", "Clientes"],
     ["licencias", "Licencias"], ["citas", "Citas"], ["precios", "Precios"], ["contenido", "Textos de la página"],
     ["cuentas", "Cuentas bancarias"], ["config", "Configuración"], ["usuarios", "Usuarios"], ["bitacora", "Bitácora"]
   ];
@@ -53,6 +53,8 @@
     v.addEventListener("click", function (e) { if (e.target === v || e.target.closest("button") || e.target.closest("a")) setTimeout(function () { v.remove(); }, 50); });
     document.body.appendChild(v);
   }
+  /* 24: las tarjetas viven dentro de la plataforma (misma dirección, cualquier alojamiento) */
+  var TARJ = location.href.split("?")[0].replace(/[^/]*$/, "") + "tarjetas/";
   var SEG = location.href.split("?")[0].replace(/[^/]*$/, "") + "cliente.html?c=";
   function wa(cel, txt) { var n = String(cel || "").replace(/\D/g, ""); if (n.charAt(0) === "0") n = "593" + n.slice(1); return "https://wa.me/" + n + "?text=" + encodeURIComponent(txt); }
   function guardarSesion() { try { sessionStorage.setItem("iasyn_t", S.token); sessionStorage.setItem("iasyn_n", S.nombre); } catch (e) {} }
@@ -103,20 +105,27 @@
     $("sec").innerHTML = '<p class="vacio">Cargando…</p>';
     (VISTAS[sec] || VISTAS.resumen)();
   }
+  function fechaBonita(f) {
+    var t = String(f || ""), m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(t);
+    if (m) return m[3] + "/" + m[2] + "/" + m[1] + (m[4] ? " " + m[4] + ":" + m[5] : "");
+    var d = new Date(t); if (isNaN(d)) return t;
+    var p = function (n) { return String(n).padStart(2, "0"); };
+    return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear() + (d.getHours() || d.getMinutes() ? " " + p(d.getHours()) + ":" + p(d.getMinutes()) : "");
+  }
   function lista(arr, fn, vacio) { return arr.length ? arr.map(fn).join("") : '<p class="vacio">' + vacio + "</p>"; }
   function buscador(id, ph) { return '<div class="buscar"><input id="' + id + '" placeholder="' + ph + '"></div>'; }
   function filtrar(inputId, sel) {
     var i = $(inputId); if (!i) return;
     i.oninput = function () { var q = i.value.toLowerCase(); document.querySelectorAll(sel).forEach(function (el) { el.style.display = el.textContent.toLowerCase().indexOf(q) >= 0 ? "" : "none"; }); };
   }
-  function chipEstado(e) { var c = { "Por confirmar": "oro", "Pago en revisión": "oro", Publicada: "verde", Suspendida: "rojo", Borrador: "", Confirmada: "verde", "Pago verificado": "verde", "En preparación": "oro", Entregado: "verde", Anulada: "rojo", Activa: "verde", Rechazada: "rojo", Cancelada: "rojo", Pendiente: "oro", Atendida: "verde", "No asistió": "rojo" }[e] || ""; return '<span class="chip ' + c + '">' + esc(e) + "</span>"; }
+  function chipEstado(e) { var vis = { "Por confirmar": "Revisar pago", "Pago en revisión": "Pago por verificar", Suspendida: "Pausada" }[e] || e; var c = { "Por confirmar": "oro", "Pago en revisión": "oro", Publicada: "verde", Suspendida: "rojo", Borrador: "", Confirmada: "verde", "Pago verificado": "verde", "Pagada · lista para publicar": "verde", "Pago por verificar": "oro", "Pago rechazada": "rojo", "Pago anulada": "rojo", "En preparación": "oro", Entregado: "verde", Anulada: "rojo", Activa: "verde", Rechazada: "rojo", Cancelada: "rojo", Pendiente: "oro", Atendida: "verde", "No asistió": "rojo" }[e] || ""; return '<span class="chip ' + c + '">' + esc(vis) + "</span>"; }
 
   var VISTAS = {
     resumen: function () {
       leer("resumen").then(function (r) {
         var d = r.datos || {}; marcarPagos(d.por_confirmar); marcarTar(d.tarjetas_pendientes);
         $("sec").innerHTML = '<div class="cifras">' +
-          '<div class="cifra" data-ir="pagos"><b style="color:var(--oro)">' + d.por_confirmar + "</b><span>Pagos por confirmar</span></div>" +
+          '<div class="cifra" data-ir="pagos"><b style="color:var(--oro)">' + d.por_confirmar + "</b><span>Pagos por revisar</span></div>" +
           (d.por_entregar != null ? '<div class="cifra" data-ir="ventas"><b style="color:var(--oro)">' + d.por_entregar + "</b><span>Ventas por entregar</span></div>" : "") +
           '<div class="cifra" data-ir="tarjetas"><b style="color:var(--oro)">' + (d.tarjetas_pendientes || 0) + "</b><span>Tarjetas por publicar</span></div>" +
           '<div class="cifra" data-ir="licencias"><b style="color:var(--verde)">' + d.licencias_activas + "</b><span>Licencias activas</span></div>" +
@@ -127,33 +136,56 @@
       }).catch(falla);
     },
     pagos: function () { ventas(true); },
+    /* 23 · Mi página: accesos rápidos + QR para compartir */
+    mipagina: function () {
+      var B = location.href.split("?")[0].replace(/[^/]*$/, ""), L = [
+        ["🏠", "Mi página", "Lo que ven tus clientes: sistemas, servicios y precios.", B + "index.html"],
+        ["🛒", "Carrito y compra", "Donde tus clientes pagan.", B + "comprar.html"],
+        ["🪪", "Diseñador de tarjetas", "Donde tus clientes crean su tarjeta (envíales este enlace).", TARJ + "crear/"],
+        ["🎨", "Vitrina de diseños", "Los 5 diseños para mostrar a tus clientes.", TARJ + "disenos/"],
+        ["📦", "Seguimiento del cliente", "La app «IASYN Cliente»: ahí ven en qué va su compra.", B + "cliente.html"]];
+      $("sec").innerHTML = '<div class="grid-pag">' + L.map(function (x) {
+        return '<div class="item pag"><div class="pag-ico">' + x[0] + '</div><div class="pag-txt"><h3>' + x[1] + '</h3><p class="meta">' + x[2] + '</p><code>' + esc(x[3]) + '</code><div class="fila-btn"><a class="btn btn-oro btn-peq" target="_blank" rel="noopener" href="' + esc(x[3]) + '">Abrir</a><button type="button" class="btn btn-borde btn-peq" data-copiar="' + esc(x[3]) + '">🔗 Copiar</button><a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(x[3]) + '">💬 Compartir</a><button type="button" class="btn btn-gris btn-peq" data-qr="' + esc(x[3]) + '">▦ QR</button></div></div></div>';
+      }).join("") + '</div><div id="qrPag" class="qr-pag oculto"></div>';
+    },
     tarjetas: function () {
       leer("tarjetas").then(function (r) {
-        var base = r.base || "https://andagoya2025-design.github.io/tarjetas/", L = r.datos || [];
+        var base = TARJ, L = r.datos || [];
         marcarTar(L.filter(function (t) { return t.estado === "Pago en revisión"; }).length);
         var seg = location.href.replace(/panel\.html.*$/, "cliente.html");
-        $("sec").innerHTML = '<p class="nota" style="margin-bottom:14px">Diseños que hicieron tus clientes en «Crea tu tarjeta». Cuando confirmes el pago en <b>Pagos por confirmar</b>, toca <b>Publicar</b> y envíale su link.</p>' +
+        /* Estado del pago de cada tarjeta (según su venta) para no confundir «Pago en revisión» con «ya pagada» */
+        var EV = {}; ((CACHE.ventas || {}).datos || []).forEach(function (v) { EV[v.codigo] = v.estado; });
+        if (!CACHE.ventas) api("ventas").then(function (rv) { if (rv && rv.ok) { CACHE.ventas = rv; if (S.sec === "tarjetas") ir("tarjetas"); } }).catch(function () {});
+        var estadoTar = function (t) { if (t.estado !== "Pago en revisión") return t.estado; var e = EV[t.venta]; return e === "Confirmada" ? "Pagada · lista para publicar" : e === "Rechazada" || e === "Anulada" ? "Pago " + e.toLowerCase() : "Pago por verificar"; };
+        $("sec").innerHTML = '<div class="guia"><b>¿Cómo se entrega una tarjeta?</b><ol><li>El cliente diseña su tarjeta y paga. Te llega a <b>Ventas</b>.</li><li>En Ventas tocas <b>🏦 Verificar pago</b> (después de ver el dinero en tu banco).</li><li>Tocas <b>👀 Ver tarjeta</b>. Si algo está mal: <b>✏️ Corregir datos</b> → «Guardar cambios».</li><li><b>🚀 Publicar y enviar al cliente</b>: la tarjeta queda en internet y le mandas su enlace por WhatsApp. ¡Listo!</li></ol><p class="nota"><b>Estados:</b> «Borrador» = diseñó pero no ha comprado · «Pago por verificar» = compró, revisa su pago en Ventas · «Pagada · lista para publicar» · «Publicada» = ya está en internet · «Pausada» = no se ve hasta que la vuelvas a publicar.</p></div>' +
           buscador("qTar", "Buscar tarjeta, negocio o celular…") + lista(L, function (t) {
           var pub = t.estado === "Publicada", ver = base + "t/?id=" + encodeURIComponent(t.id) + (pub ? "" : "&k=" + encodeURIComponent(t.clave));
-          return '<div class="item tar' + (t.estado === "Pago en revisión" ? " pend" : "") + '"><div class="cab"><div><h3>' + esc(t.nombre) + '</h3><div class="meta">' + esc(t.id) + " · plan <b>" + esc(t.plan || "—") + "</b> · " + esc(t.celular) + '</div><div class="meta">Creada ' + esc(t.fecha) + (t.venta ? " · compra <b>" + esc(t.venta) + "</b>" : " · sin compra todavía") + (t.publicada ? " · publicada " + esc(t.publicada) : "") + "</div></div>" + chipEstado(t.estado) + "</div>" +
-            '<div class="fila-btn"><a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(ver) + '">Ver diseño</a>' +
-            (!pub ? '<button class="btn btn-verde btn-peq" data-pub="' + esc(t.id) + '" data-venta="' + esc(t.venta) + '">Publicar</button>' : "") +
-            (pub ? '<button class="btn btn-gris btn-peq" data-tes="' + esc(t.id) + '" data-v="Suspendida">Suspender</button>' : "") +
+          return '<div class="item tar' + (t.estado === "Pago en revisión" ? " pend" : "") + '"><div class="cab"><div><h3>' + esc(t.nombre) + '</h3><div class="meta">' + esc(t.id) + " · plan <b>" + esc(t.plan || "—") + "</b> · " + esc(t.celular) + '</div><div class="meta">Creada ' + esc(t.fecha) + (t.venta ? " · compra <b>" + esc(t.venta) + "</b>" : " · sin compra todavía") + (t.publicada ? " · publicada " + esc(t.publicada) : "") + "</div></div>" + chipEstado(estadoTar(t)) + "</div>" +
+            '<div class="fila-btn"><a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(ver) + '" title="Mira la tarjeta tal como la verá el cliente">👀 Ver tarjeta</a>' +
+            /* Cambiar el diseño por el cliente (antes de publicar, o siempre si es Elite): se abre el mismo diseñador con su clave */
+            (!pub || t.plan === "elite" ? '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(base + "crear/?id=" + encodeURIComponent(t.id) + "&k=" + encodeURIComponent(t.clave)) + '" title="Corrige textos, colores, logo o servicios y toca «Guardar cambios»">✏️ Editar diseño</a>' : "") +
+            (t.celular ? '<a class="btn btn-borde btn-peq" href="tel:+' + esc(String(t.celular).replace(/\D/g, "")) + '">📞 Llamar</a>' : "") +
+            (!pub && t.celular ? '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + wa(t.celular, "Hola " + t.nombre + " 👋 Te escribe IASYN sobre tu tarjeta digital. Antes de publicarla, ¿me confirmas estos datos o quieres cambiar algo (nombre, teléfono, servicios, horario, colores o logo)?\n\n👀 Mírala aquí: " + ver) + '">💬 Pedir cambios</a>' : "") +
+            (!pub ? '<button class="btn btn-verde btn-peq" data-pub="' + esc(t.id) + '" data-venta="' + esc(t.venta) + '" data-ev="' + esc(EV[t.venta] || "") + '" title="Pone la tarjeta en internet con su enlace y te da el mensaje para enviárselo">🚀 ' + (t.estado === "Suspendida" ? "Volver a publicar" : "Publicar") + '</button>' : "") +
+            (pub ? '<button class="btn btn-gris btn-peq" data-tes="' + esc(t.id) + '" data-v="Suspendida" title="La tarjeta deja de verse hasta que la publiques otra vez (p. ej. si no renovó)">⏸️ Pausar</button>' : "") +
             (t.estado === "Suspendida" ? "" : "") +
-            '<a class="btn btn-gris btn-peq" target="_blank" rel="noopener" href="' + wa(t.celular, "Hola, te escribe IASYN sobre tu tarjeta digital «" + t.nombre + "».") + '">WhatsApp</a></div></div>';
+            '<a class="btn btn-gris btn-peq" target="_blank" rel="noopener" href="' + wa(t.celular, "Hola, te escribe IASYN sobre tu tarjeta digital «" + t.nombre + "».") + '">💬 WhatsApp</a>' + (pub ? '<button type="button" class="btn btn-borde btn-peq" data-copiar="' + esc(base + "t/?id=" + encodeURIComponent(t.id)) + '">🔗 Copiar enlace</button>' : "") + "</div></div>";
         }, "Todavía no hay diseños. Aparecen cuando un cliente guarda su tarjeta en «Crea tu tarjeta».");
         filtrar("qTar", ".tar");
         document.querySelectorAll("[data-pub]").forEach(function (b) {
           b.onclick = function () {
-            if (!confirm(b.dataset.venta ? "¿Ya confirmaste el pago " + b.dataset.venta + "? La tarjeta quedará en línea." : "Este diseño no tiene compra registrada. ¿Publicarlo igual?")) return;
+            var ev = b.dataset.ev;
+            if (!confirm(!b.dataset.venta ? "Este diseño no tiene compra registrada. ¿Publicarlo igual?" : ev === "Confirmada" ? "La tarjeta quedará en línea y la venta " + b.dataset.venta + " pasará a Entregado. ¿Publicar?" : "⚠️ Aún no verificaste el pago de " + b.dataset.venta + " en Ventas.\n\n¿Publicarla igual?")) return;
             b.disabled = true;
             api("publicarTarjeta", { id: b.dataset.pub }).then(function (x) {
               if (!x.ok) { b.disabled = false; return aviso(x.mensaje, "error"); }
-              var B = x.base || base, link = B + "t/?id=" + encodeURIComponent(x.id);
+              var B = base, link = B + "t/?id=" + encodeURIComponent(x.id);
               var msg = "¡Hola! Tu tarjeta digital «" + x.nombre + "» ya está en línea 🎉\n\n👉 " + link + "\n\nCompártela con tus clientes y ponla en tu Instagram. Para tener tu QR, ábrela y haz una captura del código." +
                 (x.plan === "elite" ? "\n\n✏️ Para editarla cuando quieras (guarda este enlace, es privado):\n" + B + "editar/?id=" + encodeURIComponent(x.id) + "&k=" + encodeURIComponent(x.clave) : "") +
                 (x.venta ? "\n\n📦 Tu pedido: " + seg + "?c=" + encodeURIComponent(x.venta) : "") + "\n\n¡Gracias por confiar en IASYN!";
               aviso("Tarjeta publicada.");
+              /* La venta de la tarjeta queda «Entregado» sola (si el pago ya estaba verificado) */
+              if (x.venta && ev === "Confirmada") api("avanceVenta", { codigo: x.venta, avance: "Entregado" }).then(function () { delete CACHE.ventas; }).catch(function () {});
               ir("tarjetas");
               avisarCliente("¿Avisar a " + x.nombre + "?", x.celular, msg);
             }).catch(function () { b.disabled = false; falla(); });
@@ -161,7 +193,7 @@
         });
         document.querySelectorAll("[data-tes]").forEach(function (b) {
           b.onclick = function () {
-            if (!confirm("¿Suspender esta tarjeta? Dejará de verse hasta que la publiques otra vez.")) return;
+            if (!confirm("¿Pausar esta tarjeta? Dejará de verse hasta que toques «Volver a publicar».")) return;
             api("estadoTarjeta", { id: b.dataset.tes, estado: b.dataset.v }).then(function (x) { aviso(x.ok ? "Tarjeta suspendida." : x.mensaje, x.ok ? "" : "error"); if (x.ok) ir("tarjetas"); }).catch(falla);
           };
         });
@@ -351,7 +383,7 @@
   }
   function marcarPagos(n) { var e = $("numPagos"); if (!e) return; e.textContent = n; e.classList.toggle("oculto", !n); }
   /* 1.5.0 · Ventas como los pedidos de MiPedido: columnas por estado, verificar pago, avanzar y avisar al cliente */
-  var COLS_VENTA = [["pend", "⏳ Por confirmar"], ["pagada", "✅ Pago verificado"], ["prep", "🛠️ En preparación"], ["entregada", "📦 Entregado"], ["cerrada", "❌ Rechazadas / anuladas"]];
+  var COLS_VENTA = [["pend", "⏳ Revisar pago"], ["pagada", "✅ Pago verificado"], ["prep", "🛠️ En preparación"], ["entregada", "📦 Entregado"], ["cerrada", "❌ Rechazadas / anuladas"]];
   function colDe(x) {
     if (x.estado === "Por confirmar") return "pend";
     if (x.estado === "Rechazada" || x.estado === "Anulada") return "cerrada";
@@ -366,35 +398,46 @@
   function tarjetaVenta(x) {
     var pend = x.estado === "Por confirmar", col = colDe(x), nota = String(x.nota || ""), pa = /Pagó a: ([^.]+)/.exec(nota), porWa = /Comprobante por WhatsApp/.test(nota);
     var notaLimpia = nota.replace(/📲 Comprobante por WhatsApp\.\s*/, "").replace(/Pagó a: [^.]+\.\s*/, "").trim();
-    var its = itemsVenta(x);
+    var its = itemsVenta(x), tarj = its.filter(function (i) { return i.tarjeta_id; });
     var btns = "";
     if (pend) btns = '<button class="btn btn-verde btn-peq" data-conf="' + esc(x.codigo) + '">🏦 Verificar pago</button>' +
       '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + wa(x.celular, "Hola " + x.nombre + " 👋 Recibimos tu compra " + x.codigo + " por " + dinero(x.total) + ". ¿Nos envías la foto del comprobante por aquí para confirmarla más rápido? 🙏") + '">Pedir comprobante</a>' +
       '<button class="btn btn-gris btn-peq" data-rech="' + esc(x.codigo) + '" data-cel="' + esc(x.celular) + '" data-nom="' + esc(x.nombre) + '">Rechazar</button>';
-    else if (col === "pagada") btns = '<button class="btn btn-oro btn-peq" data-av="En preparación" data-cod="' + esc(x.codigo) + '">🛠️ Pasar a En preparación</button>';
-    else if (col === "prep") btns = '<button class="btn btn-verde btn-peq" data-av="Entregado" data-cod="' + esc(x.codigo) + '">📦 Marcar entregado</button>';
+    var soloTarj = tarj.length && tarj.length === its.length;
+    var sinPub = tarj.filter(function (i) { return (TJ[i.tarjeta_id] || {}).estado !== "Publicada"; }).length, varias = tarj.length > 1;
+    var btnTar = (col === "pagada" || col === "prep" || (col === "entregada" && sinPub)) && tarj.length ? tarj.map(function (i) { var T = TJ[i.tarjeta_id] || {}, B = TARJ, N = varias ? " «" + esc(T.nombre || i.tarjeta_id) + "»" : "";
+        return (T.clave ? '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(B + "t/?id=" + encodeURIComponent(i.tarjeta_id) + "&k=" + encodeURIComponent(T.clave)) + '">👀 Ver' + (N || " tarjeta") + '</a>' +
+          '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(B + "crear/?id=" + encodeURIComponent(i.tarjeta_id) + "&k=" + encodeURIComponent(T.clave)) + '">✏️ Corregir' + (N || " datos") + '</a>' : "") +
+          (T.estado === "Publicada" ? '<span class="chip verde">Publicada' + N + '</span>' : '<button class="btn btn-verde btn-peq" data-publicar="' + esc(i.tarjeta_id) + '" data-cod="' + esc(x.codigo) + '" data-solo="' + (soloTarj && sinPub === 1 ? "1" : "") + '">🚀 Publicar' + (N || " tarjeta") + ' y enviar al cliente</button>'); }).join("") + (varias ? '<span class="sep-tar"></span>' : "") : "";
+    if (btnTar) btns = btnTar;
+    if (soloTarj && btnTar) { /* solo tarjeta: no hace falta «En preparación» */ }
+    else if (col === "pagada") btns += '<button class="btn btn-oro btn-peq" data-av="En preparación" data-cod="' + esc(x.codigo) + '">🛠️ Pasar a En preparación</button>';
+    if (col === "prep" && !soloTarj) btns += '<button class="btn btn-verde btn-peq" data-av="Entregado" data-cod="' + esc(x.codigo) + '">📦 Marcar entregado</button>';
     if (col === "pagada" || col === "prep" || col === "entregada") btns += (x.estado === "Confirmada" ? '<button class="btn btn-gris btn-peq" data-anular="' + esc(x.codigo) + '">Anular</button>' : "");
     btns += '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + wa(x.celular, "Hola " + x.nombre + ", te escribe IASYN sobre tu compra " + x.codigo + ".\n📦 Síguela aquí: " + SEG + encodeURIComponent(x.codigo)) + '">WhatsApp</a>';
     return '<div class="item ven' + (pend ? " pend" : "") + '" data-col="' + col + '" data-cod="' + esc(x.codigo) + '" data-nom="' + esc(x.nombre) + '" data-cel="' + esc(x.celular) + '" data-tot="' + esc(dinero(x.total)) + '">' +
-      '<div class="cab"><div><h3>' + esc(x.nombre) + " · " + esc(x.negocio) + '</h3><div class="meta"><b style="color:var(--oro)">' + dinero(x.total) + "</b> · " + esc(x.codigo) + " · " + esc(x.fecha) + "</div></div>" + chipEstado(x.estado === "Confirmada" ? (x.avance || "Pago verificado") : x.estado) + "</div>" +
-      '<ul class="its">' + its.map(function (i) { return "<li><span>" + ((i.cantidad || 1) > 1 ? i.cantidad + " × " : "") + esc(i.sistema) + (i.opcion && i.opcion !== i.sistema ? " · " + esc(i.opcion) : "") + (i.duracion && i.duracion !== "1 año" ? " · " + esc(i.duracion) : "") + (i.tarjeta_id ? " · diseño «" + esc(i.tarjeta_id) + "»" : "") + "</span><b>" + dinero(i.subtotal) + "</b></li>"; }).join("") + "</ul>" +
+      '<div class="cab"><div><h3>' + esc(x.nombre) + " · " + esc(x.negocio) + '</h3><div class="meta"><b style="color:var(--oro)">' + dinero(x.total) + "</b> · " + esc(x.codigo) + " · " + esc(fechaBonita(x.fecha)) + "</div></div>" + chipEstado(x.estado === "Confirmada" ? (x.avance || "Pago verificado") : x.estado) + "</div>" +
+      '<ul class="its">' + its.map(function (i) { return "<li><span>" + ((i.cantidad || 1) > 1 ? i.cantidad + " × " : "") + esc(i.sistema) + (i.opcion && i.opcion !== i.sistema ? " · " + esc(i.opcion) : "") + (i.duracion && i.duracion !== "1 año" ? " · " + esc(i.duracion) : "") + (i.tarjeta_id ? " · tarjeta «" + esc((TJ[i.tarjeta_id] || {}).nombre || i.tarjeta_id) + "»" : "") + "</span><b>" + dinero(i.subtotal) + "</b></li>"; }).join("") + "</ul>" +
       '<div class="meta">' + esc(x.medio) + (x.modalidad && x.modalidad !== "Pago completo" ? " · " + esc(x.modalidad) : "") + " · " + esc(x.celular) + " · " + esc(x.correo) + (x.ruc ? " · RUC/CI " + esc(x.ruc) : "") + (x.ciudad ? " · " + esc(x.ciudad) : "") + "</div>" +
       (pa ? '<div class="meta pago-a">🏦 Dijo que pagó a: <b>' + esc(pa[1]) + "</b></div>" : "") +
-      (porWa && !x.comprobante ? '<div class="meta pago-wa">📲 Envía el comprobante por WhatsApp' + (pend ? " · revisa tu chat" : "") + "</div>" : "") +
+      (porWa && !x.comprobante && pend ? '<div class="meta pago-wa">📲 Envía el comprobante por WhatsApp · revisa tu chat</div>' : "") +
       (pend ? '<div class="meta pago-bloq">⛔ <b>No actives nada hasta ver el dinero en tu cuenta.</b></div>' : "") +
-      (notaLimpia ? '<div class="meta">Nota: ' + esc(notaLimpia) + "</div>" : "") + (x.licencia ? '<div class="meta">Licencia: <b>' + esc(x.licencia) + "</b></div>" : "") + (x.motivo ? '<div class="meta">Motivo: ' + esc(x.motivo) + "</div>" : "") +
+      (notaLimpia ? '<div class="meta">Nota: ' + esc(notaLimpia) + "</div>" : "") + (x.licencia && !(tarj.length && tarj.length === its.length) ? '<div class="meta">Licencia: <b>' + esc(x.licencia) + "</b></div>" : "") + (x.motivo ? '<div class="meta">Motivo: ' + esc(x.motivo) + "</div>" : "") +
       (x.historial ? '<details class="hist"><summary>Historial</summary><pre>' + esc(x.historial) + "</pre></details>" : "") +
       '<div class="comp">' + (x.comprobante ? '<a target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + encodeURIComponent(x.comprobante) + '/view"><img loading="lazy" alt="Comprobante" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(x.comprobante) + '&sz=w400" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'btn btn-gris btn-peq\',textContent:\'Ver comprobante\'}))"></a>' : "") +
       '<div class="fila-btn" style="align-items:flex-start">' + btns + "</div></div></div>";
   }
+  var TJ = {};
   function ventas(soloPend) {
+    if (!CACHE.tarjetas) api("tarjetas").then(function (rt) { if (rt && rt.ok) { CACHE.tarjetas = rt; if (S.sec === "ventas" || S.sec === "pagos") ir(S.sec); } }).catch(function () {});
+    TJ = {}; ((CACHE.tarjetas || {}).datos || []).forEach(function (t) { TJ[t.id] = t; });
     leer("ventas").then(function (r) {
       var todas = r.datos || [], v = todas.filter(function (x) { return !soloPend || x.estado === "Por confirmar"; });
-      if (soloPend) { marcarPagos(v.length); $("sec").innerHTML = lista(v, tarjetaVenta, "No hay pagos por confirmar. ¡Todo al día!"); }
+      if (soloPend) { marcarPagos(v.length); $("sec").innerHTML = lista(v, tarjetaVenta, "No hay pagos por revisar. ¡Todo al día!"); }
       else {
         S.colVen = S.colVen || (todas.some(function (x) { return colDe(x) === "pend"; }) ? "pend" : "pagada");
         var cuenta = {}; todas.forEach(function (x) { var c = colDe(x); cuenta[c] = (cuenta[c] || 0) + 1; }); marcarPagos(cuenta.pend || 0);
-        $("sec").innerHTML = buscador("qVen", "Buscar venta, cliente o código…") +
+        $("sec").innerHTML = buscador("qVen", "Buscar por nombre, negocio, tarjeta, celular o código…") +
           '<div class="cols-ven">' + COLS_VENTA.map(function (c) { return '<button type="button" class="col-ven' + (S.colVen === c[0] ? " sel" : "") + '" data-colven="' + c[0] + '">' + c[1] + ' <b>' + (cuenta[c[0]] || 0) + "</b></button>"; }).join("") + "</div>" +
           '<div class="tablero">' + COLS_VENTA.map(function (c) {
             var L = todas.filter(function (x) { return colDe(x) === c[0]; });
@@ -417,8 +460,7 @@
               (x.tarjeta || /tarjeta/i.test(x.sistema || "") ? "\n\n🪪 Estamos publicando tu tarjeta digital; en un momento te enviamos el enlace." : "") +
               "\n\n📦 Sigue tu compra: " + SEG + encodeURIComponent(b.dataset.conf) + "\n\n¡Gracias por confiar en IASYN!";
             S.colVen = "pagada";
-            if (x.tarjeta || /tarjeta/i.test(x.sistema || "")) { aviso("Pago confirmado. Ahora publica su tarjeta."); ir("tarjetas"); }
-            else { aviso("Pago verificado."); S.colVen = "pagada"; ir(S.sec); }
+            aviso(x.tarjeta || /tarjeta/i.test(x.sistema || "") ? "Pago verificado. Ahora: 👀 Ver tarjeta y 🚀 Publicar." : "Pago verificado."); S.colVen = "pagada"; ir("ventas");
             avisarCliente("¿Avisar a " + x.nombre + "?", x.celular, msg);
           }).catch(function () { b.disabled = false; falla(); });
         };
@@ -433,6 +475,24 @@
               ? "Hola " + it.dataset.nom + " 🎉 Tu compra " + b.dataset.cod + " ya está entregada y funcionando.\nCualquier duda, escríbenos por aquí.\n\n📦 " + SEG + encodeURIComponent(b.dataset.cod) + "\n\n¡Gracias por confiar en IASYN!"
               : "Hola " + it.dataset.nom + " 👋 Ya estamos preparando tu compra " + b.dataset.cod + " 🛠️\nTe escribimos para coordinar la instalación.\n\n📦 Síguela aquí: " + SEG + encodeURIComponent(b.dataset.cod));
           }).catch(function () { b.disabled = false; falla(); });
+        };
+      });
+      document.querySelectorAll("[data-publicar]").forEach(function (b) {
+        b.onclick = function () {
+          var it = b.closest(".ven");
+          if (!confirm("Publicar = poner la tarjeta en internet con su enlace.\n\nRevisaste que los datos estén bien (👀 Ver tarjeta)?\nAl publicar, la compra queda como Entregada y te ofrezco el mensaje para el cliente.")) return;
+          b.disabled = true; b.textContent = "Publicando…";
+          api("publicarTarjeta", { id: b.dataset.publicar }).then(function (x) {
+            if (!x.ok) { b.disabled = false; b.textContent = "🚀 Publicar y enviar al cliente"; return aviso(x.mensaje, "error"); }
+            var B = TARJ, link = B + "t/?id=" + encodeURIComponent(x.id);
+            var msg = "¡Hola " + it.dataset.nom + "! 🎉 Tu tarjeta digital «" + x.nombre + "» ya está en línea.\n\n👉 " + link + "\n\nCompártela con tus clientes y ponla en tu Instagram. Para tener tu QR, ábrela y haz una captura del código." +
+              (x.plan === "elite" ? "\n\n✏️ Para editarla cuando quieras (guarda este enlace, es privado):\n" + B + "editar/?id=" + encodeURIComponent(x.id) + "&k=" + encodeURIComponent(x.clave) : "") +
+              "\n\n📦 Tu compra: " + SEG + encodeURIComponent(b.dataset.cod) + "\n\n¡Gracias por confiar en IASYN!";
+            (b.dataset.solo ? api("avanceVenta", { codigo: b.dataset.cod, avance: "Entregado" }).catch(function () {}) : Promise.resolve()).then(function () {
+              CACHE = {}; aviso(b.dataset.solo ? "Tarjeta publicada y compra entregada." : "Tarjeta publicada. Falta publicar las demás de esta compra."); if (b.dataset.solo) S.colVen = "entregada"; ir(S.sec);
+              avisarCliente("¿Enviar su tarjeta a " + it.dataset.nom + "?", it.dataset.cel, msg);
+            });
+          }).catch(function () { b.disabled = false; b.textContent = "🚀 Publicar y enviar al cliente"; falla(); });
         };
       });
       document.querySelectorAll("[data-anular]").forEach(function (b) {
@@ -461,5 +521,26 @@
     }).catch(falla);
   }
   document.addEventListener("click", function (e) { var t = e.target.closest("[data-ir]"); if (t) ir(t.dataset.ir); });
+  document.addEventListener("click", function (e) {
+    var c = e.target.closest("[data-copiar]");
+    if (c) { var v = c.dataset.copiar, ok = function () { var o = c.textContent; c.textContent = "✓ Copiado"; setTimeout(function () { c.textContent = o; }, 1500); }; try { navigator.clipboard.writeText(v).then(ok, function () { prompt("Copia el enlace:", v); }); } catch (x) { prompt("Copia el enlace:", v); } return; }
+    var q = e.target.closest("[data-qr]"), box = $("qrPag");
+    if (q && box) {
+      var html = "";
+      try { var qr = window.qrcode(0, "M"); qr.addData(q.dataset.qr); qr.make(); html = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (x) { html = '<p class="nota">No se pudo generar el QR.</p>'; }
+      box.innerHTML = '<div class="qr-caja"><div class="qr-img">' + html + '</div><p class="meta">' + esc(q.dataset.qr) + '</p><p class="nota">Toma captura para imprimirlo o ponerlo en tu local.</p><button type="button" class="btn btn-gris btn-peq" id="qrCerrar">Cerrar</button></div>';
+      box.classList.remove("oculto"); $("qrCerrar").onclick = function () { box.classList.add("oculto"); };
+    }
+  });
+  /* 13 · Instalar «IASYN Pro» en el celular o la computadora */
+  var instalarPro = null;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); instalarPro = e; var b = $("btnInstalarPro"); if (b) b.classList.remove("oculto"); });
+  (function () {
+    var bar = document.querySelector(".barra-sup"); if (!bar || $("btnInstalarPro")) return;
+    var b = document.createElement("button"); b.id = "btnInstalarPro"; b.type = "button"; b.className = "btn btn-oro btn-peq oculto"; b.textContent = "📲 Instalar app";
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone) b.classList.remove("oculto");
+    b.onclick = function () { if (instalarPro) { instalarPro.prompt(); instalarPro.userChoice.then(function () { instalarPro = null; b.classList.add("oculto"); }); } else aviso("En iPhone: toca Compartir ⬆️ y «Agregar a pantalla de inicio».", ""); };
+    bar.insertBefore(b, $("btnRecargar"));
+  })();
   inicio();
 })();

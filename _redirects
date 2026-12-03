@@ -1,0 +1,7 @@
+# IASYN · Cloudflare Pages y Netlify (GitHub Pages lo ignora; allí funciona 404.html)
+# Enlace corto de tarjeta: /t/panaderia-lucy → /tarjetas/t/?id=panaderia-lucy
+/t/:id   /tarjetas/t/?id=:id   302
+# Direcciones cortas
+/panel    /panel.html     301
+/cliente  /cliente.html   301
+/carrito  /comprar.html   301

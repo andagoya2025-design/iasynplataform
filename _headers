@@ -1,0 +1,11 @@
+# IASYN · Cloudflare Pages y Netlify (GitHub Pages lo ignora)
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(self)
+/js/*
+  Cache-Control: public, max-age=300
+/css/*
+  Cache-Control: public, max-age=300
+/tarjetas/assets/*
+  Cache-Control: public, max-age=3600

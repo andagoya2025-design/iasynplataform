@@ -66,7 +66,7 @@
     if (!s.opciones.some(function (o) { return o.id === estado.o; })) estado.o = s.opciones[0].id;
     var disenar = s.id === "tarjeta-digital";
     $("primeroDisena").classList.toggle("oculto", !disenar);
-    $("aDisenar").href = "https://andagoya2025-design.github.io/tarjetas/crear/?plan=" + encodeURIComponent(estado.o || "pro");
+    $("aDisenar").href = "tarjetas/crear/?plan=" + encodeURIComponent(estado.o || "pro");
     $("btnAgregar").classList.toggle("oculto", disenar);
     $("tDuracion").classList.toggle("oculto", !!s.unico); $("opDuracion").classList.toggle("oculto", !!s.unico || disenar);
     $("opTamano").innerHTML = s.opciones.map(function (o) {
@@ -104,7 +104,7 @@
   try { var g = JSON.parse(localStorage.getItem(DATOS) || "{}"); CAMPOS.forEach(function (k) { if (g[k] && !$(k).value) $(k).value = g[k]; }); } catch (e) {}
   function v(id) { return $(id).value.trim(); }
   function datosOk() {
-    if (!v("nombre")) return falta("nombre", "Escribe tu nombre.");
+    if (!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' .-]{3,}$/.test(v("nombre")) || !/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}/.test(v("nombre"))) return falta("nombre", "Escribe tu nombre y apellido (solo letras).");
     if (I.soloNumeros(v("celular")).length < 9) return falta("celular", "Revisa tu número de celular.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("correo"))) return falta("correo", "Revisa tu correo.");
     if (!v("negocio")) return falta("negocio", "Escribe el nombre de tu negocio.");
@@ -167,7 +167,7 @@
           '<div class="cb-cabeza">' + logoBanco(c.banco) + '<div><b>' + esc(c.banco) + "</b><small>Cuenta " + (c.tipo === "Corriente" ? "corriente" : "de ahorros") + "</small></div></div>" +
           '<div class="cb-numero"><span>' + esc(c.numero) + '</span><button type="button" class="cb-copiar" data-copia="' + esc(String(c.numero).replace(/[ -]/g, "")) + '" aria-label="Copiar número de cuenta">📋 Copiar</button></div>' +
           '<div class="cb-dato"><span>Titular</span><b>' + esc(c.titular) + "</b></div>" +
-          (doc ? '<div class="cb-dato"><span>' + (doc.length === 13 ? "RUC" : "Cédula") + "</span><b>" + esc(doc) + '</b><button type="button" class="cb-copiar" data-copia="' + esc(doc) + '" aria-label="Copiar documento">📋 Copiar</button></div>' : "") +
+          (doc ? '<div class="cb-dato"><span>' + (doc.length === 13 ? "RUC" : "Cédula") + "</span><b class=\"num\">" + esc(doc) + '</b><button type="button" class="cb-copiar" data-copia="' + esc(doc) + '" aria-label="Copiar documento">📋 Copiar</button></div>' : "") +
           (c.correo ? '<div class="cb-dato"><span>Correo</span><b>' + esc(c.correo) + "</b></div>" : "") +
           (L.length > 1 ? '<button type="button" class="cb-elegir" data-cta="' + i + '">' + (sel ? "✓ Pagaré a esta cuenta" : "Pagaré a esta cuenta") + "</button>" : "") + "</div>";
       }).join("") + "</div>" +
@@ -239,7 +239,8 @@
       '<div class="res-fila" style="font-size:1.1rem"><span><b>Total</b></span><b style="color:var(--oro)">' + I.dinero(total()) + "</b></div>" +
       '<div class="res-fila"><span>Pago</span><b>' + esc(estado.medio) + (p.aCta ? " · " + esc(p.aCta.banco) + " ****" + esc(String(p.aCta.numero).slice(-4)) : "") + "</b></div>" +
       '<div class="res-fila"><span>Comprobante</span><b>' + (p.porWa ? "Lo envío por WhatsApp" : "Foto adjunta ✓") + "</b></div>" +
-      '<div class="res-fila"><span>A nombre de</span><b>' + esc(v("nombre")) + " · " + esc(v("negocio")) + "</b></div>" +
+      '<div class="res-fila"><span>Nombre</span><b>' + esc(v("nombre")) + "</b></div>" +
+      '<div class="res-fila"><span>Negocio</span><b>' + esc(v("negocio")) + "</b></div>" +
       '<div class="res-fila"><span>WhatsApp</span><b>' + esc(v("celular")) + "</b></div>" +
       '<p class="nota" style="margin-top:10px">🔒 Tu compra se activa cuando confirmemos el pago en nuestra cuenta.</p>';
     $("veloResumen").classList.remove("oculto");

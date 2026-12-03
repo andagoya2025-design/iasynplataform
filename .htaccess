@@ -1,0 +1,7 @@
+# IASYN · hosting con cPanel / Apache (GitHub, Cloudflare y Netlify lo ignoran)
+ErrorDocument 404 /404.html
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# Enlace corto de tarjeta: /t/panaderia-lucy → tarjetas/t/?id=panaderia-lucy
+RewriteRule ^t/([a-z0-9-]+)/?$ tarjetas/t/?id=$1 [R=302,L,NC]
+</IfModule>

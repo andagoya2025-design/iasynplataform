@@ -1,5 +1,5 @@
 {
- "version": "1.0.3",
+ "version": "1.6.0",
  "archivos": [
   "404.html",
   "agenda-de-citas.html",
@@ -48,6 +48,25 @@
   "img/premium/iasyn-medico.webp",
   "img/premium/aurosanax-erp.webp",
   "img/premium/mipedido.webp",
-  "img/premium/iasyn-medico-dashboard-premium.webp"
+  "img/premium/iasyn-medico-dashboard-premium.webp",
+  "tarjetas/assets/icono-192.png",
+  "tarjetas/assets/icono-512.png",
+  "tarjetas/assets/icono-mi-192.png",
+  "tarjetas/assets/icono-mi-512.png",
+  "tarjetas/assets/tarjeta.css",
+  "tarjetas/assets/tarjeta.js",
+  "tarjetas/crear/index.html",
+  "tarjetas/crear/manifest.json",
+  "tarjetas/disenos/index.html",
+  "tarjetas/editar/index.html",
+  "tarjetas/editar/manifest.json",
+  "tarjetas/index.html",
+  "tarjetas/t/index.html",
+  "cliente.html",
+  "manifest-cliente.json",
+  "_redirects",
+  "_headers",
+  ".htaccess",
+  ".nojekyll"
  ]
 }

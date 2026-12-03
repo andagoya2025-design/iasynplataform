@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tarjeta digital</title>
+<script>
+/* =====================================================================
+   DATOS DEL CLIENTE  -  CAMBIA SOLO LO QUE ESTA ENTRE COMILLAS " "
+   Si un dato no se usa, dejalo vacio asi: ""
+   ===================================================================== */
+window.DATOS = {
+  diseno:    "ejecutiva",   // ejecutiva | elegante | minimal | portada | vibrante
+
+  nombre:    "Estudio Dental Sonrisa",
+  iniciales: "SD",
+  rubro:     "Odontología general y estética",
+  frase:     "Atención con calma, sin dolor y con precios claros.",
+  logo:      "",            // ej: "logo.jpg"  (sube la imagen a la MISMA carpeta)
+  portada:   "",            // foto grande del diseno "portada", ej: "portada.jpg"
+
+  colorPrincipal: "#0f4c81",
+  colorAcento:    "#14b8a6",
+
+  whatsapp:  "0991234567",  // celular normal de Ecuador, sin espacios
+  mensaje:   "Hola, vi su tarjeta y quiero agendar una cita",
+  correo:    "citas@sonrisa.ec",
+  instagram: "sonrisa.ec",  // usuario sin @
+  tiktok:    "",
+  facebook:  "",
+  web:       "",
+  direccion: "Av. 9 de Octubre, Guayaquil",
+  horario:   "Lunes a viernes 9:00 a 18:00\nSábados 9:00 a 13:00",
+
+  // Un servicio por linea:  ["Nombre", "Descripcion corta"],
+  servicios: [
+    ["Limpieza dental",  "Profilaxis y revisión completa"],
+    ["Blanqueamiento",   "Resultado en una sola sesión"],
+    ["Ortodoncia",       "Brackets y alineadores"],
+    ["Extracciones",     ""],
+  ],
+
+  galeria: [],               // Elite: ["foto1.jpg", "foto2.jpg"]
+
+  firma: "Hecha por IASYN",
+};
+/* ===================== NO TOCAR DESDE AQUI ABAJO ===================== */
+</script>
+<link rel="stylesheet" href="https://andagoya2025-design.github.io/iasynplataform/tarjetas/assets/tarjeta.css">
+</head>
+<body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://andagoya2025-design.github.io/iasynplataform/tarjetas/assets/tarjeta.js"></script>
+</body>
+</html>

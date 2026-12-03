@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tarjeta digital</title>
+<meta name="theme-color" content="#0b1f4b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="../assets/tarjeta.css">
+<style>
+.esp{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px;color:#5b6378;font:17px/1.5 system-ui,sans-serif}
+.esp b{display:block;color:#151a2d;font-size:20px;margin-bottom:6px}
+.esp i{display:block;width:42px;height:42px;margin:0 auto 14px;border-radius:50%;border:4px solid #dde2ee;border-top-color:#0b1f4b;animation:g 1s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+#enCel{position:fixed;left:max(20px,calc(50% - 470px));top:50%;transform:translateY(-50%);width:220px;padding:18px;border-radius:20px;background:#fff;color:#151a2d;box-shadow:0 18px 50px rgba(0,0,0,.18);font:14px/1.45 system-ui,sans-serif;text-align:center;z-index:50}
+#enCel .qr svg{width:100%;height:auto;display:block}#enCel b{display:block;font-size:16px;margin:10px 0 4px}#enCel span{display:block;color:#5b6378;font-size:13px}
+#enCel button{margin-top:12px;width:100%;min-height:40px;border-radius:12px;border:1px solid #dde2ee;background:#f6f7fb;font:600 14px system-ui,sans-serif;cursor:pointer}
+@media(max-width:999px){#enCel{display:none}}
+</style>
+</head>
+<body>
+<div class="esp" id="esp"><div><i></i>Cargando tarjeta…</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="../../js/config.js"></script>
+<script>
+{
+  /* Tarjeta publicada desde el sistema IASYN: lee sus datos y la dibuja con el motor común. */
+  const SCRIPT = (window.IASYN_CONFIG || {}).URL_SCRIPT || ""; // 21: de js/config.js
+  const q = new URLSearchParams(location.search), id = q.get('id') || '', k = q.get('k') || '';
+  const CK = 'iasyn-t-' + id;
+  const esp = document.getElementById('esp');
+  const fallo = m => { esp.innerHTML = '<div><b>Tarjeta no disponible</b>' + String(m).replace(/[<>&]/g, '') + '</div>'; };
+  function instalable(d) {
+    const ico = d.logo || new URL('../assets/icono-512.png', location.href).href;
+    const man = { name: d.nombre || 'Tarjeta digital', short_name: (d.nombre || 'Tarjeta').slice(0, 12), start_url: location.href, scope: location.href.split('?')[0],
+      display: 'standalone', background_color: '#ffffff', theme_color: d.colorPrincipal || '#0b1f4b',
+      icons: [{ src: ico, sizes: '192x192', type: 'image/png' }, { src: ico, sizes: '512x512', type: 'image/png' }] };
+    const l = document.createElement('link'); l.rel = 'manifest';
+    l.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(man)); document.head.appendChild(l);
+    const a = document.createElement('link'); a.rel = 'apple-touch-icon'; a.href = ico; document.head.appendChild(a);
+    const t = document.createElement('meta'); t.name = 'apple-mobile-web-app-title'; t.content = man.short_name; document.head.appendChild(t);
+  }
+  function dibujar(r) {
+    window.DATOS = r.datos || {};
+    instalable(window.DATOS);
+    const s = document.createElement('script'); s.src = '../assets/tarjeta.js';
+    s.onload = () => setTimeout(() => escritorio(window.DATOS), 50); // después de que el motor dibuje la tarjeta
+    document.body.appendChild(s);
+  }
+  /* 12 · En computadora: al lado, un QR para abrir la tarjeta en el celular (donde se usa de verdad) */
+  function escritorio(d) {
+    if (window.top !== window || innerWidth < 1000 || document.getElementById('enCel')) return;
+    const url = location.href.split('#')[0].replace(/[?&]k=[^&]*/, '');
+    let svg = ''; try { const qr = qrcode(0, 'M'); qr.addData(url); qr.make(); svg = qr.createSvgTag({ cellSize: 5, margin: 1, scalable: true }); } catch (e) {}
+    const a = document.createElement('aside'); a.id = 'enCel';
+    a.innerHTML = '<div class="qr">' + svg + '</div><b>Ábrela en tu celular</b><span>Escanea este código con la cámara. Así la guardas, la compartes y llamas con un toque.</span><button type="button">🔗 Copiar enlace</button>';
+    a.querySelector('button').onclick = e => { try { navigator.clipboard.writeText(url).then(() => e.target.textContent = '✓ Copiado'); } catch (x) { prompt('Copia el enlace:', url); } };
+    document.body.appendChild(a);
+  }
+  if (!id) fallo('Falta el código de la tarjeta.');
+  else {
+    let guardada = null; try { guardada = JSON.parse(localStorage.getItem(CK) || 'null'); } catch (e) {}
+    if (guardada && !k) dibujar(guardada);
+    fetch(SCRIPT + '?' + new URLSearchParams(k ? { accion: 'tarjeta', id, k } : { accion: 'tarjeta', id }))
+      .then(r => r.json())
+      .then(r => {
+        if (!r.ok) { if (!guardada) fallo(r.mensaje || ''); return; }
+        if (!k) try { localStorage.setItem(CK, JSON.stringify(r)); } catch (e) {}
+        if (!guardada || JSON.stringify(guardada) !== JSON.stringify(r)) { if (guardada) location.reload(); else dibujar(r); }
+      })
+      .catch(() => { if (!guardada) fallo('Revisa tu conexión a internet.'); });
+  }
+}
+</script>
+</body>
+</html>

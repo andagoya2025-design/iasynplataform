@@ -1,0 +1,110 @@
+/* IASYN Tarjetas - motor de dibujo comun. Lee window.DATOS y dibuja la tarjeta.
+   Disenos: ejecutiva, elegante, minimal, portada, vibrante.
+   Vista previa de otro diseno: agregar ?d=elegante al link. */
+(function () {
+  const d = window.DATOS || {};
+  const q = new URLSearchParams(location.search);
+  const DIS = ['ejecutiva', 'elegante', 'minimal', 'portada', 'vibrante'];
+  const dis = DIS.includes(q.get('d')) ? q.get('d') : (DIS.includes(d.diseno) ? d.diseno : 'ejecutiva');
+  const base = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/assets\/tarjeta\.js.*$/, '') : '';
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const lum = h => { const n = parseInt(String(h).slice(1), 16) || 0; const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(n >> 16) + .7152 * f((n >> 8) & 255) + .0722 * f(n & 255); };
+  const user = s => String(s).trim().replace(/^@/, '').replace(/^https?:\/\/[^/]+\//, '').replace(/\/$/, '');
+  let n = String(d.whatsapp || '').replace(/\D/g, '');
+  if (n.startsWith('0') && n.length === 10) n = '593' + n.slice(1);
+  const wa = t => `https://wa.me/${n}?text=${encodeURIComponent(t)}`;
+
+  const c1 = d.colorPrincipal || '#0b1f4b', c2 = d.colorAcento || '#e0115f';
+  const r = document.documentElement;
+  r.style.setProperty('--c1', c1); r.style.setProperty('--c2', c2);
+  r.style.setProperty('--on', lum(c2) > .45 ? '#111' : '#fff');
+  r.dataset.d = dis;
+  /* Estilos extra (todos opcionales; sin ellos la tarjeta se ve como siempre) */
+  const OP = { fuente: ['moderna','elegante','redonda','fuerte','clasica'], botones: ['redondo','cuadrado','pildora'], estiloBoton: ['relleno','borde','sombra'], fondo: ['color','degradado','foto'] };
+  if (OP.fuente.includes(d.fuente)) r.dataset.f = d.fuente;
+  if (OP.botones.includes(d.botones)) r.dataset.bt = d.botones;
+  if (OP.estiloBoton.includes(d.estiloBoton)) r.dataset.be = d.estiloBoton;
+  if (OP.fondo.includes(d.fondo)) {
+    const bg = d.fondo === 'color' ? (d.fondoColor || '#f1f3f8')
+      : d.fondo === 'degradado' ? `linear-gradient(160deg, ${c1}, ${c2})`
+      : (d.fondoFoto ? `linear-gradient(rgba(0,0,0,.28), rgba(0,0,0,.28)), url("${String(d.fondoFoto).replace(/["\\)]/g, '')}") center / cover fixed` : '');
+    if (bg) { r.dataset.fondo = d.fondo; r.style.setProperty('--fondo', bg); }
+  }
+  document.title = d.nombre || 'Tarjeta digital';
+  const mt = document.createElement('meta'); mt.name = 'theme-color';
+  mt.content = dis === 'elegante' ? '#0e0e10' : dis === 'minimal' ? '#ffffff' : c1; document.head.appendChild(mt);
+
+  const I = {
+    wa:'<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z"/><path d="M8.8 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.2.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.1.6-.5.8-1.3.7-3.2.2-5.1-1.7s-2.4-3.8-1.7-5.1Z"/>',
+    tel:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/>',
+    mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    ig:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/>',
+    tt:'<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.6 2.3 4.3 5 4.5"/>',
+    fb:'<path d="M14 21v-8h3l.5-3.5H14V7.8c0-1 .3-1.8 1.8-1.8h1.8V3a24 24 0 0 0-2.7-.1C12.2 2.9 10.5 4.5 10.5 7.4v2.1H7.5V13h3v8"/>',
+    web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    map:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    clk:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    sh:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>'
+  };
+  const ic = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+
+  const B = [], R = [], ICO = !!d.redesIconos;
+  const red = (k, t, s, h) => (ICO ? R : B).push(['', k, t, s, h]);
+  if (n) B.push(['main','wa','Escríbeme por WhatsApp', d.whatsapp, wa(d.mensaje || 'Hola, vi tu tarjeta digital')]);
+  if (n) B.push(['','tel','Llamar', d.whatsapp, 'tel:+' + n]);
+  if (d.correo) red('mail','Correo', d.correo, 'mailto:' + d.correo);
+  if (d.instagram) red('ig','Instagram', '@' + user(d.instagram), 'https://instagram.com/' + user(d.instagram));
+  if (d.tiktok) red('tt','TikTok', '@' + user(d.tiktok), 'https://www.tiktok.com/@' + user(d.tiktok));
+  if (d.facebook) red('fb','Facebook', user(d.facebook), 'https://facebook.com/' + user(d.facebook));
+  if (d.web) { const u = /^https?:/.test(d.web) ? d.web : 'https://' + d.web; red('web','Sitio web', u.replace(/^https?:\/\//, ''), u); }
+  const geo = /^-?\d{1,3}\.\d+,-?\d{1,3}\.\d+$/.test(String(d.mapa || '')) ? d.mapa : '';
+  if (d.direccion || geo) B.push(['','map','Ubicación', d.direccion || 'Ver en el mapa', 'https://maps.google.com/?q=' + (geo || encodeURIComponent(d.direccion))]);
+
+  const S = (d.servicios || []).filter(x => x && x[0]);
+  const G = (d.galeria || []).filter(Boolean);
+  const logo = d.logo ? `<img src="${esc(d.logo)}" alt="">` : esc(d.iniciales || String(d.nombre || '?').slice(0, 2).toUpperCase());
+  const cover = d.portada ? ` style="background-image:url('${esc(d.portada)}')"` : '';
+
+  let qr = '';
+  if (n && window.qrcode) { try { const k = qrcode(0, 'M'); k.addData(wa(d.mensaje || 'Hola')); k.make(); qr = k.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) {} }
+
+  document.body.innerHTML = `<main class="tc">
+<header class="h"><div class="cv"${cover}></div><div class="hi">
+  <div class="lg">${logo}</div>
+  <h1>${esc(d.nombre)}</h1>
+  ${d.rubro ? `<div class="r">${esc(d.rubro)}</div>` : ''}
+  ${d.frase ? `<p class="t">${esc(d.frase)}</p>` : ''}
+</div></header>
+${R.length ? `<nav class="rs" aria-label="Redes">${R.map(([c,k,t,s,h]) => `<a href="${esc(h)}" target="_blank" rel="noopener" aria-label="${esc(t)}" title="${esc(t)}">${ic(k)}</a>`).join('')}</nav>` : ''}
+<nav class="a">${B.map(([c,k,t,s,h]) => `<a class="b ${c}" href="${esc(h)}" target="_blank" rel="noopener">${ic(k)}<span>${esc(t)}<small>${esc(s)}</small></span></a>`).join('')}</nav>
+${d.horario ? `<section class="x hr">${ic('clk')}<div><h2>Horario</h2><p>${esc(d.horario)}</p></div></section>` : ''}
+${S.length ? `<section class="x"><h2>Servicios</h2>${S.map(([t, s]) => `<a class="s" href="${n ? esc(wa('Hola, quiero información sobre ' + t)) : '#'}" target="_blank" rel="noopener">${ic('ok')}<span>${esc(t)}${s ? `<small>${esc(s)}</small>` : ''}</span></a>`).join('')}</section>` : ''}
+${G.length ? `<section class="x"><h2>Galería</h2><div class="gl">${G.map(g => `<img src="${esc(g)}" alt="" loading="lazy">`).join('')}</div></section>` : ''}
+${qr ? `<section class="x q"><div class="qr">${qr}</div><div><h2>Escanea y escríbeme</h2><p>Abre WhatsApp directo.</p><button class="v" id="vc">Guardar contacto</button></div></section>` : ''}
+<button class="sh" id="sh" type="button">${ic('sh')}<span>Compartir esta tarjeta</span></button>
+${d.firma ? `<footer class="f">${esc(d.firma)}</footer>` : ''}
+</main>`;
+
+  const sh = document.getElementById('sh');
+  sh.addEventListener('click', async () => {
+    const u = location.href.startsWith('http') ? location.href.replace(/([?&])(k|d)=[^&]*&?/g, '$1').replace(/[?&]$/, '') : '';
+    const sp = sh.querySelector('span'), t0 = sp.textContent;
+    try {
+      if (navigator.share && u) { await navigator.share({ title: d.nombre || 'Tarjeta digital', text: d.rubro || '', url: u }); return; }
+      if (u) { await navigator.clipboard.writeText(u); sp.textContent = 'Link copiado'; }
+      else sp.textContent = 'Disponible cuando esté publicada';
+    } catch (e) { sp.textContent = 'No se pudo compartir'; }
+    setTimeout(() => sp.textContent = t0, 2000);
+  });
+  const vc = document.getElementById('vc');
+  if (vc) vc.addEventListener('click', () => {
+    const cl = v => String(v || '').replace(/[\n\r]/g, ' ');
+    const v = ['BEGIN:VCARD','VERSION:3.0','FN:' + cl(d.nombre),'TITLE:' + cl(d.rubro), n && 'TEL;TYPE=CELL:+' + n, d.correo && 'EMAIL:' + cl(d.correo), d.web && 'URL:' + cl(d.web),'END:VCARD'].filter(Boolean).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([v], { type: 'text/vcard' }));
+    a.download = (d.nombre || 'contacto').replace(/\s+/g, '_') + '.vcf';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+})();

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diseños de tarjetas IASYN</title>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0b1f4b;color:#fff;font:16px/1.5 "Red Hat Text",system-ui,sans-serif}
+header{padding:clamp(28px,5vw,56px) max(5vw,16px) 8px;max-width:1240px;margin:0 auto}
+h1{font:900 clamp(30px,6vw,48px)/1.05 "Red Hat Display",sans-serif;margin:0}
+h1 b{color:#ff4d8d}
+header p{color:#c9d3ec;max-width:600px}
+.row{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px max(5vw,16px) 30px;max-width:1240px;margin:0 auto}
+.it{flex:none;width:340px;max-width:82vw;scroll-snap-align:center}
+.ph{background:#05070d;border-radius:34px;padding:10px;box-shadow:0 30px 50px -30px #000}
+.ph .vp{position:relative;overflow:hidden;border-radius:26px;background:#fff;aspect-ratio:390/720}
+.ph iframe{position:absolute;top:0;left:0;width:390px;height:720px;border:0;transform-origin:0 0;pointer-events:none}
+.ph a.tap{position:absolute;inset:0;z-index:2}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px max(5vw,16px) 0;max-width:1240px;margin:0 auto;scrollbar-width:none}
+.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:600 14px inherit}
+.chips button[aria-pressed=true]{background:#fff;color:#0b1f4b}
+.it .go{display:flex;align-items:center;justify-content:center;min-height:48px;margin:12px 0 0;border-radius:14px;background:#e0115f;color:#fff;font-weight:700;text-decoration:none}
+.it h2{font:700 20px "Red Hat Display",sans-serif;margin:14px 4px 2px}
+.it p{margin:0 4px;color:#c9d3ec;font-size:14px}
+.it a{display:inline-flex;align-items:center;min-height:44px;margin:4px;color:#ff4d8d;font-weight:600;text-decoration:none}
+.nav{display:flex;gap:10px;justify-content:center;padding-bottom:30px}
+.nav button{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:600 15px inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>Elige el diseño de <b>tu tarjeta</b></h1>
+  <p>Los cinco usan tus mismos datos: nombre, logo, WhatsApp, redes y servicios. Desliza, elige uno y personalízalo gratis.</p>
+</header>
+<div class="chips" id="chips"></div>
+<div class="row" id="row"></div>
+<div class="nav"><button id="prev">← Anterior</button><button id="next">Siguiente →</button></div>
+<script>
+{
+const D = [
+  ['ejecutiva','Ejecutiva','Banda de color con tu logo. Para cualquier negocio.'],
+  ['elegante','Elegante','Fondo oscuro y dorado. Abogados, clínicas, joyerías.'],
+  ['minimal','Minimal','Blanca y limpia. Profesionales y consultorios.'],
+  ['portada','Portada con foto','Foto grande arriba. Restaurantes, salones, tiendas.'],
+  ['vibrante','Vibrante','Degradado en movimiento. Emprendedores y gimnasios.']
+];
+const row = document.getElementById('row');
+row.innerHTML = D.map(([k,t,p]) => `<div class="it" id="d-${k}"><div class="ph"><div class="vp"><iframe loading="lazy" tabindex="-1" title="${t}" src="../plantilla/?d=${k}"></iframe><a class="tap" href="../crear/?d=${k}" aria-label="Personalizar ${t}"></a></div></div><h2>${t}</h2><p>${p}</p><a class="go" href="../crear/?d=${k}">Personalizar este diseño →</a></div>`).join('');
+const chips = document.getElementById('chips');
+chips.innerHTML = D.map(([k,t], i) => `<button type="button" data-k="${k}" aria-pressed="${i === 0}">${t}</button>`).join('');
+chips.addEventListener('click', e => { const b = e.target.closest('button'); if (b) document.getElementById('d-' + b.dataset.k).scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); });
+const escala = () => document.querySelectorAll('.vp').forEach(v => { const f = v.querySelector('iframe'); f.style.transform = 'scale(' + (v.clientWidth / 390) + ')'; });
+const ro = new ResizeObserver(escala); document.querySelectorAll('.vp').forEach(v => ro.observe(v));
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.intersectionRatio > .6) { const k = e.target.id.slice(2); chips.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); } }), { root: row, threshold: [.6] });
+document.querySelectorAll('.it').forEach(i => io.observe(i));
+const mv = s => row.scrollBy({ left: s * (row.querySelector('.it').offsetWidth + 18), behavior: 'smooth' });
+document.getElementById('prev').addEventListener('click', () => mv(-1));
+document.getElementById('next').addEventListener('click', () => mv(1));
+document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') mv(1); if (e.key === 'ArrowLeft') mv(-1); });
+}
+</script>
+</body>
+</html>
