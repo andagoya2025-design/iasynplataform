@@ -30,7 +30,7 @@
 <div style="font-size:3rem">✓</div><h1>¡Listo! <em>Recibimos tu compra</em></h1>
 <p style="margin:0 auto 20px">Recibimos tu comprobante. Te confirmamos por WhatsApp en menos de 24 horas.</p>
 <div class="tarjeta" style="text-align:left;margin:20px 0"><p class="nota">Código de tu compra</p><h3 id="codigo" style="font-size:1.6rem;color:var(--oro)">—</h3><p class="nota">Guárdalo para cualquier consulta.</p></div>
-<div class="acciones" style="justify-content:center"><a class="btn btn-verde" id="btnAvisar">Avisar por WhatsApp</a><a class="btn btn-borde" href="index.html">Volver al inicio</a></div>
+<div class="acciones" style="justify-content:center"><a class="btn btn-oro" id="btnSeguir" href="cliente.html">Seguir mi pedido</a><a class="btn btn-verde" id="btnAvisar">Avisar por WhatsApp</a><a class="btn btn-borde" href="index.html">Volver al inicio</a></div>
 </div></section>
 </main>
 <footer class="pie"><div class="contenedor">
@@ -46,8 +46,8 @@
 </div></footer>
 <a class="wa oculto" id="waFlotante" href="#" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg></a>
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
-<script src="js/config.js?v=1.1.0"></script>
+<script src="js/config.js?v=1.4.0"></script>
 <script src="js/datos.js?v=1.2.0"></script>
 <script src="js/iasyn.js?v=1.1.0"></script>
-<script>const c=new URLSearchParams(location.search).get("c")||"";document.getElementById("codigo").textContent=c||"—";document.getElementById("btnAvisar").setAttribute("data-wa","Hola IASYN, acabo de enviar mi compra. Código: "+c);</script></body>
+<script>const c=new URLSearchParams(location.search).get("c")||"";document.getElementById("codigo").textContent=c||"—";document.getElementById("btnAvisar").setAttribute("data-wa","Hola IASYN, acabo de enviar mi compra. Código: "+c);document.getElementById("btnSeguir").href="cliente.html?c="+encodeURIComponent(c);try{localStorage.setItem("iasyn_mis_compras",JSON.stringify([c].concat(JSON.parse(localStorage.getItem("iasyn_mis_compras")||"[]").filter(function(x){return x!==c})).slice(0,10)))}catch(e){}</script></body>
 </html>

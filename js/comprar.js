@@ -4,7 +4,8 @@
   var I = window.IASYN, D = window.IASYN_DATOS;
   var $ = function (id) { return document.getElementById(id); };
   var q = new URLSearchParams(location.search);
-  var estado = { s: q.get("s") || D.sistemas[0].id, o: q.get("o") || "", d: "1a", archivo: null };
+  var estado = { s: q.get("s") || D.sistemas[0].id, o: q.get("o") || "", d: "1a", archivo: null, t: /^[a-z0-9-]{1,40}$/.test(q.get("t") || "") ? q.get("t") : "" };
+  if (estado.t) { $("notaTarjeta").textContent = "✓ Tu diseño de tarjeta «" + estado.t + "» quedó guardado. Al pagar, lo publicamos."; $("notaTarjeta").classList.remove("oculto"); }
 
   function sistema() { return D.sistemas.filter(function (x) { return x.id === estado.s; })[0] || D.sistemas[0]; }
   function pintarSistemas() {
@@ -83,7 +84,7 @@
     I.api("crearCompra", {
       sistema_id: s.id, sistema: s.nombre, opcion_id: o.id, opcion: o.nombre, duracion_id: d.id, duracion: s.unico ? "Pago único" : d.nombre, total: total(),
       medio: v("selMedio"), modalidad: v("selModalidad"), nombre: v("nombre"), celular: v("celular"), correo: v("correo"),
-      negocio: v("negocio"), ruc: v("ruc"), ciudad: v("ciudad"), nota: v("nota"), archivo: estado.archivo
+      negocio: v("negocio"), ruc: v("ruc"), ciudad: v("ciudad"), nota: v("nota"), archivo: estado.archivo, tarjeta_id: s.id === "tarjeta-digital" ? estado.t : ""
     }).then(function (r) {
       if (r && r.ok) location.href = "gracias.html?c=" + encodeURIComponent(r.codigo);
       else { I.aviso((r && r.mensaje) || "No pudimos enviar tu compra. Inténtalo otra vez.", "error"); b.disabled = false; b.textContent = "Enviar compra"; }

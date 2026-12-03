@@ -1,10 +1,14 @@
 /**
- * IASYN · Script de la plataforma · v1.3.0
+ * IASYN · Script de la plataforma · v1.4.0
  * Pegar TODO este archivo en Apps Script (reemplaza lo que haya).
  * Primera vez: Implementar > Nueva implementación > Aplicación web > Ejecutar como: Yo > Acceso: Cualquiera.
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
+ * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.3.0";
+var VERSION = "1.4.0";
+var URL_PANEL = "https://andagoya2025-design.github.io/iasynplataform/panel.html";
+var URL_TARJETAS = "https://andagoya2025-design.github.io/tarjetas/";
+var ESTADOS_TARJETA = ["Borrador", "Pago en revisión", "Publicada", "Suspendida"];
 var HOJAS = {
   Configuracion: ["clave", "valor", "descripcion"],
   Contenido: ["clave", "texto"],
@@ -14,7 +18,8 @@ var HOJAS = {
   Licencias: ["codigo", "fecha", "cliente", "negocio", "celular", "sistema", "opcion", "duracion", "inicio", "vence", "estado", "venta", "total"],
   Citas: ["id", "creada", "fecha", "hora", "estado", "nombre", "celular", "interes", "modalidad", "nota"],
   Usuarios: ["usuario", "nombre", "sal", "hash", "rol", "activo", "creado"],
-  Bitacora: ["fecha", "usuario", "accion", "detalle"]
+  Bitacora: ["fecha", "usuario", "accion", "detalle"],
+  Tarjetas: ["id", "fecha", "actualizada", "estado", "plan", "nombre", "celular", "pin", "clave", "datos", "logo", "portada", "fondo", "venta", "publicada"]
 };
 var CONFIG_INICIAL = [
   ["empresa", "IASYN", "Nombre de tu empresa"],
@@ -66,6 +71,8 @@ function doGet(e) {
     if (p.accion === "publico") return salida(publico());
     if (p.accion === "ocupados") return salida(ocupados(p.desde, p.hasta));
     if (p.accion === "estado") return salida(estado());
+    if (p.accion === "tarjeta") return salida(verTarjeta(p.id, p.k));
+    if (p.accion === "estadoCompra") return salida(estadoCompra(p.c));
     return salida({ ok: true, version: VERSION });
   } catch (err) { return error(err); }
 }
@@ -78,6 +85,8 @@ function doPost(e) {
       case "crearCita": return salida(crearCita(d));
       case "instalar": return salida(instalar(d));
       case "login": return salida(login(d));
+      case "guardarTarjeta": return salida(guardarTarjeta(d));
+      case "recuperarTarjeta": return salida(recuperarTarjeta(d));
     }
     var u = sesion(d.token);
     if (!u) return salida({ ok: false, sesion: false, mensaje: "Tu sesión terminó. Ingresa otra vez." });
@@ -100,6 +109,9 @@ function doPost(e) {
       case "guardarUsuario": return salida(guardarUsuario(d, u));
       case "bitacora": return salida({ ok: true, datos: filas("Bitacora").reverse().slice(0, 300) });
       case "cerrar": CacheService.getScriptCache().remove("t_" + d.token); return salida({ ok: true });
+      case "tarjetas": return salida({ ok: true, datos: filas("Tarjetas").reverse().map(function (t) { delete t.pin; delete t.datos; return t; }), base: urlTarjetas() });
+      case "publicarTarjeta": return salida(publicarTarjeta(d, u));
+      case "estadoTarjeta": return salida(estadoTarjeta(d, u));
     }
     return salida({ ok: false, mensaje: "Acción no reconocida." });
   } catch (err) { return error(err); }
@@ -213,8 +225,9 @@ function crearCompra(d) {
   var cfg = mapa("Configuracion", "clave", "valor");
   var mult = d.duracion_id === "3a" ? Number(cfg.mult_3a || 2) : d.duracion_id === "sv" ? Number(cfg.mult_sv || 3) : 1;
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  var cod;
   try {
-    var cod = codigo("V");
+    cod = codigo("V");
     var blob = Utilities.newBlob(Utilities.base64Decode(d.archivo.b64), tipo, cod + (tipo === "application/pdf" ? ".pdf" : ".jpg"));
     var f = carpeta("IASYN · Comprobantes").createFile(blob);
     agregar("Ventas", { codigo: cod, fecha: ahora(), estado: "Por confirmar", sistema_id: limpio(d.sistema_id, 40), sistema: limpio(d.sistema, 60),
@@ -222,8 +235,14 @@ function crearCompra(d) {
       total: base * mult, medio: limpio(d.medio, 30), modalidad: limpio(d.modalidad, 40), nombre: limpio(d.nombre, 100), celular: limpio(d.celular, 20),
       correo: limpio(d.correo, 100), negocio: limpio(d.negocio, 100), ruc: limpio(d.ruc, 20), ciudad: limpio(d.ciudad, 60), nota: limpio(d.nota, 400), comprobante: f.getId() });
     bitacora("público", "compra", cod + " · " + d.sistema + " · " + d.nombre);
-    return { ok: true, codigo: cod };
+    if (d.tarjeta_id) vincularTarjeta(d.tarjeta_id, cod, d.opcion_id);
   } finally { lock.releaseLock(); }
+  avisar("Nueva compra " + cod + " · " + limpio(d.sistema, 60) + " " + limpio(d.opcion, 60),
+    "<p><b>Llegó una compra nueva por confirmar.</b></p><p>" + limpio(d.sistema, 60) + " · " + limpio(d.opcion, 60) + " · <b>$" + (base * mult) + "</b><br>" +
+    limpio(d.nombre, 100) + " · " + limpio(d.negocio, 100) + " · " + limpio(d.celular, 20) + "</p>" +
+    (d.tarjeta_id ? "<p>Trae el diseño de tarjeta <b>" + limpio(d.tarjeta_id, 40) + "</b>.</p>" : "") +
+    '<p><a href="' + urlPanel() + '">Abrir mi panel IASYN</a> para revisar el comprobante y confirmar.</p>');
+  return { ok: true, codigo: cod };
 }
 function crearCita(d) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.fecha || "") || !/^\d{2}:\d{2}$/.test(d.hora || "")) return { ok: false, mensaje: "Elige el día y la hora." };
@@ -338,6 +357,8 @@ function resumen() {
     vencen_pronto: l.filter(function (x) { return x.estado === "Activa" && x.vence !== "Sin vencimiento" && x.vence >= hoy && x.vence <= en30; }).length,
     citas_semana: c.filter(function (x) { return x.fecha >= hoy && x.fecha <= en7 && (x.estado === "Pendiente" || x.estado === "Confirmada"); }).length,
     ventas_mes: v.filter(function (x) { return x.estado === "Confirmada" && x.fecha.slice(0, 7) === mes; }).reduce(function (s, x) { return s + Number(String(x.total).replace(/[^0-9.]/g, "") || 0); }, 0),
+    tarjetas_pendientes: filas("Tarjetas").filter(function (x) { return x.estado === "Pago en revisión"; }).length,
+    ultima: (function () { var p = v.filter(function (x) { return x.estado === "Por confirmar"; }); var x = p[p.length - 1]; return x ? { codigo: x.codigo, sistema: x.sistema, opcion: x.opcion, negocio: x.negocio, nombre: x.nombre, total: x.total } : null; })(),
     version: VERSION } };
 }
 function confirmarVenta(d, u) {
@@ -403,5 +424,134 @@ function guardarClaves(n, col, datos, u) {
     if (r) poner(r, n, col, val); else { var o = { clave: k }; o[col] = val; agregar(n, o); }
   });
   borrarCachePublico(); bitacora(u.usuario, n.toLowerCase(), Object.keys(datos || {}).join(", ").slice(0, 300));
+  return { ok: true };
+}
+
+/* ============ 1.4.0 · Tarjetas digitales ============ */
+function urlPanel() { return mapa("Configuracion", "clave", "valor").url_panel || URL_PANEL; }
+function urlTarjetas() { return mapa("Configuracion", "clave", "valor").url_tarjetas || URL_TARJETAS; }
+function imgUrl(id) { return id ? "https://lh3.googleusercontent.com/d/" + id : ""; }
+/* Ejecutar una vez desde el editor (▶) para dar permiso de correo y Drive */
+function autorizar() { MailApp.getRemainingDailyQuota(); carpeta("IASYN · Tarjetas"); return "Listo: permisos dados."; }
+function avisar(asunto, html) {
+  try {
+    var to = mapa("Configuracion", "clave", "valor").correo || Session.getEffectiveUser().getEmail();
+    if (to) MailApp.sendEmail({ to: to, subject: "IASYN · " + asunto, htmlBody: html, name: "IASYN" });
+  } catch (e) { try { bitacora("sistema", "correo", "No se pudo enviar el aviso: " + String(e).slice(0, 200)); } catch (x) {} }
+}
+function slug(t) {
+  return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30) || "tarjeta";
+}
+function celularOk(t) { var n = String(t || "").replace(/\D/g, ""); if (n.indexOf("593") === 0) n = "0" + n.slice(3); return n; }
+function limite(clave, max, seg) {
+  var c = CacheService.getScriptCache(), n = Number(c.get(clave) || 0);
+  if (n >= max) return false; c.put(clave, String(n + 1), seg); return true;
+}
+function guardarImagen(img, nombre) {
+  if (!img || !img.b64) return null;
+  if (String(img.b64).length > 2000000) throw new Error("imagen grande");
+  var tipo = /^image\/(jpeg|png|webp)$/.test(img.tipo) ? img.tipo : "image/jpeg";
+  var f = carpeta("IASYN · Tarjetas").createFile(Utilities.newBlob(Utilities.base64Decode(img.b64), tipo, nombre));
+  try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
+  return f.getId();
+}
+function filaTarjeta(id) { var r = buscarFila("Tarjetas", "id", id); if (!r) return null; var T = {}; HOJAS.Tarjetas.forEach(function (c, i) { T[c] = r.datos[i]; }); T._r = r; return T; }
+function tarjetaPublica(T, extra) {
+  var o = {}; try { o = JSON.parse(T.datos || "{}"); } catch (e) {}
+  o.logo = imgUrl(T.logo); o.portada = imgUrl(T.portada); o.fondoFoto = imgUrl(T.fondo);
+  var r = { ok: true, id: T.id, estado: T.estado, plan: T.plan, datos: o };
+  Object.keys(extra || {}).forEach(function (k) { r[k] = extra[k]; });
+  return r;
+}
+function guardarTarjeta(d) {
+  var datos; try { datos = JSON.parse(String(d.datos || "")); } catch (e) { return { ok: false, mensaje: "Diseño no válido." }; }
+  if (!datos || typeof datos !== "object" || String(d.datos).length > 20000) return { ok: false, mensaje: "Diseño no válido." };
+  var cel = celularOk(datos.whatsapp);
+  if (!String(datos.nombre || "").trim() || cel.length !== 10) return { ok: false, mensaje: "Revisa el nombre y el WhatsApp de tu negocio." };
+  if (!limite("gt_" + cel, 30, 600)) return { ok: false, mensaje: "Muchos intentos seguidos. Espera unos minutos." };
+  ["logo", "portada", "fondoFoto"].forEach(function (k) { if (typeof datos[k] === "string" && datos[k].indexOf("data:") === 0) datos[k] = ""; });
+  var plan = ["basica", "pro", "elite"].indexOf(d.plan) >= 0 ? d.plan : "";
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var T = d.id ? filaTarjeta(d.id) : null;
+    if (d.id && (!T || T.clave !== d.clave)) return { ok: false, mensaje: "No encontramos tu diseño. Vuelve a abrir tu enlace." };
+    if (T && (T.estado === "Publicada" || T.estado === "Suspendida") && T.plan !== "elite") return { ok: false, mensaje: "Tu tarjeta ya está publicada. Para cambiarla, escríbenos por WhatsApp." };
+    if (T && T.estado === "Suspendida") return { ok: false, mensaje: "Tu tarjeta está suspendida. Escríbenos por WhatsApp." };
+    var id = T ? T.id : null, clave = T ? T.clave : null;
+    if (!T) {
+      if (!/^\d{4}$/.test(String(d.pin || ""))) return { ok: false, mensaje: "Elige una clave de 4 números para guardar tu diseño." };
+      var base = slug(datos.nombre); id = base; var n = 2;
+      while (buscarFila("Tarjetas", "id", id)) id = base + "-" + (n++);
+      clave = Utilities.getUuid().replace(/-/g, "").slice(0, 16);
+    }
+    var im = {};
+    ["logo", "portada", "fondo"].forEach(function (k) {
+      if (d[k] === "") im[k] = "";
+      else if (d[k] && d[k].b64) im[k] = guardarImagen(d[k], id + "-" + k + (d[k].tipo === "image/png" ? ".png" : ".jpg"));
+    });
+    var txt = limpio(JSON.stringify(datos), 20000);
+    if (!T) {
+      agregar("Tarjetas", { id: id, fecha: ahora(), actualizada: ahora(), estado: "Borrador", plan: plan, nombre: limpio(datos.nombre, 60), celular: cel,
+        pin: hashClave(id, String(d.pin)), clave: clave, datos: txt, logo: im.logo || "", portada: im.portada || "", fondo: im.fondo || "", venta: "", publicada: "" });
+      bitacora("público", "tarjeta", "Diseño nuevo " + id);
+    } else {
+      var r = T._r;
+      poner(r, "Tarjetas", "datos", txt); poner(r, "Tarjetas", "actualizada", ahora()); poner(r, "Tarjetas", "nombre", limpio(datos.nombre, 60)); poner(r, "Tarjetas", "celular", cel);
+      if (plan && T.estado === "Borrador") poner(r, "Tarjetas", "plan", plan);
+      ["logo", "portada", "fondo"].forEach(function (k) { if (k in im) poner(r, "Tarjetas", k, im[k]); });
+      CacheService.getScriptCache().remove("tj_" + id);
+    }
+    return { ok: true, id: id, clave: clave };
+  } catch (e) {
+    return { ok: false, mensaje: /imagen grande/.test(String(e)) ? "Una imagen es muy grande. Usa otra más liviana." : "No pudimos guardar tu diseño. Inténtalo otra vez." };
+  } finally { lock.releaseLock(); }
+}
+function recuperarTarjeta(d) {
+  var cel = celularOk(d.celular);
+  if (cel.length !== 10 || !/^\d{4}$/.test(String(d.pin || ""))) return { ok: false, mensaje: "Escribe tu WhatsApp y tu clave de 4 números." };
+  if (!limite("rt_" + cel, 6, 900)) return { ok: false, mensaje: "Muchos intentos. Espera 15 minutos." };
+  var L = filas("Tarjetas").filter(function (t) { return t.celular === cel && t.pin === hashClave(t.id, String(d.pin)); });
+  if (!L.length) return { ok: false, mensaje: "No encontramos un diseño con ese WhatsApp y esa clave." };
+  var T = filaTarjeta(L[L.length - 1].id);
+  return tarjetaPublica(T, { clave: T.clave });
+}
+function verTarjeta(id, k) {
+  if (!id) return { ok: false, mensaje: "Falta la tarjeta." };
+  var c = CacheService.getScriptCache(), g = !k && c.get("tj_" + id);
+  if (g) return JSON.parse(g);
+  var T = filaTarjeta(String(id));
+  if (!T) return { ok: false, mensaje: "Esta tarjeta no existe." };
+  if (k && k === T.clave) return tarjetaPublica(T, { vista: true });
+  if (T.estado !== "Publicada") return { ok: false, mensaje: T.estado === "Suspendida" ? "Esta tarjeta no está disponible por ahora." : "Esta tarjeta todavía no está publicada." };
+  var out = tarjetaPublica(T);
+  c.put("tj_" + id, JSON.stringify(out), 600);
+  return out;
+}
+function vincularTarjeta(id, cod, opcion) {
+  var T = filaTarjeta(String(id)); if (!T) return;
+  poner(T._r, "Tarjetas", "venta", cod);
+  if (["basica", "pro", "elite"].indexOf(opcion) >= 0) poner(T._r, "Tarjetas", "plan", opcion);
+  if (T.estado === "Borrador") poner(T._r, "Tarjetas", "estado", "Pago en revisión");
+}
+function estadoCompra(c) {
+  c = String(c || "").trim().toUpperCase();
+  if (!/^V-\d{6}-[A-Z0-9]{5}$/.test(c)) return { ok: false, mensaje: "Revisa el código de tu compra." };
+  var r = buscarFila("Ventas", "codigo", c); if (!r) return { ok: false, mensaje: "No encontramos esa compra." };
+  var V = {}; HOJAS.Ventas.forEach(function (k, i) { V[k] = r.datos[i]; });
+  var out = { ok: true, codigo: c, estado: V.estado, sistema: V.sistema, opcion: V.opcion, total: V.total, motivo: V.estado === "Rechazada" ? V.motivo : "" };
+  var t = filas("Tarjetas").filter(function (x) { return x.venta === c; })[0];
+  if (t) out.tarjeta = { id: t.id, estado: t.estado, url: t.estado === "Publicada" ? urlTarjetas() + "t/?id=" + t.id : "" };
+  return out;
+}
+function publicarTarjeta(d, u) {
+  var T = filaTarjeta(String(d.id || "")); if (!T) return { ok: false, mensaje: "No encontramos esa tarjeta." };
+  poner(T._r, "Tarjetas", "estado", "Publicada"); poner(T._r, "Tarjetas", "publicada", ahora());
+  CacheService.getScriptCache().remove("tj_" + T.id); bitacora(u.usuario, "tarjeta publicada", T.id);
+  return { ok: true, id: T.id, clave: T.clave, plan: T.plan, celular: T.celular, nombre: T.nombre, venta: T.venta, base: urlTarjetas() };
+}
+function estadoTarjeta(d, u) {
+  if (ESTADOS_TARJETA.indexOf(d.estado) < 0) return { ok: false, mensaje: "Estado no válido." };
+  var T = filaTarjeta(String(d.id || "")); if (!T) return { ok: false, mensaje: "No encontramos esa tarjeta." };
+  poner(T._r, "Tarjetas", "estado", d.estado); CacheService.getScriptCache().remove("tj_" + T.id); bitacora(u.usuario, "tarjeta", T.id + " → " + d.estado);
   return { ok: true };
 }

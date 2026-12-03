@@ -1,6 +1,6 @@
 {
-  "name": "IASYN · Panel",
-  "short_name": "IASYN",
+  "name": "IASYN Pro",
+  "short_name": "IASYN Pro",
   "start_url": "panel.html",
   "scope": "./",
   "display": "standalone",

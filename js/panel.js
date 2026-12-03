@@ -7,7 +7,7 @@
   try { S.token = sessionStorage.getItem("iasyn_t") || ""; S.nombre = sessionStorage.getItem("iasyn_n") || ""; } catch (e) {}
 
   var SECCIONES = [
-    ["resumen", "Resumen"], ["pagos", "Pagos por confirmar"], ["ventas", "Ventas"], ["clientes", "Clientes"],
+    ["resumen", "Resumen"], ["pagos", "Pagos por confirmar"], ["tarjetas", "Tarjetas"], ["ventas", "Ventas"], ["clientes", "Clientes"],
     ["licencias", "Licencias"], ["citas", "Citas"], ["precios", "Precios"], ["contenido", "Textos de la página"],
     ["config", "Configuración"], ["usuarios", "Usuarios"], ["bitacora", "Bitácora"]
   ];
@@ -29,7 +29,7 @@
       .then(function (r) { if (r && r.sesion === false) { salir(true); throw new Error("sesion"); } return r; });
   }
   /* Lecturas rápidas: muestra al instante lo último que se vio y actualiza por detrás */
-  var LECTURAS = ["resumen", "ventas", "clientes", "licencias", "citas", "precios", "contenido", "config", "usuarios", "bitacora"];
+  var LECTURAS = ["resumen", "tarjetas", "ventas", "clientes", "licencias", "citas", "precios", "contenido", "config", "usuarios", "bitacora"];
   var CACHE = {};
   function leer(accion) {
     var h = {}, sec = S.sec, obj = { then: function (fn) { h.fn = fn; return obj; }, catch: function (f) { h.err = f; return obj; } };
@@ -81,8 +81,9 @@
   /* ----- App ----- */
   function abrirApp() {
     $("vAcceso").classList.add("oculto"); $("vApp").classList.remove("oculto"); $("quien").textContent = S.nombre;
-    $("nav").innerHTML = SECCIONES.map(function (s) { return '<a data-s="' + s[0] + '">' + s[1] + (s[0] === "pagos" ? ' <span class="num oculto" id="numPagos"></span>' : "") + "</a>"; }).join("");
+    $("nav").innerHTML = SECCIONES.map(function (s) { return '<a data-s="' + s[0] + '">' + s[1] + (s[0] === "pagos" ? ' <span class="num oculto" id="numPagos"></span>' : s[0] === "tarjetas" ? ' <span class="num oculto" id="numTar"></span>' : "") + "</a>"; }).join("");
     ir(S.sec);
+    vigilar();
   }
   $("nav").addEventListener("click", function (e) { var a = e.target.closest("a[data-s]"); if (a) { ir(a.dataset.s); $("lateral").classList.remove("abierto"); } });
   $("btnLateral").onclick = function () { $("lateral").classList.toggle("abierto"); };
@@ -100,14 +101,15 @@
     var i = $(inputId); if (!i) return;
     i.oninput = function () { var q = i.value.toLowerCase(); document.querySelectorAll(sel).forEach(function (el) { el.style.display = el.textContent.toLowerCase().indexOf(q) >= 0 ? "" : "none"; }); };
   }
-  function chipEstado(e) { var c = { "Por confirmar": "oro", Confirmada: "verde", Activa: "verde", Rechazada: "rojo", Cancelada: "rojo", Pendiente: "oro", Atendida: "verde", "No asistió": "rojo" }[e] || ""; return '<span class="chip ' + c + '">' + esc(e) + "</span>"; }
+  function chipEstado(e) { var c = { "Por confirmar": "oro", "Pago en revisión": "oro", Publicada: "verde", Suspendida: "rojo", Borrador: "", Confirmada: "verde", Activa: "verde", Rechazada: "rojo", Cancelada: "rojo", Pendiente: "oro", Atendida: "verde", "No asistió": "rojo" }[e] || ""; return '<span class="chip ' + c + '">' + esc(e) + "</span>"; }
 
   var VISTAS = {
     resumen: function () {
       leer("resumen").then(function (r) {
-        var d = r.datos || {}; marcarPagos(d.por_confirmar);
+        var d = r.datos || {}; marcarPagos(d.por_confirmar); marcarTar(d.tarjetas_pendientes);
         $("sec").innerHTML = '<div class="cifras">' +
           '<div class="cifra" data-ir="pagos"><b style="color:var(--oro)">' + d.por_confirmar + "</b><span>Pagos por confirmar</span></div>" +
+          '<div class="cifra" data-ir="tarjetas"><b style="color:var(--oro)">' + (d.tarjetas_pendientes || 0) + "</b><span>Tarjetas por publicar</span></div>" +
           '<div class="cifra" data-ir="licencias"><b style="color:var(--verde)">' + d.licencias_activas + "</b><span>Licencias activas</span></div>" +
           '<div class="cifra" data-ir="licencias"><b style="color:#e0763b">' + d.vencen_pronto + "</b><span>Vencen en 30 días</span></div>" +
           '<div class="cifra" data-ir="citas"><b>' + d.citas_semana + "</b><span>Citas esta semana</span></div>" +
@@ -116,6 +118,46 @@
       }).catch(falla);
     },
     pagos: function () { ventas(true); },
+    tarjetas: function () {
+      leer("tarjetas").then(function (r) {
+        var base = r.base || "https://andagoya2025-design.github.io/tarjetas/", L = r.datos || [];
+        marcarTar(L.filter(function (t) { return t.estado === "Pago en revisión"; }).length);
+        var seg = location.href.replace(/panel\.html.*$/, "cliente.html");
+        $("sec").innerHTML = '<p class="nota" style="margin-bottom:14px">Diseños que hicieron tus clientes en «Crea tu tarjeta». Cuando confirmes el pago en <b>Pagos por confirmar</b>, toca <b>Publicar</b> y envíale su link.</p>' +
+          buscador("qTar", "Buscar tarjeta, negocio o celular…") + lista(L, function (t) {
+          var pub = t.estado === "Publicada", ver = base + "t/?id=" + encodeURIComponent(t.id) + (pub ? "" : "&k=" + encodeURIComponent(t.clave));
+          return '<div class="item tar' + (t.estado === "Pago en revisión" ? " pend" : "") + '"><div class="cab"><div><h3>' + esc(t.nombre) + '</h3><div class="meta">' + esc(t.id) + " · plan <b>" + esc(t.plan || "—") + "</b> · " + esc(t.celular) + '</div><div class="meta">Creada ' + esc(t.fecha) + (t.venta ? " · compra <b>" + esc(t.venta) + "</b>" : " · sin compra todavía") + (t.publicada ? " · publicada " + esc(t.publicada) : "") + "</div></div>" + chipEstado(t.estado) + "</div>" +
+            '<div class="fila-btn"><a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(ver) + '">Ver diseño</a>' +
+            (!pub ? '<button class="btn btn-verde btn-peq" data-pub="' + esc(t.id) + '" data-venta="' + esc(t.venta) + '">Publicar</button>' : "") +
+            (pub ? '<button class="btn btn-gris btn-peq" data-tes="' + esc(t.id) + '" data-v="Suspendida">Suspender</button>' : "") +
+            (t.estado === "Suspendida" ? "" : "") +
+            '<a class="btn btn-gris btn-peq" target="_blank" rel="noopener" href="' + wa(t.celular, "Hola, te escribe IASYN sobre tu tarjeta digital «" + t.nombre + "».") + '">WhatsApp</a></div></div>';
+        }, "Todavía no hay diseños. Aparecen cuando un cliente guarda su tarjeta en «Crea tu tarjeta».");
+        filtrar("qTar", ".tar");
+        document.querySelectorAll("[data-pub]").forEach(function (b) {
+          b.onclick = function () {
+            if (!confirm(b.dataset.venta ? "¿Ya confirmaste el pago " + b.dataset.venta + "? La tarjeta quedará en línea." : "Este diseño no tiene compra registrada. ¿Publicarlo igual?")) return;
+            b.disabled = true;
+            api("publicarTarjeta", { id: b.dataset.pub }).then(function (x) {
+              if (!x.ok) { b.disabled = false; return aviso(x.mensaje, "error"); }
+              var B = x.base || base, link = B + "t/?id=" + encodeURIComponent(x.id);
+              var msg = "¡Hola! Tu tarjeta digital «" + x.nombre + "» ya está en línea 🎉\n\n👉 " + link + "\n\nCompártela con tus clientes y ponla en tu Instagram. Para tener tu QR, ábrela y haz una captura del código." +
+                (x.plan === "elite" ? "\n\n✏️ Para editarla cuando quieras (guarda este enlace, es privado):\n" + B + "editar/?id=" + encodeURIComponent(x.id) + "&k=" + encodeURIComponent(x.clave) : "") +
+                (x.venta ? "\n\n📦 Tu pedido: " + seg + "?c=" + encodeURIComponent(x.venta) : "") + "\n\n¡Gracias por confiar en IASYN!";
+              aviso("Tarjeta publicada.");
+              window.open(wa(x.celular, msg), "_blank");
+              ir("tarjetas");
+            }).catch(function () { b.disabled = false; falla(); });
+          };
+        });
+        document.querySelectorAll("[data-tes]").forEach(function (b) {
+          b.onclick = function () {
+            if (!confirm("¿Suspender esta tarjeta? Dejará de verse hasta que la publiques otra vez.")) return;
+            api("estadoTarjeta", { id: b.dataset.tes, estado: b.dataset.v }).then(function (x) { aviso(x.ok ? "Tarjeta suspendida." : x.mensaje, x.ok ? "" : "error"); if (x.ok) ir("tarjetas"); }).catch(falla);
+          };
+        });
+      }).catch(falla);
+    },
     ventas: function () { ventas(false); },
     clientes: function () {
       leer("clientes").then(function (r) {
@@ -209,6 +251,44 @@
       }).catch(falla);
     }
   };
+  function marcarTar(n) { var e = $("numTar"); if (!e) return; e.textContent = n; e.classList.toggle("oculto", !n); }
+  /* ----- Avisos de voz: cada 30 s revisa si llegó una compra nueva ----- */
+  var V = { ult: null, voz: true, t: 0 };
+  try { V.voz = localStorage.getItem("iasyn_voz") !== "no"; } catch (e) {}
+  function campana() {
+    try { var C = new (window.AudioContext || window.webkitAudioContext)(), o = C.createOscillator(), g = C.createGain(); o.connect(g); g.connect(C.destination);
+      o.frequency.value = 880; g.gain.setValueAtTime(0.0001, C.currentTime); g.gain.exponentialRampToValueAtTime(0.3, C.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, C.currentTime + 0.6);
+      o.start(); o.stop(C.currentTime + 0.65); } catch (e) {}
+  }
+  function hablar(t) {
+    if (!V.voz || !window.speechSynthesis) return;
+    try { var u = new SpeechSynthesisUtterance(t); u.lang = "es-ES"; u.rate = 1; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+  }
+  function pintarVoz() { var b = $("btnVoz"); if (b) { b.textContent = V.voz ? "🔊" : "🔇"; b.title = V.voz ? "Avisos de voz activados" : "Avisos de voz apagados"; } }
+  function vigilar() {
+    if (!$("btnVoz") && $("btnRecargar")) {
+      var b = document.createElement("button"); b.id = "btnVoz"; b.className = $("btnRecargar").className; b.type = "button";
+      b.onclick = function () { V.voz = !V.voz; try { localStorage.setItem("iasyn_voz", V.voz ? "si" : "no"); } catch (e) {} pintarVoz(); if (V.voz) hablar("Avisos de voz activados"); };
+      $("btnRecargar").parentNode.insertBefore(b, $("btnRecargar")); pintarVoz();
+    }
+    clearInterval(V.t);
+    var revisar = function () {
+      if (!S.token) return;
+      api("resumen").then(function (r) {
+        if (!r || !r.ok) return; var d = r.datos || {};
+        marcarPagos(d.por_confirmar); marcarTar(d.tarjetas_pendientes);
+        if (V.ult !== null && d.por_confirmar > V.ult && d.ultima) {
+          var u = d.ultima, txt = "Nueva compra: " + u.sistema + " " + u.opcion + ", de " + (u.negocio || u.nombre) + ", " + Math.round(Number(String(u.total).replace(/[^0-9.]/g, "")) || 0) + " dólares.";
+          campana(); setTimeout(function () { hablar(txt); }, 700); aviso("🔔 " + txt);
+          try { if (window.Notification && Notification.permission === "granted") new Notification("IASYN Pro", { body: txt, icon: "iconos/icono-192.png" }); } catch (e) {}
+          if (S.sec === "pagos" || S.sec === "resumen" || S.sec === "tarjetas") { CACHE = {}; ir(S.sec); }
+        }
+        V.ult = d.por_confirmar;
+      }).catch(function () {});
+    };
+    revisar(); V.t = setInterval(revisar, 30000);
+    try { if (window.Notification && Notification.permission === "default") Notification.requestPermission(); } catch (e) {}
+  }
   function marcarPagos(n) { var e = $("numPagos"); if (!e) return; e.textContent = n; e.classList.toggle("oculto", !n); }
   function ventas(soloPend) {
     leer("ventas").then(function (r) {
@@ -228,6 +308,7 @@
           api("confirmarVenta", { codigo: b.dataset.conf }).then(function (x) {
             if (!x.ok) { b.disabled = false; return aviso(x.mensaje, "error"); }
             aviso("Pago confirmado. Licencia " + x.licencia + " activa.");
+            if (/tarjeta/i.test(x.sistema)) { aviso("Pago confirmado. Ahora publica su tarjeta."); CACHE = {}; ir("tarjetas"); return; }
             window.open(wa(x.celular, "Hola " + x.nombre + ", tu pago fue confirmado. Tu licencia " + x.sistema + " ya está activa.\nCódigo: " + x.licencia + "\nVigencia: " + x.vence + "\nEn breve coordinamos tu instalación. ¡Gracias por confiar en IASYN!"), "_blank");
             ir(S.sec);
           }).catch(function () { b.disabled = false; falla(); });
