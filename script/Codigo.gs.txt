@@ -1,11 +1,11 @@
 /**
- * IASYN · Script de la plataforma · v1.4.3
+ * IASYN · Script de la plataforma · v1.5.0
  * Pegar TODO este archivo en Apps Script (reemplaza lo que haya).
  * Primera vez: Implementar > Nueva implementación > Aplicación web > Ejecutar como: Yo > Acceso: Cualquiera.
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.4.3";
+var VERSION = "1.5.0";
 var URL_PANEL = "https://andagoya2025-design.github.io/iasynplataform/panel.html";
 var URL_TARJETAS = "https://andagoya2025-design.github.io/tarjetas/";
 var ESTADOS_TARJETA = ["Borrador", "Pago en revisión", "Publicada", "Suspendida"];
@@ -13,7 +13,7 @@ var HOJAS = {
   Configuracion: ["clave", "valor", "descripcion"],
   Contenido: ["clave", "texto"],
   Precios: ["sistema_id", "opcion_id", "sistema", "opcion", "precio", "activo"],
-  Ventas: ["codigo", "fecha", "estado", "sistema_id", "sistema", "opcion_id", "opcion", "duracion_id", "duracion", "total", "medio", "modalidad", "nombre", "celular", "correo", "negocio", "ruc", "ciudad", "nota", "comprobante", "revisado_por", "fecha_revision", "motivo", "licencia"],
+  Ventas: ["codigo", "fecha", "estado", "sistema_id", "sistema", "opcion_id", "opcion", "duracion_id", "duracion", "total", "medio", "modalidad", "nombre", "celular", "correo", "negocio", "ruc", "ciudad", "nota", "comprobante", "revisado_por", "fecha_revision", "motivo", "licencia", "items", "avance", "historial"],
   Clientes: ["id", "fecha", "nombre", "celular", "correo", "negocio", "ruc", "ciudad"],
   Licencias: ["codigo", "fecha", "cliente", "negocio", "celular", "sistema", "opcion", "duracion", "inicio", "vence", "estado", "venta", "total"],
   Citas: ["id", "creada", "fecha", "hora", "estado", "nombre", "celular", "interes", "modalidad", "nota"],
@@ -63,6 +63,10 @@ var PRECIOS_INICIALES = [
 /* Licencias del catálogo anterior (1.1.x) que se desactivan al actualizar: no se borran */
 var PRECIOS_RETIRADOS = ["aurosanax-erp|1", "aurosanax-erp|2-3", "aurosanax-erp|4-10", "iasyn-medico|2-3", "iasyn-medico|4-10"];
 var ESTADOS_CITA = ["Pendiente", "Confirmada", "Atendida", "No asistió", "Cancelada"];
+/* 1.5.0: carrito. Avance de una venta pagada (como los estados de un pedido) */
+var AVANCES_VENTA = ["Pago verificado", "En preparación", "Entregado"];
+var PAGO_UNICO = ["tarjeta-digital"]; // productos de pago único: sin duración ni cantidad
+var NOMBRE_DURACION = { "1a": "1 año", "3a": "3 años", "sv": "Sin vencimiento" };
 
 /* ============ Entrada ============ */
 function doGet(e) {
@@ -87,6 +91,7 @@ function doPost(e) {
       case "login": return salida(login(d));
       case "guardarTarjeta": return salida(guardarTarjeta(d));
       case "recuperarTarjeta": return salida(recuperarTarjeta(d));
+      case "misCompras": return salida(misCompras(d.codigos)); // 1.5.0
       case "estadoCompra": return salida(estadoCompra(d.codigo)); // 1.4.3
     }
     var u = sesion(d.token);
@@ -96,6 +101,8 @@ function doPost(e) {
       case "ventas": return salida({ ok: true, datos: filas("Ventas").reverse() });
       case "confirmarVenta": return salida(confirmarVenta(d, u));
       case "rechazarVenta": return salida(rechazarVenta(d, u));
+      case "avanceVenta": return salida(avanceVenta(d, u)); // 1.5.0
+      case "anularVenta": return salida(anularVenta(d, u)); // 1.5.0
       case "clientes": return salida({ ok: true, datos: filas("Clientes").reverse() });
       case "licencias": return salida({ ok: true, datos: filas("Licencias").reverse() });
       case "citas": return salida({ ok: true, datos: filas("Citas").reverse(), estados: ESTADOS_CITA });
@@ -122,12 +129,21 @@ function error(err) { try { bitacora("sistema", "error", String(err && err.stack
 
 /* ============ Hoja ============ */
 function libro() { return SpreadsheetApp.getActiveSpreadsheet(); }
+var COLUMNAS_OK = {};
 function hoja(n) {
   var h = libro().getSheetByName(n);
   if (!h) {
     h = libro().insertSheet(n);
     h.getRange(1, 1, h.getMaxRows(), HOJAS[n].length).setNumberFormat("@"); // todo como texto: fechas y horas no se transforman
     h.appendRow(HOJAS[n]); h.setFrozenRows(1); h.getRange(1, 1, 1, HOJAS[n].length).setFontWeight("bold").setBackground("#d4af37");
+  } else if (!COLUMNAS_OK[n]) {
+    /* 1.5.0: hojas existentes reciben las columnas nuevas al final (no se mueve nada) */
+    var lc = h.getLastColumn();
+    if (lc < HOJAS[n].length) {
+      h.getRange(1, lc + 1, h.getMaxRows(), HOJAS[n].length - lc).setNumberFormat("@");
+      h.getRange(1, lc + 1, 1, HOJAS[n].length - lc).setValues([HOJAS[n].slice(lc)]).setFontWeight("bold").setBackground("#d4af37");
+    }
+    COLUMNAS_OK[n] = true;
   }
   return h;
 }
@@ -215,37 +231,67 @@ function carpeta(nombre) {
   p.setProperty("carpeta_" + nombre, f.getId());
   return f;
 }
+/* 1.5.0: una compra puede llevar varios productos (carrito). Los precios SIEMPRE se calculan aquí,
+   con la hoja Precios; lo que mande el navegador no cuenta. Las compras de un solo producto siguen igual. */
+function catalogoVenta() {
+  var o = {};
+  filas("Precios").forEach(function (r) { if (String(r.activo).toLowerCase() !== "no" && r.precio !== "") o[r.sistema_id + "|" + r.opcion_id] = { sistema: r.sistema, opcion: r.opcion, precio: Number(String(r.precio).replace(/[^0-9.]/g, "")) }; });
+  return o;
+}
+function itemsDeCompra(d, cfg) {
+  var lista = Array.isArray(d.items) && d.items.length ? d.items : [{ sistema_id: d.sistema_id, opcion_id: d.opcion_id, duracion_id: d.duracion_id, duracion: d.duracion, cantidad: 1, tarjeta_id: d.tarjeta_id, sistema: d.sistema, opcion: d.opcion }];
+  if (lista.length > 10) return { error: "Tu carrito tiene demasiados productos (máximo 10). Haz dos compras." };
+  var cat = catalogoVenta(), out = [], total = 0;
+  for (var i = 0; i < lista.length; i++) {
+    var it = lista[i] || {}, k = String(it.sistema_id || "") + "|" + String(it.opcion_id || ""), c = cat[k];
+    if (!c || !(c.precio >= 0)) return { error: "«" + limpio(it.sistema || it.sistema_id, 60) + " " + limpio(it.opcion || it.opcion_id, 40) + "» ya no está disponible. Quítalo del carrito." };
+    var dur = ["1a", "3a", "sv"].indexOf(it.duracion_id) >= 0 ? it.duracion_id : "1a";
+    var unico = String(it.duracion || "") === "Pago único" || PAGO_UNICO.indexOf(String(it.sistema_id)) >= 0;
+    if (unico) dur = "1a";
+    var mult = dur === "3a" ? Number(cfg.mult_3a || 2) : dur === "sv" ? Number(cfg.mult_sv || 3) : 1;
+    var cant = Math.max(1, Math.min(20, Math.floor(Number(it.cantidad) || 1)));
+    if (it.tarjeta_id || unico) cant = 1; // pago único (tarjeta): 1 por diseño
+    var sub = Math.round(c.precio * mult * cant * 100) / 100;
+    total += sub;
+    out.push({ sistema_id: limpio(it.sistema_id, 40), sistema: c.sistema, opcion_id: limpio(it.opcion_id, 20), opcion: c.opcion, duracion_id: dur,
+      duracion: unico ? "Pago único" : NOMBRE_DURACION[dur], cantidad: cant, precio: c.precio * mult, subtotal: sub, tarjeta_id: /^[a-z0-9-]{1,40}$/.test(String(it.tarjeta_id || "")) ? it.tarjeta_id : "" });
+  }
+  return { items: out, total: Math.round(total * 100) / 100 };
+}
+function textoItems(items) { return items.map(function (x) { return (x.cantidad > 1 ? x.cantidad + " × " : "") + x.sistema + " · " + x.opcion + (x.duracion && x.duracion !== "1 año" ? " · " + x.duracion : "") + " · $" + x.subtotal; }); }
 function crearCompra(d) {
-  var req = ["sistema_id", "opcion_id", "duracion_id", "nombre", "celular", "correo", "negocio"];
+  var req = ["nombre", "celular", "correo", "negocio"];
   for (var i = 0; i < req.length; i++) if (!String(d[req[i]] || "").trim()) return { ok: false, mensaje: "Faltan datos. Revisa el formulario." };
+  if (!(Array.isArray(d.items) && d.items.length) && (!String(d.sistema_id || "").trim() || !String(d.opcion_id || "").trim())) return { ok: false, mensaje: "Tu carrito está vacío." };
   /* 1.4.2: el cliente puede enviar el comprobante por WhatsApp en lugar de subirlo */
   var porWa = d.comprobante_whatsapp === true && !(d.archivo && d.archivo.b64);
   if (!porWa && (!d.archivo || !d.archivo.b64)) return { ok: false, mensaje: "Sube la foto de tu comprobante." };
   if (!porWa && String(d.archivo.b64).length > 11000000) return { ok: false, mensaje: "El comprobante es muy grande." };
   var tipo = !porWa && /^(image\/(jpeg|png|webp)|application\/pdf)$/.test(d.archivo.tipo) ? d.archivo.tipo : "image/jpeg";
-  var pr = publico().datos.precios, base = pr[d.sistema_id + "|" + d.opcion_id];
-  if (base == null) return { ok: false, mensaje: "Esa licencia no está disponible. Elige otra." };
-  var cfg = mapa("Configuracion", "clave", "valor");
-  var mult = d.duracion_id === "3a" ? Number(cfg.mult_3a || 2) : d.duracion_id === "sv" ? Number(cfg.mult_sv || 3) : 1;
+  var cfg = mapa("Configuracion", "clave", "valor"), C = itemsDeCompra(d, cfg);
+  if (C.error) return { ok: false, mensaje: C.error };
+  var I = C.items, uno = I[0], varios = I.length > 1;
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   var cod;
   try {
     cod = codigo("V");
     var f = porWa ? { getId: function () { return ""; } } : carpeta("IASYN · Comprobantes").createFile(Utilities.newBlob(Utilities.base64Decode(d.archivo.b64), tipo, cod + (tipo === "application/pdf" ? ".pdf" : ".jpg")));
-    agregar("Ventas", { codigo: cod, fecha: ahora(), estado: "Por confirmar", sistema_id: limpio(d.sistema_id, 40), sistema: limpio(d.sistema, 60),
-      opcion_id: limpio(d.opcion_id, 20), opcion: limpio(d.opcion, 60), duracion_id: limpio(d.duracion_id, 5), duracion: limpio(d.duracion, 30),
-      total: base * mult, medio: limpio(d.medio, 30), modalidad: limpio(d.modalidad, 40), nombre: limpio(d.nombre, 100), celular: limpio(d.celular, 20),
-      correo: limpio(d.correo, 100), negocio: limpio(d.negocio, 100), ruc: limpio(d.ruc, 20), ciudad: limpio(d.ciudad, 60), nota: limpio((porWa ? "📲 Comprobante por WhatsApp. " : "") + (d.nota || ""), 400), comprobante: f.getId() });
-    bitacora("público", "compra", cod + " · " + d.sistema + " · " + d.nombre);
-    if (d.tarjeta_id) vincularTarjeta(d.tarjeta_id, cod, d.opcion_id);
+    agregar("Ventas", { codigo: cod, fecha: ahora(), estado: "Por confirmar", sistema_id: varios ? "carrito" : uno.sistema_id, sistema: varios ? I.length + " productos" : uno.sistema,
+      opcion_id: varios ? "" : uno.opcion_id, opcion: limpio(varios ? I.map(function (x) { return x.sistema + " " + x.opcion; }).join(" + ") : uno.opcion, 300),
+      duracion_id: varios ? "" : uno.duracion_id, duracion: varios ? "" : uno.duracion,
+      total: C.total, medio: limpio(d.medio, 30), modalidad: limpio(d.modalidad, 40), nombre: limpio(d.nombre, 100), celular: limpio(d.celular, 20),
+      correo: limpio(d.correo, 100), negocio: limpio(d.negocio, 100), ruc: limpio(d.ruc, 20), ciudad: limpio(d.ciudad, 60), nota: limpio((porWa ? "📲 Comprobante por WhatsApp. " : "") + (d.nota || ""), 400), comprobante: f.getId(),
+      items: JSON.stringify(I), avance: "", historial: ahora() + " · Recibida" });
+    bitacora("público", "compra", cod + " · " + textoItems(I).join(" + ").slice(0, 200) + " · " + d.nombre);
+    I.forEach(function (x) { if (x.tarjeta_id) vincularTarjeta(x.tarjeta_id, cod, x.opcion_id); });
   } finally { lock.releaseLock(); }
-  avisar("Nueva compra " + cod + " · " + limpio(d.sistema, 60) + " " + limpio(d.opcion, 60),
-    "<p><b>Llegó una compra nueva por confirmar.</b></p><p>" + limpio(d.sistema, 60) + " · " + limpio(d.opcion, 60) + " · <b>$" + (base * mult) + "</b><br>" +
+  avisar("Nueva compra " + cod + " · $" + C.total + " · " + limpio(d.nombre, 60),
+    "<p><b>Llegó una compra nueva por confirmar.</b></p><ul>" + textoItems(I).map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul><p>Total: <b>$" + C.total + "</b><br>" +
     limpio(d.nombre, 100) + " · " + limpio(d.negocio, 100) + " · " + limpio(d.celular, 20) + "</p>" +
     (porWa ? "<p><b>El cliente enviará el comprobante por WhatsApp.</b></p>" : "") +
-    (d.tarjeta_id ? "<p>Trae el diseño de tarjeta <b>" + limpio(d.tarjeta_id, 40) + "</b>.</p>" : "") +
+    (I.some(function (x) { return x.tarjeta_id; }) ? "<p>Trae diseño de tarjeta: <b>" + I.filter(function (x) { return x.tarjeta_id; }).map(function (x) { return x.tarjeta_id; }).join(", ") + "</b>.</p>" : "") +
     '<p><a href="' + urlPanel() + '">Abrir mi panel IASYN</a> para revisar el comprobante y confirmar.</p>');
-  return { ok: true, codigo: cod };
+  return { ok: true, codigo: cod, total: C.total, items: I };
 }
 function crearCita(d) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.fecha || "") || !/^\d{2}:\d{2}$/.test(d.hora || "")) return { ok: false, mensaje: "Elige el día y la hora." };
@@ -360,32 +406,77 @@ function resumen() {
     vencen_pronto: l.filter(function (x) { return x.estado === "Activa" && x.vence !== "Sin vencimiento" && x.vence >= hoy && x.vence <= en30; }).length,
     citas_semana: c.filter(function (x) { return x.fecha >= hoy && x.fecha <= en7 && (x.estado === "Pendiente" || x.estado === "Confirmada"); }).length,
     ventas_mes: v.filter(function (x) { return x.estado === "Confirmada" && x.fecha.slice(0, 7) === mes; }).reduce(function (s, x) { return s + Number(String(x.total).replace(/[^0-9.]/g, "") || 0); }, 0),
+    por_entregar: v.filter(function (x) { return x.estado === "Confirmada" && x.avance !== "Entregado"; }).length,
     tarjetas_pendientes: filas("Tarjetas").filter(function (x) { return x.estado === "Pago en revisión"; }).length,
     ultima: (function () { var p = v.filter(function (x) { return x.estado === "Por confirmar"; }); var x = p[p.length - 1]; return x ? { codigo: x.codigo, sistema: x.sistema, opcion: x.opcion, negocio: x.negocio, nombre: x.nombre, total: x.total } : null; })(),
     version: VERSION } };
 }
+function itemsDeVenta(V) {
+  var L = []; try { L = JSON.parse(V.items || "[]"); } catch (e) { L = []; }
+  if (!Array.isArray(L) || !L.length) L = [{ sistema_id: V.sistema_id, sistema: V.sistema, opcion_id: V.opcion_id, opcion: V.opcion, duracion_id: V.duracion_id, duracion: V.duracion, cantidad: 1, subtotal: V.total }];
+  return L;
+}
+function historial(r, V, texto) { poner(r, "Ventas", "historial", String((V.historial ? V.historial + "\n" : "") + ahora() + " · " + texto).slice(-2000)); }
 function confirmarVenta(d, u) {
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     var r = buscarFila("Ventas", "codigo", d.codigo); if (!r) return { ok: false, mensaje: "No encontramos esa venta." };
     var V = {}; HOJAS.Ventas.forEach(function (c, i) { V[c] = r.datos[i]; });
     if (V.estado !== "Por confirmar") return { ok: false, mensaje: "Esta venta ya fue revisada." };
-    var hoy = new Date(), fin = new Date(hoy);
-    if (V.duracion_id === "3a") fin.setFullYear(fin.getFullYear() + 3); else fin.setFullYear(fin.getFullYear() + 1);
     var f = function (x) { return Utilities.formatDate(x, "America/Guayaquil", "yyyy-MM-dd"); };
-    var lic = codigo("IAS");
     var cli = buscarFila("Clientes", "celular", V.celular);
     if (!cli) agregar("Clientes", { id: codigo("CL"), fecha: ahora(), nombre: V.nombre, celular: V.celular, correo: V.correo, negocio: V.negocio, ruc: V.ruc, ciudad: V.ciudad });
-    agregar("Licencias", { codigo: lic, fecha: ahora(), cliente: V.nombre, negocio: V.negocio, celular: V.celular, sistema: V.sistema, opcion: V.opcion,
-      duracion: V.duracion, inicio: f(hoy), vence: V.duracion_id === "sv" ? "Sin vencimiento" : f(fin), estado: "Activa", venta: V.codigo, total: V.total });
-    poner(r, "Ventas", "estado", "Confirmada"); poner(r, "Ventas", "revisado_por", u.usuario); poner(r, "Ventas", "fecha_revision", ahora()); poner(r, "Ventas", "licencia", lic);
-    bitacora(u.usuario, "venta confirmada", V.codigo + " → " + lic);
-    return { ok: true, licencia: lic, vence: V.duracion_id === "sv" ? "Sin vencimiento" : f(fin), celular: V.celular, nombre: V.nombre, sistema: V.sistema };
+    var hoy = new Date(), lics = [], primero = null;
+    itemsDeVenta(V).forEach(function (it) {
+      var fin = new Date(hoy); if (it.duracion_id === "3a") fin.setFullYear(fin.getFullYear() + 3); else fin.setFullYear(fin.getFullYear() + 1);
+      var vence = it.duracion_id === "sv" ? "Sin vencimiento" : f(fin);
+      for (var k = 0; k < Math.max(1, Number(it.cantidad) || 1); k++) {
+        var lic = codigo("IAS");
+        agregar("Licencias", { codigo: lic, fecha: ahora(), cliente: V.nombre, negocio: V.negocio, celular: V.celular, sistema: it.sistema, opcion: it.opcion,
+          duracion: it.duracion, inicio: f(hoy), vence: vence, estado: "Activa", venta: V.codigo, total: Math.round(Number(it.subtotal) / Math.max(1, Number(it.cantidad) || 1) * 100) / 100 });
+        lics.push({ codigo: lic, sistema: it.sistema, opcion: it.opcion, vence: vence });
+        if (!primero) primero = lics[0];
+      }
+    });
+    poner(r, "Ventas", "estado", "Confirmada"); poner(r, "Ventas", "revisado_por", u.usuario); poner(r, "Ventas", "fecha_revision", ahora()); poner(r, "Ventas", "licencia", lics.map(function (x) { return x.codigo; }).join(", "));
+    poner(r, "Ventas", "avance", "Pago verificado"); historial(r, V, "Pago verificado por " + u.usuario);
+    bitacora(u.usuario, "venta confirmada", V.codigo + " → " + lics.map(function (x) { return x.codigo; }).join(", "));
+    return { ok: true, licencia: primero.codigo, vence: primero.vence, licencias: lics, celular: V.celular, nombre: V.nombre, sistema: V.sistema, total: V.total,
+      tarjeta: itemsDeVenta(V).some(function (x) { return x.sistema_id === "tarjeta-digital"; }) };
+  } finally { lock.releaseLock(); }
+}
+/* 1.5.0: avance de una venta pagada: Pago verificado → En preparación → Entregado */
+function avanceVenta(d, u) {
+  if (AVANCES_VENTA.indexOf(d.avance) < 1) return { ok: false, mensaje: "Estado no válido." };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var r = buscarFila("Ventas", "codigo", d.codigo); if (!r) return { ok: false, mensaje: "No encontramos esa venta." };
+    var V = {}; HOJAS.Ventas.forEach(function (c, i) { V[c] = r.datos[i]; });
+    if (V.estado !== "Confirmada") return { ok: false, mensaje: "Primero confirma el pago de esta venta." };
+    if (V.avance === d.avance) return { ok: true, repetida: true, celular: V.celular, nombre: V.nombre };
+    poner(r, "Ventas", "avance", d.avance); historial(r, V, d.avance + " (" + u.usuario + ")");
+    bitacora(u.usuario, "venta", V.codigo + " → " + d.avance);
+    return { ok: true, celular: V.celular, nombre: V.nombre, total: V.total };
+  } finally { lock.releaseLock(); }
+}
+/* 1.5.0: anular una venta ya confirmada (devolución, error). Sus licencias quedan «Anulada». No se borra nada. */
+function anularVenta(d, u) {
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var r = buscarFila("Ventas", "codigo", d.codigo); if (!r) return { ok: false, mensaje: "No encontramos esa venta." };
+    var V = {}; HOJAS.Ventas.forEach(function (c, i) { V[c] = r.datos[i]; });
+    if (V.estado !== "Confirmada") return { ok: false, mensaje: V.estado === "Por confirmar" ? "Esta venta aún no está pagada: usa «Rechazar»." : "Esta venta ya está cerrada." };
+    poner(r, "Ventas", "estado", "Anulada"); poner(r, "Ventas", "motivo", limpio(d.motivo, 200)); historial(r, V, "Anulada (" + u.usuario + "): " + limpio(d.motivo, 150));
+    var h = hoja("Licencias"), v = h.getDataRange().getValues(), iv = HOJAS.Licencias.indexOf("venta"), ie = HOJAS.Licencias.indexOf("estado");
+    for (var k = 1; k < v.length; k++) if (String(v[k][iv]) === V.codigo) h.getRange(k + 1, ie + 1).setValue("Anulada");
+    bitacora(u.usuario, "venta anulada", V.codigo + " · " + (d.motivo || ""));
+    return { ok: true, celular: V.celular, nombre: V.nombre };
   } finally { lock.releaseLock(); }
 }
 function rechazarVenta(d, u) {
   var r = buscarFila("Ventas", "codigo", d.codigo); if (!r) return { ok: false, mensaje: "No encontramos esa venta." };
   if (r.datos[HOJAS.Ventas.indexOf("estado")] !== "Por confirmar") return { ok: false, mensaje: "Esta venta ya fue revisada." };
+  var V0 = {}; HOJAS.Ventas.forEach(function (c, i) { V0[c] = r.datos[i]; }); historial(r, V0, "Rechazada (" + u.usuario + "): " + limpio(d.motivo, 150));
   poner(r, "Ventas", "estado", "Rechazada"); poner(r, "Ventas", "revisado_por", u.usuario); poner(r, "Ventas", "fecha_revision", ahora()); poner(r, "Ventas", "motivo", limpio(d.motivo, 200));
   bitacora(u.usuario, "venta rechazada", d.codigo + " · " + (d.motivo || ""));
   return { ok: true };
@@ -538,15 +629,24 @@ function vincularTarjeta(id, cod, opcion) {
   if (["basica", "pro", "elite"].indexOf(opcion) >= 0) poner(T._r, "Tarjetas", "plan", opcion);
   if (T.estado === "Borrador") poner(T._r, "Tarjetas", "estado", "Pago en revisión");
 }
-function estadoCompra(c) {
+function estadoCompra(c, filasT) {
   c = String(c || "").trim().toUpperCase();
   if (!/^V-\d{6}-[A-Z0-9]{5}$/.test(c)) return { ok: false, mensaje: "Revisa el código de tu compra." };
   var r = buscarFila("Ventas", "codigo", c); if (!r) return { ok: false, mensaje: "No encontramos esa compra." };
   var V = {}; HOJAS.Ventas.forEach(function (k, i) { V[k] = r.datos[i]; });
-  var out = { ok: true, codigo: c, estado: V.estado, sistema: V.sistema, opcion: V.opcion, total: V.total, motivo: V.estado === "Rechazada" ? V.motivo : "" };
-  var t = filas("Tarjetas").filter(function (x) { return x.venta === c; })[0];
-  if (t) out.tarjeta = { id: t.id, estado: t.estado, url: t.estado === "Publicada" ? urlTarjetas() + "t/?id=" + t.id : "" };
+  var out = { ok: true, codigo: c, estado: V.estado, sistema: V.sistema, opcion: V.opcion, total: V.total, fecha: String(V.fecha), medio: V.medio,
+    avance: V.estado === "Confirmada" ? (V.avance || "Pago verificado") : "", motivo: V.estado === "Rechazada" || V.estado === "Anulada" ? V.motivo : "",
+    items: itemsDeVenta(V).map(function (x) { return { sistema: x.sistema, opcion: x.opcion, duracion: x.duracion, cantidad: x.cantidad || 1, subtotal: x.subtotal }; }) };
+  var T = (filasT || filas("Tarjetas")).filter(function (x) { return x.venta === c; });
+  out.tarjetas = T.map(function (t) { return { id: t.id, estado: t.estado, url: t.estado === "Publicada" ? urlTarjetas() + "t/?id=" + t.id : "" }; });
+  if (out.tarjetas.length) out.tarjeta = out.tarjetas[0];
   return out;
+}
+/* 1.5.0: «Mis compras» del teléfono del cliente (hasta 10 códigos) */
+function misCompras(codigos) {
+  if (!Array.isArray(codigos)) return { ok: false, mensaje: "Sin compras." };
+  var T = filas("Tarjetas");
+  return { ok: true, datos: codigos.slice(0, 10).map(function (c) { return estadoCompra(c, T); }).filter(function (x) { return x.ok; }) };
 }
 function publicarTarjeta(d, u) {
   var T = filaTarjeta(String(d.id || "")); if (!T) return { ok: false, mensaje: "No encontramos esa tarjeta." };

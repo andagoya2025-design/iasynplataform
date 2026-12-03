@@ -109,7 +109,7 @@
     var i = $(inputId); if (!i) return;
     i.oninput = function () { var q = i.value.toLowerCase(); document.querySelectorAll(sel).forEach(function (el) { el.style.display = el.textContent.toLowerCase().indexOf(q) >= 0 ? "" : "none"; }); };
   }
-  function chipEstado(e) { var c = { "Por confirmar": "oro", "Pago en revisión": "oro", Publicada: "verde", Suspendida: "rojo", Borrador: "", Confirmada: "verde", Activa: "verde", Rechazada: "rojo", Cancelada: "rojo", Pendiente: "oro", Atendida: "verde", "No asistió": "rojo" }[e] || ""; return '<span class="chip ' + c + '">' + esc(e) + "</span>"; }
+  function chipEstado(e) { var c = { "Por confirmar": "oro", "Pago en revisión": "oro", Publicada: "verde", Suspendida: "rojo", Borrador: "", Confirmada: "verde", "Pago verificado": "verde", "En preparación": "oro", Entregado: "verde", Anulada: "rojo", Activa: "verde", Rechazada: "rojo", Cancelada: "rojo", Pendiente: "oro", Atendida: "verde", "No asistió": "rojo" }[e] || ""; return '<span class="chip ' + c + '">' + esc(e) + "</span>"; }
 
   var VISTAS = {
     resumen: function () {
@@ -117,6 +117,7 @@
         var d = r.datos || {}; marcarPagos(d.por_confirmar); marcarTar(d.tarjetas_pendientes);
         $("sec").innerHTML = '<div class="cifras">' +
           '<div class="cifra" data-ir="pagos"><b style="color:var(--oro)">' + d.por_confirmar + "</b><span>Pagos por confirmar</span></div>" +
+          (d.por_entregar != null ? '<div class="cifra" data-ir="ventas"><b style="color:var(--oro)">' + d.por_entregar + "</b><span>Ventas por entregar</span></div>" : "") +
           '<div class="cifra" data-ir="tarjetas"><b style="color:var(--oro)">' + (d.tarjetas_pendientes || 0) + "</b><span>Tarjetas por publicar</span></div>" +
           '<div class="cifra" data-ir="licencias"><b style="color:var(--verde)">' + d.licencias_activas + "</b><span>Licencias activas</span></div>" +
           '<div class="cifra" data-ir="licencias"><b style="color:#e0763b">' + d.vencen_pronto + "</b><span>Vencen en 30 días</span></div>" +
@@ -349,35 +350,100 @@
     try { if (window.Notification && Notification.permission === "default") Notification.requestPermission(); } catch (e) {}
   }
   function marcarPagos(n) { var e = $("numPagos"); if (!e) return; e.textContent = n; e.classList.toggle("oculto", !n); }
+  /* 1.5.0 · Ventas como los pedidos de MiPedido: columnas por estado, verificar pago, avanzar y avisar al cliente */
+  var COLS_VENTA = [["pend", "⏳ Por confirmar"], ["pagada", "✅ Pago verificado"], ["prep", "🛠️ En preparación"], ["entregada", "📦 Entregado"], ["cerrada", "❌ Rechazadas / anuladas"]];
+  function colDe(x) {
+    if (x.estado === "Por confirmar") return "pend";
+    if (x.estado === "Rechazada" || x.estado === "Anulada") return "cerrada";
+    if (x.avance === "Entregado") return "entregada";
+    if (x.avance === "En preparación") return "prep";
+    return "pagada";
+  }
+  function itemsVenta(x) {
+    var L = []; try { L = JSON.parse(x.items || "[]"); } catch (e) { L = []; }
+    return Array.isArray(L) && L.length ? L : [{ sistema: x.sistema, opcion: x.opcion, duracion: x.duracion, cantidad: 1, subtotal: x.total }];
+  }
+  function tarjetaVenta(x) {
+    var pend = x.estado === "Por confirmar", col = colDe(x), nota = String(x.nota || ""), pa = /Pagó a: ([^.]+)/.exec(nota), porWa = /Comprobante por WhatsApp/.test(nota);
+    var notaLimpia = nota.replace(/📲 Comprobante por WhatsApp\.\s*/, "").replace(/Pagó a: [^.]+\.\s*/, "").trim();
+    var its = itemsVenta(x);
+    var btns = "";
+    if (pend) btns = '<button class="btn btn-verde btn-peq" data-conf="' + esc(x.codigo) + '">🏦 Verificar pago</button>' +
+      '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + wa(x.celular, "Hola " + x.nombre + " 👋 Recibimos tu compra " + x.codigo + " por " + dinero(x.total) + ". ¿Nos envías la foto del comprobante por aquí para confirmarla más rápido? 🙏") + '">Pedir comprobante</a>' +
+      '<button class="btn btn-gris btn-peq" data-rech="' + esc(x.codigo) + '" data-cel="' + esc(x.celular) + '" data-nom="' + esc(x.nombre) + '">Rechazar</button>';
+    else if (col === "pagada") btns = '<button class="btn btn-oro btn-peq" data-av="En preparación" data-cod="' + esc(x.codigo) + '">🛠️ Pasar a En preparación</button>';
+    else if (col === "prep") btns = '<button class="btn btn-verde btn-peq" data-av="Entregado" data-cod="' + esc(x.codigo) + '">📦 Marcar entregado</button>';
+    if (col === "pagada" || col === "prep" || col === "entregada") btns += (x.estado === "Confirmada" ? '<button class="btn btn-gris btn-peq" data-anular="' + esc(x.codigo) + '">Anular</button>' : "");
+    btns += '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + wa(x.celular, "Hola " + x.nombre + ", te escribe IASYN sobre tu compra " + x.codigo + ".\n📦 Síguela aquí: " + SEG + encodeURIComponent(x.codigo)) + '">WhatsApp</a>';
+    return '<div class="item ven' + (pend ? " pend" : "") + '" data-col="' + col + '" data-cod="' + esc(x.codigo) + '" data-nom="' + esc(x.nombre) + '" data-cel="' + esc(x.celular) + '" data-tot="' + esc(dinero(x.total)) + '">' +
+      '<div class="cab"><div><h3>' + esc(x.nombre) + " · " + esc(x.negocio) + '</h3><div class="meta"><b style="color:var(--oro)">' + dinero(x.total) + "</b> · " + esc(x.codigo) + " · " + esc(x.fecha) + "</div></div>" + chipEstado(x.estado === "Confirmada" ? (x.avance || "Pago verificado") : x.estado) + "</div>" +
+      '<ul class="its">' + its.map(function (i) { return "<li><span>" + ((i.cantidad || 1) > 1 ? i.cantidad + " × " : "") + esc(i.sistema) + (i.opcion && i.opcion !== i.sistema ? " · " + esc(i.opcion) : "") + (i.duracion && i.duracion !== "1 año" ? " · " + esc(i.duracion) : "") + (i.tarjeta_id ? " · diseño «" + esc(i.tarjeta_id) + "»" : "") + "</span><b>" + dinero(i.subtotal) + "</b></li>"; }).join("") + "</ul>" +
+      '<div class="meta">' + esc(x.medio) + (x.modalidad && x.modalidad !== "Pago completo" ? " · " + esc(x.modalidad) : "") + " · " + esc(x.celular) + " · " + esc(x.correo) + (x.ruc ? " · RUC/CI " + esc(x.ruc) : "") + (x.ciudad ? " · " + esc(x.ciudad) : "") + "</div>" +
+      (pa ? '<div class="meta pago-a">🏦 Dijo que pagó a: <b>' + esc(pa[1]) + "</b></div>" : "") +
+      (porWa && !x.comprobante ? '<div class="meta pago-wa">📲 Envía el comprobante por WhatsApp' + (pend ? " · revisa tu chat" : "") + "</div>" : "") +
+      (pend ? '<div class="meta pago-bloq">⛔ <b>No actives nada hasta ver el dinero en tu cuenta.</b></div>' : "") +
+      (notaLimpia ? '<div class="meta">Nota: ' + esc(notaLimpia) + "</div>" : "") + (x.licencia ? '<div class="meta">Licencia: <b>' + esc(x.licencia) + "</b></div>" : "") + (x.motivo ? '<div class="meta">Motivo: ' + esc(x.motivo) + "</div>" : "") +
+      (x.historial ? '<details class="hist"><summary>Historial</summary><pre>' + esc(x.historial) + "</pre></details>" : "") +
+      '<div class="comp">' + (x.comprobante ? '<a target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + encodeURIComponent(x.comprobante) + '/view"><img loading="lazy" alt="Comprobante" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(x.comprobante) + '&sz=w400" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'btn btn-gris btn-peq\',textContent:\'Ver comprobante\'}))"></a>' : "") +
+      '<div class="fila-btn" style="align-items:flex-start">' + btns + "</div></div></div>";
+  }
   function ventas(soloPend) {
     leer("ventas").then(function (r) {
-      var v = (r.datos || []).filter(function (x) { return !soloPend || x.estado === "Por confirmar"; });
-      if (soloPend) marcarPagos(v.length);
-      $("sec").innerHTML = (soloPend ? "" : buscador("qVen", "Buscar venta, cliente o código…")) + lista(v, function (x) {
-        var pend = x.estado === "Por confirmar", nota = String(x.nota || ""), pa = /Pagó a: ([^.]+)/.exec(nota), porWa = /Comprobante por WhatsApp/.test(nota);
-        var notaLimpia = nota.replace(/📲 Comprobante por WhatsApp\.\s*/, "").replace(/Pagó a: [^.]+\.\s*/, "").trim();
-        return '<div class="item ven' + (pend ? " pend" : "") + '"><div class="cab"><div><h3>' + esc(x.nombre) + " · " + esc(x.negocio) + '</h3><div class="meta">' + esc(x.sistema) + " · " + esc(x.opcion) + " · " + esc(x.duracion) + " · <b style=\"color:var(--oro)\">" + dinero(x.total) + '</b></div><div class="meta">' + esc(x.codigo) + " · " + esc(x.fecha) + " · " + esc(x.medio) + " · " + esc(x.modalidad) + '</div><div class="meta">' + esc(x.celular) + " · " + esc(x.correo) + (x.ruc ? " · RUC/CI " + esc(x.ruc) : "") + (x.ciudad ? " · " + esc(x.ciudad) : "") + "</div>" + (pa ? '<div class="meta pago-a">🏦 Dijo que pagó a: <b>' + esc(pa[1]) + "</b></div>" : "") + (porWa && !x.comprobante ? '<div class="meta pago-wa">📲 Envía el comprobante por WhatsApp' + (pend ? " · revisa tu chat" : "") + "</div>" : "") + (pend ? '<div class="meta pago-bloq">⛔ <b>No actives nada hasta ver el dinero en tu cuenta.</b></div>' : "") + (notaLimpia ? '<div class="meta">Nota: ' + esc(notaLimpia) + "</div>" : "") + (x.licencia ? '<div class="meta">Licencia <b>' + esc(x.licencia) + "</b></div>" : "") + (x.motivo ? '<div class="meta">Motivo: ' + esc(x.motivo) + "</div>" : "") + "</div>" + chipEstado(x.estado) + "</div>" +
-          '<div class="comp">' + (x.comprobante ? '<a target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + encodeURIComponent(x.comprobante) + '/view"><img loading="lazy" alt="Comprobante" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(x.comprobante) + '&sz=w400" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'btn btn-gris btn-peq\',textContent:\'Ver comprobante\'}))"></a>' : "") +
-          (pend ? '<div class="fila-btn" style="align-items:flex-start"><button class="btn btn-verde btn-peq" data-conf="' + esc(x.codigo) + '">Confirmar</button><a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + wa(x.celular, "Hola " + x.nombre + " 👋 Recibimos tu compra " + x.codigo + " por " + dinero(x.total) + ". ¿Nos envías la foto del comprobante por aquí para confirmarla más rápido? 🙏") + '">Pedir comprobante</a><button class="btn btn-gris btn-peq" data-rech="' + esc(x.codigo) + '" data-cel="' + esc(x.celular) + '" data-nom="' + esc(x.nombre) + '">Rechazar</button></div>' : "") + "</div></div>";
-      }, soloPend ? "No hay pagos por confirmar. ¡Todo al día!" : "Todavía no hay ventas.");
+      var todas = r.datos || [], v = todas.filter(function (x) { return !soloPend || x.estado === "Por confirmar"; });
+      if (soloPend) { marcarPagos(v.length); $("sec").innerHTML = lista(v, tarjetaVenta, "No hay pagos por confirmar. ¡Todo al día!"); }
+      else {
+        S.colVen = S.colVen || (todas.some(function (x) { return colDe(x) === "pend"; }) ? "pend" : "pagada");
+        var cuenta = {}; todas.forEach(function (x) { var c = colDe(x); cuenta[c] = (cuenta[c] || 0) + 1; }); marcarPagos(cuenta.pend || 0);
+        $("sec").innerHTML = buscador("qVen", "Buscar venta, cliente o código…") +
+          '<div class="cols-ven">' + COLS_VENTA.map(function (c) { return '<button type="button" class="col-ven' + (S.colVen === c[0] ? " sel" : "") + '" data-colven="' + c[0] + '">' + c[1] + ' <b>' + (cuenta[c[0]] || 0) + "</b></button>"; }).join("") + "</div>" +
+          '<div class="tablero">' + COLS_VENTA.map(function (c) {
+            var L = todas.filter(function (x) { return colDe(x) === c[0]; });
+            return '<section class="columna-ven' + (S.colVen === c[0] ? " sel" : "") + '" data-colsec="' + c[0] + '"><h4>' + c[1] + " <span>" + L.length + "</span></h4>" + lista(L, tarjetaVenta, "Nada aquí.") + "</section>";
+          }).join("") + "</div>";
+        document.querySelectorAll("[data-colven]").forEach(function (b) { b.onclick = function () { S.colVen = b.dataset.colven; document.querySelectorAll("[data-colven]").forEach(function (y) { y.classList.toggle("sel", y === b); }); document.querySelectorAll("[data-colsec]").forEach(function (y) { y.classList.toggle("sel", y.dataset.colsec === S.colVen); }); }; });
+      }
       filtrar("qVen", ".ven");
       document.querySelectorAll("[data-conf]").forEach(function (b) {
         b.onclick = function () {
-          var it = b.closest(".ven"), tot = it ? (it.querySelector(".meta b") || {}).textContent : "", pa = it && /Pagó a: ([^.]+)/.exec(it.textContent);
-          if (!confirm("Abre la app de tu banco y confirma que llegaron " + (tot || "el pago") + (pa ? " a " + pa[1] : "") + ".\n\n¿Ya verificaste el ingreso real en tu cuenta? Al confirmar se activa la compra.")) return;
+          var it = b.closest(".ven"), tot = it ? it.dataset.tot : "", pa = it && /Dijo que pagó a: ([^\n]+)/.exec(it.textContent);
+          if (!confirm("Abre la app de tu banco y confirma que llegaron " + (tot || "el pago") + (pa ? " a " + pa[1].trim() : "") + ".\n\n¿Ya verificaste el ingreso real en tu cuenta? Al confirmar se activa la compra.")) return;
           b.disabled = true;
           api("confirmarVenta", { codigo: b.dataset.conf }).then(function (x) {
             if (!x.ok) { b.disabled = false; return aviso(x.mensaje, "error"); }
             CACHE = {};
-            if (/tarjeta/i.test(x.sistema)) {
-              aviso("Pago confirmado. Ahora publica su tarjeta."); ir("tarjetas");
-              avisarCliente("¿Avisar a " + x.nombre + "?", x.celular, "Hola " + x.nombre + " 👋 Tu pago de " + (tot || "tu compra") + " ya se confirmó en nuestra cuenta ✅\nEstamos publicando tu tarjeta digital; en un momento te enviamos el enlace.\n\n📦 Sigue tu pedido: " + SEG + encodeURIComponent(b.dataset.conf));
-              return;
-            }
-            aviso("Pago confirmado. Licencia " + x.licencia + " activa.");
-            ir(S.sec);
-            avisarCliente("¿Avisar a " + x.nombre + "?", x.celular, "Hola " + x.nombre + " 👋 Tu pago de " + (tot || "tu compra") + " ya se confirmó en nuestra cuenta ✅\nTu licencia " + x.sistema + " ya está activa.\nCódigo: " + x.licencia + "\nVigencia: " + x.vence + "\nEn breve coordinamos tu instalación.\n\n📦 Sigue tu pedido: " + SEG + encodeURIComponent(b.dataset.conf) + "\n\n¡Gracias por confiar en IASYN!");
+            var lics = (x.licencias || [{ codigo: x.licencia, sistema: x.sistema, vence: x.vence }]).filter(function (l) { return !/tarjeta/i.test(l.sistema || ""); });
+            var msg = "Hola " + x.nombre + " 👋 Tu pago de " + (tot || "tu compra") + " ya se confirmó en nuestra cuenta ✅" +
+              (lics.length ? "\n\n" + lics.map(function (l) { return "🔑 " + l.sistema + (l.opcion ? " · " + l.opcion : "") + "\nCódigo: " + l.codigo + " · Vigencia: " + l.vence; }).join("\n") + "\nEn breve coordinamos tu instalación." : "") +
+              (x.tarjeta || /tarjeta/i.test(x.sistema || "") ? "\n\n🪪 Estamos publicando tu tarjeta digital; en un momento te enviamos el enlace." : "") +
+              "\n\n📦 Sigue tu compra: " + SEG + encodeURIComponent(b.dataset.conf) + "\n\n¡Gracias por confiar en IASYN!";
+            S.colVen = "pagada";
+            if (x.tarjeta || /tarjeta/i.test(x.sistema || "")) { aviso("Pago confirmado. Ahora publica su tarjeta."); ir("tarjetas"); }
+            else { aviso("Pago verificado."); S.colVen = "pagada"; ir(S.sec); }
+            avisarCliente("¿Avisar a " + x.nombre + "?", x.celular, msg);
           }).catch(function () { b.disabled = false; falla(); });
+        };
+      });
+      document.querySelectorAll("[data-av]").forEach(function (b) {
+        b.onclick = function () {
+          var it = b.closest(".ven"), av = b.dataset.av; b.disabled = true;
+          api("avanceVenta", { codigo: b.dataset.cod, avance: av }).then(function (x) {
+            if (!x.ok) { b.disabled = false; return aviso(x.mensaje, "error"); }
+            CACHE = {}; aviso(av === "Entregado" ? "Venta entregada." : "Venta en preparación."); S.colVen = av === "Entregado" ? "entregada" : "prep"; ir(S.sec);
+            avisarCliente("¿Avisar a " + it.dataset.nom + "?", it.dataset.cel, av === "Entregado"
+              ? "Hola " + it.dataset.nom + " 🎉 Tu compra " + b.dataset.cod + " ya está entregada y funcionando.\nCualquier duda, escríbenos por aquí.\n\n📦 " + SEG + encodeURIComponent(b.dataset.cod) + "\n\n¡Gracias por confiar en IASYN!"
+              : "Hola " + it.dataset.nom + " 👋 Ya estamos preparando tu compra " + b.dataset.cod + " 🛠️\nTe escribimos para coordinar la instalación.\n\n📦 Síguela aquí: " + SEG + encodeURIComponent(b.dataset.cod));
+          }).catch(function () { b.disabled = false; falla(); });
+        };
+      });
+      document.querySelectorAll("[data-anular]").forEach(function (b) {
+        b.onclick = function () {
+          var it = b.closest(".ven"), m = prompt("¿Por qué anulas esta venta ya pagada? (devolución, error…). Sus licencias quedan anuladas.", "");
+          if (m === null) return; if (m.trim().length < 3) return aviso("Escribe el motivo.", "error");
+          api("anularVenta", { codigo: b.dataset.anular, motivo: m }).then(function (x) {
+            if (!x.ok) return aviso(x.mensaje, "error");
+            CACHE = {}; aviso("Venta anulada."); S.colVen = "cerrada"; ir(S.sec);
+            avisarCliente("¿Avisar a " + it.dataset.nom + "?", it.dataset.cel, "Hola " + it.dataset.nom + ", tu compra " + b.dataset.anular + " fue anulada.\nMotivo: " + m + "\nCualquier duda, escríbenos por aquí.");
+          }).catch(falla);
         };
       });
       document.querySelectorAll("[data-rech]").forEach(function (b) {

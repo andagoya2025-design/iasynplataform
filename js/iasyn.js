@@ -1,4 +1,4 @@
-/* IASYN · funciones comunes · v1.1.0 */
+/* IASYN · funciones comunes · v1.5.0 (carrito) */
 (function () {
   "use strict";
   var CFG = window.IASYN_CONFIG || {};
@@ -105,6 +105,60 @@
       res();
     }).catch(function () { if (!cache) aplicar(); res(); });
   });
+
+  /* ============ 1.5.0 · Carrito (como MiPedido) ============ */
+  var CARRO = "iasyn_carrito";
+  function sist(id) { return D.sistemas.filter(function (x) { return x.id === id; })[0]; }
+  function opc(s, id) { return s && s.opciones.filter(function (x) { return x.id === id; })[0]; }
+  I.carrito = {
+    leer: function () { var l = leer(CARRO); return Array.isArray(l) ? l.filter(function (x) { return x && sist(x.s) && opc(sist(x.s), x.o); }) : []; },
+    guardar: function (l) { guardar(CARRO, l.slice(0, 10)); pintarCarro(); document.dispatchEvent(new Event("iasyn:carrito")); },
+    /* x = { s, o, d, n, t, wa } · misma línea = suma cantidad (la tarjeta va siempre sola, 1 por diseño) */
+    agregar: function (x) {
+      var s = sist(x.s); if (!s || !opc(s, x.o)) return false;
+      var l = I.carrito.leer(), d = s.unico ? "1a" : (x.d || "1a");
+      var igual = l.filter(function (y) { return y.s === x.s && y.o === x.o && y.d === d && (y.t || "") === (x.t || "") && !y.t; })[0];
+      if (s.unico && x.t) l = l.filter(function (y) { return y.t !== x.t; });
+      if (igual && !s.unico) igual.n = Math.min(20, (igual.n || 1) + (x.n || 1));
+      else { if (l.length >= 10) { I.aviso("Tu carrito ya tiene 10 productos. Termina esta compra primero.", "error"); return false; } l.push({ s: x.s, o: x.o, d: d, n: s.unico ? 1 : Math.max(1, Math.min(20, x.n || 1)), t: x.t || "", wa: !!x.wa }); }
+      I.carrito.guardar(l); return true;
+    },
+    cuenta: function () { return I.carrito.leer().reduce(function (a, x) { return a + (x.n || 1); }, 0); },
+    linea: function (x) { var s = sist(x.s), o = opc(s, x.o); return { sistema: s.nombre, opcion: o.nombre, unico: !!s.unico, unitario: I.precio(x.s, x.o) * (s.unico ? 1 : I.mult(x.d)), subtotal: I.precio(x.s, x.o) * (s.unico ? 1 : I.mult(x.d)) * (x.n || 1) }; },
+    total: function () { return I.carrito.leer().reduce(function (a, x) { return a + I.carrito.linea(x).subtotal; }, 0); },
+    disponible: function (x) { return !I.precios || I.precios[x.s + "|" + x.o] != null; },
+    vaciar: function () { I.carrito.guardar([]); }
+  };
+  function enCheckout() { return /comprar\.html$|comprar$/.test(location.pathname); }
+  function pintarCarro() {
+    var n = I.carrito.cuenta(), cab = document.querySelector(".cabecera .contenedor");
+    if (cab && !document.getElementById("btnCarro")) {
+      var a = document.createElement("a"); a.id = "btnCarro"; a.className = "carro-btn"; a.href = "comprar.html"; a.setAttribute("aria-label", "Ver mi carrito");
+      a.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 13h11l3-9H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg><span id="numCarro"></span>';
+      var bm = document.getElementById("btnMenu"); cab.insertBefore(a, bm || null);
+    }
+    var nc = document.getElementById("numCarro"); if (nc) { nc.textContent = n; nc.classList.toggle("oculto", !n); }
+    var barra = document.getElementById("barraCarro");
+    if (!enCheckout() && n) {
+      if (!barra) { barra = document.createElement("a"); barra.id = "barraCarro"; barra.className = "barra-carro"; barra.href = "comprar.html"; document.body.appendChild(barra); }
+      barra.innerHTML = '<span class="bc-n">' + n + '</span><span>' + (n === 1 ? "1 producto" : n + " productos") + '</span><b>' + I.dinero(I.carrito.total()) + ' · Ver carrito →</b>';
+    } else if (barra) barra.remove();
+  }
+  /* Cada botón «Comprar» de un producto recibe al lado «🛒 Agregar» */
+  function botonesCarro() {
+    document.querySelectorAll(".btn-agregar[data-s]").forEach(function (b) { if (!I.carrito.disponible({ s: b.dataset.s, o: b.dataset.o })) b.remove(); });
+    document.querySelectorAll('a[href^="comprar.html?s="]').forEach(function (a) {
+      if (a.dataset.carro) return; a.dataset.carro = "1";
+      var u = new URLSearchParams(a.getAttribute("href").split("?")[1] || ""), s = u.get("s"), o = u.get("o");
+      if (!s || !o || s === "tarjeta-digital" || !opc(sist(s), o) || !I.carrito.disponible({ s: s, o: o })) return;
+      var b = document.createElement("button"); b.type = "button"; b.className = "btn btn-borde btn-peq btn-agregar"; b.textContent = "🛒 Agregar"; b.dataset.s = s; b.dataset.o = o;
+      b.addEventListener("click", function () { if (!I.carrito.disponible({ s: s, o: o })) { I.aviso("Este producto no está disponible por ahora.", "error"); b.remove(); return; } if (I.carrito.agregar({ s: s, o: o })) { I.aviso("✓ Agregado al carrito", ""); b.textContent = "✓ En el carrito"; } });
+      a.insertAdjacentElement("afterend", b);
+    });
+  }
+  pintarCarro(); botonesCarro();
+  document.addEventListener("iasyn:listo", function () { pintarCarro(); botonesCarro(); });
+  window.addEventListener("storage", function (e) { if (e.key === CARRO) pintarCarro(); });
 
   // Menú celular y año
   var bm = document.getElementById("btnMenu"), m = document.getElementById("menu");

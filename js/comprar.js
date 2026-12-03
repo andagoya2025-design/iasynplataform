@@ -1,40 +1,121 @@
-/* IASYN · comprar · v1.0.0 */
+/* IASYN · comprar · v1.5.0 · carrito en 3 pasos (Carrito → Tus datos → Pago), como MiPedido */
 (function () {
   "use strict";
-  var I = window.IASYN, D = window.IASYN_DATOS;
+  var I = window.IASYN, D = window.IASYN_DATOS, K = I.carrito;
   var $ = function (id) { return document.getElementById(id); };
   var q = new URLSearchParams(location.search);
-  var estado = { s: q.get("s") || D.sistemas[0].id, o: q.get("o") || "", d: "1a", archivo: null, t: /^[a-z0-9-]{1,40}$/.test(q.get("t") || "") ? q.get("t") : "" };
-  if (!estado.t && q.get("d") === "wa") { $("notaTarjeta").textContent = "✓ Recibimos tu diseño por WhatsApp. Ahora paga y sube tu comprobante."; $("notaTarjeta").classList.remove("oculto"); }
-  if (estado.t) { $("notaTarjeta").textContent = "✓ Tu diseño de tarjeta «" + estado.t + "» quedó guardado. Al pagar, lo publicamos."; $("notaTarjeta").classList.remove("oculto"); }
+  var estado = { paso: 1, s: "", o: "", d: "1a", archivo: null };
+  var DATOS = "iasyn_mis_datos";
 
-  function sistema() { return D.sistemas.filter(function (x) { return x.id === estado.s; })[0] || D.sistemas[0]; }
-  function pintarSistemas() {
-    $("selSistema").innerHTML = D.sistemas.map(function (s) { return '<option value="' + s.id + '">' + s.nombre + "</option>"; }).join("");
-    $("selSistema").value = sistema().id;
+  /* Llega desde un botón «Comprar» de un producto o desde el diseñador de tarjetas: se agrega al carrito */
+  (function entrada() {
+    var s = q.get("s"), o = q.get("o"), t = /^[a-z0-9-]{1,40}$/.test(q.get("t") || "") ? q.get("t") : "", wa = q.get("d") === "wa";
+    if (!s) return;
+    var S = sistemaDe(s);
+    if (!S) return;
+    if (s === "tarjeta-digital" && !t && !wa) { estado.s = s; estado.o = o || "pro"; estado.disenar = true; return; }
+    if (!o || !S.opciones.some(function (x) { return x.id === o; })) o = S.opciones[0].id;
+    if (K.agregar({ s: s, o: o, t: t, wa: wa })) {
+      var n = $("notaTarjeta");
+      if (t) { n.textContent = "✓ Tu diseño de tarjeta «" + t + "» está en el carrito. Al pagar, lo publicamos."; n.classList.remove("oculto"); }
+      else if (wa) { n.textContent = "✓ Tu tarjeta (diseño enviado por WhatsApp) está en el carrito."; n.classList.remove("oculto"); }
+      else I.aviso("✓ " + S.nombre + " agregado al carrito", "");
+    }
+    try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  })();
+
+  function sistemaDe(id) { return D.sistemas.filter(function (x) { return x.id === id; })[0]; }
+  function total() { return K.total(); }
+  function hayLicencias() { return K.leer().some(function (x) { var s = sistemaDe(x.s); return s && !s.unico; }); }
+
+  /* ---------- Paso 1: carrito ---------- */
+  function pintarCarrito() {
+    var L = K.leer();
+    $("lineas").innerHTML = L.length ? L.map(function (x, i) {
+      var l = K.linea(x), s = sistemaDe(x.s);
+      return '<div class="linea"><div><h4>' + esc(l.sistema) + "</h4><small>" + esc(l.opcion) + (l.unico ? " · pago único" : "") + (x.t ? " · diseño «" + esc(x.t) + "»" : x.wa ? " · diseño por WhatsApp" : "") + "</small><small>" + I.dinero(l.unitario) + (l.unico ? "" : " c/u") + '</small></div><div class="sub">' + I.dinero(l.subtotal) + "</div>" +
+        '<div class="ctl">' + (l.unico ? "" : '<span class="cant"><button type="button" data-menos="' + i + '" aria-label="Menos">−</button><b>' + (x.n || 1) + '</b><button type="button" data-mas="' + i + '" aria-label="Más">＋</button></span>' +
+        D.duracion.map(function (d) { return '<button type="button" class="chip-d' + (x.d === d.id ? " sel" : "") + '" data-dur="' + i + '" data-d="' + d.id + '">' + d.nombre + "</button>"; }).join("")) +
+        '<button type="button" class="quitar" data-quitar="' + i + '">Quitar</button></div>' + (K.disponible(x) ? "" : '<p class="nota" style="grid-column:1/-1;color:#ff8a80;margin:0">⚠️ Este producto ya no está disponible. Quítalo para continuar.</p>') + "</div>";
+    }).join("") + (L.length > 1 ? '<button type="button" class="quitar" id="btnVaciar" style="justify-self:end">Vaciar carrito</button>' : "") :
+      '<div class="vacio"><p style="font-size:2rem;margin:0">🛒</p><p><b>Tu carrito está vacío.</b></p><p class="nota">Agrega un sistema, una página o tu tarjeta digital.</p></div>';
+    $("total").textContent = I.dinero(total()); $("total3").textContent = I.dinero(total());
+    $("campoModalidad").classList.toggle("oculto", !hayLicencias());
+    if (!hayLicencias()) $("selModalidad").value = "Pago completo";
+    $("ir2").disabled = !L.length || !L.every(K.disponible);
+    if (!L.length || estado.disenar) $("agregarMas").open = true;
+    if (estado.medio) pintarPago();
   }
-  function pintarOpciones() {
-    var s = sistema();
-    if (s.unico) estado.d = "1a";
-    $("tDuracion").classList.toggle("oculto", !!s.unico); $("opDuracion").classList.toggle("oculto", !!s.unico);
-    $("campoModalidad").classList.toggle("oculto", !!s.unico); $("notaCuotas").classList.toggle("oculto", !!s.unico);
-    if (s.unico) $("selModalidad").value = "Pago completo";
-    var sinDiseno = s.id === "tarjeta-digital" && !estado.t && q.get("d") !== "wa";
-    $("primeroDisena").classList.toggle("oculto", !sinDiseno);
-    $("aDisenar").href = "https://andagoya2025-design.github.io/tarjetas/crear/?plan=" + encodeURIComponent(estado.o || "pro");
-    document.querySelectorAll("#formCompra > .tarjeta:not(:first-child)").forEach(function (el) { el.classList.toggle("oculto", sinDiseno); });
-    $("opTamano").classList.toggle("oculto", sinDiseno); $("btnEnviar").classList.toggle("oculto", sinDiseno); $("total").parentNode.classList.toggle("oculto", sinDiseno);
+  $("lineas").addEventListener("click", function (e) {
+    var L = K.leer(), b = e.target.closest("button"); if (!b) return;
+    if (b.id === "btnVaciar") { if (confirm("¿Vaciar todo el carrito?")) K.vaciar(); return; }
+    var i = +(b.dataset.mas || b.dataset.menos || b.dataset.quitar || b.dataset.dur);
+    if (!L[i]) return;
+    if (b.dataset.mas != null) L[i].n = Math.min(20, (L[i].n || 1) + 1);
+    else if (b.dataset.menos != null) { if ((L[i].n || 1) <= 1) { if (!confirm("¿Quitar este producto?")) return; L.splice(i, 1); } else L[i].n--; }
+    else if (b.dataset.quitar != null) { if (!confirm("¿Quitar «" + K.linea(L[i]).sistema + "» del carrito?")) return; L.splice(i, 1); }
+    else if (b.dataset.d) L[i].d = b.dataset.d;
+    K.guardar(L);
+  });
+  document.addEventListener("iasyn:carrito", pintarCarrito);
+
+  /* Agregar otro producto desde aquí */
+  function pintarAgregar() {
+    if (!$("selSistema").options.length) $("selSistema").innerHTML = D.sistemas.map(function (s) { return '<option value="' + s.id + '">' + s.nombre + "</option>"; }).join("");
+    var s = sistemaDe(estado.s) || D.sistemas[0]; estado.s = s.id; $("selSistema").value = s.id;
     if (!s.opciones.some(function (o) { return o.id === estado.o; })) estado.o = s.opciones[0].id;
+    var disenar = s.id === "tarjeta-digital";
+    $("primeroDisena").classList.toggle("oculto", !disenar);
+    $("aDisenar").href = "https://andagoya2025-design.github.io/tarjetas/crear/?plan=" + encodeURIComponent(estado.o || "pro");
+    $("btnAgregar").classList.toggle("oculto", disenar);
+    $("tDuracion").classList.toggle("oculto", !!s.unico); $("opDuracion").classList.toggle("oculto", !!s.unico || disenar);
     $("opTamano").innerHTML = s.opciones.map(function (o) {
       return '<button type="button" class="opcion' + (o.id === estado.o ? " sel" : "") + '" data-o="' + o.id + '"><b>' + o.nombre + "</b><span>" + I.dinero(I.precio(s.id, o.id)) + "</span><small>" + (s.unico ? "pago único" : "por 1 año") + "</small></button>";
     }).join("");
     $("opDuracion").innerHTML = D.duracion.map(function (d) {
       return '<button type="button" class="opcion' + (d.id === estado.d ? " sel" : "") + '" data-d="' + d.id + '"><b>' + d.nombre + "</b><small>" + d.nota + "</small></button>";
     }).join("");
-    $("total").textContent = I.dinero(total());
-    if (estado.medio) pintarPago();
   }
-  function total() { return I.precio(estado.s, estado.o) * I.mult(estado.d); }
+  $("selSistema").addEventListener("change", function () { estado.s = this.value; estado.o = ""; pintarAgregar(); });
+  $("agregarMas").addEventListener("click", function (e) {
+    var b = e.target.closest(".opcion"); if (!b) return;
+    if (b.dataset.o) estado.o = b.dataset.o; if (b.dataset.d) estado.d = b.dataset.d; pintarAgregar();
+  });
+  $("btnAgregar").addEventListener("click", function () {
+    if (K.agregar({ s: estado.s, o: estado.o, d: estado.d })) { I.aviso("✓ Agregado al carrito", ""); $("agregarMas").open = false; }
+  });
+
+  /* ---------- Pasos ---------- */
+  function irA(p) {
+    if (p >= 2 && !K.leer().length) { I.aviso("Tu carrito está vacío. Agrega un producto.", "error"); p = 1; }
+    if (p >= 2 && !K.leer().every(K.disponible)) { I.aviso("Quita del carrito lo que ya no está disponible.", "error"); p = 1; }
+    if (p >= 3 && !datosOk()) return;
+    estado.paso = p;
+    document.querySelectorAll(".paso-compra").forEach(function (el) { el.classList.toggle("oculto", +el.dataset.paso !== p); });
+    document.querySelectorAll("#pasosCompra li").forEach(function (li) { var n = +li.dataset.p; li.className = n < p ? "hecho" : n === p ? "ahora" : ""; });
+    if (p === 3) pintarPago();
+    $("pasosCompra").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  document.addEventListener("click", function (e) { var b = e.target.closest("[data-ir]"); if (b && b.closest("#formCompra")) { e.preventDefault(); irA(+b.dataset.ir); } });
+  $("pasosCompra").addEventListener("click", function (e) { var li = e.target.closest("li"); if (li && +li.dataset.p < estado.paso) irA(+li.dataset.p); });
+
+  /* ---------- Paso 2: datos (se recuerdan en el teléfono, como MiPedido) ---------- */
+  var CAMPOS = ["nombre", "celular", "correo", "negocio", "ruc", "ciudad"];
+  try { var g = JSON.parse(localStorage.getItem(DATOS) || "{}"); CAMPOS.forEach(function (k) { if (g[k] && !$(k).value) $(k).value = g[k]; }); } catch (e) {}
+  function v(id) { return $(id).value.trim(); }
+  function datosOk() {
+    if (!v("nombre")) return falta("nombre", "Escribe tu nombre.");
+    if (I.soloNumeros(v("celular")).length < 9) return falta("celular", "Revisa tu número de celular.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("correo"))) return falta("correo", "Revisa tu correo.");
+    if (!v("negocio")) return falta("negocio", "Escribe el nombre de tu negocio.");
+    if (I.soloNumeros(v("ruc")).length < 10) return falta("ruc", "Escribe tu cédula o RUC (10 o 13 números).");
+    if (!v("ciudad")) return falta("ciudad", "Escribe tu ciudad.");
+    try { var o = {}; CAMPOS.forEach(function (k) { o[k] = v(k); }); localStorage.setItem(DATOS, JSON.stringify(o)); } catch (e) {}
+    return true;
+  }
+  function falta(id, msg) { if (estado.paso !== 2) irA(2); setTimeout(function () { $(id).focus(); }, 50); I.aviso(msg, "error"); return false; }
+
+  /* ---------- Paso 3: pago ---------- */
   function cuentas() {
     var L = []; try { L = JSON.parse((I.contenido || {}).cuentas_bancarias || "[]") || []; } catch (e) {}
     return L.filter(function (c) { return c && c.activa !== "no" && c.banco && c.numero; });
@@ -116,11 +197,6 @@
   function esc(t) { return String(t).replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
 
   $("formas").addEventListener("click", function (e) { var b = e.target.closest("[data-forma]"); if (!b) return; estado.medio = b.dataset.forma; estado.medioUsuario = true; pintarPago(); });
-  $("selSistema").addEventListener("change", function () { estado.s = this.value; estado.o = ""; pintarOpciones(); });
-  document.addEventListener("click", function (e) {
-    var b = e.target.closest(".opcion"); if (!b) return;
-    if (b.dataset.o) estado.o = b.dataset.o; if (b.dataset.d) estado.d = b.dataset.d; pintarOpciones();
-  });
 
   // Comprobante: se reduce en el celular antes de enviarlo
   $("archivo").addEventListener("change", function () {
@@ -143,46 +219,70 @@
   });
   function mostrarListo(t) { $("zonaSubir").querySelector("b").textContent = "✓ " + t; }
 
+  /* ---------- Revisar y enviar ---------- */
+  function validarPago() {
+    if (!K.leer().length) { irA(1); I.aviso("Tu carrito está vacío.", "error"); return null; }
+    if (!datosOk()) return null;
+    var porWa = $("porWa").checked && !estado.archivo;
+    if (!estado.archivo && !porWa) { I.aviso("Sube la foto de tu comprobante o marca «Prefiero enviarlo por WhatsApp».", "error"); $("zonaSubir").scrollIntoView({ behavior: "smooth", block: "center" }); return null; }
+    var Lc = estado.cuentas || [], banco = estado.medio === "Transferencia" || estado.medio === "Depósito";
+    if (banco && Lc.length > 1 && estado.cta == null) { I.aviso("Toca «Pagaré a esta cuenta» en la cuenta a la que pagaste.", "error"); $("datosPago").scrollIntoView({ behavior: "smooth", block: "center" }); return null; }
+    if (!$("acepto").checked) { I.aviso("Acepta los términos para continuar.", "error"); return null; }
+    return { porWa: porWa, aCta: banco && Lc.length ? Lc[estado.cta || 0] : null };
+  }
   $("formCompra").addEventListener("submit", function (e) {
     e.preventDefault();
-    var v = function (id) { return $(id).value.trim(); };
-    if (!v("nombre")) return falta("nombre", "Escribe tu nombre.");
-    if (I.soloNumeros(v("celular")).length < 9) return falta("celular", "Revisa tu número de celular.");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("correo"))) return falta("correo", "Revisa tu correo.");
-    if (!v("negocio")) return falta("negocio", "Escribe el nombre de tu negocio.");
-    if (I.soloNumeros(v("ruc")).length < 10) return falta("ruc", "Escribe tu cédula o RUC (10 o 13 números).");
-    if (!v("ciudad")) return falta("ciudad", "Escribe tu ciudad.");
-    var porWa = $("porWa").checked && !estado.archivo;
-    if (!estado.archivo && !porWa) { I.aviso("Sube la foto de tu comprobante o marca «Prefiero enviarlo por WhatsApp».", "error"); $("zonaSubir").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-    var Lc = estado.cuentas || [];
-    if ((estado.medio === "Transferencia" || estado.medio === "Depósito") && Lc.length > 1 && estado.cta == null) { I.aviso("Toca «Pagaré a esta cuenta» en la cuenta a la que pagaste.", "error"); $("datosPago").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-    var aCta = (estado.medio === "Transferencia" || estado.medio === "Depósito") && Lc.length ? Lc[estado.cta || 0] : null;
-    var notaPago = aCta ? "Pagó a: " + aCta.banco + " " + aCta.tipo + " ****" + String(aCta.numero).slice(-4) + ". " : "";
-    if (!$("acepto").checked) { I.aviso("Acepta los términos para continuar.", "error"); return; }
+    var p = validarPago(); if (!p) return;
+    estado.envio = p;
+    var L = K.leer();
+    $("resumenCompra").innerHTML = L.map(function (x) { var l = K.linea(x); return '<div class="res-fila"><span>' + ((x.n || 1) > 1 ? x.n + " × " : "") + esc(l.sistema) + (l.opcion !== l.sistema ? " · " + esc(l.opcion) : "") + (l.unico ? "" : " · " + esc((D.duracion.filter(function (d) { return d.id === x.d; })[0] || {}).nombre || "")) + "</span><b>" + I.dinero(l.subtotal) + "</b></div>"; }).join("") +
+      '<div class="res-fila" style="font-size:1.1rem"><span><b>Total</b></span><b style="color:var(--oro)">' + I.dinero(total()) + "</b></div>" +
+      '<div class="res-fila"><span>Pago</span><b>' + esc(estado.medio) + (p.aCta ? " · " + esc(p.aCta.banco) + " ****" + esc(String(p.aCta.numero).slice(-4)) : "") + "</b></div>" +
+      '<div class="res-fila"><span>Comprobante</span><b>' + (p.porWa ? "Lo envío por WhatsApp" : "Foto adjunta ✓") + "</b></div>" +
+      '<div class="res-fila"><span>A nombre de</span><b>' + esc(v("nombre")) + " · " + esc(v("negocio")) + "</b></div>" +
+      '<div class="res-fila"><span>WhatsApp</span><b>' + esc(v("celular")) + "</b></div>" +
+      '<p class="nota" style="margin-top:10px">🔒 Tu compra se activa cuando confirmemos el pago en nuestra cuenta.</p>';
+    $("veloResumen").classList.remove("oculto");
+  });
+  $("btnCorregir").addEventListener("click", function () { $("veloResumen").classList.add("oculto"); });
+  $("veloResumen").addEventListener("click", function (e) { if (e.target === this) this.classList.add("oculto"); });
+  $("btnConfirmar").addEventListener("click", function () {
+    var p = estado.envio; if (!p) return;
     if (!I.conectado()) { I.aviso("Estamos actualizando el sistema. Escríbenos por WhatsApp.", "error"); return; }
-    var b = $("btnEnviar"); b.disabled = true; b.textContent = "Enviando…";
-    var s = sistema(), o = s.opciones.filter(function (x) { return x.id === estado.o; })[0], d = D.duracion.filter(function (x) { return x.id === estado.d; })[0];
+    var b = $("btnConfirmar"); b.disabled = true; b.textContent = "Enviando…";
+    var L0 = K.leer();
+    if (L0.length > 1 && estado.ver && estado.ver < "1.5.0") { b.disabled = false; b.textContent = "Enviar compra"; I.aviso("Estamos actualizando el sistema: por ahora envía un producto a la vez (quita los demás y vuelve a agregarlos después).", "error"); $("veloResumen").classList.add("oculto"); irA(1); return; }
+    var L = L0, uno = L.length === 1 ? L[0] : null, notaPago = p.aCta ? "Pagó a: " + p.aCta.banco + " " + p.aCta.tipo + " ****" + String(p.aCta.numero).slice(-4) + ". " : "";
+    var items = L.map(function (x) { var s = sistemaDe(x.s), o = s.opciones.filter(function (y) { return y.id === x.o; })[0], d = D.duracion.filter(function (y) { return y.id === x.d; })[0] || D.duracion[0];
+      return { sistema_id: x.s, sistema: s.nombre, opcion_id: x.o, opcion: o.nombre, duracion_id: s.unico ? "1a" : d.id, duracion: s.unico ? "Pago único" : d.nombre, cantidad: x.n || 1, tarjeta_id: x.t || "" }; });
+    var tot = total();
     I.api("crearCompra", {
-      sistema_id: s.id, sistema: s.nombre, opcion_id: o.id, opcion: o.nombre, duracion_id: d.id, duracion: s.unico ? "Pago único" : d.nombre, total: total(),
+      items: items,
+      /* compatibilidad con el script anterior (si aún no se actualiza, viaja el primer producto) */
+      sistema_id: items[0].sistema_id, sistema: items[0].sistema, opcion_id: items[0].opcion_id, opcion: items[0].opcion, duracion_id: items[0].duracion_id, duracion: items[0].duracion, tarjeta_id: items[0].tarjeta_id, total: tot,
       medio: estado.medio, modalidad: v("selModalidad"), nombre: v("nombre"), celular: v("celular"), correo: v("correo"),
-      negocio: v("negocio"), ruc: v("ruc"), ciudad: v("ciudad"), nota: (notaPago + v("nota")).slice(0, 400), archivo: estado.archivo, comprobante_whatsapp: porWa, tarjeta_id: s.id === "tarjeta-digital" ? estado.t : ""
+      negocio: v("negocio"), ruc: v("ruc"), ciudad: v("ciudad"), nota: (notaPago + v("nota")).slice(0, 400), archivo: estado.archivo, comprobante_whatsapp: p.porWa
     }).then(function (r) {
-      if (r && r.ok) location.href = "gracias.html?c=" + encodeURIComponent(r.codigo) + "&t=" + encodeURIComponent(total()) + "&p=" + encodeURIComponent(s.nombre + " " + o.nombre) + (aCta ? "&a=" + encodeURIComponent(aCta.banco + " ****" + String(aCta.numero).slice(-4)) : "") + (porWa ? "&wa=1" : "");
-      else { I.aviso((r && r.mensaje) || "No pudimos enviar tu compra. Inténtalo otra vez.", "error"); b.disabled = false; b.textContent = "Enviar compra"; }
+      if (r && r.ok) {
+        var totalReal = r.total != null ? r.total : tot;
+        K.vaciar();
+        location.href = "gracias.html?c=" + encodeURIComponent(r.codigo) + "&t=" + encodeURIComponent(totalReal) + "&p=" + encodeURIComponent(uno ? items[0].sistema + " " + items[0].opcion : items.length + " productos") + (p.aCta ? "&a=" + encodeURIComponent(p.aCta.banco + " ****" + String(p.aCta.numero).slice(-4)) : "") + (p.porWa ? "&wa=1" : "");
+      } else { I.aviso((r && r.mensaje) || "No pudimos enviar tu compra. Inténtalo otra vez.", "error"); b.disabled = false; b.textContent = "Enviar compra"; $("veloResumen").classList.add("oculto"); }
     }).catch(function () { I.aviso("Sin internet por ahora. Revisa tu conexión e inténtalo otra vez.", "error"); b.disabled = false; b.textContent = "Enviar compra"; });
   });
-  function falta(id, msg) { $(id).focus(); I.aviso(msg, "error"); }
 
-  pintarSistemas(); pintarOpciones();
-  document.addEventListener("iasyn:listo", function () { pintarOpciones(); pintarPago(); });
-  I.listo.then(function () { pintarOpciones(); pintarPago(); });
+  pintarAgregar(); pintarCarrito(); irA(1);
+  document.addEventListener("iasyn:listo", function () { pintarAgregar(); pintarCarrito(); });
+  I.listo.then(function () { pintarAgregar(); pintarCarrito(); });
+  /* Versión del sistema (para el carrito con varios productos hace falta 1.5.0) */
+  if (I.conectado && I.conectado()) I.api("version", {}, "GET").then(function (r) { if (r && r.version) estado.ver = String(r.version).replace(/^(\d)\.(\d)\.(\d)$/, "$1.$2.$3"); }).catch(function () {});
   /* Pago: siempre trae las cuentas recién guardadas (sin esperar el guardado del navegador) */
   if (I.conectado && I.conectado()) {
     estado.buscando = true;
     I.api("publico", {}, "GET").then(function (r) {
       estado.buscando = false;
-      if (r && r.ok && r.datos) { I.config = r.datos.config || I.config; I.contenido = r.datos.contenido || I.contenido; if (r.datos.precios) I.precios = r.datos.precios; try { localStorage.setItem("iasyn_publico_v2", JSON.stringify({ t: Date.now(), d: r.datos })); } catch (e) {} pintarOpciones(); }
-      pintarPago();
-    }).catch(function () { estado.buscando = false; pintarPago(); });
+      if (r && r.ok && r.datos) { I.config = r.datos.config || I.config; I.contenido = r.datos.contenido || I.contenido; if (r.datos.precios) I.precios = r.datos.precios; try { localStorage.setItem("iasyn_publico_v2", JSON.stringify({ t: Date.now(), d: r.datos })); } catch (e) {} pintarAgregar(); pintarCarrito(); }
+      if (estado.paso === 3) pintarPago();
+    }).catch(function () { estado.buscando = false; if (estado.paso === 3) pintarPago(); });
   }
 })();
