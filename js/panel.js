@@ -159,7 +159,18 @@
         var EV = {}; ((CACHE.ventas || {}).datos || []).forEach(function (v) { EV[v.codigo] = v.estado; });
         if (!CACHE.ventas) api("ventas").then(function (rv) { if (rv && rv.ok) { CACHE.ventas = rv; if (S.sec === "tarjetas") ir("tarjetas"); } }).catch(function () {});
         var estadoTar = function (t) { if (t.estado !== "Pago en revisión") return t.estado; var e = EV[t.venta]; return e === "Confirmada" ? "Pagada · lista para publicar" : e === "Rechazada" || e === "Anulada" ? "Pago " + e.toLowerCase() : "Pago por verificar"; };
-        $("sec").innerHTML = '<div class="guia"><b>¿Cómo se entrega una tarjeta?</b><ol><li>El cliente diseña su tarjeta y paga. Te llega a <b>Ventas</b>.</li><li>En Ventas tocas <b>🏦 Verificar pago</b> (después de ver el dinero en tu banco).</li><li>Tocas <b>👀 Ver tarjeta</b>. Si algo está mal: <b>✏️ Corregir datos</b> → «Guardar cambios».</li><li><b>🚀 Publicar y enviar al cliente</b>: la tarjeta queda en internet y le mandas su enlace por WhatsApp. ¡Listo!</li></ol><p class="nota"><b>Estados:</b> «Borrador» = diseñó pero no ha comprado · «Pago por verificar» = compró, revisa su pago en Ventas · «Pagada · lista para publicar» · «Publicada» = ya está en internet · «Pausada» = no se ve hasta que la vuelvas a publicar.</p></div>' +
+        /* 1.9.1 (73) · herramientas de tarjetas ARRIBA (antes solo estaban al fondo de Resumen; no se quitó nada de allá) */
+        var DIS = base + "crear/", herr = '<div class="item" style="border-color:var(--oro);margin-bottom:14px"><h3>🧰 Herramientas de tarjetas</h3><div class="fila-btn">' +
+          '<a class="btn btn-oro btn-peq" target="_blank" rel="noopener" href="' + esc(DIS) + '">📇 Diseñador</a>' +
+          '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(base + "disenos/") + '">🎨 Ver diseños</a>' +
+          '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(base + "generador/") + '">🛠️ Generador de tarjetas</a>' +
+          '<a class="btn btn-gris btn-peq" target="_blank" rel="noopener" href="herramientas/generador-paquete.html">📦 Generador de paquete</a>' +
+          '<button type="button" class="btn btn-gris btn-peq" data-ir="precios">💲 Cambiar precios</button>' +
+          '<button type="button" class="btn btn-gris btn-peq" data-ir="cuentas">🏦 Cuentas bancarias</button>' +
+          '<button type="button" class="btn btn-gris btn-peq" data-ir="config">💬 WhatsApp y correo</button>' +
+          '<a class="btn btn-verde btn-peq" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent("Hola 👋 Crea aquí tu tarjeta digital, es muy fácil: " + DIS) + '">📤 Enviar diseñador por WhatsApp</a>' +
+          '</div></div>';
+        $("sec").innerHTML = herr + '<div class="guia"><b>¿Cómo se entrega una tarjeta?</b><ol><li>El cliente diseña su tarjeta y paga. Te llega a <b>Ventas</b>.</li><li>En Ventas tocas <b>🏦 Verificar pago</b> (después de ver el dinero en tu banco).</li><li>Tocas <b>👀 Ver tarjeta</b>. Si algo está mal: <b>✏️ Corregir datos</b> → «Guardar cambios».</li><li><b>🚀 Publicar y enviar al cliente</b>: la tarjeta queda en internet y le mandas su enlace por WhatsApp. ¡Listo!</li></ol><p class="nota"><b>Estados:</b> «Borrador» = diseñó pero no ha comprado · «Pago por verificar» = compró, revisa su pago en Ventas · «Pagada · lista para publicar» · «Publicada» = ya está en internet · «Pausada» = no se ve hasta que la vuelvas a publicar.</p></div>' +
           buscador("qTar", "Buscar tarjeta, negocio o celular…") + lista(L, function (t) {
           var pub = t.estado === "Publicada", ver = base + "t/?id=" + encodeURIComponent(t.id) + (pub ? "" : "&k=" + encodeURIComponent(t.clave));
           return '<div class="item tar' + (t.estado === "Pago en revisión" ? " pend" : "") + '"><div class="cab"><div><h3>' + esc(t.nombre) + '</h3><div class="meta">' + esc(t.id) + " · plan <b>" + esc(t.plan || "—") + "</b> · " + esc(t.celular) + '</div><div class="meta">Creada ' + esc(t.fecha) + (t.venta ? " · compra <b>" + esc(t.venta) + "</b>" : " · sin compra todavía") + (t.publicada ? " · publicada " + esc(t.publicada) : "") + "</div></div>" + chipEstado(estadoTar(t)) + "</div>" +
@@ -171,7 +182,7 @@
             /* 1.8.0 (43): sin pago verificado el botón se ve apagado y avisa (se puede publicar igual si te pagaron por otro lado) */
             (!pub ? (EV[t.venta] === "Confirmada" || t.estado === "Suspendida" ? '<button class="btn btn-verde btn-peq" data-pub="' + esc(t.id) + '" data-venta="' + esc(t.venta) + '" data-ev="' + esc(EV[t.venta] || "") + '" title="Pone la tarjeta en internet con su enlace y te da el mensaje para enviárselo">🚀 ' + (t.estado === "Suspendida" ? "Volver a publicar" : "Publicar") + '</button>' :
               '<button class="btn btn-gris btn-peq apagado" data-pub="' + esc(t.id) + '" data-venta="' + esc(t.venta) + '" data-ev="' + esc(EV[t.venta] || "") + '" title="Primero verifica el pago en Ventas">🔒 ' + (t.venta ? "Primero verifica el pago" : "Sin compra · no publicar") + '</button>') : "") +
-            (pub ? '<button class="btn btn-gris btn-peq" data-tes="' + esc(t.id) + '" data-v="Suspendida" title="La tarjeta deja de verse hasta que la publiques otra vez (p. ej. si no renovó)">⏸️ Pausar</button>' : "") +
+            (pub ? '<button class="btn btn-gris btn-peq" data-tes="' + esc(t.id) + '" data-v="Suspendida" title="La tarjeta deja de verse hasta que la publiques otra vez (p. ej. si no renovó)">⏸️ Suspender</button>' : "") +
             (t.estado === "Suspendida" ? "" : "") +
             '<a class="btn btn-gris btn-peq" target="_blank" rel="noopener" href="' + wa(t.celular, "Hola, te escribe IASYN sobre tu tarjeta digital «" + t.nombre + "»." + (t.venta ? "\n📦 Sigue tu compra: " + SEG + encodeURIComponent(t.venta) : "")) + '">💬 WhatsApp</a>' + (pub ? '<button type="button" class="btn btn-borde btn-peq" data-copiar="' + esc(base + "t/?id=" + encodeURIComponent(t.id)) + '">🔗 Copiar enlace</button>' : "") + "</div></div>";
         }, "Todavía no hay diseños. Aparecen cuando un cliente guarda su tarjeta en «Crea tu tarjeta».");
@@ -197,8 +208,8 @@
         });
         document.querySelectorAll("[data-tes]").forEach(function (b) {
           b.onclick = function () {
-            if (!confirm("¿Pausar esta tarjeta? Dejará de verse hasta que toques «Volver a publicar».")) return;
-            api("estadoTarjeta", { id: b.dataset.tes, estado: b.dataset.v }).then(function (x) { aviso(x.ok ? "Tarjeta suspendida." : x.mensaje, x.ok ? "" : "error"); if (x.ok) ir("tarjetas"); }).catch(falla);
+            if (!confirm("¿Suspender esta tarjeta? Dejará de verse hasta que toques «Volver a publicar».")) return;
+            api("estadoTarjeta", { id: b.dataset.tes, estado: b.dataset.v }).then(function (x) { aviso(x.ok ? "Tarjeta suspendida. Para que vuelva a verse toca «Volver a publicar»." : x.mensaje, x.ok ? "" : "error"); if (x.ok) ir("tarjetas"); }).catch(falla);
           };
         });
       }).catch(falla);
