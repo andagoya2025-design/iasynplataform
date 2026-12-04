@@ -1,4 +1,4 @@
-/* IASYN · Asistente Personal · INSTALADOR 1.1.0 (04/12/2026) · «lo mejor de todo»
+/* IASYN · Asistente Personal · INSTALADOR 1.2.0 (04/12/2026) · igual que 1.1.0; acepta copias 1.1 (avisa) y pasa los módulos de la prueba · «lo mejor de todo»
    3 pasos de ODONTOLOGIA (copiar → dirección + diagnóstico → datos y clave) + protecciones de IASYN 2:
    revisa el estado justo antes, pide confirmación (sin confirm()), nunca reinstala, evita doble clic, tiempo límite,
    resumen para guardar. Sin código bootstrap y sin editar config.js: la dirección queda en este teléfono y en el enlace personal. */
@@ -26,8 +26,9 @@
   if (T && T.cfg) {
     var c = T.cfg; $('#iAsis').value = c.asis || 'Max'; $('#iNom').value = c.nombre || ''; $('#iLev').value = c.levanta || ''; $('#iEnt').value = c.entra || ''; $('#iSal').value = c.sale || ''; $('#iWa').value = c.whatsapp || '';
     colorSel = c.color || colorSel; voz = c.voz || voz;
-    var nr = (T.rec || []).filter(function (x) { return !x.hecho; }).length, nn = (T.notas || []).length;
-    $('#dePrueba').textContent = '📦 Usé los datos de tu prueba de este teléfono.' + (nr || nn ? ' Al abrir tu asistente te pregunto si paso tus ' + nr + ' recordatorio' + (nr === 1 ? '' : 's') + ' y ' + nn + ' nota' + (nn === 1 ? '' : 's') + '.' : '');
+    var nr = (T.rec || []).filter(function (x) { return !x.hecho; }).length, nn = (T.notas || []).length, nm = 0;
+    if (T.mod) Object.keys(T.mod).forEach(function (m) { nm += ((T.mod[m] || {}).items || []).length + ((T.mod[m] || {}).hist || []).length; }); nm += (T.ense || []).length;
+    $('#dePrueba').textContent = '📦 Usé los datos de tu prueba de este teléfono.' + (nr || nn || nm ? ' Al abrir tu asistente te pregunto si paso tus ' + nr + ' recordatorio' + (nr === 1 ? '' : 's') + ' y ' + nn + ' nota' + (nn === 1 ? '' : 's') + (nm ? ' y ' + nm + ' dato' + (nm === 1 ? '' : 's') + ' de tus cosas' : '') + '.' : '');
     $('#dePrueba').hidden = false;
   }
   function pintar() {
@@ -58,8 +59,8 @@
       pasos[1] = fila('Tu asistente responde', 'ok');
       if (e.sistema !== C.SISTEMA) { pasos.push(fila('Es el script ASISTENTE PERSONAL', 'mal', 'Esa dirección es de otro sistema. Usa la de TU copia del asistente.')); return pintarD(); }
       pasos.push(fila('Es el script ASISTENTE PERSONAL', 'ok'));
-      var viejo = versionMenor(e.version, C.VERSION);
-      pasos.push(fila('Versión ' + e.version, viejo ? 'mal' : 'ok', viejo ? 'Tu copia es más vieja que esta página (' + C.VERSION + '). Escríbenos por WhatsApp y te ayudamos.' : ''));
+      var viejo = versionMenor(e.version, C.SCRIPT_MIN || C.VERSION), aviso12 = !viejo && C.SCRIPT_ACTUAL && versionMenor(e.version, C.SCRIPT_ACTUAL);
+      pasos.push(fila('Versión ' + e.version, viejo ? 'mal' : aviso12 ? 'aviso' : 'ok', viejo ? 'Tu copia es más vieja que esta página (' + C.VERSION + '). Escríbenos por WhatsApp y te ayudamos.' : aviso12 ? 'Funciona. Para guardar en tu Drive lo nuevo (servicios, vehículo, estudios, trabajo) hay que actualizarla a la ' + C.SCRIPT_ACTUAL + ': te ayudamos por WhatsApp.' : ''));
       if (e.muestra) { pasos.push(fila('Es tu copia (no la muestra)', 'mal', 'Esta es la hoja MUESTRA de IASYN. Toca «Copiar mi asistente» (paso 1) y usa TU copia.')); return pintarD(); }
       pasos.push(fila('Es tu copia (no la muestra)', 'ok', e.hoja));
       ESTADO = e;

@@ -1,4 +1,5 @@
-/* IASYN · Asistente Personal · BASE 1.0 (04/12/2026) — mismo formato que Aura: {id, p:[formas de preguntar], r:respuesta}
+/* IASYN · Asistente Personal · BASE 1.2 (04/12/2026) — mismo formato que Aura: {id, p:[formas de preguntar], r:respuesta o [varias]}
+   1.2: + conversación y personalidad (r puede ser una lista: elige una al azar; g = gesto de Max; {N} = nombre de la persona).
    Los id «cmd-…» son órdenes que resuelve la app (r vacío). s:'-' = cortesía (gracias, chao). {A} = nombre del asistente. */
 window.ASIS_BASE = [
 {id:'cmd-hoy', p:['que tengo hoy','que hay para hoy','mi agenda de hoy','pendientes de hoy','que me toca hoy','mi dia','como esta mi dia','que tengo que hacer hoy','que hago hoy','tengo algo hoy','dime mis pendientes','que pendientes tengo','agenda de hoy','que tengo para hoy'], r:''},
@@ -11,6 +12,11 @@ window.ASIS_BASE = [
 {id:'cmd-borrar-ultimo', p:['borra el ultimo','elimina el ultimo','quita el ultimo','me equivoque','deshacer','borra lo ultimo','cancela el ultimo'], r:''},
 {id:'cmd-silencio', p:['callate','silencio','no hables','sin voz','apaga la voz','quitale la voz'], r:''},
 {id:'cmd-voz', p:['habla','activa la voz','pon la voz','prende la voz','con voz'], r:''},
+{id:'cmd-modulos', p:['mis cosas','abre mis cosas','mis datos','mis modulos','mi informacion','mis plantillas','ver mis cosas','mis registros'], r:''},
+{id:'cmd-entrevista', p:['preguntame','conoceme','hazme preguntas','quiero llenar mis datos','entrevistame','conoceme mejor','hazme la entrevista','configurame','empecemos'], r:''},
+{id:'cmd-sigamos', p:['sigamos','continuemos','sigue con las preguntas','continua','sigamos con las preguntas'], r:''},
+{id:'cmd-ense-lista', p:['que te ensene','que has aprendido','que aprendiste','lo que te ensene','que sabes de mi','que te he ensenado'], r:''},
+{id:'cmd-viene', p:['que viene','que se viene','que vence','mis avisos','lo que viene','que pagos vienen','que me toca esta semana'], r:''},
 {id:'cmd-ayuda', p:['que puedes hacer','ayuda','como funcionas','que sabes hacer','como te uso','para que sirves','como funciona','instrucciones','que te puedo pedir'], r:''},
 {id:'nombre', p:['como te llamas','cual es tu nombre','quien eres'], r:'Soy {A}, tu asistente personal. Te recuerdo tus cosas, anoto lo que me pidas y te digo lo que tienes cada día.'},
 {id:'creador', p:['quien te hizo','quien te creo','de donde eres','que empresa te hizo'], r:'Me hizo IASYN, en Ecuador. Funciono sin inteligencia artificial pagada y tus datos son tuyos.'},
@@ -19,6 +25,20 @@ window.ASIS_BASE = [
 {id:'microfono', p:['no me escuchas','no me oyes','el microfono no funciona','como te hablo','no funciona el microfono','no me entiende el microfono'], r:'Toca 🎤 y habla después de que te diga «te escucho». Si no funciona, toca la cajita de escribir y usa el 🎙️ de tu teclado: funciona en todos los teléfonos.'},
 {id:'instalar', p:['como te instalo','instalar','ponerte en mi pantalla','como te guardo en el celular','tenerte como app','descargar la app'], r:'En Android: menú ⋮ de Chrome › «Instalar app». En iPhone: en Safari toca Compartir › «Agregar a pantalla de inicio». Así me abres con un toque.'},
 {id:'comprar', p:['cuanto cuestas','cuanto cuesta','quiero comprarte','precio','como te compro','cuanto vale','quiero quedarme contigo','comprar'], r:'Tengo tres niveles: Básico, Pro y Elite, con un solo pago. Toca «Quiero quedarme» en el menú ⋮ o escríbenos por WhatsApp y te ayudamos.'},
+{id:'como-estas', p:['como estas','que tal','como te va','como andas','como has estado','que mas','todo bien','como te sientes'], g:'asiente', r:['¡Muy bien, {N}! Listo para ayudarte 💪 ¿Qué hacemos hoy?','¡Excelente! Con ganas de recordarte todo 😄 ¿Y tú cómo estás?','Todo en orden por aquí. Gracias por preguntar, {N} 🙌']},
+{id:'yo-bien', p:['estoy bien','bien y tu','muy bien','todo bien gracias','aqui tranquilo','de lujo'], g:'celebra', r:['¡Qué bueno, {N}! 😄','¡Me alegra! Aquí estoy para lo que necesites.']},
+{id:'animo', p:['estoy cansado','estoy cansada','estoy triste','estoy estresado','estoy estresada','tuve un mal dia','estoy aburrido','estoy aburrida','me siento mal','no tengo ganas'], g:'asiente', r:['Lo siento, {N} 💛. Tómate un respiro: si quieres te recuerdo descansar o anoto lo que te preocupa para que no lo cargues en la cabeza. Si te sientes muy mal, habla con alguien de confianza.','Te entiendo, {N}. Un vaso de agua y cinco minutos de pausa ayudan. ¿Te recuerdo algo para más tarde y así te desconectas un rato?']},
+{id:'que-haces', p:['que haces','que estas haciendo','en que andas','estas ocupado'], r:['Aquí, cuidando tu agenda 📋. ¿Quieres saber qué tienes hoy?','Revisando tus pendientes para avisarte a tiempo 😉']},
+{id:'estas-ahi', p:['estas ahi','me escuchas','sigues ahi','hola estas','alo'], g:'saluda', r:['Aquí estoy, {N} 👋','¡Presente! Dime.']},
+{id:'chiste', p:['cuentame un chiste','dime un chiste','hazme reir','un chiste','algo gracioso'], g:'celebra', r:['¿Sabes por qué el calendario está tan estresado? Porque tiene los días contados 📅😄','Le dije a mi agenda que necesitaba un descanso… y me puso una cita con el sofá 🛋️😆','¿Qué le dice un recordatorio a otro? «¡No te olvides de mí!» 😂']},
+{id:'cumplido', p:['te quiero','eres el mejor','me caes bien','eres genial','buen trabajo','eres muy bueno','que inteligente','te amo','eres lo maximo'], g:'celebra', r:['¡Gracias, {N}! Me alegra mucho ayudarte 😊','¡Ay, gracias! Tú haces que mi trabajo sea fácil 🙌']},
+{id:'insulto', p:['eres tonto','no sirves','eres malo','que bruto','inutil'], g:'piensa', r:['Uy, perdón si no te entendí 😅. Prueba con «¿qué puedes hacer?» y te muestro todo lo que sé.','Estoy aprendiendo. Si me enseñas («enséñate: …») lo hago mejor 💪']},
+{id:'eres-real', p:['eres un robot','eres real','eres humano','eres una persona','eres inteligencia artificial','eres chatgpt','tienes sentimientos'], r:'Soy un asistente virtual hecho por IASYN. No soy una persona, pero aprendo lo que me enseñas («enséñate: …») y nunca me olvido de tus cosas.'},
+{id:'motivacion', p:['dame animo','frase motivadora','motivame','dime algo bonito','una frase','dame una frase'], g:'celebra', r:['Paso a paso se llega lejos. Hoy haz una cosa pendiente y ya ganaste 💪','Lo que anotas, lo cumples. Lo que cumples, te da paz ✨','No tienes que hacerlo todo hoy: solo lo siguiente 🙂','Tu yo de mañana te va a agradecer lo que hagas hoy 🚀']},
+{id:'edad', p:['cuantos anos tienes','que edad tienes','cuando naciste'], r:'Nací en 2026 en Ecuador 🇪🇨. Soy joven, pero aprendo rápido.'},
+{id:'como-ensenar', p:['como te enseno','puedes aprender','como aprendes','te puedo ensenar','aprendes cosas'], r:'¡Sí! Dime, por ejemplo, «enséñate: el wifi es Casa2025». Cuando me preguntes «¿cuál es el wifi?» te respondo. Para olvidarlo: «olvida lo del wifi».'},
+{id:'jaja', p:['jaja','jajaja','jeje','jiji','que chistoso','que gracioso'], g:'celebra', r:['😄','¡Jaja! 😆']},
+{id:'buenas-noches', p:['me voy a dormir','hasta manana','ya me duermo','a dormir'], g:'saluda', r:['Que descanses, {N} 🌙. Mañana te aviso lo que tienes.','¡Buenas noches! Yo me quedo cuidando tus pendientes 😴']},
 {id:'gracias', s:'-', p:['gracias','muchas gracias','mil gracias','ok gracias','chao','adios','hasta luego','nos vemos','listo gracias','perfecto gracias'], r:'¡Con gusto! Aquí estoy cuando me necesites.'}
 ];
-window.ASIS_SINONIMOS = {recuerdame:'recordar', recordarme:'recordar', avisame:'recordar', apunta:'anota', apuntame:'anota', anotame:'anota', pendientes:'pendiente', agenda:'agenda', celular:'telefono'};
+window.ASIS_SINONIMOS = {ensename:'ensene', ensenaste:'ensene', aprendido:'aprendiste', recuerdame:'recordar', recordarme:'recordar', avisame:'recordar', apunta:'anota', apuntame:'anota', anotame:'anota', pendientes:'pendiente', agenda:'agenda', celular:'telefono'};

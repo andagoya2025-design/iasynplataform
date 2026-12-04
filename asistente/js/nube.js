@@ -1,4 +1,4 @@
-/* IASYN · Asistente Personal · NUBE 1.1.0 (04/12/2026)
+/* IASYN · Asistente Personal · NUBE 1.2.0 (04/12/2026) · 1.1.0 + módulos (ficha, hist), «enséñate» y aviso de script viejo
    Une la app con el script «ASISTENTE PERSONAL» que está en el Google Drive DEL CLIENTE.
    · Funciona sin internet: cada cambio va a una «cola» en el teléfono y se manda cuando vuelve la conexión.
    · Varios teléfonos: cada uno entra con la clave del dueño; el último cambio gana.
@@ -47,8 +47,21 @@
   }
 
   /* cambios locales: se aplican al estado y a la cola (el último de cada id reemplaza al anterior) */
+  function versionMenor(a, b) { var x = String(a || '0').split('.').map(Number), y = String(b || '0').split('.').map(Number); for (var i = 0; i < 3; i++) { if ((x[i] || 0) < (y[i] || 0)) return true; if ((x[i] || 0) > (y[i] || 0)) return false; } return false; }
+  var NUEVOS = { ficha: 1, hist: 1, ense: 1 }, SCRIPT_MOD = '1.2.0';
+  /* ¿el script del cliente ya guarda módulos? (1.1 no: lo nuevo espera en el teléfono, no se pierde) */
+  function servOk(st) { return !!(st && st.verServ && !versionMenor(st.verServ, SCRIPT_MOD)); }
+  function enviable(st, x) { return !NUEVOS[x.t] || servOk(st); }
+  function asegurarMod(st) { st.mod = st.mod || {}; ['servicios', 'vehiculo', 'academico', 'trabajo'].forEach(function (m) { var b = st.mod[m] = st.mod[m] || {}; b.items = b.items || []; b.hist = b.hist || []; }); st.ense = st.ense || []; }
   function aplicarLocal(st, x) {
     if (x.t === 'cfg') { Object.keys(x.o).forEach(function (k) { st.cfg[k] = x.o[k]; }); return; }
+    if (x.t === 'ficha' || x.t === 'hist' || x.t === 'ense') {
+      asegurarMod(st); var L = x.t === 'ense' ? st.ense : st.mod[x.o.mod] ? st.mod[x.o.mod][x.t === 'ficha' ? 'items' : 'hist'] : null; if (!L) return;
+      var k = -1; L.forEach(function (z, j) { if (z.id === x.o.id) k = j; });
+      if (x.op === 'anular' || x.op === 'borrar') { if (k >= 0) L.splice(k, 1); return; }
+      if (k >= 0) L[k] = Object.assign({}, L[k], x.o); else if (x.t === 'ficha' || x.t === 'ense') L.push(x.o); else L.unshift(x.o);
+      return;
+    }
     var lista = x.t === 'rec' ? 'rec' : 'notas', i = -1;
     st[lista].forEach(function (z, j) { if (z.id === x.o.id) i = j; });
     if (x.op === 'borrar') { if (i >= 0) st[lista].splice(i, 1); return; }
@@ -66,7 +79,8 @@
   }
   function aServidor(x) { return x.t === 'cfg' ? { t: 'cfg', op: 'guardar', o: cfgAServidor(x.o) } : { t: x.t, op: x.op, o: x.o }; }
   function aplicarServidor(st, r) {
-    st.cfg = cfgDeServidor(r.cfg, st.cfg); st.rec = r.rec || []; st.notas = r.notas || []; st.ult = Date.now();
+    st.cfg = cfgDeServidor(r.cfg, st.cfg); st.rec = r.rec || []; st.notas = r.notas || []; st.ult = Date.now(); if (r.version) st.verServ = r.version;
+    if (r.mod) { st.mod = r.mod; st.ense = r.ense || []; } asegurarMod(st); /* script 1.1: no manda módulos → se queda lo del teléfono */
     (st.cola || []).forEach(function (x) { aplicarLocal(st, x); }); /* lo que se hizo mientras se enviaba no se pierde */
   }
 
@@ -78,16 +92,16 @@
     if (enviando) { otraVez = true; return Promise.resolve(false); }
     if (navigator.onLine === false) { if (al.estado) al.estado('sin-internet'); return Promise.resolve(false); }
     enviando = true; if (al.estado) al.estado('guardando');
-    var lote = (st.cola || []).slice(0, 40); lote.forEach(function (x) { x.enviando = 1; });
+    var lote = (st.cola || []).filter(function (x) { return enviable(st, x); }).slice(0, 40); lote.forEach(function (x) { x.enviando = 1; });
     var origen = lote.length && lote.every(function (x) { return x.o && x.o.origen === 'prueba'; }) ? 'prueba' : 'app';
-    return post(st.s, { accion: 'sincronizar', token: st.token, cambios: lote.map(aServidor), origen: origen, equipo: equipo() }, 60000).then(function (r) {
+    return post(st.s, { accion: 'sincronizar', token: st.token, cambios: lote.map(aServidor), origen: origen, equipo: equipo(), app: (g.ASIS_CONFIG || {}).VERSION }, 60000).then(function (r) {
       enviando = false;
-      if (r && r.sesion === false) { lote.forEach(function (x) { delete x.enviando; }); st.token = ''; guardar(st); if (al.estado) al.estado('clave'); return false; }
+      if (r && r.sesion === false) { lote.forEach(function (x) { delete x.enviando; }); if (r.version) st.verServ = r.version; st.token = ''; guardar(st); if (al.estado) al.estado('clave'); return false; }
       if (!r || !r.ok) throw new Error((r && r.mensaje) || 'respuesta');
       st.cola = (st.cola || []).filter(function (x) { return lote.indexOf(x) < 0; });
       aplicarServidor(st, r); guardar(st);
       if (al.datos) al.datos(r);
-      if (st.cola.length || otraVez) { otraVez = false; return sincronizar(st, al); }
+      if (st.cola.some(function (x) { return enviable(st, x); }) || otraVez) { otraVez = false; return sincronizar(st, al); }
       if (al.estado) al.estado('ok'); return true;
     }).catch(function () {
       enviando = false; lote.forEach(function (x) { delete x.enviando; }); guardar(st);
@@ -97,5 +111,6 @@
 
   g.AsisNube = { CLAVE: CLAVE, RE_ID: RE_ID, urlDe: urlDe, idDe: idDe, equipo: equipo, post: post, get: get, cargar: cargar, guardar: guardar, borrar: borrar,
     cfgDeServidor: cfgDeServidor, cfgAServidor: cfgAServidor, encolar: encolar, aplicarServidor: aplicarServidor, sincronizar: sincronizar,
+    aplicarLocal: aplicarLocal, servOk: servOk, versionMenor: versionMenor, asegurarMod: asegurarMod, enviable: enviable,
     ocupado: function () { return enviando; } };
 })(window);
