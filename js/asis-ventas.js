@@ -14,7 +14,7 @@
   var RAIZ = yo ? yo.replace(/js\/asis-ventas\.js.*$/, '') : '';
   var I = window.IASYN || null, D = window.IASYN_DATOS || { sistemas: [], duracion: [] };
   var PAG = { 'iasyn-medico': 'iasyn-medico.html', 'aurosanax-erp': 'aurosanax-erp.html', 'mipedido': 'mipedido.html', 'toque-urbano': 'toque-urbano.html',
-    'tarjeta-digital': 'tarjetas/', 'agenda-de-citas': 'agenda-de-citas.html', 'paginas-web': 'paginas-web.html' };
+    'tarjeta-digital': 'tarjetas/', 'agenda-de-citas': 'agenda-de-citas.html', 'paginas-web': 'paginas-web.html', 'asistentes-web': 'asistentes-web.html' };
   var DESC = { /* de la descripción de cada página */
     'iasyn-medico': 'el sistema médico para consultorios y especialistas: trabajas rápido, con documentos firmados electrónicamente y todo disponible en cualquier equipo.',
     'aurosanax-erp': 'para clínicas y centros médicos con varios profesionales: consulta completa por especialidad, seguridad avanzada y no se detiene aunque falle el internet.',
@@ -22,7 +22,9 @@
     'toque-urbano': 'la tienda virtual para boutiques, calzado, accesorios y cualquier negocio que vende productos: catálogo elegante y pedidos directos a tu WhatsApp.',
     'tarjeta-digital': 'tu tarjeta de presentación en el celular, con tu logo, tus colores, WhatsApp y redes. La diseñas tú mismo en minutos.',
     'agenda-de-citas': 'una página de citas con tu marca: el paciente ve los días y horas libres, elige médico y especialidad, y tú recibes el aviso al instante.',
-    'paginas-web': 'diseñamos tu página web con tu marca, lista para celular, con WhatsApp, mapa y formulario.' };
+    'paginas-web': 'diseñamos tu página web con tu marca, lista para celular, con WhatsApp, mapa y formulario.',
+    'asistentes-web': 'un asistente como yo para tu página: con tu marca y tu personaje, responde a tus clientes, recomienda tus productos y agenda citas. Lo armamos a tu medida.' };
+  var OTROS = { 'paginas-web': 'Páginas web', 'asistentes-web': 'Asistente para tu web' };
 
   /* ---------- estilos ---------- */
   var css = ''
@@ -67,7 +69,7 @@
     if (prep) return prep;
     prep = cargar('asistente/js/voz.js?v=1.0.0').catch(function () {})
       .then(function () { return cargar('asistente/js/motor.js?v=1.0.0'); })
-      .then(function () { return cargar('js/asis-ventas-base.js?v=' + V); })
+      .then(function () { return cargar('js/asis-ventas-base.js?v=' + V + '.1'); })
       .then(function () { M = window.AsisMotor(window.ASIS_VENTAS_BASE, [], window.ASIS_VENTAS_SIN); armarVoz(); });
     return prep;
   }
@@ -136,7 +138,7 @@
 
   /* ---------- respuestas ---------- */
   function producto(sid, intro) {
-    var s = sist(sid), d = desde(sid), nom = s ? s.nombre : (sid === 'paginas-web' ? 'Páginas web' : sid);
+    var s = sist(sid), d = desde(sid), nom = s ? s.nombre : (OTROS[sid] || sid);
     var txt = (intro || '') + nom + ': ' + (DESC[sid] || '');
     var caja = '<div class="asv-prod"><b>' + esc(nom) + '</b>' + (d ? '<em>' + esc(d.texto) + '</em>' : (s ? '<em>Consúltanos el precio</em>' : '')) + '</div>';
     var b = [];
@@ -144,7 +146,7 @@
     else if (s && d) b.push({ t: '🛒 Comprar', href: RAIZ + 'comprar.html?s=' + encodeURIComponent(sid) + '&o=' + encodeURIComponent(d.o.id), c: 'p' });
     if (PAG[sid]) b.push({ t: '👀 Ver más', href: RAIZ + PAG[sid] });
     var ej = cfg('ejemplo_' + sid); if (ej && /^https:\/\//.test(ej)) b.push({ t: '▶️ Míralo funcionando', href: ej });
-    b.push({ t: '💬 WhatsApp', href: wa('Hola IASYN, quiero información de ' + nom + '.'), c: 'w' });
+    b.push({ t: s ? '💬 WhatsApp' : '💬 Cotizar por WhatsApp', href: wa('Hola IASYN, quiero información de ' + nom + '.'), c: 'w' });
     decir(txt, caja + acc(b) + sug(['¿Cómo pago?', '¿Cuánto tarda la instalación?', '¿Hay mensualidad?']), txt + (d ? ' Cuesta ' + d.texto.replace('$', '') + ' dólares.' : ''));
   }
   function formasPago() {
@@ -182,7 +184,7 @@
 
   /* ---------- «Ayúdame a elegir» ---------- */
   var RUBROS = [['🩺 Consultorio (1 médico)', 'iasyn-medico'], ['🏥 Clínica (varios médicos)', 'aurosanax-erp'], ['🍔 Restaurante / comida', 'mipedido'],
-    ['🛍️ Tienda / boutique', 'toque-urbano'], ['📅 Solo citas en línea', 'agenda-de-citas'], ['📇 Tarjeta de presentación', 'tarjeta-digital'], ['🌐 Página web', 'paginas-web']];
+    ['🛍️ Tienda / boutique', 'toque-urbano'], ['📅 Solo citas en línea', 'agenda-de-citas'], ['📇 Tarjeta de presentación', 'tarjeta-digital'], ['🌐 Página web', 'paginas-web'], ['🤖 Asistente para mi página', 'asistentes-web']];
   function elegir() {
     decir('¡Con gusto! ¿Qué tipo de negocio tienes?', '<div class="asv-acc">' + RUBROS.map(function (r) { return '<button type="button" data-p="' + r[1] + '">' + esc(r[0]) + '</button>'; }).join('') + '</div>', '¡Con gusto! ¿Qué tipo de negocio tienes? Elige una opción o cuéntame.');
   }
@@ -192,6 +194,8 @@
     q = String(q || '').trim(); if (!q) return;
     yoDije(q); estado('', '');
     preparar().then(function () {
+      /* «quiero un asistente / chatbot para mi página» → servicio de asistente (no «Páginas web») */
+      var nq = M.norm(q); if (/\b(asistente|asistentes|chat ?bot|chatbot|bot|robot|asistenta)\b/.test(nq) && !/\b(quien|eres|como te llamas)\b/.test(nq)) return producto('asistentes-web');
       var r = M.buscar(q);
       if (r && r.saludo) return RESP.hola();
       if (r && r.dudas) return decir('¿Quisiste decir…?', '<div class="asv-acc">' + r.dudas.map(function (b) { return '<button type="button" data-q="' + esc(b.p[0]) + '">' + esc(b.p[0].charAt(0).toUpperCase() + b.p[0].slice(1)) + '</button>'; }).join('') + '</div>');

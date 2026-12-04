@@ -12,6 +12,7 @@ window.ASIS_VENTAS_BASE = [
 {id:'p-tarjeta-digital', p:['tarjeta digital','tarjeta de presentacion','tarjeta virtual','tarjeta','carta de presentacion','mi tarjeta','tarjeta para whatsapp','tarjeta de negocio','tarjeta elite','tarjeta pro','tarjeta basica'], r:''},
 {id:'p-agenda-de-citas', p:['agenda de citas','citas en linea','agendar citas','pagina de citas','reservas','turnos en linea','que mis pacientes agenden','calendario de citas','sistema de citas','reservar turno'], r:''},
 {id:'p-paginas-web', p:['pagina web','sitio web','web para mi negocio','quiero una pagina','diseno web','pagina de internet','landing','pagina para mi empresa'], r:''},
+{id:'p-asistentes-web', p:['asistente para mi pagina','asistente para mi web','chatbot','bot','asistente virtual','un asistente como tu','quiero un asistente','asistente que agende citas','asistente que responda a mis clientes','robot para mi pagina','asistente inteligente','atencion automatica','que atienda por mi'], r:''},
 {id:'servicios', p:['marketing','marketing digital','publicidad','redes sociales','manejo de redes','inteligencia artificial','automatizar','capacitacion','cursos','servicios','que servicios tienen','que mas hacen'], r:''},
 /* ---------- comprar ---------- */
 {id:'precios', p:['precios','cuanto cuesta','cuanto vale','cuanto cobran','lista de precios','que precio tiene','costos','valor','tarifas','cuanto sale','es caro','precio'], r:''},
