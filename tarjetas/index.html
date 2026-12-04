@@ -47,6 +47,30 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:24px}
 </style>
 </head>
 <body>
+<!-- 63 · Barra IASYN: siempre se puede volver al sitio principal (teléfono, tablet y computadora) -->
+<style>
+.ia-top{position:sticky;top:0;z-index:30;background:#0b0d12;color:#fff;border-bottom:1px solid rgba(255,255,255,.1);padding-top:env(safe-area-inset-top)}
+.ia-top .ia-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px max(4vw,12px);min-height:56px}
+.ia-top a,.ia-top button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 10px;border-radius:12px;color:#fff;text-decoration:none;font:600 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:transparent;border:1px solid rgba(255,255,255,.16);cursor:pointer}
+.ia-top .ia-marca{border:0;padding-left:0;font-weight:800;font-size:17px;letter-spacing:.3px}
+.ia-top .ia-marca svg{width:22px;height:22px}.ia-top .ia-marca b{color:#e9c65a}
+.ia-top .ia-sp{flex:1}
+.ia-top .ia-t{display:inline}
+.ia-top a,.ia-top button{white-space:nowrap}
+.ia-top .ia-in{gap:6px}
+@media(max-width:560px){.ia-top .ia-t{display:none}.ia-top .ia-volver .ia-t,.ia-top .ia-ins .ia-t{display:inline}.ia-top .ia-in{padding:6px 10px}.ia-top a,.ia-top button{padding:0 8px;font-size:14px}}
+@media(max-width:400px){.ia-top .ia-marca span{display:none}}
+@media(max-width:340px){.ia-top .ia-ins .ia-t{display:none}}
+</style>
+<nav class="ia-top" aria-label="IASYN"><div class="ia-in">
+  <a class="ia-marca" href="../index.html" aria-label="IASYN, ir al inicio"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l14 14-14 14L2 16z" fill="none" stroke="#e9c65a" stroke-width="3"/><path d="M16 10l6 6-6 6-6-6z" fill="#e9c65a"/></svg><span>IA<b>SYN</b></span></a>
+  <a class="ia-volver" href="../index.html">← <span class="ia-t">Inicio</span></a>
+  <span class="ia-sp"></span>
+  <a href="../cliente.html" aria-label="Mis compras">📦<span class="ia-t"> Mis compras</span></a>
+  <a href="../comprar.html" aria-label="Mi carrito">🛒<span class="ia-t"> Carrito</span></a>
+  <button type="button" class="ia-ins" data-instalar aria-label="Instalar app">📲<span class="ia-t"> Instalar</span></button>
+</div></nav>
+
 <header class="hero"><div class="in">
   <h1>Tu tarjeta digital<br><b>lista hoy mismo</b></h1>
   <p>Un link y un QR con tu WhatsApp, redes, ubicación y servicios. Sin apps ni mensualidades.</p>
@@ -85,5 +109,6 @@ document.getElementById('planes').innerHTML = CONFIG.planes.map(([t, p, d, id]) 
   `<div class="card"><h3>${esc(t)}</h3><div class="pr">${esc(p)}</div><p>${esc(d)}</p>${id && CONFIG.comprar ? `<a class="btn p cb" href="crear/?plan=${esc(id)}">Diseñar y comprar</a>` : ''}</div>`).join('');
 }
 </script>
+<script src="../js/app.js?v=1.7.0"></script>
 </body>
 </html>

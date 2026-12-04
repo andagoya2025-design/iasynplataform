@@ -183,3 +183,8 @@ details p{color:var(--suave);margin-top:10px}
 @media(max-width:420px){.barra-carro{font-size:.85rem;padding:10px 14px;gap:8px}}
 .btn-agregar{margin-left:6px}
 body:has(.barra-carro) .wa{bottom:84px}
+
+/* 1.7.0 · Mis compras / Instalar en el menú del teléfono */
+@media(min-width:901px){.menu .solo-movil{display:none}.compras-btn{order:3}}
+@media(max-width:900px){.menu{max-height:calc(100vh - 68px);overflow:auto;-webkit-overflow-scrolling:touch}.compras-btn{margin-left:auto}.compras-btn+.carro-btn{margin-left:8px}}
+.compras-btn{margin-right:8px}

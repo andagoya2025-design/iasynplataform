@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://iasyn.com/img/compartir.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="iconos/favicon.png">
-<link rel="apple-touch-icon" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-192.png"><link rel="manifest" href="manifest-cliente.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IASYN"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/iasyn.css?v=1.6.0">
 
 <style>
@@ -82,5 +82,6 @@
 <script src="js/config.js?v=1.6.0"></script>
 <script src="js/datos.js?v=1.2.0"></script>
 <script src="js/iasyn.js?v=1.6.0"></script>
+<script src="js/app.js?v=1.7.0"></script>
 <script>document.querySelectorAll("#filtros button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#filtros button").forEach(x=>x.className="btn btn-gris btn-peq");b.className="btn btn-oro btn-peq";document.querySelectorAll("#listaSistemas>div").forEach(d=>d.style.display=!b.dataset.f||d.dataset.tipo===b.dataset.f?"":"none")});</script></body>
 </html>

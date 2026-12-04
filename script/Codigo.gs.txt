@@ -5,7 +5,7 @@
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.6.0";
+var VERSION = "1.7.0";
 var URL_PANEL = "https://andagoya2025-design.github.io/iasynplataform/panel.html";
 var URL_TARJETAS = "https://andagoya2025-design.github.io/tarjetas/";
 var ESTADOS_TARJETA = ["Borrador", "Pago en revisión", "Publicada", "Suspendida"];
@@ -109,7 +109,7 @@ function doPost(e) {
       case "licencias": return salida({ ok: true, datos: filas("Licencias").reverse() });
       case "citas": return salida({ ok: true, datos: filas("Citas").reverse(), estados: ESTADOS_CITA });
       case "estadoCita": return salida(estadoCita(d, u));
-      case "precios": migrarCatalogo(); return salida({ ok: true, datos: filas("Precios") });
+      case "precios": migrarCatalogo(); return salida({ ok: true, datos: filas("Precios").map(function (r) { r.opcion_id = idOpc(r.opcion_id); return r; }) });
       case "guardarPrecios": return salida(guardarPrecios(d, u));
       case "config": return salida({ ok: true, datos: filas("Configuracion") });
       case "guardarConfig": return salida(guardarClaves("Configuracion", "valor", d.datos, u));
@@ -162,13 +162,20 @@ function texto(v) {
   if (v instanceof Date) return Utilities.formatDate(v, "America/Guayaquil", v.getHours() || v.getMinutes() ? "yyyy-MM-dd HH:mm" : "yyyy-MM-dd");
   return v == null ? "" : String(v);
 }
+/* 1.7.0 · Google Sheets convierte «2-3», «4-10», «2-5» en fechas (2 de marzo, 4 de octubre…).
+   idOpc() devuelve el código original de la opción aunque la hoja lo haya cambiado a fecha. */
+function idOpc(v) {
+  if (v instanceof Date) return Number(Utilities.formatDate(v, "America/Guayaquil", "d")) + "-" + Number(Utilities.formatDate(v, "America/Guayaquil", "M"));
+  var t = String(v == null ? "" : v).trim().replace(/^'/, ""), m = t.match(/^\d{4}-(\d{2})-(\d{2})( 00:00)?$/);
+  return m ? Number(m[2]) + "-" + Number(m[1]) : t;
+}
 function objeto(cab, fila) { var o = {}; cab.forEach(function (c, i) { if (c) o[c] = texto(fila[i]); }); return o; }
 function filas(n) {
   var h = hoja(n), v = h.getDataRange().getValues(), cab = v.shift().map(function (x) { return String(x).trim(); });
   return v.filter(function (r) { return r.join("") !== ""; }).map(function (r) { return objeto(cab, r); });
 }
 function limpio(t, max) { t = String(t == null ? "" : t).trim().slice(0, max || 300); return /^[=+\-@]/.test(t) ? "'" + t : t; }
-function agregar(n, obj) { var h = hoja(n); h.appendRow(cabecera(n).map(function (c) { return obj[c] == null ? "" : obj[c]; })); }
+function agregar(n, obj) { var h = hoja(n); h.appendRow(cabecera(n).map(function (c) { var v = obj[c] == null ? "" : obj[c]; return typeof v === "string" && /^\d{1,2}[-\/]\d{1,2}([-\/]\d{2,4})?$/.test(v) ? "'" + v : v; })); }
 function buscarFila(n, c, valor) {
   var h = hoja(n), v = h.getDataRange().getValues(), cab = cabecera(n), i = cab.indexOf(c);
   if (i < 0) return null;
@@ -202,7 +209,7 @@ function publico() {
   var cfg = mapa("Configuracion", "clave", "valor"), pub = {};
   ["whatsapp", "correo", "banco", "tipo_cuenta", "numero_cuenta", "titular", "cedula_titular", "payphone", "mult_3a", "mult_sv", "agenda_dias", "agenda_desde", "agenda_hasta", "agenda_minutos", "agenda_dias_adelante", "dias_historial_cliente", "facebook", "instagram", "tiktok", "video_nosotros"].forEach(function (k) { if (cfg[k]) pub[k] = cfg[k]; });
   Object.keys(cfg).forEach(function (k) { if (k.indexOf("ejemplo_") === 0 && cfg[k]) pub[k] = cfg[k]; });
-  var pr = {}; filas("Precios").forEach(function (r) { if (String(r.activo).toLowerCase() !== "no" && r.precio !== "") pr[r.sistema_id + "|" + r.opcion_id] = Number(String(r.precio).replace(/[^0-9.]/g, "")); });
+  var pr = {}; filas("Precios").forEach(function (r) { if (String(r.activo).toLowerCase() !== "no" && r.precio !== "") pr[r.sistema_id + "|" + idOpc(r.opcion_id)] = Number(String(r.precio).replace(/[^0-9.]/g, "")); });
   var out = { ok: true, datos: { config: pub, contenido: mapa("Contenido", "clave", "texto"), precios: pr } };
   c.put("publico", JSON.stringify(out), 1800); // 30 min; se borra solo al guardar cambios
   return out;
@@ -219,7 +226,9 @@ function migrarCatalogo() {
     var h = hoja("Precios"), v = h.getDataRange().getValues(), hay = {};
     var cS = col("Precios", "sistema_id"), cO = col("Precios", "opcion_id"), cN = col("Precios", "sistema"), cOp = col("Precios", "opcion"), cP = col("Precios", "precio"), cA = col("Precios", "activo");
     for (var i = 1; i < v.length; i++) {
-      var k = texto(v[i][cS]) + "|" + texto(v[i][cO]); hay[k] = true;
+      var oid = idOpc(v[i][cO]), k = texto(v[i][cS]) + "|" + oid; hay[k] = true;
+      /* 1.7.0: si la hoja cambió el código de la opción a fecha, se repara como texto */
+      if (oid && oid !== String(v[i][cO])) h.getRange(i + 1, cO + 1).setNumberFormat("@").setValue(oid);
       /* 1.6.0: los productos retirados se desactivan solo la PRIMERA vez (catálogo nunca migrado); si después los activaste en el panel, se respetan */
       if (PRECIOS_RETIRADOS.indexOf(k) >= 0 && primera) h.getRange(i + 1, cA + 1).setValue("no");
       if (k === "iasyn-medico|1") {
@@ -255,7 +264,7 @@ function carpeta(nombre) {
    con la hoja Precios; lo que mande el navegador no cuenta. Las compras de un solo producto siguen igual. */
 function catalogoVenta() {
   var o = {};
-  filas("Precios").forEach(function (r) { if (String(r.activo).toLowerCase() !== "no" && r.precio !== "") o[r.sistema_id + "|" + r.opcion_id] = { sistema: r.sistema, opcion: r.opcion, precio: Number(String(r.precio).replace(/[^0-9.]/g, "")) }; });
+  filas("Precios").forEach(function (r) { if (String(r.activo).toLowerCase() !== "no" && r.precio !== "") o[r.sistema_id + "|" + idOpc(r.opcion_id)] = { sistema: r.sistema, opcion: r.opcion, precio: Number(String(r.precio).replace(/[^0-9.]/g, "")) }; });
   return o;
 }
 function itemsDeCompra(d, cfg) {
@@ -525,7 +534,7 @@ function guardarPrecios(d, u) {
       var h = hoja("Precios"), v = h.getDataRange().getValues(), hallado = false;
       var cS = col("Precios", "sistema_id"), cO = col("Precios", "opcion_id"), cP = col("Precios", "precio"), cA = col("Precios", "activo");
       var n = Number(String(p.precio).replace(/[^0-9.]/g, ""));
-      for (var i = 1; i < v.length; i++) if (texto(v[i][cS]) === String(p.sistema_id) && texto(v[i][cO]) === String(p.opcion_id)) {
+      for (var i = 1; i < v.length; i++) if (texto(v[i][cS]) === String(p.sistema_id) && idOpc(v[i][cO]) === String(p.opcion_id)) {
         hallado = true;
         if (!isNaN(n) && n >= 0) h.getRange(i + 1, cP + 1).setValue(n);
         if (p.activo) h.getRange(i + 1, cA + 1).setValue(p.activo === "no" ? "no" : "sí");

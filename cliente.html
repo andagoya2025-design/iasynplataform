@@ -8,7 +8,7 @@
 <meta name="description" content="Sigue el estado de tu compra en IASYN.">
 <meta name="theme-color" content="#0b0d12">
 <link rel="canonical" href="https://iasyn.com/cliente">
-<link rel="manifest" href="manifest-cliente.json"><meta name="apple-mobile-web-app-title" content="IASYN Cliente">
+<link rel="manifest" href="manifest-cliente.json"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IASYN">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="IASYN">
 <meta property="og:title" content="Compra recibida | IASYN">
@@ -28,7 +28,7 @@
 </div></header>
 <main>
 <section class="portada portada-mini"><div class="contenedor" style="max-width:720px"><span class="etiqueta">IASYN Cliente</span><h1>Sigue tu <em>pedido</em></h1><p>Aquí ves en qué va cada compra que hiciste desde este teléfono. Se actualiza solo y te avisa cuando cambia.</p>
-<div class="barra-cli"><button type="button" class="btn btn-gris btn-peq" id="btnVoz">🔊 Avisos con voz: sí</button><button type="button" class="btn btn-oro btn-peq oculto" id="btnInstalar">📲 Instalar app</button></div></div></section>
+<div class="barra-cli"><button type="button" class="btn btn-gris btn-peq" id="btnVoz">🔊 Avisos con voz: sí</button><button type="button" class="btn btn-oro btn-peq" id="btnInstalar" data-instalar>📲 Instalar app</button></div></div></section>
 <section style="padding-top:0"><div class="contenedor" style="max-width:720px">
 <div class="tarjeta"><div class="form"><div class="campo"><label for="cod">Código de tu compra</label><input id="cod" placeholder="V-261203-ABCDE" autocapitalize="characters" autocomplete="off"></div>
 <button class="btn btn-oro" id="btnVer" type="button">Ver estado</button></div><div id="mias" class="nota" style="margin-top:10px"></div>
@@ -135,14 +135,7 @@
     if (!VOZ || !window.speechSynthesis) return;
     try { var u = new SpeechSynthesisUtterance(t), v = speechSynthesis.getVoices().filter(function (x) { return /^es/i.test(x.lang); }); u.lang = "es-ES"; if (v.length) u.voice = v.filter(function (x) { return /EC|MX|US|419/.test(x.lang); })[0] || v[0]; u.rate = 1; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
   }
-  /* Instalar la app «IASYN Cliente» */
-  var instalar = null;
-  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); instalar = e; $("btnInstalar").classList.remove("oculto"); });
-  if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone) $("btnInstalar").classList.remove("oculto");
-  $("btnInstalar").addEventListener("click", function () {
-    if (instalar) { instalar.prompt(); instalar.userChoice.then(function () { instalar = null; $("btnInstalar").classList.add("oculto"); }); return; }
-    I.aviso("En iPhone: toca Compartir ⬆️ y luego «Agregar a pantalla de inicio».", "");
-  });
+  /* Instalar la app: lo maneja js/app.js (Android, iPhone y navegadores dentro de otras apps) */
   function avisarCambio(r) {
     var t = r.estado === "Rechazada" ? "No pudimos confirmar tu pago" : r.estado === "Anulada" ? "Tu compra fue anulada" : r.avance === "Entregado" ? "¡Tu compra fue entregada!" : r.avance === "En preparación" ? "Estamos preparando tu compra" : (r.tarjeta && r.tarjeta.estado === "Publicada") ? "¡Tu tarjeta ya está lista!" : r.estado === "Confirmada" ? "¡Tu pago fue confirmado!" : "Tu compra se actualizó";
     I.aviso(t, r.estado === "Rechazada" ? "error" : ""); hablar(t);

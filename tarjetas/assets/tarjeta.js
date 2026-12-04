@@ -60,7 +60,8 @@
   if (d.facebook) red('fb','Facebook', user(d.facebook), 'https://facebook.com/' + user(d.facebook));
   if (d.web) { const u = /^https?:/.test(d.web) ? d.web : 'https://' + d.web; red('web','Sitio web', u.replace(/^https?:\/\//, ''), u); }
   const geo = /^-?\d{1,3}\.\d+,-?\d{1,3}\.\d+$/.test(String(d.mapa || '')) ? d.mapa : '';
-  if (d.direccion || geo) B.push(['','map','Ubicación', d.direccion || 'Ver en el mapa', 'https://maps.google.com/?q=' + (geo || encodeURIComponent(d.direccion))]);
+  const murl = /^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)\//i.test(String(d.mapaUrl || '')) ? d.mapaUrl : '';
+  if (d.direccion || geo || murl) B.push(['','map','Ubicación', d.direccion || 'Ver en el mapa', geo ? 'https://maps.google.com/?q=' + geo : murl || 'https://maps.google.com/?q=' + encodeURIComponent(d.direccion)]);
 
   const S = (d.servicios || []).filter(x => x && x[0]);
   const G = (d.galeria || []).filter(Boolean);

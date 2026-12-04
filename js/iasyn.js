@@ -1,4 +1,4 @@
-/* IASYN · funciones comunes · v1.5.0 (carrito) */
+/* IASYN · funciones comunes · v1.7.0 (carrito, Mis compras, instalar app) */
 (function () {
   "use strict";
   var CFG = window.IASYN_CONFIG || {};
@@ -88,7 +88,9 @@
     document.dispatchEvent(new Event("iasyn:listo"));
   }
   function cargar(datos) {
-    I.config = datos.config || {}; I.contenido = datos.contenido || {}; I.precios = datos.precios || null; aplicar();
+    I.config = datos.config || {}; I.contenido = datos.contenido || {}; I.precios = datos.precios || null;
+    /* 1.7.0 · si la hoja convirtió «2-3» en fecha (2026-03-02), se lee como «2-3» */
+    if (I.precios) Object.keys(I.precios).forEach(function (k) { var m = k.match(/^(.+)\|\d{4}-(\d{2})-(\d{2})$/); if (m) { var n = m[1] + "|" + Number(m[3]) + "-" + Number(m[2]); if (I.precios[n] == null) I.precios[n] = I.precios[k]; delete I.precios[k]; } }); aplicar();
   }
   /* Rápido: usa al instante lo último guardado y actualiza por detrás (máx. cada 2 minutos) */
   I.listo = new Promise(function (res) {
@@ -159,6 +161,23 @@
   pintarCarro(); botonesCarro();
   document.addEventListener("iasyn:listo", function () { pintarCarro(); botonesCarro(); });
   window.addEventListener("storage", function (e) { if (e.key === CARRO) pintarCarro(); });
+
+  /* 53/54 · «Mis compras» e «Instalar app» al alcance en todas las páginas (como MiPedido) */
+  function misCompras() { try { var l = JSON.parse(localStorage.getItem("iasyn_mis_compras") || "[]"); return Array.isArray(l) ? l.length : 0; } catch (e) { return 0; } }
+  (function () {
+    var mn = document.getElementById("menu"), cab = document.querySelector(".cabecera .contenedor");
+    if (mn && !document.getElementById("menuCompras")) {
+      var c = document.createElement("a"); c.id = "menuCompras"; c.className = "solo-movil"; c.href = "cliente.html"; c.textContent = "📦 Mis compras";
+      var ins = document.createElement("a"); ins.className = "solo-movil"; ins.href = "#instalar"; ins.setAttribute("data-instalar", ""); ins.textContent = "📲 Instalar app";
+      var cmp = mn.querySelector(".btn-oro"); mn.insertBefore(c, cmp || null); mn.insertBefore(ins, cmp || null);
+    }
+    var n = misCompras();
+    if (cab && n && !document.getElementById("btnCompras") && !/cliente\.html$/.test(location.pathname)) {
+      var b = document.createElement("a"); b.id = "btnCompras"; b.className = "carro-btn compras-btn"; b.href = "cliente.html"; b.setAttribute("aria-label", "Mis compras (" + n + ")"); b.title = "Mis compras";
+      b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>' + n + "</span>";
+      var bc = document.getElementById("btnCarro"), bm2 = document.getElementById("btnMenu"); cab.insertBefore(b, bc || bm2 || null);
+    }
+  })();
 
   // Menú celular y año
   var bm = document.getElementById("btnMenu"), m = document.getElementById("menu");
