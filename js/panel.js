@@ -125,7 +125,7 @@
   var VISTAS = {
     resumen: function () {
       leer("resumen").then(function (r) {
-        var d = r.datos || {}; marcarPagos(d.por_confirmar); marcarTar(d.tarjetas_pendientes);
+        var d = r.datos || {}; if (d.version) S.verScript = d.version; marcarPagos(Number(d.por_confirmar || 0) + Number(d.saldos_revision || 0)); marcarTar(d.tarjetas_pendientes);
         $("sec").innerHTML = '<div class="cifras">' +
           '<div class="cifra" data-ir="pagos"><b style="color:var(--oro)">' + d.por_confirmar + "</b><span>Pagos por revisar</span></div>" +
           (d.por_entregar != null ? '<div class="cifra" data-ir="ventas"><b style="color:var(--oro)">' + d.por_entregar + "</b><span>Ventas por entregar</span></div>" : "") +
@@ -371,8 +371,8 @@
     var revisar = function () {
       if (!S.token) return;
       api("resumen").then(function (r) {
-        if (!r || !r.ok) return; var d = r.datos || {};
-        marcarPagos(d.por_confirmar); marcarTar(d.tarjetas_pendientes);
+        if (!r || !r.ok) return; var d = r.datos || {}; if (d.version) S.verScript = d.version;
+        marcarPagos(Number(d.por_confirmar || 0) + Number(d.saldos_revision || 0)); marcarTar(d.tarjetas_pendientes);
         if (V.ult !== null && d.por_confirmar > V.ult && d.ultima) {
           var u = d.ultima, txt = "Nueva compra: " + u.sistema + " " + u.opcion + ", de " + (u.negocio || u.nombre) + ", " + Math.round(Number(String(u.total).replace(/[^0-9.]/g, "")) || 0) + " dólares.";
           campana(); setTimeout(function () { hablar(txt); }, 700); aviso("🔔 " + txt);
@@ -387,12 +387,19 @@
   }
   function marcarPagos(n) { var e = $("numPagos"); if (!e) return; e.textContent = n; e.classList.toggle("oculto", !n); }
   /* 1.5.0 · Ventas como los pedidos de MiPedido: columnas por estado, verificar pago, avanzar y avisar al cliente */
-  var COLS_VENTA = [["pend", "⏳ Revisar pago"], ["pagada", "✅ Pago verificado"], ["prep", "🛠️ En preparación"], ["entregada", "📦 Entregado"], ["cerrada", "❌ Rechazadas / anuladas"]];
+  var COLS_VENTA = [["pend", "⏳ Revisar pago"], ["pagada", "✅ Pago verificado"], ["prep", "⚙️ En proceso"], ["entregada", "📦 Entregado"], ["cerrada", "❌ Rechazadas / anuladas"]];
+  /* 1.9.0 · pasos según el producto (js/datos.js) */
+  var PASOS = window.IASYN_PASOS;
+  function tipoV(x) { return PASOS.tipoDe(itemsVenta(x)); }
+  /* Antirregresivo: si el script todavía es anterior a 1.9.0, se usan sus pasos («En preparación» → «Entregado») con los nombres nuevos */
+  function viejo() { var v = String(S.verScript || "9").split(".").map(Number); return v[0] < 1 || (v[0] === 1 && (v[1] || 0) < 9); }
+  function pasoV(x) { return x.avance === "Entregado" ? "Entregado" : !x.avance || x.avance === "Pago verificado" ? "Pago verificado" : PASOS.real(tipoV(x), x.avance); }
+  function num(v) { return Number(String(v == null ? "" : v).replace(/[^0-9.]/g, "")) || 0; }
   function colDe(x) {
     if (x.estado === "Por confirmar") return "pend";
     if (x.estado === "Rechazada" || x.estado === "Anulada") return "cerrada";
     if (x.avance === "Entregado") return "entregada";
-    if (x.avance === "En preparación") return "prep";
+    if (x.avance && x.avance !== "Pago verificado") return "prep"; // 1.9.0: cualquier paso del medio (Instalando, Capacitación, Diseñando…)
     return "pagada";
   }
   function itemsVenta(x) {
@@ -414,19 +421,24 @@
           '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(B + "crear/?id=" + encodeURIComponent(i.tarjeta_id) + "&k=" + encodeURIComponent(T.clave) + (x.estado === "Confirmada" ? "&pagada=1" : "")) + '">✏️ Corregir' + (N || " datos") + '</a>' : "") +
           (T.estado === "Publicada" ? '<span class="chip verde">Publicada' + N + '</span>' : '<button class="btn btn-verde btn-peq" data-publicar="' + esc(i.tarjeta_id) + '" data-cod="' + esc(x.codigo) + '" data-solo="' + (soloTarj && sinPub === 1 ? "1" : "") + '">🚀 Publicar' + (N || " tarjeta") + ' y enviar al cliente</button>'); }).join("") + (varias ? '<span class="sep-tar"></span>' : "") : "";
     if (btnTar) btns = btnTar;
-    if (soloTarj && btnTar) { /* solo tarjeta: no hace falta «En preparación» */ }
-    else if (col === "pagada") btns += '<button class="btn btn-oro btn-peq" data-av="En preparación" data-cod="' + esc(x.codigo) + '">🛠️ Pasar a En preparación</button>';
-    if (col === "prep" && !soloTarj) btns += '<button class="btn btn-verde btn-peq" data-av="Entregado" data-cod="' + esc(x.codigo) + '">📦 Marcar entregado</button>';
+    /* 1.9.0 · botón del SIGUIENTE paso según el producto; con saldo pendiente, primero «💵 Cobrar saldo» */
+    var tipo = tipoV(x), F = PASOS.flujo(tipo), sig = F[F.indexOf(pasoV(x)) + 1], sal = x.estado === "Confirmada" ? num(x.saldo) : 0, envia = sig;
+    if (viejo()) { sig = !x.avance || x.avance === "Pago verificado" ? F[1] : "Entregado"; envia = sig === "Entregado" ? "Entregado" : "En preparación"; }
+    if (sal > 0) btns += '<button class="btn ' + (x.saldo_revision === "sí" ? "btn-verde" : "btn-oro") + ' btn-peq" data-saldo="' + esc(x.codigo) + '" data-monto="' + sal + '">💵 Cobrar saldo ' + dinero(sal) + '</button>';
+    if (soloTarj && btnTar) { /* solo tarjeta: se entrega al publicar */ }
+    else if ((col === "pagada" || col === "prep") && sig) btns += '<button class="btn ' + (sig === "Entregado" ? "btn-verde" : "btn-oro") + ' btn-peq' + (sig === "Entregado" && sal > 0 ? " apagado" : "") + '" data-av="' + esc(envia) + '" data-paso="' + esc(sig) + '" data-cod="' + esc(x.codigo) + '" data-tipo="' + tipo + '">' + esc(PASOS.texto(tipo, sig).boton) + '</button>';
     btns += '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + wa(x.celular, "Hola " + x.nombre + ", te escribe IASYN sobre tu compra " + x.codigo + ".\n📦 Síguela aquí: " + SEG + encodeURIComponent(x.codigo)) + '">💬 WhatsApp</a>';
     /* 1.8.0 (48): «Anular» separado, abajo y en rojo, para no tocarlo por error */
     var peligro = (col === "pagada" || col === "prep" || col === "entregada") && x.estado === "Confirmada" ? '<div class="zona-peligro"><button class="btn btn-peq btn-rojo" data-anular="' + esc(x.codigo) + '">⛔ Anular venta</button></div>' : "";
     return '<div class="item ven' + (pend ? " pend" : "") + '" data-col="' + col + '" data-cod="' + esc(x.codigo) + '" data-nom="' + esc(x.nombre) + '" data-cel="' + esc(x.celular) + '" data-tot="' + esc(dinero(x.total)) + '">' +
-      '<div class="cab"><div><h3>' + esc(x.nombre) + " · " + esc(x.negocio) + '</h3><div class="meta"><b style="color:var(--oro)">' + dinero(x.total) + "</b> · " + esc(x.codigo) + " · " + esc(fechaBonita(x.fecha)) + "</div></div>" + chipEstado(x.estado === "Confirmada" ? (x.avance || "Pago verificado") : x.estado) + "</div>" +
+      '<div class="cab"><div><h3>' + esc(x.nombre) + " · " + esc(x.negocio) + '</h3><div class="meta"><b style="color:var(--oro)">' + dinero(x.total) + "</b> · " + esc(x.codigo) + " · " + esc(fechaBonita(x.fecha)) + "</div></div>" + chipEstado(x.estado === "Confirmada" ? pasoV(x) : x.estado) + "</div>" +
       '<ul class="its">' + its.map(function (i) { return "<li><span>" + ((i.cantidad || 1) > 1 ? i.cantidad + " × " : "") + esc(i.sistema) + (i.opcion && i.opcion !== i.sistema ? " · " + esc(i.opcion) : "") + (i.duracion && i.duracion !== "1 año" ? " · " + esc(i.duracion) : "") + (i.tarjeta_id ? " · tarjeta «" + esc((TJ[i.tarjeta_id] || {}).nombre || i.tarjeta_id) + "»" : "") + "</span><b>" + dinero(i.subtotal) + "</b></li>"; }).join("") + "</ul>" +
       '<div class="meta">' + esc(x.medio) + (x.modalidad && x.modalidad !== "Pago completo" ? " · " + esc(x.modalidad) : "") + " · " + esc(x.celular) + " · " + esc(x.correo) + (x.ruc ? " · RUC/CI " + esc(x.ruc) : "") + (x.ciudad ? " · " + esc(x.ciudad) : "") + "</div>" +
       (pa ? '<div class="meta pago-a">🏦 Dijo que pagó a: <b>' + esc(pa[1]) + "</b></div>" : "") +
       (porWa && !x.comprobante && pend ? '<div class="meta pago-wa">📲 Envía el comprobante por WhatsApp · revisa tu chat</div>' : "") +
       (pend ? '<div class="meta pago-bloq">⛔ <b>No actives nada hasta ver el dinero en tu cuenta.</b></div>' : "") +
+      (num(x.a_pagar) && num(x.a_pagar) < num(x.total) && pend ? '<div class="meta pago-a">💵 Paga ahora <b>' + dinero(x.a_pagar) + '</b> · saldo ' + dinero(num(x.total) - num(x.a_pagar)) + ' al entregar (' + esc(x.modalidad) + ')</div>' : "") +
+      (x.estado === "Confirmada" && num(x.saldo) > 0 ? '<div class="meta pago-a">💵 Pagado <b>' + dinero(x.pagado) + '</b> · Saldo pendiente <b>' + dinero(x.saldo) + '</b>' + (x.saldo_revision === "sí" ? ' · <b style="color:#57d896">📲 El cliente envió el pago del saldo</b>' + (x.comprobante2 ? ' · <a target="_blank" rel="noopener" style="color:#57d896" href="https://drive.google.com/file/d/' + encodeURIComponent(x.comprobante2) + '/view">ver foto</a>' : "") : "") + "</div>" : "") +
       (notaLimpia ? '<div class="meta">Nota: ' + esc(notaLimpia) + "</div>" : "") + (x.licencia && !(tarj.length && tarj.length === its.length) ? '<div class="meta">Licencia: <b>' + esc(x.licencia) + "</b></div>" : "") + (x.motivo ? '<div class="meta">Motivo: ' + esc(x.motivo) + "</div>" : "") +
       (x.historial ? '<details class="hist"><summary>Historial</summary><pre>' + esc(x.historial) + "</pre></details>" : "") +
       '<div class="comp">' + (x.comprobante ? '<a target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + encodeURIComponent(x.comprobante) + '/view"><img loading="lazy" alt="Comprobante" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(x.comprobante) + '&sz=w400" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'btn btn-gris btn-peq\',textContent:\'Ver comprobante\'}))"></a>' : "") +
@@ -434,10 +446,11 @@
   }
   var TJ = {};
   function ventas(soloPend) {
+    if (S.verScript == null && S.token) { S.verScript = ""; api("resumen").then(function (r) { if (r && r.ok && r.datos && r.datos.version) { S.verScript = r.datos.version; if (S.sec === "ventas" || S.sec === "pagos") ir(S.sec); } }).catch(function () {}); }
     if (!CACHE.tarjetas) api("tarjetas").then(function (rt) { if (rt && rt.ok) { CACHE.tarjetas = rt; if (S.sec === "ventas" || S.sec === "pagos") ir(S.sec); } }).catch(function () {});
     TJ = {}; ((CACHE.tarjetas || {}).datos || []).forEach(function (t) { TJ[t.id] = t; });
     leer("ventas").then(function (r) {
-      var todas = r.datos || [], v = todas.filter(function (x) { return !soloPend || x.estado === "Por confirmar"; });
+      var todas = r.datos || [], v = todas.filter(function (x) { return !soloPend || x.estado === "Por confirmar" || (x.estado === "Confirmada" && x.saldo_revision === "sí"); });
       if (soloPend) { marcarPagos(v.length); $("sec").innerHTML = lista(v, tarjetaVenta, "No hay pagos por revisar. ¡Todo al día!"); }
       else {
         S.colVen = S.colVen || (todas.some(function (x) { return colDe(x) === "pend"; }) ? "pend" : "pagada");
@@ -460,7 +473,7 @@
             if (!x.ok) { b.disabled = false; return aviso(x.mensaje, "error"); }
             CACHE = {};
             var lics = (x.licencias || [{ codigo: x.licencia, sistema: x.sistema, vence: x.vence }]).filter(function (l) { return !/tarjeta/i.test(l.sistema || ""); });
-            var msg = "Hola " + x.nombre + " 👋 Tu pago de " + (tot || "tu compra") + " ya se confirmó en nuestra cuenta ✅" +
+            var msg = "Hola " + x.nombre + " 👋 Tu pago de " + (x.pagado ? dinero(x.pagado) : (tot || "tu compra")) + " ya se confirmó en nuestra cuenta ✅" + (x.saldo > 0 ? "\n💵 Saldo pendiente: " + dinero(x.saldo) + " (se paga al entregarte tu sistema)." : "") +
               (lics.length ? "\n\n" + lics.map(function (l) { return "🔑 " + l.sistema + (l.opcion ? " · " + l.opcion : "") + "\nCódigo: " + l.codigo + " · Válida hasta: " + fechaLarga(l.vence); }).join("\n") + "\nEn breve coordinamos tu instalación." : "") +
               (x.tarjeta || /tarjeta/i.test(x.sistema || "") ? "\n\n📇 Estamos publicando tu tarjeta digital; en un momento te enviamos el enlace." : "") +
               "\n\n📦 Sigue tu compra: " + SEG + encodeURIComponent(b.dataset.conf) + "\n\n¡Gracias por confiar en IASYN!";
@@ -472,13 +485,25 @@
       });
       document.querySelectorAll("[data-av]").forEach(function (b) {
         b.onclick = function () {
-          var it = b.closest(".ven"), av = b.dataset.av; b.disabled = true;
+          var it = b.closest(".ven"), av = b.dataset.av, tp = b.dataset.tipo || "sistema", TX = PASOS.texto(tp, b.dataset.paso || av);
+          if (b.classList.contains("apagado")) return aviso("Primero cobra el saldo (botón «💵 Cobrar saldo»).", "error");
+          b.disabled = true;
           api("avanceVenta", { codigo: b.dataset.cod, avance: av }).then(function (x) {
             if (!x.ok) { b.disabled = false; return aviso(x.mensaje, "error"); }
-            CACHE = {}; aviso(av === "Entregado" ? "Venta entregada." : "Venta en preparación."); S.colVen = av === "Entregado" ? "entregada" : "prep"; ir(S.sec);
-            avisarCliente("¿Avisar a " + it.dataset.nom + "?", it.dataset.cel, av === "Entregado"
-              ? "Hola " + it.dataset.nom + " 🎉 Tu compra " + b.dataset.cod + " ya está entregada y funcionando.\nCualquier duda, escríbenos por aquí.\n\n📦 " + SEG + encodeURIComponent(b.dataset.cod) + "\n\n¡Gracias por confiar en IASYN!"
-              : "Hola " + it.dataset.nom + " 👋 Ya estamos preparando tu compra " + b.dataset.cod + " 🛠️\nTe escribimos para coordinar la instalación.\n\n📦 Síguela aquí: " + SEG + encodeURIComponent(b.dataset.cod));
+            CACHE = {}; aviso("Listo: " + TX.titulo); S.colVen = av === "Entregado" ? "entregada" : "prep"; ir(S.sec);
+            avisarCliente("¿Avisar a " + it.dataset.nom + "?", it.dataset.cel, "Hola " + it.dataset.nom + " 👋 " + TX.wa + "\nCompra " + b.dataset.cod + "\n\n📦 Síguela aquí: " + SEG + encodeURIComponent(b.dataset.cod) + (av === "Entregado" ? "\n\n¡Gracias por confiar en IASYN!" : ""));
+          }).catch(function () { b.disabled = false; falla(); });
+        };
+      });
+      document.querySelectorAll("[data-saldo]").forEach(function (b) {
+        b.onclick = function () {
+          var it = b.closest(".ven"), m = b.dataset.monto;
+          if (!confirm("Abre la app de tu banco y confirma que llegó el saldo de " + dinero(m) + ".\n\n¿Ya lo viste en tu cuenta?")) return;
+          b.disabled = true;
+          api("cobrarSaldo", { codigo: b.dataset.saldo }).then(function (x) {
+            if (!x.ok) { b.disabled = false; return aviso(x.mensaje, "error"); }
+            CACHE = {}; aviso(x.saldo > 0 ? "Cobrado. Falta " + dinero(x.saldo) + "." : "Saldo cobrado: compra pagada completa."); ir(S.sec);
+            avisarCliente("¿Avisar a " + it.dataset.nom + "?", it.dataset.cel, "Hola " + it.dataset.nom + " 👋 Recibimos tu pago de " + dinero(x.monto) + " ✅" + (x.saldo > 0 ? "\nTe queda un saldo de " + dinero(x.saldo) + "." : "\nTu compra " + b.dataset.saldo + " está pagada completa. ¡Gracias!") + "\n\n📦 " + SEG + encodeURIComponent(b.dataset.saldo));
           }).catch(function () { b.disabled = false; falla(); });
         };
       });
@@ -548,4 +573,23 @@
     bar.insertBefore(b, $("btnRecargar"));
   })();
   inicio();
+
+  /* 1.9.0 (74) · si subimos una versión nueva, se avisa: «Hay una versión nueva · Toca para actualizar» (no se queda con pantallas viejas) */
+  (function () {
+    var actual = String((window.IASYN_CONFIG || {}).VERSION || "");
+    if (!actual || !window.fetch) return;
+    function mostrar(v) {
+      if (document.getElementById("nuevaVersion")) return;
+      var b = document.createElement("button"); b.type = "button"; b.id = "nuevaVersion"; b.className = "nueva-version"; b.textContent = "🔄 Hay una versión nueva · Toca para actualizar";
+      b.onclick = function () { try { var u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); } catch (e) { location.reload(); } };
+      document.body.appendChild(b);
+    }
+    function revisar() {
+      fetch("js/config.js?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+        var m = /VERSION:\s*"([0-9.]+)"/.exec(t || ""); if (m && m[1] !== actual) mostrar(m[1]);
+      }).catch(function () {});
+    }
+    setTimeout(revisar, 4000); setInterval(revisar, 10 * 60000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) revisar(); });
+  })();
 })();

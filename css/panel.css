@@ -83,3 +83,7 @@ section.columna-ven{padding:0}
 .btn-rojo{background:transparent;border:2px solid #e05a4f;color:#ff9a90}
 .btn-rojo:hover{background:rgba(224,90,79,.12)}
 @media(max-width:600px){.zona-peligro .btn{width:100%}}
+/* 1.9.0 (72): en columnas angostas los botones van uno debajo del otro, sin salirse */
+.columna-ven .comp .btns-venta{grid-template-columns:1fr}
+.columna-ven .comp .btns-venta .btn{white-space:normal;text-align:center}
+.columna-ven .zona-peligro .btn{width:100%}

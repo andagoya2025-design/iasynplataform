@@ -1,4 +1,4 @@
-/* IASYN · comprar · v1.8.0 · carrito en 3 pasos (Carrito → Tus datos → Pago), como MiPedido */
+/* IASYN · comprar · v1.9.0 · carrito en 3 pasos (Carrito → Tus datos → Pago), como MiPedido */
 (function () {
   "use strict";
   var I = window.IASYN, D = window.IASYN_DATOS, K = I.carrito;
@@ -35,7 +35,25 @@
       '<a class="btn btn-verde btn-peq" style="margin-top:8px" target="_blank" rel="noopener" href="' + linkConsulta(S, o) + '">Consultar por WhatsApp</a>';
     n.style.color = "#ffb4a8"; n.classList.remove("oculto");
   }
-  function total() { return K.total(); }
+  function total() { return plan().total; }
+  /* 1.9.0 · Plan de pago (el script calcula lo mismo y manda él): sistemas 50 % ahora y 50 % al entregar, o 3 cuotas;
+     tarjetas siempre completas; descuento opcional por pago completo (Configuración). */
+  function plan() {
+    var L = K.leer(), bruto = K.total(), sis = L.reduce(function (a, x) { var S = sistemaDe(x.s); return a + (S && !S.unico ? K.linea(x).subtotal : 0); }, 0);
+    var m = ($("selModalidad") && !$("campoModalidad").classList.contains("oculto")) ? $("selModalidad").value : "Pago completo";
+    var pc = Number((I.config || {}).descuento_pago_completo || 0), r = function (n) { return Math.round(n * 100) / 100; };
+    /* antirregresivo: con el script anterior a 1.9.0 se cobra todo (como antes) */
+    var v = String(estado.ver || "9").split(".").map(Number); if (v[0] < 1 || (v[0] === 1 && (v[1] || 0) < 9)) return { total: r(bruto), descuento: 0, ahora: r(bruto), saldo: 0, modalidad: m };
+    var desc = sis > 0 && !/^50|cuota/i.test(m) && pc > 0 && pc <= 50 ? r(sis * pc / 100) : 0, t = r(bruto - desc), ya = t;
+    if (sis > 0 && /^50/.test(m)) ya = r(bruto - sis + sis / 2); else if (sis > 0 && /cuota/i.test(m)) ya = r(bruto - sis + sis / 3);
+    return { total: t, descuento: desc, ahora: ya, saldo: r(t - ya), modalidad: m };
+  }
+  function pintarPlan() {
+    var P = plan(), b = $("planPago"); if (!b) return;
+    b.innerHTML = (P.descuento ? "🎁 Descuento por pago completo: <b>−" + I.dinero(P.descuento) + "</b><br>" : "") + (P.saldo > 0 ? "💵 Pagas ahora <b>" + I.dinero(P.ahora) + "</b> · saldo <b>" + I.dinero(P.saldo) + "</b> al entregar" : "");
+    b.classList.toggle("oculto", !P.descuento && !(P.saldo > 0));
+    $("total").textContent = I.dinero(P.total); $("total3").textContent = I.dinero(P.ahora);
+  }
   function hayLicencias() { return K.leer().some(function (x) { var s = sistemaDe(x.s); return s && !s.unico; }); }
 
   /* ---------- Paso 1: carrito ---------- */
@@ -49,9 +67,9 @@
         '<button type="button" class="quitar" data-quitar="' + i + '">Quitar</button></div>' + (K.disponible(x) ? "" : '<p class="nota" style="grid-column:1/-1;color:#ffb4a8;margin:0">⚠️ Esta opción no está a la venta en línea por ahora. Quítala para continuar o <a target="_blank" rel="noopener" style="color:#57d896;font-weight:700" href="' + linkConsulta(s, x.o) + '">consúltala por WhatsApp</a>.</p>') + "</div>";
     }).join("") + (L.length > 1 ? '<button type="button" class="quitar" id="btnVaciar" style="justify-self:end">Vaciar carrito</button>' : "") :
       '<div class="vacio"><p style="font-size:2rem;margin:0">🛒</p><p><b>Tu carrito está vacío.</b></p><p class="nota">Agrega un sistema, una página o tu tarjeta digital.</p></div>';
-    $("total").textContent = I.dinero(total()); $("total3").textContent = I.dinero(total());
     $("campoModalidad").classList.toggle("oculto", !hayLicencias());
     if (!hayLicencias()) $("selModalidad").value = "Pago completo";
+    pintarPlan();
     $("ir2").disabled = !L.length || !L.every(K.disponible);
     if (!L.length || estado.disenar) $("agregarMas").open = true;
     if (estado.medio) pintarPago();
@@ -68,6 +86,7 @@
     K.guardar(L);
   });
   document.addEventListener("iasyn:carrito", pintarCarrito);
+  $("selModalidad").addEventListener("change", function () { pintarPlan(); if (estado.paso === 3) pintarPago(); });
 
   /* Agregar otro producto desde aquí */
   function pintarAgregar() {
@@ -180,12 +199,16 @@
     estado.cuentas = L;
     /* Formas de pago: Transferencia solo si hay cuentas (igual que MiPedido) */
     var F = [["Transferencia", "🏦", "Transferencia", L.length > 1 ? L.length + " bancos" : "A nuestra cuenta"], ["Depósito", "💵", "Depósito", "En ventanilla o agente"]];
-    if (pay) F.push(["Payphone", "💳", "Payphone", "Tarjeta de crédito o débito"]);
+    /* 1.9.0 · tarjeta de crédito o débito por Payphone (con tu link o pidiéndolo por WhatsApp), Deuna (QR) y PayPal (exterior) */
+    var dq = /^https:\/\//.test(c0.deuna_qr || ""), pp = /paypal\.me\//i.test(c0.paypal || "");
+    F.push(["Payphone", "💳", "Tarjeta", "Crédito o débito (Payphone)"]);
+    if (dq) F.push(["Deuna", "📱", "Deuna", "Escanea nuestro QR"]);
+    if (pp) F.push(["PayPal", "🌎", "PayPal", "Desde el exterior"]);
     F.push(["Otro", "💬", "Otro medio", "Te ayudamos por WhatsApp"]);
     if (!estado.medioUsuario || !F.some(function (f) { return f[0] === estado.medio; })) estado.medio = "Transferencia";
     $("selMedio").value = estado.medio;
     $("formas").innerHTML = F.map(function (f) { return '<button type="button" class="forma' + (estado.medio === f[0] ? " sel" : "") + '" data-forma="' + f[0] + '"><span>' + f[1] + "</span><b>" + f[2] + "</b><small>" + f[3] + "</small></button>"; }).join("");
-    var tot = total(), h = "";
+    var tot = plan().ahora, h = "";
     if ((estado.medio === "Transferencia" || estado.medio === "Depósito") && !L.length && !c0.numero_cuenta) {
       h = estado.buscando ? '<p class="nota">Cargando nuestras cuentas…</p>' :
         '<p class="nota">Escríbenos y te enviamos los datos de la cuenta al instante.</p><a class="btn btn-verde btn-peq" style="margin-top:8px" target="_blank" rel="noopener" href="' + I.linkWa("Hola IASYN, quiero pagar mi compra de " + I.dinero(tot) + " por " + estado.medio.toLowerCase() + ". ¿Me envían los datos de la cuenta?") + '">Pedir datos de pago por WhatsApp</a>';
@@ -203,14 +226,22 @@
       }).join("") + "</div>" +
         '<div class="cb-monto"><span>Monto exacto</span><b>' + I.dinero(tot) + '</b><button type="button" class="cb-copiar" data-copia="' + Number(tot).toFixed(2) + '" aria-label="Copiar monto">📋 Copiar</button></div>' +
         (L.length > 1 ? '<p class="nota" style="margin:6px 0 0">💡 Si pagas desde el mismo banco, se acredita al instante.</p>' : "");
-    } else if (estado.medio === "Payphone" && pay) {
-      h = '<div class="cb-monto"><span>Monto</span><b>' + I.dinero(tot) + '</b></div><a class="btn btn-verde" style="margin-top:10px" target="_blank" rel="noopener" href="' + esc(c0.payphone) + '">Pagar con Payphone</a><p class="nota" style="margin-top:8px">Al terminar, toma captura del pago y súbela abajo.</p>';
+    } else if (estado.medio === "Payphone") {
+      h = '<div class="cb-monto"><span>Monto exacto</span><b>' + I.dinero(tot) + '</b></div>' + (pay
+        ? '<a class="btn btn-verde" style="margin-top:10px" target="_blank" rel="noopener" href="' + esc(c0.payphone) + '">💳 Pagar con tarjeta (Payphone)</a><p class="nota" style="margin-top:8px">Escribe el monto exacto. Al terminar, toma captura del pago y súbela abajo.</p>'
+        : '<a class="btn btn-verde" style="margin-top:10px" target="_blank" rel="noopener" href="' + I.linkWa("Hola IASYN 👋 Quiero pagar con tarjeta mi compra de " + I.dinero(tot) + ". ¿Me envían el link de pago de Payphone?") + '">💳 Pedir mi link de pago por WhatsApp</a><p class="nota" style="margin-top:8px">Te enviamos un link de Payphone por el monto exacto. Pagas con tu tarjeta de crédito o débito (también tarjetas de otros países) y subes la captura abajo.</p>');
+    } else if (estado.medio === "Deuna" && dq) {
+      h = '<div class="cb-monto"><span>Monto exacto</span><b>' + I.dinero(tot) + '</b><button type="button" class="cb-copiar" data-copia="' + Number(tot).toFixed(2) + '">📋 Copiar</button></div><img class="qr-pago" alt="QR de Deuna" src="' + esc(c0.deuna_qr) + '" referrerpolicy="no-referrer"><p class="nota">Abre Deuna, escanea el código y paga el monto exacto. Luego sube la captura abajo.</p>';
+    } else if (estado.medio === "PayPal" && pp) {
+      var ppu = (/^https?:\/\//.test(c0.paypal) ? c0.paypal : "https://" + c0.paypal).replace(/\/+$/, "") + "/" + Number(tot).toFixed(2);
+      h = '<div class="cb-monto"><span>Monto exacto</span><b>' + I.dinero(tot) + ' USD</b></div><a class="btn btn-verde" style="margin-top:10px" target="_blank" rel="noopener" href="' + esc(ppu) + '">🌎 Pagar con PayPal</a><p class="nota" style="margin-top:8px">Ideal si estás fuera de Ecuador. Al terminar, toma captura del pago y súbela abajo.</p>';
     } else if (estado.medio === "Otro") {
       h = '<p class="nota">¿Pagas por otro medio (depósito, Deuna, efectivo en oficina)? Escríbenos y te ayudamos.</p><a class="btn btn-verde btn-peq" style="margin-top:8px" target="_blank" rel="noopener" href="' + I.linkWa("Hola IASYN, quiero pagar mi compra de " + I.dinero(tot) + " por otro medio.") + '">Escribir por WhatsApp</a>';
     }
     h += '<div class="politica">⏳ <span><b>Tu compra se activa cuando veamos el pago en nuestra cuenta.</b> Si pagas desde otro banco puede tardar un poco.</span></div>';
     if (h) $("datosPago").innerHTML = h;
     $("btnPayphone").classList.add("oculto");
+    $("total3").textContent = I.dinero(tot);
     $("datosPago").onclick = function (e) {
       var b = e.target.closest("[data-copia]"); if (b) { e.preventDefault(); copiar(b.dataset.copia, b); return; }
       var k = e.target.closest("[data-cta]"); if (k) { estado.cta = +k.dataset.cta; pintarPago(); }
@@ -274,6 +305,8 @@
     var L = K.leer();
     $("resumenCompra").innerHTML = L.map(function (x) { var l = K.linea(x); return '<div class="res-fila"><span>' + ((x.n || 1) > 1 ? x.n + " × " : "") + esc(l.sistema) + (l.opcion !== l.sistema ? " · " + esc(l.opcion) : "") + (l.unico ? "" : " · " + esc((D.duracion.filter(function (d) { return d.id === x.d; })[0] || {}).nombre || "")) + "</span><b>" + I.dinero(l.subtotal) + "</b></div>"; }).join("") +
       '<div class="res-fila" style="font-size:1.1rem"><span><b>Total</b></span><b style="color:var(--oro)">' + I.dinero(total()) + "</b></div>" +
+      (plan().descuento ? '<div class="res-fila"><span>Descuento por pago completo</span><b>−' + I.dinero(plan().descuento) + "</b></div>" : "") +
+      (plan().saldo > 0 ? '<div class="res-fila"><span><b>Pagas ahora</b></span><b style="color:var(--oro)">' + I.dinero(plan().ahora) + '</b></div><div class="res-fila"><span>Saldo al entregar</span><b>' + I.dinero(plan().saldo) + "</b></div>" : "") +
       '<div class="res-fila"><span>Pago</span><b>' + esc(estado.medio) + (p.aCta ? " · " + esc(p.aCta.banco) + " ****" + esc(String(p.aCta.numero).slice(-4)) : "") + "</b></div>" +
       '<div class="res-fila"><span>Comprobante</span><b>' + (p.porWa ? "Lo envío por WhatsApp" : "Foto adjunta ✓") + "</b></div>" +
       '<div class="res-fila"><span>Nombre</span><b>' + esc(v("nombre")) + "</b></div>" +
@@ -293,7 +326,7 @@
     var L = L0, uno = L.length === 1 ? L[0] : null, notaPago = p.aCta ? "Pagó a: " + p.aCta.banco + " " + p.aCta.tipo + " ****" + String(p.aCta.numero).slice(-4) + ". " : "";
     var items = L.map(function (x) { var s = sistemaDe(x.s), o = s.opciones.filter(function (y) { return y.id === x.o; })[0], d = D.duracion.filter(function (y) { return y.id === x.d; })[0] || D.duracion[0];
       return { sistema_id: x.s, sistema: s.nombre, opcion_id: x.o, opcion: o.nombre, duracion_id: s.unico ? "1a" : d.id, duracion: s.unico ? "Pago único" : d.nombre, cantidad: x.n || 1, tarjeta_id: x.t || "" }; });
-    var tot = total();
+    var P0 = plan(), tot = P0.total;
     I.api("crearCompra", {
       items: items,
       /* compatibilidad con el script anterior (si aún no se actualiza, viaja el primer producto) */
@@ -302,7 +335,7 @@
       negocio: v("negocio"), ruc: v("ruc"), ciudad: v("ciudad"), nota: (notaPago + v("nota")).slice(0, 400), archivo: estado.archivo, comprobante_whatsapp: p.porWa
     }).then(function (r) {
       if (r && r.ok) {
-        var totalReal = r.total != null ? r.total : tot;
+        var totalReal = r.a_pagar != null ? r.a_pagar : r.total != null ? r.total : P0.ahora;
         K.vaciar();
         location.href = "gracias.html?c=" + encodeURIComponent(r.codigo) + "&t=" + encodeURIComponent(totalReal) + "&p=" + encodeURIComponent(uno ? items[0].sistema + " " + items[0].opcion : items.length + " productos") + (p.aCta ? "&a=" + encodeURIComponent(p.aCta.banco + " ****" + String(p.aCta.numero).slice(-4)) : "") + (p.porWa ? "&wa=1" : "");
       } else { I.aviso((r && r.mensaje) || "No pudimos enviar tu compra. Inténtalo otra vez.", "error"); b.disabled = false; b.textContent = "Enviar compra"; $("veloResumen").classList.add("oculto"); }
@@ -313,7 +346,7 @@
   document.addEventListener("iasyn:listo", function () { pintarAgregar(); pintarCarrito(); });
   I.listo.then(function () { pintarAgregar(); pintarCarrito(); });
   /* Versión del sistema (para el carrito con varios productos hace falta 1.5.0) */
-  if (I.conectado && I.conectado()) I.api("version", {}, "GET").then(function (r) { if (r && r.version) estado.ver = String(r.version).replace(/^(\d)\.(\d)\.(\d)$/, "$1.$2.$3"); }).catch(function () {});
+  if (I.conectado && I.conectado()) I.api("version", {}, "GET").then(function (r) { if (r && r.version) { estado.ver = String(r.version); pintarPlan(); if (estado.paso === 3) pintarPago(); } }).catch(function () {});
   /* Pago: siempre trae las cuentas recién guardadas (sin esperar el guardado del navegador) */
   if (I.conectado && I.conectado()) {
     estado.buscando = true;

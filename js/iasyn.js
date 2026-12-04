@@ -1,4 +1,4 @@
-/* IASYN · funciones comunes · v1.8.0 (carrito, Mis compras, instalar app) */
+/* IASYN · funciones comunes · v1.9.0 (carrito, Mis compras, instalar app) */
 (function () {
   "use strict";
   var CFG = window.IASYN_CONFIG || {};
@@ -215,4 +215,23 @@
   var bm = document.getElementById("btnMenu"), m = document.getElementById("menu");
   if (bm && m) bm.addEventListener("click", function () { m.classList.toggle("abierto"); bm.textContent = m.classList.contains("abierto") ? "✕" : "☰"; });
   var an = document.getElementById("anio"); if (an) an.textContent = new Date().getFullYear();
+
+  /* 1.9.0 (74) · si subimos una versión nueva, se avisa: «Hay una versión nueva · Toca para actualizar» (no se queda con pantallas viejas) */
+  (function () {
+    var actual = String((window.IASYN_CONFIG || {}).VERSION || "");
+    if (!actual || !window.fetch) return;
+    function mostrar(v) {
+      if (document.getElementById("nuevaVersion")) return;
+      var b = document.createElement("button"); b.type = "button"; b.id = "nuevaVersion"; b.className = "nueva-version"; b.textContent = "🔄 Hay una versión nueva · Toca para actualizar";
+      b.onclick = function () { try { var u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); } catch (e) { location.reload(); } };
+      document.body.appendChild(b);
+    }
+    function revisar() {
+      fetch("js/config.js?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+        var m = /VERSION:\s*"([0-9.]+)"/.exec(t || ""); if (m && m[1] !== actual) mostrar(m[1]);
+      }).catch(function () {});
+    }
+    setTimeout(revisar, 4000); setInterval(revisar, 10 * 60000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) revisar(); });
+  })();
 })();

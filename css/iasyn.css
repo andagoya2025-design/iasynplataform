@@ -211,3 +211,7 @@ a.consultar.mas{color:#57d896}
 .link-borrar{background:none;border:0;color:#ffb4a8;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px 0;font:inherit;font-weight:700}
 .btn.apagado{background:#2a2f3a!important;color:#c9ced8!important;box-shadow:none!important;border-color:#3a414e!important}
 .datos-pago .politica,.politica{color:#d8dce4}
+/* 1.9.0 · aviso de versión nueva (74) */
+.nueva-version{position:fixed;left:0;right:0;top:calc(10px + env(safe-area-inset-top));margin:0 auto;width:max-content;max-width:94vw;z-index:9990;border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#f0d77a,#b8922a);color:#14110a;font:700 .95rem/1.2 inherit;box-shadow:0 12px 30px rgba(0,0,0,.45);cursor:pointer}
+.plan-pago{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.35);color:var(--texto);font-size:.93rem}
+.qr-pago{display:block;width:min(240px,70vw);margin:12px auto;border-radius:14px;background:#fff;padding:8px}
