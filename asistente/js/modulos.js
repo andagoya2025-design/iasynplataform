@@ -264,6 +264,18 @@
   function btnAbrir(m) { return ['🗂️ Ver ' + DEF[m].corto.toLowerCase(), 'mod-abrir', null, m]; }
   var RE_PREGUNTA = /^(cuanto|cuando|que|cual|cuales|a que|donde|quien|como|ya pague|me toca|dime|sabes|en que|mis?)\b/;
   function tiene(v) { return v !== '' && v != null; }
+  /* 1.2.1 · cambiar un dato que YA existe: primero pregunta «¿Actualizo…?» (Sí/No). Dato nuevo: se guarda directo. */
+  function confirmar(que, viejo, nuevo, cambios, extraHtml, pre) {
+    pre = pre || ['de', 'a'];
+    if (/^el /.test(String(viejo)) && pre[0] === 'de') pre = ['del', pre[1]]; if (/^el /.test(String(nuevo)) && pre[1] === 'a') pre = [pre[0], 'al'];
+    if (pre[0] === 'del') viejo = String(viejo).replace(/^el /, ''); if (pre[1] === 'al') nuevo = String(nuevo).replace(/^el /, '');
+    return R('🤔 Ahora tengo ' + que + ': <b>' + esc(viejo) + '</b>.' + (extraHtml || '') + '<br>¿Actualizo ' + que + ' ' + pre[0] + ' <b>' + esc(viejo) + '</b> ' + pre[1] + ' <b>' + esc(nuevo) + '</b>?',
+      '¿Actualizo ' + que + ' ' + pre[0] + ' ' + viejo + ' ' + pre[1] + ' ' + nuevo + '?', [['✅ Sí, actualiza', 'conf-si'], ['❌ No, déjalo', 'conf-no']],
+      { gesto: 'piensa', confirmar: { cambios: cambios, si: '✏️ Listo: ' + que + ' ahora es <b>' + esc(nuevo) + '</b> ✓', no: '👍 Está bien, dejo ' + que + ': <b>' + esc(viejo) + '</b>.' } });
+  }
+  function yaLoTengo(v) { return R('✅ Ya lo tengo: <b>' + esc(v) + '</b>.', 'Ya lo tengo: ' + v + '.', null, { gesto: 'asiente' }); }
+  /* dice un dato (no pregunta): «mi placa es…» empieza con «mi» pero no es pregunta */
+  function afirma(texto, n) { return !/[¿?]/.test(texto) && !/^(cuanto|cuando|que|cual|cuales|a que|donde|quien|como|dime|sabes|en que|ya pague)\b/.test(n); }
   function elFecha(s) { var b = bonitaFecha(s); return /^(hoy|mañana|ayer)$/.test(b) ? b : 'el ' + b; }
   function crudo(w) { var T0 = String(TX || '').split(/\s+/), ws = String(w).split(' '); return ws.map(function (x) { var y = T0.filter(function (z) { return norm(z).replace(/[^a-z0-9]/g, '') === x; })[0]; return y ? y.replace(/[^\wÁÉÍÓÚÑáéíóúñü]/g, '') : x; }).join(' '); }
   function de(s) { return ('de ' + s).replace(/^de el /, 'del '); }
@@ -300,6 +312,7 @@
       res.cambios.push(['hist', 'guardar', o]); if (v == null) res.pendiente = { tipo: 'mod-valor', mod: 'servicios', id: o.id };
       return res;
     }
+    if (afirma(texto, n)) { var dd = datoServicio(it, canon); if (dd) return dd; }
     if (!it) return pregunta ? R('💡 Todavía no me has dicho nada ' + de(conArt(canon)) + '. Si me das el día de pago y el valor, te aviso cada mes.', null, [btnAgregar('servicios', canon)]) : null;
     var art = conArt(it.servicio), dp = +it.dia_pago, Ac = cap(art);
     if (/ (ya )?(pague|pagado|pagaste|pagamos) /.test(t) && pregunta) {
@@ -326,6 +339,27 @@
     if (pregunta) return R('💡 <b>' + esc(cap(it.servicio)) + '</b>' + (it.proveedor ? ' · ' + esc(it.proveedor) : '') + (dp ? ' · pagas el ' + dp : '') + (tiene(it.valor) ? ' · ' + plata(it.valor) : '') + (it.cuenta ? ' · cuenta ' + esc(it.cuenta) : ''), null, [btnAbrir('servicios')]);
     return null;
   }
+  /* «la luz la pago el 20» · «el internet cuesta 30 dólares» · «pago 25 de agua» */
+  function datoServicio(it, canon) {
+    var dm = / (pago|pagar|se paga|vence|toca|cobran|llega|corta|cortan)\b.*? (el|los|cada) (\d{1,2})( de cada mes)? /.exec(NT) || / (el|los|cada) (\d{1,2}) (la |lo |el )?(pago|pagamos|se paga|vence) /.exec(NT);
+    var dia = dm ? +(dm[3] && /^\d/.test(dm[3]) ? dm[3] : dm[2]) : null; if (!(dia >= 1 && dia <= 31)) dia = null;
+    var vm = / (cuesta|cobran|me sale|sale|vale|es de|son|pago|pagamos) (de |unos |como )?\$?\s?(\d+(?:[.,]\d{1,2})?)(?! de cada)( dolares| usd)?\b/.exec(NT), val = null;
+    if (vm && !(dia && +vm[3] === dia && !vm[5] && !/ (cuesta|cobran|sale|vale)/.test(vm[0]))) val = L.dinero(vm[3]);
+    if (dia == null && val == null) return null;
+    var nom = it ? it.servicio : canon; if (!nom) return null;
+    var art = conArt(nom), etq = [];
+    if (dia) etq.push('pagas el ' + dia); if (val != null) etq.push(plata(val));
+    if (!it) { var f0 = nuevaFicha('servicios', { servicio: nom, aviso_dias: 2 }); if (dia) f0.dia_pago = dia; if (val != null) f0.valor = val;
+      var r0 = R('💡 Anoté ' + esc(art) + ': ' + etq.join(', ') + ' ✓. Te aviso antes de cada pago.', 'Anoté ' + art + ': ' + etq.join(', ') + '.', [btnAbrir('servicios')], { gesto: 'celebra' }); r0.cambios.push(['ficha', 'guardar', f0]); return r0; }
+    var nuevo = Object.assign({}, it), cambia = [], viejo = [], directo = false;
+    if (dia && +it.dia_pago !== dia) { if (+it.dia_pago) { cambia.push('el ' + dia); viejo.push('el ' + it.dia_pago); } else directo = true; nuevo.dia_pago = dia; }
+    if (val != null && +it.valor !== val) { if (tiene(it.valor)) { cambia.push(plata(val)); viejo.push(plata(it.valor)); } else directo = true; nuevo.valor = val; }
+    if (!cambia.length && !directo) return yaLoTengo(art + ': ' + etq.join(', '));
+    if (!cambia.length) { var r1 = R('💡 Anoté ' + esc(art) + ': ' + etq.join(', ') + ' ✓', null, null, { gesto: 'asiente' }); r1.cambios.push(['ficha', 'guardar', nuevo]); return r1; }
+    if (cambia.length === 1 && dia && +it.dia_pago !== dia && !(val != null && +it.valor !== val && tiene(it.valor))) return confirmar('el día de pago ' + de(art), it.dia_pago, dia, [['ficha', 'guardar', nuevo]], '', ['del', 'al']);
+    if (cambia.length === 1) return confirmar('el valor ' + de(art), viejo[0], cambia[0], [['ficha', 'guardar', nuevo]]);
+    return confirmar(art, viejo.join(' y '), cambia.join(' y '), [['ficha', 'guardar', nuevo]]);
+  }
   function nomMes(m) { var x = /^(\d{4})-(\d{2})$/.exec(m || ''); return x ? MESES[+x[2] - 1] + (+x[1] !== new Date().getFullYear() ? ' de ' + x[1] : '') : (m || ''); }
   function listaServicios(S) {
     var L0 = items(S, 'servicios'); if (!L0.length) return R('Todavía no tengo tus servicios. Dime cuáles pagas y te aviso antes de cada pago.', null, [btnAgregar('servicios'), ['🎙️ Pregúntame', 'ent-modulo', null, 'servicios']]);
@@ -342,6 +376,11 @@
     var tp = vtipo(n), habla = tp || /\b(carro|auto|vehiculo|moto|camioneta|placa|kilometraje|kilometros|km)\b/.test(n);
     if (!habla) return null;
     var L0 = items(S, 'vehiculo'), it = buscarItem(S, 'vehiculo', n) || L0[0];
+    if (afirma(texto, n) && /\bplaca\b/.test(n) && !/^(ya )?(le )?(cambie|renove|saque|pague)\b/.test(n)) { var pl = L.placa(String(texto).replace(/placa/i, ' '));
+      if (pl) { if (!it) { var fv = nuevaFicha('vehiculo', { alias: /\bmoto\b/.test(n) ? 'Mi moto' : 'Mi carro', placa: pl }); var rv = R('🚗 Anoté la placa <b>' + pl + '</b> ✓', 'Anoté la placa ' + pl.split('').join(' ') + '.', [btnAbrir('vehiculo')], { gesto: 'celebra' }); rv.cambios.push(['ficha', 'guardar', fv]); return rv; }
+        if (it.placa === pl) return yaLoTengo('la placa ' + pl);
+        if (!it.placa) { var rp = R('🚗 Anoté la placa <b>' + pl + '</b> ✓', null, null, { gesto: 'asiente' }); rp.cambios.push(['ficha', 'guardar', Object.assign({}, it, { placa: pl })]); return rp; }
+        return confirmar('la placa', it.placa, pl, [['ficha', 'guardar', Object.assign({}, it, { placa: pl })]]); } }
     var hizo = /^(ya )?(le )?(cambie|cambiaron|cambio|hice|hicieron|puse|pusieron|pague|renove|saque|lleve|compre|reemplace|repare|arregle|me cambiaron)\b/.test(n) && !/[¿?]/.test(texto);
     if (!it) return (pregunta || hizo) ? R('🚗 Todavía no tengo los datos de tu vehículo. Con la placa y el kilometraje te aviso la matrícula y el cambio de aceite.', null, [btnAgregar('vehiculo'), ['🎙️ Pregúntame', 'ent-modulo', null, 'vehiculo']]) : null;
     var al = it.alias || 'tu carro';
@@ -359,7 +398,9 @@
       return res;
     }
     var kmDicho = /\b(tiene|tengo|marca|va en|esta en|llevo)\b.*?(\d[\d.\s]*)\s*(km|kilometros)/.exec(n);
-    if (kmDicho && !/[¿?]/.test(texto)) { var k2 = L.numero(kmDicho[2]); if (k2) { var r2 = R('📟 Listo: ' + esc(al) + ' tiene <b>' + miles(k2) + ' km</b>.', null, null, { gesto: 'asiente' }); r2.cambios.push(['ficha', 'guardar', Object.assign({}, it, { km: k2 })]);
+    if (kmDicho && !/[¿?]/.test(texto)) { var k2 = L.numero(kmDicho[2]); if (k2 && tiene(it.km) && +it.km === k2) return yaLoTengo(miles(k2) + ' km');
+      if (k2 && tiene(it.km) && k2 < +it.km) return confirmar('el kilometraje', miles(it.km) + ' km', miles(k2) + ' km', [['ficha', 'guardar', Object.assign({}, it, { km: k2 })]], ' <small>(lo nuevo es menor)</small>');
+      if (k2) { var r2 = R('📟 Listo: ' + esc(al) + ' tiene <b>' + miles(k2) + ' km</b>.', null, null, { gesto: 'asiente' }); r2.cambios.push(['ficha', 'guardar', Object.assign({}, it, { km: k2 })]);
       var ac0 = proximoAceite(S, Object.assign({}, it, { km: k2 })); if (ac0 && ac0.faltaKm != null) r2.html += ac0.faltaKm <= 0 ? '<br>🛢️ ¡Ya te toca el cambio de aceite!' : '<br><small>Faltan ' + miles(ac0.faltaKm) + ' km para el cambio de aceite.</small>'; return r2; } }
     if (!pregunta) return null;
     if (/\bplaca\b/.test(n)) return it.placa ? R('🚗 La placa de ' + esc(al) + ' es <b>' + esc(it.placa) + '</b>.', 'La placa es ' + it.placa.split('').join(' '), null, { gesto: 'asiente' }) : R('No tengo la placa de ' + esc(al) + '.', null, [['✏️ Completar', 'mod-editar', null, 'vehiculo|' + it.id]]);
@@ -451,6 +492,7 @@
     var L0 = items(S, 'trabajo'), it = L0[0];
     var habla = /\b(trabajo|oficina|jefe|jefa|reunion|reuniones|junta|sueldo|quincena|me pagan|cobro|cobrar|entrega|pendientes del trabajo|contacto)\b/.test(n);
     if (!habla) { if (!it || !/\b(telefono|numero|celular) de\b/.test(n)) return null; }
+    if (afirma(texto, n) && !opc.entrevista) { var dt = datoTrabajo(n, it); if (dt) return dt; }
     if (!it) { if (opc.entrevista) return null; return pregunta && /\b(trabajo|me pagan|sueldo|cobro|quincena)\b/.test(n) ? R('💼 Todavía no tengo los datos de tu trabajo.', null, [btnAgregar('trabajo'), ['🎙️ Pregúntame', 'ent-modulo', null, 'trabajo']]) : null; }
     /* «tengo reunión con el jefe el lunes a las 10» */
     var rt = /\b(reunion|junta)\b/.test(n) ? 'reunion' : /\b(entregar|entrega)\b/.test(n) ? 'entrega' : /\b(pendiente)\b/.test(n) ? 'pendiente' : null;
@@ -485,6 +527,28 @@
       return R('💼 En tu trabajo tienes:<ul class="lst">' + P.slice(0, 8).map(function (h) { return '<li>' + tipoDe('trabajo', h.tipo).i + ' ' + esc(h.titulo || tipoDe('trabajo', h.tipo).l) + (h.fecha ? ' · ' + bonitaFecha(h.fecha) : '') + (h.hora ? ' ' + h.hora : '') + '</li>'; }).join('') + '</ul>', 'Tienes ' + P.length + ' pendientes del trabajo.', [btnAbrir('trabajo')], { gesto: 'asiente' });
     }
     if (/\b(jefe|jefa)\b/.test(n)) return it.jefe ? R('Tu jefe es <b>' + esc(it.jefe) + '</b>.') : null;
+    return null;
+  }
+  /* «ahora trabajo en X» · «me pagan el 30» / «los 15 y 30» */
+  function datoTrabajo(n, it) {
+    var me = /^(ahora )?(trabajo|laboro|estoy trabajando) (en|para) (la |el |una |un )?(.{2,40})$/.exec(n);
+    if (me && !/\b(casa|lunes|martes|miercoles|jueves|viernes|manana|hoy)\b/.test(me[5])) {
+      var emp = cap(crudo(me[5]).replace(/[.]+$/, ''));
+      if (!it) { var f = nuevaFicha('trabajo', { empresa: emp }); var r = R('💼 Anoté tu trabajo: <b>' + esc(emp) + '</b> ✓', null, [btnAbrir('trabajo')], { gesto: 'celebra' }); r.cambios.push(['ficha', 'guardar', f]); return r; }
+      if (norm(it.empresa) === norm(emp)) return yaLoTengo('trabajas en ' + it.empresa);
+      if (!it.empresa || it.empresa === 'Mi trabajo') { var r2 = R('💼 Anoté tu trabajo: <b>' + esc(emp) + '</b> ✓', null, null, { gesto: 'asiente' }); r2.cambios.push(['ficha', 'guardar', Object.assign({}, it, { empresa: emp })]); return r2; }
+      return confirmar('tu trabajo', it.empresa, emp, [['ficha', 'guardar', Object.assign({}, it, { empresa: emp })]]);
+    }
+    var mp = /^(a mi )?me pagan (el |los |cada )?(\d{1,2})( y (el )?(\d{1,2}))?\b/.exec(n) || (/^me pagan a fin de mes/.test(n) ? [0, 0, 0, '30'] : null);
+    if (mp) { var d1 = +mp[3], d2 = mp[6] ? +mp[6] : '';
+      if (!(d1 >= 1 && d1 <= 31) || (d2 && !(d2 >= 1 && d2 <= 31))) return null;
+      var txt = 'el ' + d1 + (d2 ? ' y el ' + d2 : '');
+      if (!it) { var f3 = nuevaFicha('trabajo', { empresa: 'Mi trabajo', dia_pago: d1 }); if (d2) f3.dia_pago2 = d2; var r3 = R('💵 Anoté: te pagan ' + txt + ' ✓', null, null, { gesto: 'asiente' }); r3.cambios.push(['ficha', 'guardar', f3]); return r3; }
+      var nv = Object.assign({}, it, { dia_pago: d1, dia_pago2: d2 }), viejo = +it.dia_pago ? 'el ' + it.dia_pago + (+it.dia_pago2 ? ' y el ' + it.dia_pago2 : '') : '';
+      if (viejo === txt) return yaLoTengo('te pagan ' + txt);
+      if (!viejo) { var r4 = R('💵 Anoté: te pagan ' + txt + ' ✓', null, null, { gesto: 'asiente' }); r4.cambios.push(['ficha', 'guardar', nv]); return r4; }
+      return confirmar('tu día de pago', viejo, txt, [['ficha', 'guardar', nv]]);
+    }
     return null;
   }
   function loQueViene(S) {

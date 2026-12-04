@@ -144,3 +144,20 @@ select{border:1px solid #e3d6b8;border-radius:12px;padding:11px 12px;background:
 .pj.piensa{animation:piensa 1.4s ease-in-out 1;transform-origin:50% 100%}
 @keyframes piensa{0%,100%{transform:rotate(0)}30%,70%{transform:rotate(-3deg)}}
 @media(prefers-reduced-motion:reduce){.pj.asiente,.pj.celebra,.pj.piensa{animation:none}}
+
+/* 1.2.1 · tarjetas grandes de los módulos (debajo de «Hoy») */
+.tarjetas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 12px 6px}
+.tarj{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;min-height:78px;padding:8px 4px 7px;background:#fff;border:1px solid #eadfc4;border-radius:14px;font:inherit;color:inherit;cursor:pointer;box-shadow:0 1px 0 #efe6d2;transition:transform .12s}
+.tarj:active{transform:scale(.97)}
+.tarj .ic{font-size:24px;line-height:1.1}
+.tarj b{font-size:12.5px;line-height:1.2}
+.tarj small{display:block;max-width:100%;font-size:11px;line-height:1.25;color:#6b6252;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tarj.vacia small{color:#a08a55}
+.tarj .bd{position:absolute;top:-5px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#c9a03a;color:#fff;font-size:11px;font-weight:800;line-height:18px}
+.tarj .bd.rojo{background:#c0392b}
+@media (max-width:340px){.tarjetas{gap:4px;padding:0 8px 6px}.tarj{min-height:72px;padding:7px 2px 6px}.tarj .ic{font-size:21px}.tarj b{font-size:11.5px}.tarj small{font-size:10px}}
+/* 1.2.1 · estado del micrófono siempre en letras */
+.estado.apagado{background:#f4f1ea;border-color:#e2dccd;color:#4a4436}
+.estado.piensa{background:#fffaf0;color:#7a5d14}
+.estado.fijo{display:flex;align-items:center;gap:8px}
+.estado .tocar{margin-left:auto;border:0;border-radius:999px;padding:4px 10px;background:#1d1b16;color:#f3d88f;font:inherit;font-size:13px;font-weight:700;cursor:pointer}

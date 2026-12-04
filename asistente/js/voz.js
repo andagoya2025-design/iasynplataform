@@ -1,4 +1,8 @@
-/* IASYN · Asistente Personal · VOZ 1.0 (04/12/2026)
+/* IASYN · Asistente Personal · VOZ 1.2.1 (04/12/2026)
+   1.2.1 · Android: si terminó sin «final» pero oyó algo (voz baja), usa lo oído · 1 reintento callado si no oyó nada ·
+           es-EC y, si el teléfono no lo tiene, es-MX y es-US · iPhone: «Te escucho» solo cuando la persona toca 🎤
+           (cuando Max acaba de preguntar, abre el micrófono 0,4 s después de su voz, sin decir nada: misma receta).
+   1.0
    Habla (speechSynthesis) y escucha (SpeechRecognition) en iPhone, Android, tableta y computadora.
    iPhone: RECETA probada en Aura 1.3.2 (WebKit bug 321436):
      · reconocedor NUEVO en cada intento, continuous=false, interimResults=true, maxAlternatives=3
@@ -30,7 +34,8 @@
     return lista.find(function (v) { return re.test(v.name); }) || lista[0] || null;
   }
 
-  var V = { IOS: IOS, DENTRO_APP: DENTRO_APP, puedeHablar: !!synth, puedeOir: !!RS, hablando: false, oyendo: false, ocupado: false, fallosSeguidos: 0, registro: registro, onDep: null, onHabla: null };
+  var IDIOMAS = ['es-EC', 'es-MX', 'es-US'];
+  var V = { idioma: 0, IOS: IOS, DENTRO_APP: DENTRO_APP, puedeHablar: !!synth, puedeOir: !!RS, hablando: false, oyendo: false, ocupado: false, fallosSeguidos: 0, registro: registro, onDep: null, onHabla: null };
   V.genero = function (x) { genero = x === 'mujer' ? 'mujer' : 'hombre'; };
   V.silencio = false;
 
@@ -64,14 +69,20 @@
     if (V.oyendo) return;
     if (synth && synth.speaking) { try { synth.cancel(); } catch (e) {} }
     var r; try { r = new RS(); } catch (e) { est('error', 'No pude abrir el micrófono'); return; }
-    r.lang = 'es-EC'; r.continuous = false; r.interimResults = true; r.maxAlternatives = 3;
-    var listo = false;
-    r.onstart = function () { V.oyendo = true; est('oye', 'Te escucho… habla'); dep('▶ escuchando'); };
+    r.lang = IDIOMAS[V.idioma] || 'es-EC'; r.continuous = false; r.interimResults = true; r.maxAlternatives = 3;
+    var listo = false, parcial = '', palts = [], otraVez = false, sinPermiso = false;
+    r.onstart = function () { V.oyendo = true; est('oye', 'Te escucho… habla'); dep('▶ escuchando (' + r.lang + ')'); };
     r.onresult = function (e) { var res = e.results[e.results.length - 1], alts = []; for (var i = 0; i < res.length; i++) alts.push(res[i].transcript);
-      est('parcial', alts[0]); if (res.isFinal && !listo) { listo = true; V.fallosSeguidos = 0; dep('✔ ' + alts[0]); if (cb.final) cb.final(alts[0], alts); } };
-    r.onerror = function (e) { dep('✖ ' + e.error); if (e.error === 'language-not-supported') { r.lang = 'es-MX'; }
-      if (/not-allowed|service-not-allowed/.test(e.error)) est('error', 'Necesito permiso del micrófono, o escríbeme'); };
-    r.onend = function () { V.oyendo = false; dep('■ fin'); if (!listo) { V.fallosSeguidos++; if (cb.nada) cb.nada('no-oyo'); } };
+      if (alts[0]) { parcial = alts[0]; palts = alts; } est('parcial', alts[0]); if (res.isFinal && !listo) { listo = true; V.fallosSeguidos = 0; dep('✔ ' + alts[0]); if (cb.final) cb.final(alts[0], alts); } };
+    r.onerror = function (e) { dep('✖ ' + e.error);
+      if (e.error === 'language-not-supported' && V.idioma < IDIOMAS.length - 1) { V.idioma++; otraVez = true; }
+      else if (e.error === 'no-speech' && !cb._reintento && !parcial) { cb._reintento = true; otraVez = true; }
+      if (/not-allowed|service-not-allowed/.test(e.error)) { sinPermiso = true; est('permiso', 'Android'); } };
+    r.onend = function () { V.oyendo = false; dep('■ fin');
+      if (listo || sinPermiso) { if (sinPermiso && cb.nada) cb.nada('permiso'); return; }
+      if (parcial) { listo = true; V.fallosSeguidos = 0; dep('✔ (parcial) ' + parcial); if (cb.final) cb.final(parcial, palts.length ? palts : [parcial]); return; }
+      if (otraVez) { dep('↻ otra vez, callado'); setTimeout(function () { V.escuchar(cb); }, 250); return; }
+      V.fallosSeguidos++; if (cb.nada) cb.nada('no-oyo'); };
     try { r.start(); } catch (e) { V.oyendo = false; est('error', 'No pude abrir el micrófono. Toca 🎤 otra vez'); }
     V._rec = r;
   };
@@ -83,7 +94,7 @@
     if (V.ocupado) { esperando = cb; est('espera', 'Un segundo… termino de escucharte'); return; }
     est('prepara', 'Preparándome para escucharte…');
     var ya = false, empezar = function () { if (ya) return; ya = true; setTimeout(function () { arrancarIOS(cb); }, 400); };
-    if (synth && !V.silencio) {
+    if (synth && !V.silencio && !cb.callado) {
       try { synth.cancel(); var u = new SpeechSynthesisUtterance('Te escucho'), vv = voz(); u.lang = vv ? vv.lang : 'es-MX'; if (vv) u.voice = vv; u.rate = 1.05;
         u.onend = empezar; u.onerror = empezar; synth.speak(u); dep('voz: «Te escucho»'); setTimeout(empezar, 2500); } catch (e) { empezar(); }
     } else empezar();
@@ -98,7 +109,7 @@
     r.onresult = function (e) { if (mia !== sesion || procesado) return; oyoAlgo = true; var res = e.results[e.results.length - 1], a = [];
       for (var i = 0; i < res.length; i++) a.push(res[i].transcript);
       if (a[0] !== ult) { ult = a[0]; alts = a; tCambio = Date.now(); } est('parcial', ult); if (res.isFinal) procesar(); };
-    r.onerror = function (e) { dep('✖ ' + e.error); if (/not-allowed|service-not-allowed/.test(e.error)) { procesado = true; est('error', 'Permite el micrófono y activa Siri (Configuración › Siri), o escríbeme'); } };
+    r.onerror = function (e) { dep('✖ ' + e.error); if (/not-allowed|service-not-allowed/.test(e.error)) { procesado = true; est('permiso', 'iPhone'); if (cb.nada) cb.nada('permiso'); } };
     r.onend = function () { clearInterval(vigila); dep('■ terminó solo'); V.ocupado = false; V.oyendo = false;
       if (!procesado && ult) procesar();
       else if (!procesado && !oyoAlgo) { V.fallosSeguidos++; if (cb.nada) cb.nada('no-oyo'); }
