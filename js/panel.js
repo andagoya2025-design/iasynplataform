@@ -45,6 +45,8 @@
   }
   function aviso(m, t) { var a = $("aviso"); a.textContent = m; a.className = "aviso ver" + (t === "error" ? " error" : ""); clearTimeout(aviso.t); aviso.t = setTimeout(function () { a.className = "aviso"; }, 3600); }
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
+  /* 1.8.0 (69): «2029-12-04» → «4 de diciembre de 2029» en los mensajes al cliente */
+  function fechaLarga(f) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(f || "")); if (!m) return String(f || ""); return Number(m[3]) + " de " + ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"][Number(m[2]) - 1] + " de " + m[1]; }
   function dinero(n) { return "$" + Number(String(n).replace(/[^0-9.]/g, "") || 0).toLocaleString("es-EC", { maximumFractionDigits: 2 }); }
   /* Como MiPedido: «¿Avisar al cliente?» con botón (el navegador no lo bloquea porque lo tocas tú) */
   function avisarCliente(titulo, cel, txt) {
@@ -141,7 +143,7 @@
       var B = location.href.split("?")[0].replace(/[^/]*$/, ""), L = [
         ["🏠", "Mi página", "Lo que ven tus clientes: sistemas, servicios y precios.", B + "index.html"],
         ["🛒", "Carrito y compra", "Donde tus clientes pagan.", B + "comprar.html"],
-        ["🪪", "Diseñador de tarjetas", "Donde tus clientes crean su tarjeta (envíales este enlace).", TARJ + "crear/"],
+        ["📇", "Diseñador de tarjetas", "Donde tus clientes crean su tarjeta (envíales este enlace).", TARJ + "crear/"],
         ["🎨", "Vitrina de diseños", "Los 5 diseños para mostrar a tus clientes.", TARJ + "disenos/"],
         ["📦", "Seguimiento del cliente", "La app «IASYN Cliente»: ahí ven en qué va su compra.", B + "cliente.html"]];
       $("sec").innerHTML = '<div class="grid-pag">' + L.map(function (x) {
@@ -163,13 +165,15 @@
           return '<div class="item tar' + (t.estado === "Pago en revisión" ? " pend" : "") + '"><div class="cab"><div><h3>' + esc(t.nombre) + '</h3><div class="meta">' + esc(t.id) + " · plan <b>" + esc(t.plan || "—") + "</b> · " + esc(t.celular) + '</div><div class="meta">Creada ' + esc(t.fecha) + (t.venta ? " · compra <b>" + esc(t.venta) + "</b>" : " · sin compra todavía") + (t.publicada ? " · publicada " + esc(t.publicada) : "") + "</div></div>" + chipEstado(estadoTar(t)) + "</div>" +
             '<div class="fila-btn"><a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(ver) + '" title="Mira la tarjeta tal como la verá el cliente">👀 Ver tarjeta</a>' +
             /* Cambiar el diseño por el cliente (antes de publicar, o siempre si es Elite): se abre el mismo diseñador con su clave */
-            (!pub || t.plan === "elite" ? '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(base + "crear/?id=" + encodeURIComponent(t.id) + "&k=" + encodeURIComponent(t.clave)) + '" title="Corrige textos, colores, logo o servicios y toca «Guardar cambios»">✏️ Editar diseño</a>' : "") +
+            (!pub || t.plan === "elite" ? '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(base + "crear/?id=" + encodeURIComponent(t.id) + "&k=" + encodeURIComponent(t.clave) + (EV[t.venta] === "Confirmada" ? "&pagada=1" : "")) + '" title="Corrige textos, colores, logo o servicios y toca «Guardar cambios»">✏️ Editar diseño</a>' : "") +
             (t.celular ? '<a class="btn btn-borde btn-peq" href="tel:+' + esc(String(t.celular).replace(/\D/g, "")) + '">📞 Llamar</a>' : "") +
             (!pub && t.celular ? '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + wa(t.celular, "Hola " + t.nombre + " 👋 Te escribe IASYN sobre tu tarjeta digital. Antes de publicarla, ¿me confirmas estos datos o quieres cambiar algo (nombre, teléfono, servicios, horario, colores o logo)?\n\n👀 Mírala aquí: " + ver) + '">💬 Pedir cambios</a>' : "") +
-            (!pub ? '<button class="btn btn-verde btn-peq" data-pub="' + esc(t.id) + '" data-venta="' + esc(t.venta) + '" data-ev="' + esc(EV[t.venta] || "") + '" title="Pone la tarjeta en internet con su enlace y te da el mensaje para enviárselo">🚀 ' + (t.estado === "Suspendida" ? "Volver a publicar" : "Publicar") + '</button>' : "") +
+            /* 1.8.0 (43): sin pago verificado el botón se ve apagado y avisa (se puede publicar igual si te pagaron por otro lado) */
+            (!pub ? (EV[t.venta] === "Confirmada" || t.estado === "Suspendida" ? '<button class="btn btn-verde btn-peq" data-pub="' + esc(t.id) + '" data-venta="' + esc(t.venta) + '" data-ev="' + esc(EV[t.venta] || "") + '" title="Pone la tarjeta en internet con su enlace y te da el mensaje para enviárselo">🚀 ' + (t.estado === "Suspendida" ? "Volver a publicar" : "Publicar") + '</button>' :
+              '<button class="btn btn-gris btn-peq apagado" data-pub="' + esc(t.id) + '" data-venta="' + esc(t.venta) + '" data-ev="' + esc(EV[t.venta] || "") + '" title="Primero verifica el pago en Ventas">🔒 ' + (t.venta ? "Primero verifica el pago" : "Sin compra · no publicar") + '</button>') : "") +
             (pub ? '<button class="btn btn-gris btn-peq" data-tes="' + esc(t.id) + '" data-v="Suspendida" title="La tarjeta deja de verse hasta que la publiques otra vez (p. ej. si no renovó)">⏸️ Pausar</button>' : "") +
             (t.estado === "Suspendida" ? "" : "") +
-            '<a class="btn btn-gris btn-peq" target="_blank" rel="noopener" href="' + wa(t.celular, "Hola, te escribe IASYN sobre tu tarjeta digital «" + t.nombre + "».") + '">💬 WhatsApp</a>' + (pub ? '<button type="button" class="btn btn-borde btn-peq" data-copiar="' + esc(base + "t/?id=" + encodeURIComponent(t.id)) + '">🔗 Copiar enlace</button>' : "") + "</div></div>";
+            '<a class="btn btn-gris btn-peq" target="_blank" rel="noopener" href="' + wa(t.celular, "Hola, te escribe IASYN sobre tu tarjeta digital «" + t.nombre + "»." + (t.venta ? "\n📦 Sigue tu compra: " + SEG + encodeURIComponent(t.venta) : "")) + '">💬 WhatsApp</a>' + (pub ? '<button type="button" class="btn btn-borde btn-peq" data-copiar="' + esc(base + "t/?id=" + encodeURIComponent(t.id)) + '">🔗 Copiar enlace</button>' : "") + "</div></div>";
         }, "Todavía no hay diseños. Aparecen cuando un cliente guarda su tarjeta en «Crea tu tarjeta».");
         filtrar("qTar", ".tar");
         document.querySelectorAll("[data-pub]").forEach(function (b) {
@@ -401,20 +405,21 @@
     var its = itemsVenta(x), tarj = its.filter(function (i) { return i.tarjeta_id; });
     var btns = "";
     if (pend) btns = '<button class="btn btn-verde btn-peq" data-conf="' + esc(x.codigo) + '">🏦 Verificar pago</button>' +
-      '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + wa(x.celular, "Hola " + x.nombre + " 👋 Recibimos tu compra " + x.codigo + " por " + dinero(x.total) + ". ¿Nos envías la foto del comprobante por aquí para confirmarla más rápido? 🙏") + '">Pedir comprobante</a>' +
+      '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + wa(x.celular, "Hola " + x.nombre + " 👋 Recibimos tu compra " + x.codigo + " por " + dinero(x.total) + ". ¿Nos envías la foto del comprobante por aquí para confirmarla más rápido? 🙏\n\n📦 Sigue tu compra: " + SEG + encodeURIComponent(x.codigo)) + '">Pedir comprobante</a>' +
       '<button class="btn btn-gris btn-peq" data-rech="' + esc(x.codigo) + '" data-cel="' + esc(x.celular) + '" data-nom="' + esc(x.nombre) + '">Rechazar</button>';
     var soloTarj = tarj.length && tarj.length === its.length;
     var sinPub = tarj.filter(function (i) { return (TJ[i.tarjeta_id] || {}).estado !== "Publicada"; }).length, varias = tarj.length > 1;
     var btnTar = (col === "pagada" || col === "prep" || (col === "entregada" && sinPub)) && tarj.length ? tarj.map(function (i) { var T = TJ[i.tarjeta_id] || {}, B = TARJ, N = varias ? " «" + esc(T.nombre || i.tarjeta_id) + "»" : "";
         return (T.clave ? '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(B + "t/?id=" + encodeURIComponent(i.tarjeta_id) + "&k=" + encodeURIComponent(T.clave)) + '">👀 Ver' + (N || " tarjeta") + '</a>' +
-          '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(B + "crear/?id=" + encodeURIComponent(i.tarjeta_id) + "&k=" + encodeURIComponent(T.clave)) + '">✏️ Corregir' + (N || " datos") + '</a>' : "") +
+          '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(B + "crear/?id=" + encodeURIComponent(i.tarjeta_id) + "&k=" + encodeURIComponent(T.clave) + (x.estado === "Confirmada" ? "&pagada=1" : "")) + '">✏️ Corregir' + (N || " datos") + '</a>' : "") +
           (T.estado === "Publicada" ? '<span class="chip verde">Publicada' + N + '</span>' : '<button class="btn btn-verde btn-peq" data-publicar="' + esc(i.tarjeta_id) + '" data-cod="' + esc(x.codigo) + '" data-solo="' + (soloTarj && sinPub === 1 ? "1" : "") + '">🚀 Publicar' + (N || " tarjeta") + ' y enviar al cliente</button>'); }).join("") + (varias ? '<span class="sep-tar"></span>' : "") : "";
     if (btnTar) btns = btnTar;
     if (soloTarj && btnTar) { /* solo tarjeta: no hace falta «En preparación» */ }
     else if (col === "pagada") btns += '<button class="btn btn-oro btn-peq" data-av="En preparación" data-cod="' + esc(x.codigo) + '">🛠️ Pasar a En preparación</button>';
     if (col === "prep" && !soloTarj) btns += '<button class="btn btn-verde btn-peq" data-av="Entregado" data-cod="' + esc(x.codigo) + '">📦 Marcar entregado</button>';
-    if (col === "pagada" || col === "prep" || col === "entregada") btns += (x.estado === "Confirmada" ? '<button class="btn btn-gris btn-peq" data-anular="' + esc(x.codigo) + '">Anular</button>' : "");
-    btns += '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + wa(x.celular, "Hola " + x.nombre + ", te escribe IASYN sobre tu compra " + x.codigo + ".\n📦 Síguela aquí: " + SEG + encodeURIComponent(x.codigo)) + '">WhatsApp</a>';
+    btns += '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + wa(x.celular, "Hola " + x.nombre + ", te escribe IASYN sobre tu compra " + x.codigo + ".\n📦 Síguela aquí: " + SEG + encodeURIComponent(x.codigo)) + '">💬 WhatsApp</a>';
+    /* 1.8.0 (48): «Anular» separado, abajo y en rojo, para no tocarlo por error */
+    var peligro = (col === "pagada" || col === "prep" || col === "entregada") && x.estado === "Confirmada" ? '<div class="zona-peligro"><button class="btn btn-peq btn-rojo" data-anular="' + esc(x.codigo) + '">⛔ Anular venta</button></div>' : "";
     return '<div class="item ven' + (pend ? " pend" : "") + '" data-col="' + col + '" data-cod="' + esc(x.codigo) + '" data-nom="' + esc(x.nombre) + '" data-cel="' + esc(x.celular) + '" data-tot="' + esc(dinero(x.total)) + '">' +
       '<div class="cab"><div><h3>' + esc(x.nombre) + " · " + esc(x.negocio) + '</h3><div class="meta"><b style="color:var(--oro)">' + dinero(x.total) + "</b> · " + esc(x.codigo) + " · " + esc(fechaBonita(x.fecha)) + "</div></div>" + chipEstado(x.estado === "Confirmada" ? (x.avance || "Pago verificado") : x.estado) + "</div>" +
       '<ul class="its">' + its.map(function (i) { return "<li><span>" + ((i.cantidad || 1) > 1 ? i.cantidad + " × " : "") + esc(i.sistema) + (i.opcion && i.opcion !== i.sistema ? " · " + esc(i.opcion) : "") + (i.duracion && i.duracion !== "1 año" ? " · " + esc(i.duracion) : "") + (i.tarjeta_id ? " · tarjeta «" + esc((TJ[i.tarjeta_id] || {}).nombre || i.tarjeta_id) + "»" : "") + "</span><b>" + dinero(i.subtotal) + "</b></li>"; }).join("") + "</ul>" +
@@ -425,7 +430,7 @@
       (notaLimpia ? '<div class="meta">Nota: ' + esc(notaLimpia) + "</div>" : "") + (x.licencia && !(tarj.length && tarj.length === its.length) ? '<div class="meta">Licencia: <b>' + esc(x.licencia) + "</b></div>" : "") + (x.motivo ? '<div class="meta">Motivo: ' + esc(x.motivo) + "</div>" : "") +
       (x.historial ? '<details class="hist"><summary>Historial</summary><pre>' + esc(x.historial) + "</pre></details>" : "") +
       '<div class="comp">' + (x.comprobante ? '<a target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + encodeURIComponent(x.comprobante) + '/view"><img loading="lazy" alt="Comprobante" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(x.comprobante) + '&sz=w400" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'btn btn-gris btn-peq\',textContent:\'Ver comprobante\'}))"></a>' : "") +
-      '<div class="fila-btn" style="align-items:flex-start">' + btns + "</div></div></div>";
+      '<div class="fila-btn btns-venta">' + btns + "</div>" + peligro + "</div></div>";
   }
   var TJ = {};
   function ventas(soloPend) {
@@ -456,8 +461,8 @@
             CACHE = {};
             var lics = (x.licencias || [{ codigo: x.licencia, sistema: x.sistema, vence: x.vence }]).filter(function (l) { return !/tarjeta/i.test(l.sistema || ""); });
             var msg = "Hola " + x.nombre + " 👋 Tu pago de " + (tot || "tu compra") + " ya se confirmó en nuestra cuenta ✅" +
-              (lics.length ? "\n\n" + lics.map(function (l) { return "🔑 " + l.sistema + (l.opcion ? " · " + l.opcion : "") + "\nCódigo: " + l.codigo + " · Vigencia: " + l.vence; }).join("\n") + "\nEn breve coordinamos tu instalación." : "") +
-              (x.tarjeta || /tarjeta/i.test(x.sistema || "") ? "\n\n🪪 Estamos publicando tu tarjeta digital; en un momento te enviamos el enlace." : "") +
+              (lics.length ? "\n\n" + lics.map(function (l) { return "🔑 " + l.sistema + (l.opcion ? " · " + l.opcion : "") + "\nCódigo: " + l.codigo + " · Válida hasta: " + fechaLarga(l.vence); }).join("\n") + "\nEn breve coordinamos tu instalación." : "") +
+              (x.tarjeta || /tarjeta/i.test(x.sistema || "") ? "\n\n📇 Estamos publicando tu tarjeta digital; en un momento te enviamos el enlace." : "") +
               "\n\n📦 Sigue tu compra: " + SEG + encodeURIComponent(b.dataset.conf) + "\n\n¡Gracias por confiar en IASYN!";
             S.colVen = "pagada";
             aviso(x.tarjeta || /tarjeta/i.test(x.sistema || "") ? "Pago verificado. Ahora: 👀 Ver tarjeta y 🚀 Publicar." : "Pago verificado."); S.colVen = "pagada"; ir("ventas");
@@ -502,7 +507,7 @@
           api("anularVenta", { codigo: b.dataset.anular, motivo: m }).then(function (x) {
             if (!x.ok) return aviso(x.mensaje, "error");
             CACHE = {}; aviso("Venta anulada."); S.colVen = "cerrada"; ir(S.sec);
-            avisarCliente("¿Avisar a " + it.dataset.nom + "?", it.dataset.cel, "Hola " + it.dataset.nom + ", tu compra " + b.dataset.anular + " fue anulada.\nMotivo: " + m + "\nCualquier duda, escríbenos por aquí.");
+            avisarCliente("¿Avisar a " + it.dataset.nom + "?", it.dataset.cel, "Hola " + it.dataset.nom + ", tu compra " + b.dataset.anular + " fue anulada.\nMotivo: " + m + "\nCualquier duda, escríbenos por aquí.\n\n📦 Detalle: " + SEG + encodeURIComponent(b.dataset.anular));
           }).catch(falla);
         };
       });
@@ -514,7 +519,7 @@
             if (!x.ok) return aviso(x.mensaje, "error");
             aviso("Venta rechazada."); CACHE = {};
             ir(S.sec);
-            avisarCliente("¿Avisar a " + b.dataset.nom + "?", b.dataset.cel, "Hola " + b.dataset.nom + ", no pudimos confirmar tu pago de la compra " + b.dataset.rech + " en nuestra cuenta.\nMotivo: " + m + "\nEscríbenos y lo revisamos juntos.");
+            avisarCliente("¿Avisar a " + b.dataset.nom + "?", b.dataset.cel, "Hola " + b.dataset.nom + ", no pudimos confirmar tu pago de la compra " + b.dataset.rech + " en nuestra cuenta.\nMotivo: " + m + "\nEscríbenos y lo revisamos juntos.\n\n📦 Detalle: " + SEG + encodeURIComponent(b.dataset.rech));
           }).catch(falla);
         };
       });

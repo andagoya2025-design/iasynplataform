@@ -7,17 +7,17 @@
 <title>Mi pedido · IASYN Cliente</title>
 <meta name="description" content="Sigue el estado de tu compra en IASYN.">
 <meta name="theme-color" content="#0b0d12">
-<link rel="canonical" href="https://iasyn.com/cliente">
+<link rel="canonical" href="https://andagoya2025-design.github.io/iasynplataform/cliente">
 <link rel="manifest" href="manifest-cliente.json"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IASYN">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="IASYN">
 <meta property="og:title" content="Compra recibida | IASYN">
 <meta property="og:description" content="Sigue el estado de tu compra en IASYN.">
-<meta property="og:image" content="https://iasyn.com/img/compartir.png">
+<meta property="og:image" content="https://andagoya2025-design.github.io/iasynplataform/img/compartir.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="iconos/favicon.png">
 <link rel="apple-touch-icon" href="iconos/icono-192.png">
-<link rel="stylesheet" href="css/iasyn.css?v=1.6.0">
+<link rel="stylesheet" href="css/iasyn.css?v=1.8.0">
 <meta name="robots" content="noindex">
 </head>
 <body>
@@ -27,13 +27,14 @@
 <button class="btn-menu" id="btnMenu" aria-label="Abrir menú">☰</button>
 </div></header>
 <main>
-<section class="portada portada-mini"><div class="contenedor" style="max-width:720px"><span class="etiqueta">IASYN Cliente</span><h1>Sigue tu <em>pedido</em></h1><p>Aquí ves en qué va cada compra que hiciste desde este teléfono. Se actualiza solo y te avisa cuando cambia.</p>
-<div class="barra-cli"><button type="button" class="btn btn-gris btn-peq" id="btnVoz">🔊 Avisos con voz: sí</button><button type="button" class="btn btn-oro btn-peq" id="btnInstalar" data-instalar>📲 Instalar app</button></div></div></section>
+<section class="portada portada-mini"><div class="contenedor" style="max-width:720px"><span class="etiqueta">IASYN Cliente</span><h1>Sigue tu <em>pedido</em></h1><p>Aquí ves en qué va cada compra que hiciste desde este dispositivo. Se actualiza sola y te avisa cuando cambia.</p>
+<div class="toca-voz oculto" id="tocaVoz"><button type="button" class="btn btn-oro" id="btnActivarVoz">🔊 Toca para activar la voz</button><small>Tu celular pide un toque para poder hablarte. Después te avisamos con voz cuando cambie tu compra.</small></div>
+<div class="barra-cli"><button type="button" class="btn btn-gris btn-peq" id="btnVoz">🔊 Avisos con voz: sí</button><button type="button" class="btn btn-borde btn-peq" id="btnProbarVoz">▶️ Probar voz</button><button type="button" class="btn btn-oro btn-peq" id="btnInstalar" data-instalar>📲 Instalar app</button></div></div></section>
 <section style="padding-top:0"><div class="contenedor" style="max-width:720px">
 <div class="tarjeta"><div class="form"><div class="campo"><label for="cod">Código de tu compra</label><input id="cod" placeholder="V-261203-ABCDE" autocapitalize="characters" autocomplete="off"></div>
 <button class="btn btn-oro" id="btnVer" type="button">Ver estado</button></div><div id="mias" class="nota" style="margin-top:10px"></div>
-<details class="recuperar" id="recuperar"><summary>¿Cambiaste de teléfono? Recupera tus compras</summary>
-<p class="nota">Escribe tu celular y el código de <b>una</b> de tus compras (está en tu WhatsApp). Te traemos todas.</p>
+<details class="recuperar" id="recuperar"><summary>¿No ves tus compras? Recupéralas aquí</summary>
+<p class="nota">Pasa si cambiaste de celular, borraste los datos del navegador o entras desde otra computadora. Escribe tu celular y el código de <b>una</b> de tus compras (empieza con «V-», está en el WhatsApp o en el correo que te enviamos). Te traemos <b>todas</b> tus compras. Pedimos los dos datos para que nadie más pueda verlas.</p>
 <div class="form"><div class="dos"><div class="campo"><label for="rcCel">Celular</label><input id="rcCel" type="tel" inputmode="tel" placeholder="0991234567"></div><div class="campo"><label for="rcCod">Código de una compra</label><input id="rcCod" placeholder="V-261203-ABCDE" autocapitalize="characters"></div></div>
 <button type="button" class="btn btn-borde" id="btnRecuperar">Recuperar mis compras</button></div></details></div>
 <div id="res" class="oculto"></div>
@@ -54,6 +55,8 @@
 .ver-tarjetas{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pasos b{display:block}.pasos small{color:var(--gris,#a9b0c0)}
 #mias button{margin:6px 6px 0 0}
+.toca-voz{display:flex;flex-direction:column;gap:6px;margin-top:14px;padding:12px;border:1px solid var(--oro);border-radius:14px;background:rgba(212,175,55,.08)}.toca-voz.oculto{display:none}.toca-voz small{color:#d8dce4}
+.como-usar{margin-bottom:12px}.como-usar ol{margin:8px 0 0;padding-left:20px;display:grid;gap:8px;color:#d8dce4}.como-usar h3{font-size:1.05rem}
 </style>
 <footer class="pie"><div class="contenedor">
 <div class="rejilla">
@@ -68,9 +71,9 @@
 </div></footer>
 <a class="wa oculto" id="waFlotante" href="#" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg></a>
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
-<script src="js/config.js?v=1.6.0"></script>
+<script src="js/config.js?v=1.8.0"></script>
 <script src="js/datos.js?v=1.2.0"></script>
-<script src="js/iasyn.js?v=1.6.0"></script>
+<script src="js/iasyn.js?v=1.8.0"></script>
 <script>
 (function () {
   var $ = function (i) { return document.getElementById(i); }, I = window.IASYN;
@@ -90,18 +93,19 @@
       if (viejas.length) { mias = mias.filter(function (c) { return viejas.indexOf(c) < 0; }); guardarMias(); }
       MIS = r.datos.filter(function (x) { return viejas.indexOf(x.codigo) < 0; });
       if (!MIS.length) { $("mias").innerHTML = ""; return; }
-      $("mias").innerHTML = '<b style="display:block;margin-bottom:6px">Mis compras en este teléfono</b><div class="mis-lista">' + MIS.map(function (x) {
+      $("mias").innerHTML = '<b style="display:block;margin-bottom:6px">Mis compras en este dispositivo</b><div class="mis-lista">' + MIS.map(function (x) {
         var nomT = (x.tarjetas || []).map(function (t) { return t.nombre; }).filter(Boolean).join(", ");
         return '<button type="button" class="mi-compra" data-c="' + esc(x.codigo) + '"><span>' + (nomT ? esc(nomT) : esc(x.codigo)) + "<small>" + (nomT ? esc(x.codigo) + " · " : "") + esc((x.items && x.items.length > 1 ? x.items.length + " productos" : (x.items && x.items[0] ? x.items[0].sistema : x.sistema))) + " · " + esc(I.dinero(x.total)) + "</small></span><em>" + chipEstado(x) + "</em></button>";
       }).join("") + '</div><div class="mis-pie"><small>Las compras terminadas se ocultan solas a los ' + dias + ' días.</small><button type="button" id="btnBorrarHist">🗑️ Borrar historial</button></div>';
     }).catch(function () {});
   }
-  if (mias.length) $("mias").innerHTML = "Tus compras en este teléfono: " + mias.map(function (c) { return '<button class="btn btn-gris btn-peq" type="button" data-c="' + esc(c) + '">' + esc(c) + "</button>"; }).join("");
+  if (mias.length) $("mias").innerHTML = "Tus compras en este dispositivo: " + mias.map(function (c) { return '<button class="btn btn-gris btn-peq" type="button" data-c="' + esc(c) + '">' + esc(c) + "</button>"; }).join("");
   $("mias").addEventListener("click", function (e) {
     if (e.target.closest("#btnBorrarHist")) {
       var act = MIS.filter(function (x) { return !terminada(x); }).map(function (x) { return x.codigo; });
-      if (!confirm(act.length ? "Se borran de este teléfono las compras terminadas. Las que están en curso (" + act.length + ") se quedan para que las sigas." : "¿Borrar todas tus compras de este teléfono? Puedes recuperarlas después con tu celular y un código.")) return;
-      mias = act; guardarMias(); $("res").classList.add("oculto"); misCompras(); I.aviso("Historial borrado.", ""); return;
+      I.confirmar(act.length ? "Se borran de este dispositivo las compras terminadas. Las que están en curso (" + act.length + ") se quedan para que las sigas." : "¿Borrar todas tus compras de este dispositivo? Puedes recuperarlas después con tu celular y un código.", "Sí, borrar", "No").then(function (ok) {
+        if (!ok) return; mias = act; guardarMias(); $("res").classList.add("oculto"); misCompras(); I.aviso("Historial borrado.", "");
+      }); return;
     }
     var b = e.target.closest("[data-c]"); if (b) { $("cod").value = b.dataset.c; ver(); }
   });
@@ -130,9 +134,20 @@
   var VOZ = (function () { try { return localStorage.getItem("iasyn_voz") !== "no"; } catch (e) { return true; } })();
   function pintarVoz() { $("btnVoz").textContent = VOZ ? "🔊 Avisos con voz: sí" : "🔇 Avisos con voz: no"; }
   pintarVoz();
-  $("btnVoz").addEventListener("click", function () { VOZ = !VOZ; try { localStorage.setItem("iasyn_voz", VOZ ? "si" : "no"); } catch (e) {} pintarVoz(); if (VOZ) hablar("Listo. Te avisaré con voz cuando cambie tu compra."); });
+  $("btnVoz").addEventListener("click", function () { VOZ = !VOZ; try { localStorage.setItem("iasyn_voz", VOZ ? "si" : "no"); } catch (e) {} pintarVoz(); mostrarToca(); if (VOZ) { VOZ_OK = true; hablar("Listo. Te avisaré con voz cuando cambie tu compra."); } });
+  /* 1.8.0 (44): los teléfonos solo dejan hablar después de un toque. Al abrir, si la voz está activa, pedimos ese toque
+     y decimos en qué va la compra. «Probar voz» para escucharla cuando quieras. */
+  var VOZ_OK = false, FRASE = "";
+  function mostrarToca() { $("tocaVoz").classList.toggle("oculto", !(VOZ && !VOZ_OK && window.speechSynthesis)); }
+  function desbloquear() { if (VOZ_OK) return; VOZ_OK = true; mostrarToca(); if (FRASE) hablar(FRASE); }
+  $("btnActivarVoz").addEventListener("click", function () { if (!FRASE) FRASE = "Listo. Te avisaré con voz cuando cambie tu compra."; desbloquear(); });
+  $("btnProbarVoz").addEventListener("click", function () { if (!window.speechSynthesis) return I.aviso("Este navegador no tiene voz. Prueba en Chrome o Safari.", "error"); var v = VOZ; VOZ = true; VOZ_OK = true; mostrarToca(); hablar(FRASE || "Hola, soy IASYN. Así te avisaré cuando cambie tu compra."); VOZ = v; });
+  document.addEventListener("pointerdown", function (e) { if (VOZ && !VOZ_OK && FRASE && !e.target.closest("#btnVoz,#btnProbarVoz,#btnActivarVoz")) desbloquear(); });
+  if (!window.speechSynthesis) $("btnProbarVoz").classList.add("oculto");
+  mostrarToca();
   function hablar(t) {
     if (!VOZ || !window.speechSynthesis) return;
+    if (!VOZ_OK) { FRASE = t; mostrarToca(); return; }
     try { var u = new SpeechSynthesisUtterance(t), v = speechSynthesis.getVoices().filter(function (x) { return /^es/i.test(x.lang); }); u.lang = "es-ES"; if (v.length) u.voice = v.filter(function (x) { return /EC|MX|US|419/.test(x.lang); })[0] || v[0]; u.rate = 1; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
   }
   /* Instalar la app: lo maneja js/app.js (Android, iPhone y navegadores dentro de otras apps) */
@@ -178,7 +193,14 @@
         ["⏳", "Estamos verificando tu pago", "Revisamos que tu transferencia haya llegado a nuestra cuenta. Te avisamos aquí y por WhatsApp, normalmente en menos de 24 horas."];
       var urls = T.filter(function (x) { return x.estado === "Publicada" && x.url; });
       var h = '<div class="estado-grande"><span>' + EG[0] + "</span><div>" + (nom ? "<small>Hola " + esc(nom) + " 👋</small>" : "") + "<b>" + esc(EG[1]) + "</b><p>" + esc(EG[2]) + "</p>" +
-        (urls.length ? '<div class="ver-tarjetas">' + urls.map(function (x) { return '<a class="btn btn-oro" target="_blank" rel="noopener" href="' + esc(x.url) + '">🪪 ' + (urls.length > 1 ? "Ver «" + esc(x.nombre || x.id) + "»" : "Ver mi tarjeta") + "</a>"; }).join("") + "</div>" : "") + "</div></div>" +
+        (urls.length ? '<div class="ver-tarjetas">' + urls.map(function (x) { return '<a class="btn btn-oro" target="_blank" rel="noopener" href="' + esc(x.url) + '">📇 ' + (urls.length > 1 ? "Ver «" + esc(x.nombre || x.id) + "»" : "Ver mi tarjeta") + "</a>"; }).join("") + "</div>" : "") + "</div></div>" +
+        (urls.length && conf ? '<div class="tarjeta como-usar"><h3>📇 ¿Cómo uso mi tarjeta?</h3><ol>' +
+          "<li><b>Compártela por WhatsApp:</b> abre tu tarjeta, toca «Compartir» y envíala a tus clientes o ponla en tu estado.</li>" +
+          "<li><b>Ponla en tus redes:</b> copia el enlace y pégalo en tu biografía de Instagram, Facebook o TikTok.</li>" +
+          "<li><b>Que te escaneen:</b> muestra el código QR de tu tarjeta en tu local o imprímelo en tu mostrador.</li>" +
+          "<li><b>Tenla a la mano:</b> ábrela en tu celular y agrégala a la pantalla de inicio.</li></ol>" +
+          '<h3 style="margin-top:14px">✏️ ¿Quieres cambiar algo?</h3><p class="nota">Un teléfono, un horario, una foto… Escríbenos y la actualizamos.</p>' +
+          '<a class="btn btn-verde btn-peq" target="_blank" rel="noopener" href="' + I.linkWa("Hola IASYN 👋 Quiero cambiar algo en mi tarjeta" + (urls[0] ? " «" + (urls[0].nombre || urls[0].id) + "»" : "") + " (compra " + r.codigo + "): ") + '">Pedir un cambio por WhatsApp</a></div>' : "") +
         '<div class="tarjeta"><p class="nota">Compra ' + esc(r.codigo) + (r.fecha ? " · " + esc(fechaBonita(r.fecha)) : "") + "</p>" +
         (items ? '<ul class="items-compra">' + items + '<li class="tot"><span>Total</span><b>' + esc(I.dinero(r.total)) + "</b></li></ul>" : "<h3>" + esc(r.sistema) + " · " + esc(r.opcion) + "</h3>") +
         '<ul class="pasos">' +
@@ -195,6 +217,8 @@
         T.filter(function (x) { return x.estado === "Publicada" && x.url; }).map(function (x) { return '<a class="btn btn-oro" target="_blank" rel="noopener" href="' + esc(x.url) + '">Ver mi tarjeta</a>'; }).join("") +
         '<a class="btn btn-verde" target="_blank" rel="noopener" href="' + I.linkWa("Hola IASYN, consulto por mi compra " + r.codigo) + '">Escribir por WhatsApp</a></div></div>';
       R.innerHTML = h;
+      /* 44: al abrir, una frase con el estado (suena si la voz ya está activada; si no, queda lista para el toque) */
+      if (!auto && !ver.hablo) { ver.hablo = true; FRASE = (nom ? "Hola " + nom + ". " : "") + EG[1] + ". " + EG[2]; if (VOZ_OK) hablar(FRASE); else mostrarToca(); }
     }).catch(function () { $("btnVer").disabled = false; I.aviso("Sin conexión. Inténtalo otra vez.", "error"); });
   }
   I.listo.then(misCompras, misCompras);

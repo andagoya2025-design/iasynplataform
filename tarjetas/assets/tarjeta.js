@@ -63,7 +63,9 @@
   const murl = /^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)\//i.test(String(d.mapaUrl || '')) ? d.mapaUrl : '';
   if (d.direccion || geo || murl) B.push(['','map','Ubicación', d.direccion || 'Ver en el mapa', geo ? 'https://maps.google.com/?q=' + geo : murl || 'https://maps.google.com/?q=' + encodeURIComponent(d.direccion)]);
 
-  const S = (d.servicios || []).filter(x => x && x[0]);
+  /* 52 · cada plan muestra solo lo suyo: la Básica no lleva servicios ni horario */
+  const basica = d.plan === 'basica';
+  const S = basica ? [] : (d.servicios || []).filter(x => x && x[0]);
   const G = (d.galeria || []).filter(Boolean);
   const logo = d.logo ? `<img src="${esc(d.logo)}" alt="">` : esc(d.iniciales || String(d.nombre || '?').slice(0, 2).toUpperCase());
   const cover = d.portada ? ` style="background-image:url('${esc(d.portada)}')"` : '';
@@ -80,7 +82,7 @@
 </div></header>
 ${R.length ? `<nav class="rs" aria-label="Redes">${R.map(([c,k,t,s,h]) => `<a href="${esc(h)}" target="_blank" rel="noopener" aria-label="${esc(t)}" title="${esc(t)}">${ic(k)}</a>`).join('')}</nav>` : ''}
 <nav class="a">${B.map(([c,k,t,s,h]) => `<a class="b ${c}" href="${esc(h)}" target="_blank" rel="noopener">${ic(k)}<span>${esc(t)}<small>${esc(s)}</small></span></a>`).join('')}</nav>
-${d.horario ? `<section class="x hr">${ic('clk')}<div><h2>Horario</h2><p>${esc(d.horario)}</p></div></section>` : ''}
+${d.horario && !basica ? `<section class="x hr">${ic('clk')}<div><h2>Horario</h2><p>${esc(d.horario)}</p></div></section>` : ''}
 ${S.length ? `<section class="x"><h2>Servicios</h2>${S.map(([t, s]) => `<a class="s" href="${n ? esc(wa('Hola, quiero información sobre ' + t)) : '#'}" target="_blank" rel="noopener">${ic('ok')}<span>${esc(t)}${s ? `<small>${esc(s)}</small>` : ''}</span></a>`).join('')}</section>` : ''}
 ${G.length ? `<section class="x"><h2>Galería</h2><div class="gl">${G.map(g => `<img src="${esc(g)}" alt="" loading="lazy">`).join('')}</div></section>` : ''}
 ${qr ? `<section class="x q"><div class="qr">${qr}</div><div><h2>Escanea y escríbeme</h2><p>Abre WhatsApp directo.</p><button class="v" id="vc">Guardar contacto</button></div></section>` : ''}

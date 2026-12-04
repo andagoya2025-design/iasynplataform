@@ -76,3 +76,10 @@ section.columna-ven{padding:0}
 .qr-pag{position:fixed;inset:0;background:rgba(0,0,0,.65);display:grid;place-items:center;z-index:200;padding:16px}.qr-caja{background:#fff;color:#111;border-radius:18px;padding:18px;max-width:340px;width:100%;text-align:center}.qr-img svg{width:100%;height:auto}.qr-caja .meta{color:#555;overflow-wrap:anywhere}
 
 .sep-tar{flex-basis:100%;height:0}
+/* 1.8.0 (48): botones de Ventas ordenados en columna, «Anular» aparte y en rojo · (43) publicar apagado sin pago */
+.comp .btns-venta{flex:1 1 220px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:0;align-content:start}
+.comp .btns-venta .sep-tar{display:none}
+.zona-peligro{flex-basis:100%;display:flex;justify-content:flex-end;border-top:1px dashed rgba(224,90,79,.45);padding-top:10px}
+.btn-rojo{background:transparent;border:2px solid #e05a4f;color:#ff9a90}
+.btn-rojo:hover{background:rgba(224,90,79,.12)}
+@media(max-width:600px){.zona-peligro .btn{width:100%}}

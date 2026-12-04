@@ -2,7 +2,7 @@
 :root{color-scheme:dark;--fondo:#0b0d12;--fondo2:#12151c;--tarjeta:#181c25;--linea:#2a303c;--oro:#d4af37;--oro2:#f0d77a;--texto:#ece8dc;--suave:#9aa0ab;--verde:#2fbf71;--rojo:#e05a4f;--radio:16px;--sombra:0 10px 30px rgba(0,0,0,.35)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--fondo);color:var(--texto);line-height:1.55;-webkit-font-smoothing:antialiased}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif,"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji";background:var(--fondo);color:var(--texto);line-height:1.55;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 img{max-width:100%;display:block}
 .contenedor{width:min(1160px,92%);margin:0 auto}
@@ -188,3 +188,26 @@ body:has(.barra-carro) .wa{bottom:84px}
 @media(min-width:901px){.menu .solo-movil{display:none}.compras-btn{order:3}}
 @media(max-width:900px){.menu{max-height:calc(100vh - 68px);overflow:auto;-webkit-overflow-scrolling:touch}.compras-btn{margin-left:auto}.compras-btn+.carro-btn{margin-left:8px}}
 .compras-btn{margin-right:8px}
+/* 1.8.0 · aviso abajo en una sola fila (antes se partía en 3 líneas y tapaba botones), pregunta propia, consultar, errores bajo el campo */
+.aviso{left:0;right:0;margin:0 auto;width:max-content;max-width:min(92vw,520px);transform:translateY(20px);pointer-events:none;border-radius:16px;line-height:1.35}
+.aviso.ver{transform:translateY(0)}
+body:has(.barra-carro) .aviso{bottom:150px}
+.btn-verde{background:#0e7a40;color:#fff;text-shadow:none}
+.btn-verde:hover{background:#0b6a37}
+.ia-pvelo{position:fixed;inset:0;z-index:9999;background:rgba(5,8,16,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.ia-preg{background:var(--tarjeta);border:1px solid var(--oro);border-radius:18px;padding:22px;max-width:380px;width:100%;box-shadow:var(--sombra)}
+.ia-preg p{margin:0 0 16px;font-size:1.05rem;color:var(--texto)}
+.ia-preg-btn{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.ia-preg-btn .btn{min-height:46px;flex:1 1 120px}
+.sin-precio{font-size:1.05rem!important;color:var(--suave)!important}
+a.consultar .btn,a.consultar.btn{background:#0e7a40;color:#fff;border-color:#0e7a40}
+a.consultar.mas{color:#57d896}
+.campo .err-campo{color:#ff8a80;font-size:.9rem;font-weight:600;margin:6px 0 0}
+.campo input[aria-invalid=true]{border-color:#ff8a80;box-shadow:0 0 0 2px rgba(255,138,128,.2)}
+.confianza-pago{margin:4px 0 16px;gap:8px;display:grid;grid-template-columns:1fr 1fr;font-size:.88rem;color:#c9ced8}
+.confianza-pago span{background:rgba(255,255,255,.04);border:1px solid var(--linea);border-radius:12px;padding:9px 10px;line-height:1.3}
+@media(max-width:340px){.confianza-pago{grid-template-columns:1fr}}
+.datos-guardados{background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.35);border-radius:12px;padding:10px 12px;margin:10px 0 0;color:var(--texto)}
+.link-borrar{background:none;border:0;color:#ffb4a8;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px 0;font:inherit;font-weight:700}
+.btn.apagado{background:#2a2f3a!important;color:#c9ced8!important;box-shadow:none!important;border-color:#3a414e!important}
+.datos-pago .politica,.politica{color:#d8dce4}

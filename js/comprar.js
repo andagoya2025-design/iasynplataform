@@ -1,4 +1,4 @@
-/* IASYN · comprar · v1.5.0 · carrito en 3 pasos (Carrito → Tus datos → Pago), como MiPedido */
+/* IASYN · comprar · v1.8.0 · carrito en 3 pasos (Carrito → Tus datos → Pago), como MiPedido */
 (function () {
   "use strict";
   var I = window.IASYN, D = window.IASYN_DATOS, K = I.carrito;
@@ -15,6 +15,8 @@
     if (!S) return;
     if (s === "tarjeta-digital" && !t && !wa) { estado.s = s; estado.o = o || "pro"; estado.disenar = true; return; }
     if (!o || !S.opciones.some(function (x) { return x.id === o; })) o = S.opciones[0].id;
+    /* 1.8.0 (66/67): si esa opción no está a la venta, no se agrega ni se dice «agregado» */
+    if (!I.disponible(s, o)) { noDisponible(S, o); try { history.replaceState(null, "", location.pathname); } catch (e) {} return; }
     if (K.agregar({ s: s, o: o, t: t, wa: wa })) {
       var n = $("notaTarjeta");
       if (t) { n.textContent = "✓ Tu diseño de tarjeta «" + t + "» está en el carrito. Al pagar, lo publicamos."; n.classList.remove("oculto"); }
@@ -25,6 +27,14 @@
   })();
 
   function sistemaDe(id) { return D.sistemas.filter(function (x) { return x.id === id; })[0]; }
+  function nombreOpc(S, o) { var x = S && S.opciones.filter(function (y) { return y.id === o; })[0]; return x ? x.nombre : o; }
+  function linkConsulta(S, o) { return I.linkWa("Hola IASYN 👋 Quiero información de " + S.nombre + " · " + nombreOpc(S, o) + "."); }
+  function noDisponible(S, o) {
+    var n = $("notaTarjeta");
+    n.innerHTML = "⚠️ <b>" + esc(S.nombre + " · " + nombreOpc(S, o)) + "</b> no está a la venta en línea por ahora. " +
+      '<a class="btn btn-verde btn-peq" style="margin-top:8px" target="_blank" rel="noopener" href="' + linkConsulta(S, o) + '">Consultar por WhatsApp</a>';
+    n.style.color = "#ffb4a8"; n.classList.remove("oculto");
+  }
   function total() { return K.total(); }
   function hayLicencias() { return K.leer().some(function (x) { var s = sistemaDe(x.s); return s && !s.unico; }); }
 
@@ -36,7 +46,7 @@
       return '<div class="linea"><div><h4>' + esc(l.sistema) + "</h4><small>" + esc(l.opcion) + (l.unico ? " · pago único" : "") + (x.t ? " · diseño «" + esc(x.t) + "»" : x.wa ? " · diseño por WhatsApp" : "") + "</small><small>" + I.dinero(l.unitario) + (l.unico ? "" : " c/u") + '</small></div><div class="sub">' + I.dinero(l.subtotal) + "</div>" +
         '<div class="ctl">' + (l.unico ? "" : '<span class="cant"><button type="button" data-menos="' + i + '" aria-label="Menos">−</button><b>' + (x.n || 1) + '</b><button type="button" data-mas="' + i + '" aria-label="Más">＋</button></span>' +
         D.duracion.map(function (d) { return '<button type="button" class="chip-d' + (x.d === d.id ? " sel" : "") + '" data-dur="' + i + '" data-d="' + d.id + '">' + d.nombre + "</button>"; }).join("")) +
-        '<button type="button" class="quitar" data-quitar="' + i + '">Quitar</button></div>' + (K.disponible(x) ? "" : '<p class="nota" style="grid-column:1/-1;color:#ff8a80;margin:0">⚠️ Este producto ya no está disponible. Quítalo para continuar.</p>') + "</div>";
+        '<button type="button" class="quitar" data-quitar="' + i + '">Quitar</button></div>' + (K.disponible(x) ? "" : '<p class="nota" style="grid-column:1/-1;color:#ffb4a8;margin:0">⚠️ Esta opción no está a la venta en línea por ahora. Quítala para continuar o <a target="_blank" rel="noopener" style="color:#57d896;font-weight:700" href="' + linkConsulta(s, x.o) + '">consúltala por WhatsApp</a>.</p>') + "</div>";
     }).join("") + (L.length > 1 ? '<button type="button" class="quitar" id="btnVaciar" style="justify-self:end">Vaciar carrito</button>' : "") :
       '<div class="vacio"><p style="font-size:2rem;margin:0">🛒</p><p><b>Tu carrito está vacío.</b></p><p class="nota">Agrega un sistema, una página o tu tarjeta digital.</p></div>';
     $("total").textContent = I.dinero(total()); $("total3").textContent = I.dinero(total());
@@ -48,12 +58,12 @@
   }
   $("lineas").addEventListener("click", function (e) {
     var L = K.leer(), b = e.target.closest("button"); if (!b) return;
-    if (b.id === "btnVaciar") { if (confirm("¿Vaciar todo el carrito?")) K.vaciar(); return; }
+    if (b.id === "btnVaciar") { I.confirmar("¿Vaciar todo el carrito?", "Sí, vaciar", "No").then(function (ok) { if (ok) K.vaciar(); }); return; }
     var i = +(b.dataset.mas || b.dataset.menos || b.dataset.quitar || b.dataset.dur);
     if (!L[i]) return;
     if (b.dataset.mas != null) L[i].n = Math.min(20, (L[i].n || 1) + 1);
-    else if (b.dataset.menos != null) { if ((L[i].n || 1) <= 1) { if (!confirm("¿Quitar este producto?")) return; L.splice(i, 1); } else L[i].n--; }
-    else if (b.dataset.quitar != null) { if (!confirm("¿Quitar «" + K.linea(L[i]).sistema + "» del carrito?")) return; L.splice(i, 1); }
+    else if (b.dataset.menos != null) { if ((L[i].n || 1) <= 1) { I.confirmar("¿Quitar este producto del carrito?", "Sí, quitar", "No").then(function (ok) { if (ok) { L.splice(i, 1); K.guardar(L); } }); return; } else L[i].n--; }
+    else if (b.dataset.quitar != null) { I.confirmar("¿Quitar «" + K.linea(L[i]).sistema + "» del carrito?", "Sí, quitar", "No").then(function (ok) { if (ok) { L.splice(i, 1); K.guardar(L); } }); return; }
     else if (b.dataset.d) L[i].d = b.dataset.d;
     K.guardar(L);
   });
@@ -63,13 +73,15 @@
   function pintarAgregar() {
     if (!$("selSistema").options.length) $("selSistema").innerHTML = D.sistemas.map(function (s) { return '<option value="' + s.id + '">' + s.nombre + "</option>"; }).join("");
     var s = sistemaDe(estado.s) || D.sistemas[0]; estado.s = s.id; $("selSistema").value = s.id;
-    if (!s.opciones.some(function (o) { return o.id === estado.o; })) estado.o = s.opciones[0].id;
+    var opD = s.opciones.filter(function (o) { return I.disponible(s.id, o.id); });
+    if (!opD.some(function (o) { return o.id === estado.o; })) estado.o = (opD[0] || s.opciones[0]).id;
     var disenar = s.id === "tarjeta-digital";
     $("primeroDisena").classList.toggle("oculto", !disenar);
     $("aDisenar").href = "tarjetas/crear/?plan=" + encodeURIComponent(estado.o || "pro");
-    $("btnAgregar").classList.toggle("oculto", disenar);
+    $("btnAgregar").classList.toggle("oculto", disenar || !opD.length);
     $("tDuracion").classList.toggle("oculto", !!s.unico); $("opDuracion").classList.toggle("oculto", !!s.unico || disenar);
     $("opTamano").innerHTML = s.opciones.map(function (o) {
+      if (!I.disponible(s.id, o.id)) return '<button type="button" class="opcion" disabled style="opacity:.5;cursor:not-allowed"><b>' + o.nombre + "</b><span>Consultar</span><small>no disponible en línea</small></button>";
       return '<button type="button" class="opcion' + (o.id === estado.o ? " sel" : "") + '" data-o="' + o.id + '"><b>' + o.nombre + "</b><span>" + I.dinero(I.precio(s.id, o.id)) + "</span><small>" + (s.unico ? "pago único" : "por 1 año") + "</small></button>";
     }).join("");
     $("opDuracion").innerHTML = D.duracion.map(function (d) {
@@ -93,7 +105,7 @@
     estado.paso = p;
     document.querySelectorAll(".paso-compra").forEach(function (el) { el.classList.toggle("oculto", +el.dataset.paso !== p); });
     document.querySelectorAll("#pasosCompra li").forEach(function (li) { var n = +li.dataset.p; li.className = n < p ? "hecho" : n === p ? "ahora" : ""; });
-    if (p === 3) pintarPago();
+    if (p === 3) { pintarPago(); estadoEnviar(); }
     $("pasosCompra").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   document.addEventListener("click", function (e) { var b = e.target.closest("[data-ir]"); if (b && b.closest("#formCompra")) { e.preventDefault(); irA(+b.dataset.ir); } });
@@ -101,9 +113,22 @@
 
   /* ---------- Paso 2: datos (se recuerdan en el teléfono, como MiPedido) ---------- */
   var CAMPOS = ["nombre", "celular", "correo", "negocio", "ruc", "ciudad"];
-  try { var g = JSON.parse(localStorage.getItem(DATOS) || "{}"); CAMPOS.forEach(function (k) { if (g[k] && !$(k).value) $(k).value = g[k]; }); } catch (e) {}
+  try { var g = JSON.parse(localStorage.getItem(DATOS) || "{}"), puso = false; CAMPOS.forEach(function (k) { if (g[k] && !$(k).value) { $(k).value = g[k]; puso = true; } }); if (puso) avisoGuardados(g); } catch (e) {}
+  /* 1.8.0 (37): si el dispositivo recordó datos de otra persona, se ven y se borran con un toque */
+  function avisoGuardados(g) {
+    var d = $("datosGuardados"); if (!d) return;
+    d.innerHTML = "📋 Usamos los datos guardados en este dispositivo" + (g.nombre ? " (<b>" + esc(g.nombre) + "</b>)" : "") + '. <button type="button" class="link-borrar" id="btnBorrarDatos">¿No eres tú? Borrar mis datos</button>';
+    d.classList.remove("oculto");
+    $("btnBorrarDatos").addEventListener("click", function () {
+      CAMPOS.forEach(function (k) { $(k).value = ""; limpiarError(k); }); try { localStorage.removeItem(DATOS); } catch (e) {}
+      d.textContent = "✓ Listo, borramos los datos guardados. Escribe los tuyos."; $("nombre").focus();
+    });
+  }
+  function limpiarError(id) { var el = $(id); el.removeAttribute("aria-invalid"); var e = el.parentNode.querySelector(".err-campo"); if (e) e.remove(); }
+  CAMPOS.forEach(function (k) { $(k).addEventListener("input", function () { limpiarError(k); }); });
   function v(id) { return $(id).value.trim(); }
   function datosOk() {
+    if (/\d/.test(v("nombre"))) return falta("nombre", "Tu nombre no puede llevar números. Escríbelo solo con letras.");
     if (!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' .-]{3,}$/.test(v("nombre")) || !/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}/.test(v("nombre"))) return falta("nombre", "Escribe tu nombre y apellido (solo letras).");
     if (I.soloNumeros(v("celular")).length < 9) return falta("celular", "Revisa tu número de celular.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("correo"))) return falta("correo", "Revisa tu correo.");
@@ -113,7 +138,12 @@
     try { var o = {}; CAMPOS.forEach(function (k) { o[k] = v(k); }); localStorage.setItem(DATOS, JSON.stringify(o)); } catch (e) {}
     return true;
   }
-  function falta(id, msg) { if (estado.paso !== 2) irA(2); setTimeout(function () { $(id).focus(); }, 50); I.aviso(msg, "error"); return false; }
+  function falta(id, msg) {
+    if (estado.paso !== 2) irA(2);
+    var el = $(id); limpiarError(id); el.setAttribute("aria-invalid", "true");
+    var e = document.createElement("p"); e.className = "err-campo"; e.setAttribute("role", "alert"); e.textContent = "⚠️ " + msg; el.insertAdjacentElement("afterend", e);
+    setTimeout(function () { el.focus(); el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 50); return false;
+  }
 
   /* ---------- Paso 3: pago ---------- */
   function cuentas() {
@@ -178,7 +208,7 @@
     } else if (estado.medio === "Otro") {
       h = '<p class="nota">¿Pagas por otro medio (depósito, Deuna, efectivo en oficina)? Escríbenos y te ayudamos.</p><a class="btn btn-verde btn-peq" style="margin-top:8px" target="_blank" rel="noopener" href="' + I.linkWa("Hola IASYN, quiero pagar mi compra de " + I.dinero(tot) + " por otro medio.") + '">Escribir por WhatsApp</a>';
     }
-    h += '<div class="politica">🔒 <span><b>Tu compra se activa cuando confirmemos el pago en nuestra cuenta.</b> Si pagas desde otro banco puede tardar un poco.</span></div>';
+    h += '<div class="politica">⏳ <span><b>Tu compra se activa cuando veamos el pago en nuestra cuenta.</b> Si pagas desde otro banco puede tardar un poco.</span></div>';
     if (h) $("datosPago").innerHTML = h;
     $("btnPayphone").classList.add("oculto");
     $("datosPago").onclick = function (e) {
@@ -217,7 +247,14 @@
     img.onerror = function () { I.aviso("No pudimos leer esa imagen. Prueba con otra foto.", "error"); };
     img.src = url;
   });
-  function mostrarListo(t) { $("zonaSubir").querySelector("b").textContent = "✓ " + t; }
+  function mostrarListo(t) { $("zonaSubir").querySelector("b").textContent = "✓ " + t; var e = $("btnElegir"); if (e) e.textContent = "📷 Cambiar foto"; estadoEnviar(); }
+  /* 1.8.0 (41): el botón dice qué falta y se enciende solo cuando todo está listo */
+  function estadoEnviar() {
+    var b = $("btnEnviar"); if (!b) return;
+    var t = !estado.archivo && !$("porWa").checked ? "Sube tu comprobante para continuar" : !$("acepto").checked ? "Acepta los términos para continuar" : "";
+    b.classList.toggle("apagado", !!t); b.setAttribute("aria-disabled", t ? "true" : "false"); b.textContent = t || "Revisar y enviar";
+  }
+  $("porWa").addEventListener("change", estadoEnviar); $("acepto").addEventListener("change", estadoEnviar);
 
   /* ---------- Revisar y enviar ---------- */
   function validarPago() {

@@ -41,9 +41,9 @@
     const t = document.createElement('meta'); t.name = 'apple-mobile-web-app-title'; t.content = man.short_name; document.head.appendChild(t);
   }
   function dibujar(r) {
-    window.DATOS = r.datos || {};
+    window.DATOS = Object.assign({}, r.datos || {}, r.plan ? { plan: r.plan } : {});
     instalable(window.DATOS);
-    const s = document.createElement('script'); s.src = '../assets/tarjeta.js';
+    const s = document.createElement('script'); s.src = '../assets/tarjeta.js?v=1.8.0';
     s.onload = () => setTimeout(() => escritorio(window.DATOS), 50); // después de que el motor dibuje la tarjeta
     document.body.appendChild(s);
   }

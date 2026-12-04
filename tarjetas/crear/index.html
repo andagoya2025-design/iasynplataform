@@ -21,7 +21,7 @@ const CONFIG = {
   ]
 };
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;600&family=Inter:wght@600&family=Playfair+Display:wght@700&family=Nunito:wght@800&family=Oswald:wght@600&family=Lora:wght@600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: cálido y simple, como un vendedor que te deja probar antes de pagar.
    IDEA: un probador: a un lado la tela y los botones, al otro el espejo con tu tarjeta puesta.
@@ -123,23 +123,48 @@ input:focus,textarea:focus{border-color:var(--blue);background:#fff;outline:none
 .sv .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 44px;gap:8px}
 .sv .row button{border:1px solid var(--line);background:#fff;border-radius:12px;color:var(--soft);font-size:20px}
 @media(max-width:520px){.sv .row{grid-template-columns:minmax(0,1fr) 44px}.sv .row input:nth-child(2){grid-column:1}}
+/* 1.8.0 · Lote 2 del diseñador */
+.in-oculto{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.logo-box .lt{display:block;font-size:15px;margin-bottom:8px}.logo-box .lt small{font-weight:400;color:var(--soft)}
+.subir-logo{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer;grid-template-columns:none}
+.logo-vista{width:72px!important;height:72px!important;object-fit:contain!important;background:#fff}
+.usar-col{margin-top:10px;border-color:var(--acc);color:var(--ink)}
+.pro{display:inline-block;margin-left:6px;font:700 12px/1 "Red Hat Text",sans-serif;padding:4px 8px;border-radius:99px;background:#fff4d6;color:#8a5a00;vertical-align:middle}
+.nota-pro{color:#8a5a00!important;background:#fff8e6;border:1px solid #f3dc9b;border-radius:12px;padding:8px 10px;margin:0 0 12px!important}
+.nota-plan{margin:10px 0 0;color:#8a5a00;background:#fff8e6;border:1px solid #f3dc9b;border-radius:12px;padding:10px 12px;font-size:14px}
+.svsug{margin:0 0 12px}.svsug>b{display:block;font-size:14px;margin-bottom:8px}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.checks label{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-weight:600;font-size:14px;cursor:pointer;grid-template-columns:none}
+.checks input{width:20px;height:20px;min-height:0;accent-color:var(--blue);flex:0 0 auto}
+.checks label:has(input:checked){border-color:var(--blue);background:#eef3ff}
+.hb{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:16px;background:#f9fafc;margin-bottom:12px}.hb>b{font-size:14px}
+.chips.dias button{min-width:48px;padding:0 10px}
+.hrs{display:flex;gap:12px;flex-wrap:wrap}.hrs label{display:grid;gap:4px;font-size:14px;font-weight:600;flex:1 1 120px;max-width:200px}.hrs input{width:100%}.hrs input{min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius:12px;font:16px "Red Hat Text",sans-serif;background:#fff;color:var(--ink)}
+#hAdd{justify-self:start;border-color:var(--blue);color:var(--blue)}
+details.mas>summary{list-style:none;cursor:pointer}details.mas>summary::-webkit-details-marker{display:none}
+details.mas>summary h2{margin:0}details.mas>summary h2::after{content:"▾";margin-left:auto;font-size:18px;color:var(--soft)}details.mas[open]>summary h2::after{content:"▴"}
+details.mas>summary small{font:400 14px "Red Hat Text",sans-serif;color:var(--soft);margin-left:6px}
+details.mas[open]>summary{margin-bottom:14px}
+.chips .mini{display:inline-block;margin-left:6px;padding:2px 8px;font-size:12px;border:1.5px solid currentColor}
+.cols label small{display:block;font-weight:400;color:var(--soft);font-size:12px}
+.pal button.de-logo{outline:2px dashed var(--acc);outline-offset:2px}
 </style>
 <main class="grid" id="grid" data-v="E">
 <form class="fm" id="fm" autocomplete="off">
-  <section class="paso"><h2><i>★</i>Empieza rápido: ¿a qué te dedicas?</h2>
+  <section class="paso" id="secRub"><h2><i>★</i>Empieza rápido: ¿a qué te dedicas?</h2>
     <p class="nt">Toca tu rubro y llenamos un ejemplo. Luego solo cambias tus datos.</p>
     <div class="chips" id="rub"></div>
   </section>
 
-  <section class="paso"><h2><i>1</i>Elige tu diseño</h2><div class="dis" id="dis"></div></section>
-
-  <section class="paso"><h2><i>2</i>Tu negocio</h2><div class="f">
+  <section class="paso"><h2><i>1</i>Tu negocio</h2><div class="f">
     <label class="w">Nombre o negocio<input name="nombre" placeholder="Ej. Panadería Lucy" maxlength="60"></label>
     <label class="w">¿A qué te dedicas? <small>escribe o elige una sugerencia</small><input name="rubro" placeholder="Ej. Pan artesanal y pasteles por encargo" maxlength="80" autocomplete="off"><span class="sug" id="sRub"></span></label>
     <label class="w">Frase corta <small>opcional · elige una idea o escribe la tuya</small><input name="frase" placeholder="Ej. Recién horneado todos los días" maxlength="110" autocomplete="off"><span class="sug" id="sFra"></span></label>
-    <div class="w up">
-      <label style="flex:1">Tu logo o foto <small>opcional · tomamos sus colores automáticamente</small><input type="file" id="fLogo" accept="image/png,image/jpeg,image/webp"></label>
-      <img id="pLogo" alt="" hidden><button type="button" class="ghost" id="xLogo" hidden>Quitar</button>
+    <div class="w logo-box">
+      <b class="lt">Tu logo o foto <small>opcional · usamos sus colores para tu tarjeta</small></b>
+      <div class="up"><label class="subir-logo" for="fLogo">📷 <span id="tLogo">Subir mi logo</span></label><input type="file" id="fLogo" class="in-oculto" accept="image/png,image/jpeg,image/webp">
+      <img id="pLogo" class="logo-vista" alt="Tu logo" hidden><button type="button" class="ghost" id="xLogo" hidden>Quitar</button></div>
+      <button type="button" class="ghost usar-col" id="bColLogo" hidden>🎨 Usar los colores de mi logo</button>
     </div>
     <div class="w up" id="boxPort" hidden>
       <label style="flex:1">Foto de portada <small>para el diseño Portada</small><input type="file" id="fPort" accept="image/png,image/jpeg,image/webp"></label>
@@ -147,23 +172,7 @@ input:focus,textarea:focus{border-color:var(--blue);background:#fff;outline:none
     </div>
   </div></section>
 
-  <section class="paso"><h2><i>3</i>Tus colores</h2>
-    <div class="pal" id="pal"></div>
-    <div class="cols"><label>Principal <input type="color" name="colorPrincipal"></label><label>Botón <input type="color" name="colorAcento"></label></div>
-  </section>
-
-  <section class="paso"><h2><i>4</i>Personaliza más</h2>
-    <div class="op"><b>Tipo de letra</b><div class="chips" data-g="fuente"></div></div>
-    <div class="op"><b>Forma de botones</b><div class="chips" data-g="botones"></div></div>
-    <div class="op"><b>Estilo de botones</b><div class="chips" data-g="estiloBoton"></div></div>
-    <div class="op"><b>Fondo</b><div class="chips" data-g="fondo"></div>
-      <div class="up" id="boxFc" hidden style="margin-top:10px"><label style="grid-template-columns:auto auto;align-items:center">Color de fondo <input type="color" name="fondoColor" style="width:56px;padding:2px"></label></div>
-      <div class="up" id="boxFf" hidden style="margin-top:10px"><label style="flex:1">Foto de fondo<input type="file" id="fFondo" accept="image/png,image/jpeg,image/webp"></label><img id="pFondo" alt="" hidden></div>
-    </div>
-    <div class="op"><b>Redes sociales</b><div class="chips" data-g="redesIconos"></div></div>
-  </section>
-
-  <section class="paso"><h2><i>5</i>Cómo te contactan</h2><div class="f">
+  <section class="paso"><h2><i>2</i>Cómo te contactan</h2><div class="f">
     <label class="w">WhatsApp de tu negocio <small>elige tu país y escribe tu número</small>
       <span class="tel"><select name="pais" aria-label="País"><option value="593">🇪🇨 Ecuador +593</option><option value="1">🇺🇸 EE. UU. / Canadá +1</option><option value="57">🇨🇴 Colombia +57</option><option value="51">🇵🇪 Perú +51</option><option value="34">🇪🇸 España +34</option><option value="52">🇲🇽 México +52</option><option value="56">🇨🇱 Chile +56</option><option value="54">🇦🇷 Argentina +54</option><option value="58">🇻🇪 Venezuela +58</option><option value="591">🇧🇴 Bolivia +591</option><option value="595">🇵🇾 Paraguay +595</option><option value="598">🇺🇾 Uruguay +598</option><option value="507">🇵🇦 Panamá +507</option><option value="506">🇨🇷 Costa Rica +506</option><option value="502">🇬🇹 Guatemala +502</option><option value="503">🇸🇻 El Salvador +503</option><option value="504">🇭🇳 Honduras +504</option><option value="505">🇳🇮 Nicaragua +505</option><option value="53">🇨🇺 Cuba +53</option><option value="1809">🇩🇴 Rep. Dominicana +1</option><option value="55">🇧🇷 Brasil +55</option><option value="39">🇮🇹 Italia +39</option><option value="44">🇬🇧 Reino Unido +44</option><option value="49">🇩🇪 Alemania +49</option><option value="33">🇫🇷 Francia +33</option></select><input name="whatsapp" inputmode="tel" placeholder="0991234567"></span></label>
     <label>Instagram <small>sin @</small><input name="instagram" placeholder="tunegocio"></label>
@@ -175,16 +184,43 @@ input:focus,textarea:focus{border-color:var(--blue);background:#fff;outline:none
     <div class="w up"><button type="button" class="ghost" id="gps">📍 Usar mi ubicación actual (GPS)</button><span class="gps-msg" id="gpsOk" role="status"></span></div>
     <div class="w" id="gpsAyuda" hidden></div>
     <label class="w">O pega el enlace de Google Maps <small>opcional · en Google Maps toca «Compartir» y «Copiar enlace»</small><input name="mapaUrl" inputmode="url" placeholder="https://maps.app.goo.gl/…" autocomplete="off"></label>
-    <div class="w"><label>Horario <small>opcional · toca una opción o escríbelo</small></label>
-      <div class="chips" id="hor" style="margin:6px 0 8px"></div>
-      <textarea name="horario" aria-label="Horario" placeholder="Lunes a sábado 7:00 a 19:00"></textarea></div>
   </div></section>
 
-  <section class="paso"><h2><i>6</i>Tus servicios o productos <small style="font:400 14px 'Red Hat Text';color:var(--soft)">opcional</small></h2>
+  <section class="paso"><h2><i>3</i>Elige tu diseño</h2><div class="dis" id="dis"></div></section>
+
+  <section class="paso"><h2><i>4</i>Tus colores</h2>
+    <div class="pal" id="pal"></div>
+    <p class="nt" style="margin:0 0 10px">Toca una combinación. <b>Principal</b> = la parte de arriba de tu tarjeta y los títulos. <b>Botones</b> = el color de WhatsApp, Llamar y Pedir.</p>
+    <div class="cols"><label>Principal <small>arriba y títulos</small><input type="color" name="colorPrincipal"></label><label>Botones <small>WhatsApp, llamar, pedir</small><input type="color" name="colorAcento"></label></div>
+  </section>
+
+  <section class="paso"><h2><i>5</i>Tus servicios o productos <span class="pro">Plan Pro</span></h2>
+    <p class="nt nota-pro" hidden>Con el plan <b>Básica</b> los servicios no salen en tu tarjeta. Elige <b>Pro</b> para mostrarlos.</p>
+    <div class="svsug" id="svSug" hidden><b>Marca los que ofreces ✓</b><div class="checks" id="svChecks"></div></div>
     <div class="sv" id="sv"></div>
     <button type="button" class="ghost" id="addS" style="margin-top:10px">+ Agregar servicio</button>
-    <p class="nt" style="margin:10px 0 0">Hasta 12. Cada servicio sale en tu tarjeta con un botón que abre tu WhatsApp preguntando por él. Toca × para quitarlo.</p>
+    <p class="nt" style="margin:10px 0 0">Hasta 12. Escribe solo el nombre (sin números). Cada servicio sale en tu tarjeta con un botón que abre tu WhatsApp preguntando por él. Toca × para quitarlo.</p>
   </section>
+
+  <section class="paso" id="secHor"><h2><i>6</i>Tu horario <span class="pro">Plan Pro</span></h2>
+    <p class="nt nota-pro" hidden>Con el plan <b>Básica</b> el horario no sale en tu tarjeta. Elige <b>Pro</b> para mostrarlo.</p>
+    <div class="hb"><b>1 · Elige los días</b><div class="chips dias" id="hDias"></div>
+      <b>2 · Desde y hasta</b><div class="hrs"><label>Desde<input type="time" id="hDesde" value="09:00"></label><label>Hasta<input type="time" id="hHasta" value="18:00"></label></div>
+      <button type="button" class="ghost" id="hAdd">➕ Agregar este horario</button></div>
+    <div class="op"><b>O toca un horario listo</b><div class="chips" id="hor" style="margin:6px 0 8px"></div></div>
+    <label class="w">Así sale en tu tarjeta <small>puedes escribir o borrar aquí</small><textarea name="horario" aria-label="Horario" placeholder="Lunes a sábado 7:00 a 19:00"></textarea></label>
+  </section>
+
+  <details class="paso mas" id="secMas"><summary><h2><i>7</i>Personaliza más <small>letra, botones, fondo · opcional</small></h2></summary>
+    <div class="op"><b>Tipo de letra</b><div class="chips" data-g="fuente"></div></div>
+    <div class="op"><b>Forma de botones</b><div class="chips" data-g="botones"></div></div>
+    <div class="op"><b>Estilo de botones</b><div class="chips" data-g="estiloBoton"></div></div>
+    <div class="op"><b>Fondo</b><div class="chips" data-g="fondo"></div>
+      <div class="up" id="boxFc" hidden style="margin-top:10px"><label style="grid-template-columns:auto auto;align-items:center">Color de fondo <input type="color" name="fondoColor" style="width:56px;padding:2px"></label></div>
+      <div class="up" id="boxFf" hidden style="margin-top:10px"><label style="flex:1">Foto de fondo<input type="file" id="fFondo" accept="image/png,image/jpeg,image/webp"></label><img id="pFondo" alt="" hidden></div>
+    </div>
+    <div class="op"><b>Redes sociales</b><div class="chips" data-g="redesIconos"></div></div>
+  </details>
 </form>
 
 <style>
@@ -226,8 +262,8 @@ dialog:not([open]){display:none}dialog[open]{display:block}
 .velo-d{position:fixed;inset:0;z-index:60;background:rgba(7,15,38,.6)}
 .dl .x{z-index:2}
 /* 60 · avisos en un letrero aparte (el botón principal nunca cambia de texto) */
-.letrero{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:70;max-width:min(92vw,460px);background:#0b1f4b;color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;box-shadow:0 14px 30px -10px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
-.letrero.ver{opacity:1;transform:translate(-50%,0)}
+.letrero{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateY(20px);z-index:70;max-width:min(92vw,460px);background:#0b1f4b;color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;box-shadow:0 14px 30px -10px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+.letrero.ver{opacity:1;transform:translateY(0)}
 /* 57 · salir de la vista completa también desde arriba */
 .fcerrar{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:42;min-height:46px;padding:0 16px;border:0;border-radius:14px;background:rgba(11,31,75,.92);color:#fff;font-weight:700;box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}
 /* 59 · sugerencias propias (no la lista del navegador) */
@@ -272,6 +308,7 @@ dialog:not([open]){display:none}dialog[open]{display:block}
   <h2>Elige tu plan</h2>
   <p>Toca un plan para ver qué incluye. Tu diseño queda tal como lo ves y pagas una sola vez.</p>
   <div class="plans" id="plans"></div>
+  <p class="nota-plan" id="notaPlan" hidden></p>
   <div class="fin" id="paso1">
     <label id="boxPin">Crea una clave de 4 números <small>con tu WhatsApp y esta clave vuelves a tu diseño desde cualquier teléfono</small><input id="pin" type="tel" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" autocomplete="off"></label>
     <button class="pay" id="bGuardar" type="button">Guardar mi diseño y pagar</button>
@@ -294,6 +331,16 @@ dialog:not([open]){display:none}dialog[open]{display:block}
   <div class="fin" style="margin-top:8px">
     <button class="pay" id="cNo" type="button">✎ Cambiar mis servicios</button>
     <button class="pay otra" id="cSi" type="button">Sí, son mis servicios</button>
+  </div>
+</div></dialog>
+
+<dialog id="dlgB"><div class="dl" style="position:relative">
+  <button class="x" id="cerrarB" aria-label="Cerrar">×</button>
+  <h2>¿Seguimos con tu diseño?</h2>
+  <p id="bTxt"></p>
+  <div class="fin" style="margin-top:8px">
+    <button class="pay" id="bSeguir" type="button">Seguir con mi diseño</button>
+    <button class="pay otra" id="bNuevo" type="button">Empezar uno nuevo</button>
   </div>
 </div></dialog>
 
@@ -354,7 +401,75 @@ const RUB = [
   ['Transporte','vibrante',['#0e7490','#fde047'],'Transporte y mudanzas','Llegamos a tiempo, siempre',[['Mudanzas',''],['Fletes',''],['Viajes a otras ciudades','']],'Todos los días 24 horas'],
   ['Fotógrafo','minimal',['#111111','#111111'],'Fotografía de eventos y retratos','Momentos que se quedan para siempre',[['Bodas y quinceañeras',''],['Sesiones de retrato',''],['Fotos de producto','']],'Con cita previa']
 ];
+/* 27/28/35 · Por rubro: 6 ideas de «¿A qué te dedicas?», 9 frases y 8 servicios sugeridos (se eligen con casillas) */
+const EXTRA = {
+  'Dentista': ['Odontología general y estética|Odontología integral para toda la familia|Ortodoncia y estética dental|Odontopediatría: dentista para niños|Implantes y rehabilitación oral|Blanqueamiento y diseño de sonrisa',
+    'Sonrisas sanas, sin dolor y con precios claros|Tu sonrisa en las mejores manos|Atención sin dolor, resultados que se ven|Cuidamos tu sonrisa como si fuera nuestra|Odontología moderna, trato humano|Agenda hoy, sonríe mañana|Tecnología y calidez en cada consulta|Niños felices en el dentista|Tu sonrisa, nuestra mejor carta de presentación',
+    'Limpieza dental|Blanqueamiento|Ortodoncia|Resinas y curaciones|Extracciones|Endodoncia|Implantes dentales|Odontopediatría'],
+  'Médico': ['Medicina general|Medicina familiar|Pediatría|Ginecología y obstetricia|Medicina interna|Atención médica a domicilio',
+    'Atención cercana y a tiempo|Tu salud en buenas manos|Te escuchamos, te cuidamos|Medicina con calidez humana|Consultas sin largas esperas|Cuidamos a toda tu familia|Diagnóstico claro, tratamiento seguro|Prevenir es vivir mejor|Atención responsable y de confianza',
+    'Consulta general|Certificados médicos|Control de presión y glucosa|Chequeo preventivo|Atención a domicilio|Control de niño sano|Control prenatal|Curaciones y suturas'],
+  'Panadería': ['Pan artesanal y pasteles por encargo|Panadería y pastelería tradicional|Pan recién horneado todos los días|Tortas y bocaditos para eventos|Panadería y cafetería de barrio|Repostería casera por encargo',
+    'Recién horneado todos los días|El sabor de casa en cada pan|Pan caliente desde temprano|Endulzamos tus momentos especiales|Hecho con amor, horneado a diario|Del horno a tu mesa|Tortas que enamoran|Tradición que se saborea|Tu pan de cada día, como en casa',
+    'Pan de yuca|Pan de dulce y de sal|Tortas por encargo|Bocaditos para eventos|Pasteles y postres|Empanadas|Café y desayunos|Pedidos a domicilio'],
+  'Restaurante': ['Comida casera y a domicilio|Almuerzos ejecutivos|Comida típica ecuatoriana|Mariscos y comida de la costa|Parrilladas y carnes|Comida rápida y combos',
+    'Sabor de casa, listo en minutos|Comida que te hace sentir en casa|El almuerzo que te mereces|Sabores que se quedan contigo|Porciones generosas, precios justos|Cocinamos con amor para ti|Pide hoy, disfruta en minutos|La sazón de siempre|Comer rico nunca fue tan fácil',
+    'Almuerzo del día|Platos a la carta|Pedidos a domicilio|Desayunos|Menú para eventos|Combos familiares|Bebidas y jugos naturales|Postres caseros'],
+  'Salón de belleza': ['Cortes, color y uñas|Peluquería y estética integral|Uñas acrílicas y en gel|Maquillaje y peinados para eventos|Tratamientos capilares y keratina|Salón de belleza unisex',
+    'Sal sintiéndote increíble|Tu belleza, nuestra pasión|Resalta lo mejor de ti|Estilo y cuidado en cada detalle|Te consentimos como mereces|Belleza que se nota|Tu momento para brillar|Manos expertas para tu look|Llega como eres, sal como sueñas',
+    'Corte y peinado|Tinte y mechas|Manicure y pedicure|Uñas acrílicas|Keratina y alisado|Maquillaje para eventos|Cejas y pestañas|Tratamientos capilares'],
+  'Abogado': ['Abogado · Derecho civil y laboral|Asesoría legal para empresas|Derecho de familia y divorcios|Trámites notariales y legales|Defensa penal|Derecho tributario y societario',
+    'Asesoría clara para decisiones seguras|Defendemos lo que es tuyo|Tu tranquilidad legal es nuestro trabajo|Soluciones legales sin complicaciones|Experiencia que te respalda|Te explicamos todo, sin letra chica|Compromiso y ética en cada caso|Primera consulta sin compromiso|Justicia con cercanía',
+    'Consulta legal|Contratos|Trámites laborales|Divorcios y alimentos|Herencias y posesiones efectivas|Constitución de empresas|Cobro de deudas|Defensa en juicios'],
+  'Gimnasio': ['Gimnasio y entrenamiento personal|Crossfit y entrenamiento funcional|Gimnasio para toda la familia|Bailoterapia y clases grupales|Entrenamiento para bajar de peso|Fisicoculturismo y fuerza',
+    'Tu mejor versión empieza hoy|Entrena fuerte, vive mejor|Sin excusas, con resultados|Tu cambio empieza aquí|Más fuerte cada día|El primer paso es venir|Resultados reales, entrenadores reales|Suda, sonríe y repite|Tu salud es tu mejor inversión',
+    'Mensualidad|Entrenador personal|Clases grupales|Bailoterapia|Plan para bajar de peso|Crossfit|Valoración física|Pase diario'],
+  'Tienda de ropa': ['Moda para toda la familia|Ropa de mujer y accesorios|Ropa deportiva|Ropa para niños|Moda juvenil y urbana|Ropa por mayor y menor',
+    'Lo nuevo de la temporada, a tu medida|Vístete con estilo, paga lo justo|Tu estilo, tu tienda|Moda que te hace sentir bien|Llegó lo nuevo, ¡ven a verlo!|Calidad y tendencia en cada prenda|Viste diferente|Encuentra tu talla y tu estilo|Moda bonita a buen precio',
+    'Ropa de mujer|Ropa de hombre|Ropa de niños|Zapatos|Accesorios|Ropa deportiva|Ventas por mayor|Envíos a todo el país'],
+  'Mecánico': ['Mecánica automotriz|Mecánica y electricidad automotriz|Taller de enderezada y pintura|Mantenimiento de motos|Cambio de aceite y lubricadora|Diagnóstico por escáner',
+    'Tu carro en buenas manos|Arreglamos bien a la primera|Mecánica honesta y garantizada|Te decimos la verdad de tu carro|Rápido, seguro y a buen precio|Tu tranquilidad en cada kilómetro|Repuestos de calidad, trabajo garantizado|Expertos en que llegues lejos|Revisamos, explicamos y reparamos',
+    'Cambio de aceite|Frenos y suspensión|Diagnóstico por escáner|ABC de motor|Electricidad automotriz|Enderezada y pintura|Alineación y balanceo|Mantenimiento preventivo'],
+  'Veterinaria': ['Clínica veterinaria|Veterinaria y peluquería canina|Atención veterinaria a domicilio|Pet shop y veterinaria|Vacunación de mascotas|Cirugías y esterilizaciones',
+    'Cuidamos a tu mascota como de la familia|Amor y salud para tu mejor amigo|Colitas felices, dueños tranquilos|Tu mascota en buenas manos|Atención con cariño y experiencia|Porque ellos también son familia|Salud animal con corazón|Consentimos a tu peludo|Siempre listos para cuidarlo',
+    'Consulta veterinaria|Vacunas y desparasitación|Baño y peluquería|Esterilización|Cirugías|Atención a domicilio|Alimento y accesorios|Hospedaje de mascotas'],
+  'Farmacia': ['Farmacia y productos de salud|Farmacia de barrio|Farmacia con entregas a domicilio|Productos naturales y suplementos|Farmacia y minimarket|Insumos médicos',
+    'Tus medicinas a domicilio|Tu salud, más cerca de ti|Atención amable y precios justos|Siempre abiertos para ti|Cuidamos de tu familia|Encuentra todo lo que necesitas|Pide por WhatsApp y te lo llevamos|Salud y confianza en tu barrio|Rápido, seguro y cerca',
+    'Medicinas|Toma de presión|Entregas a domicilio|Inyecciones|Productos de bebé|Vitaminas y suplementos|Cuidado personal|Insumos médicos'],
+  'Contador': ['Contador · Tributación y SRI|Contabilidad para negocios|Asesoría tributaria|Declaraciones y facturación electrónica|Auditoría y finanzas|Nómina e IESS',
+    'Tus impuestos al día, sin estrés|Números claros, negocio tranquilo|Cumplimos con el SRI por ti|Tu contabilidad en orden|Evita multas, duerme tranquilo|Asesoría que hace crecer tu negocio|Precisión y confianza|Nos encargamos de tus cuentas|Tu aliado en cada declaración',
+    'Declaraciones de IVA y renta|Facturación electrónica|Contabilidad para negocios|RUC y RISE|Nómina e IESS|Devolución de impuestos|Estados financieros|Asesoría tributaria'],
+  'Inmobiliaria': ['Venta y alquiler de propiedades|Bienes raíces|Venta de terrenos|Administración de propiedades|Proyectos de vivienda|Alquiler de departamentos',
+    'Encuentra tu próximo hogar|Tu casa soñada te espera|Vende rápido y al mejor precio|Te acompañamos en cada paso|Inversiones seguras en bienes raíces|Hogares para cada etapa de tu vida|Asesoría honesta y profesional|Tu propiedad en buenas manos|Hacemos realidad tu nuevo hogar',
+    'Casas en venta|Departamentos en alquiler|Terrenos|Avalúos|Administración de propiedades|Locales comerciales|Asesoría de crédito|Trámites legales'],
+  'Cafetería': ['Café de especialidad y postres|Cafetería y desayunos|Café y panadería|Brunch y repostería|Cafetería para llevar|Café de altura ecuatoriano',
+    'El mejor café para empezar tu día|Una taza, mil momentos|Café que abraza|Tu rincón favorito|Recién molido, recién servido|Endulza tu día|Despierta con sabor|Buen café, mejor compañía|Pausa, respira y disfruta',
+    'Café de especialidad|Desayunos|Postres caseros|Sánduches|Bebidas frías|Brunch|Pedidos para oficinas|Café para llevar'],
+  'Pizzería': ['Pizzas artesanales a domicilio|Pizzería y comida italiana|Pizzas al horno de leña|Pizzas y alitas|Pizza por porción|Pastas y pizzas',
+    'Recién salida del horno|La pizza que se te antoja|Hecha a mano, horneada con amor|Masa fresca todos los días|Comparte una buena pizza|Sabor italiano en tu barrio|Pide y en minutos llega|Más queso, más sabor|La noche pide pizza',
+    'Pizza familiar|Pizza personal|Combos para compartir|Alitas|Lasaña y pastas|Bebidas|Delivery gratis cerca|Pizza por porción'],
+  'Barbería': ['Barbería clásica y moderna|Barbería y estilo masculino|Cortes de tendencia|Barbería para niños y adultos|Arreglo de barba profesional|Barbería y cuidado facial',
+    'Tu estilo, en manos expertas|Cortes que hablan por ti|Estilo y precisión|Sal renovado|Tradición y tendencia|El detalle hace la diferencia|Tu barba, nuestro arte|Siéntate, relájate y luce bien|Más que un corte, una experiencia',
+    'Corte de cabello|Arreglo de barba|Corte + barba|Cortes para niños|Diseños y degradados|Afeitado clásico|Limpieza facial|Cejas'],
+  'Spa': ['Spa y masajes|Masajes terapéuticos|Estética facial y corporal|Spa para parejas|Depilación y cuidado de la piel|Reducción de medidas',
+    'Date el descanso que mereces|Relájate, aquí te cuidamos|Un momento solo para ti|Renueva cuerpo y mente|Bienestar que se siente|Tu piel lo agradecerá|Desconéctate y recarga energía|Paz, calma y cuidado|Regálate un respiro',
+    'Masaje relajante|Masaje descontracturante|Limpieza facial|Paquetes para parejas|Depilación|Reducción de medidas|Exfoliación corporal|Tarjetas de regalo'],
+  'Profesor': ['Clases particulares|Clases de inglés|Refuerzo escolar|Preparación para exámenes|Clases de matemáticas|Clases de música',
+    'Aprende a tu ritmo, con resultados|Aprender puede ser fácil|Mejores notas, más confianza|Clases claras y personalizadas|Tu meta es nuestra meta|Explico hasta que entiendas|Aprende hoy, triunfa mañana|Refuerzo que sí funciona|Educación con paciencia',
+    'Matemáticas|Inglés|Preparación para exámenes|Refuerzo escolar|Física y química|Clases en línea|Tareas dirigidas|Clases a domicilio'],
+  'Ferretería': ['Ferretería y materiales de construcción|Ferretería de barrio|Materiales eléctricos y plomería|Pinturas y acabados|Herramientas y maquinaria|Hierro y cemento',
+    'Todo para tu obra en un solo lugar|Lo que necesitas, cuando lo necesitas|Construye con confianza|Buenos precios para tu obra|Te asesoramos en tu compra|Calidad que dura|Tu socio en cada proyecto|Entregas rápidas a tu obra|Si no lo tenemos, lo conseguimos',
+    'Herramientas|Materiales de construcción|Pintura|Material eléctrico|Plomería|Cerrajería|Entregas a domicilio|Ventas por mayor'],
+  'Transporte': ['Transporte y mudanzas|Fletes y carga liviana|Transporte de pasajeros|Envíos y encomiendas|Mudanzas locales y nacionales|Transporte ejecutivo',
+    'Llegamos a tiempo, siempre|Tu carga en buenas manos|Mudanzas sin estrés|Seguros, puntuales y responsables|Te llevamos a donde necesites|Cuidamos tus cosas como nuestras|Servicio rápido y confiable|De puerta a puerta|Viaja tranquilo con nosotros',
+    'Mudanzas|Fletes|Viajes a otras ciudades|Encomiendas|Transporte de mercadería|Embalaje|Carga y descarga|Transporte ejecutivo'],
+  'Fotógrafo': ['Fotografía de eventos y retratos|Fotografía y video para bodas|Fotografía de producto|Sesiones familiares y de bebé|Fotografía para redes sociales|Video y drone',
+    'Momentos que se quedan para siempre|Capturamos lo que sientes|Tu historia en imágenes|Fotos que cuentan quién eres|Recuerdos que duran toda la vida|Luz, emoción y detalle|Hacemos brillar tu marca|Cada momento cuenta|Arte en cada foto',
+    'Bodas y quinceañeras|Sesiones de retrato|Fotos de producto|Video de eventos|Sesiones familiares|Fotos para redes|Drone|Álbumes impresos']
+};
 const HOR = ['Lunes a viernes 9:00 a 18:00', 'Lunes a sábado 8:00 a 19:00', 'Todos los días 9:00 a 21:00', 'Sábados 9:00 a 13:00', 'Con cita previa', 'Abierto 24 horas'];
+const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+let HSEL = [0, 1, 2, 3, 4];
 const FRASES = ['Atención rápida y de confianza', 'Calidad que se nota', 'Te atendemos con cariño', 'Precios justos, servicio de primera', 'Pide por WhatsApp y te lo llevamos', 'Más de 10 años de experiencia'];
 const EJ = { nombre:'Tu negocio aquí', rubro:'Lo que haces, en una línea', frase:'', whatsapp:'0991234567' };
 const VACIO = { diseno:'ejecutiva', nombre:'', rubro:'', frase:'', logo:'', portada:'', colorPrincipal:'#0f4c81', colorAcento:'#14b8a6',
@@ -408,18 +523,35 @@ window.addEventListener('popstate', () => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && CUADROS.length) cerrarCuadro(CUADROS[CUADROS.length - 1]); });
 /* 59 · Sugerencias propias para «¿A qué te dedicas?» y «Frase corta» */
 const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+/* 27/28 · el rubro elegido (o el que se reconoce por lo escrito) trae 6 ideas de «¿A qué te dedicas?» y 9 frases */
+const lista = (k, i) => k && EXTRA[k] ? EXTRA[k][i].split('|') : [];
+function rubroActual() {
+  const r = norm(D.rubro);
+  const k = Object.keys(EXTRA).find(n => lista(n, 0).some(x => norm(x) === r) || RUB.some(x => x[0] === n && norm(x[3]) === r));
+  return k || (RUBSEL >= 0 ? RUB[RUBSEL][0] : '');
+}
 function sugerir() {
-  const r = norm(D.rubro), rubros = [...new Set(RUB.map(x => x[3]))];
-  const sr = (r ? rubros.filter(x => norm(x).includes(r) && norm(x) !== r) : rubros.slice(0, 6)).slice(0, 6);
-  $('sRub').innerHTML = sr.map(x => `<button type="button" data-v="${esc(x)}">${esc(x)}</button>`).join('');
+  const r = norm(D.rubro), k = rubroActual(), L = lista(k, 0);
+  let sr;
+  if (r && !L.some(x => norm(x) === r)) sr = [...new Set(Object.keys(EXTRA).flatMap(n => lista(n, 0)))].filter(x => norm(x).includes(r) || norm(x).split(/\W+/).some(w => w.length > 3 && w.startsWith(r)));
+  else sr = L.length ? L : [...new Set(RUB.map(x => x[3]))];
+  $('sRub').innerHTML = sr.filter(x => x !== D.rubro).slice(0, 6).map(x => `<button type="button" data-v="${esc(x)}">${esc(x)}</button>`).join('');
   const propio = RUB.filter(x => x[3] === D.rubro).map(x => x[4]);
-  const fr = [...new Set(propio.concat(FRASES))].filter(x => x !== D.frase);
-  $('sFra').innerHTML = fr.slice(0, 6).map(x => `<button type="button" data-v="${esc(x)}">${esc(x)}</button>`).join('');
+  const fr = [...new Set(propio.concat(lista(k, 1)).concat(k ? [] : FRASES))].filter(x => x !== D.frase);
+  $('sFra').innerHTML = fr.slice(0, k ? 9 : 6).map(x => `<button type="button" data-v="${esc(x)}">${esc(x)}</button>`).join('');
+  pintarSugServ();
+}
+/* 35 · servicios del rubro con casillas ✓ (marcar = agregar, desmarcar = quitar) */
+const limpiaNum = t => String(t || '').replace(/^\s*(\d+|[a-z])\s*[.)\-–:]\s*/i, '').replace(/^\s*[•·\-–]\s*/, '');
+function pintarSugServ() {
+  const L = lista(rubroActual(), 2), tengo = (D.servicios || []).map(x => norm(limpiaNum(x[0])));
+  $('svSug').hidden = !L.length;
+  $('svChecks').innerHTML = L.map(x => `<label><input type="checkbox" data-sv="${esc(x)}"${tengo.includes(norm(x)) ? ' checked' : ''}> ${esc(x)}</label>`).join('');
 }
 
 function datosTarjeta() {
-  const s = (D.servicios || []).filter(x => x[0] && x[0].trim());
-  return Object.assign({}, D, {
+  const s = (D.servicios || []).filter(x => x[0] && x[0].trim()).map(x => [limpiaNum(x[0]).trim(), x[1] || '']);
+  return Object.assign({}, D, { plan,
     nombre: D.nombre || EJ.nombre, rubro: D.rubro || EJ.rubro, whatsapp: D.whatsapp ? bonito(intl(D.whatsapp, D.pais), D.pais) : EJ.whatsapp,
     iniciales: '', mensaje: 'Hola, vi tu tarjeta digital', servicios: s, galeria: [], firma: 'Hecha por IASYN',
     redesIconos: D.redesIconos === 'si', mapa: D.mapa || coordsDe(D.mapaUrl), mapaUrl: mapaValido(D.mapaUrl)
@@ -430,7 +562,7 @@ function render() {
   clearTimeout(tm);
   tm = setTimeout(() => {
     const json = JSON.stringify(datosTarjeta()).replace(/</g, '\\u003c');
-    const doc = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta.css"><style>.tc{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/tarjeta.js"><\/script></body></html>`;
+    const doc = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta.css"><style>.tc{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/tarjeta.js?v=1.8.0"><\/script></body></html>`;
     $('frame').srcdoc = doc; ultimo = doc;
     if ($('full').classList.contains('on')) $('frameFull').srcdoc = doc;
     guardarAvance();
@@ -440,19 +572,29 @@ function render() {
 function pintar() {
   for (const el of fm.elements) if (el.name && el.name in D && typeof D[el.name] === 'string') el.value = D[el.name];
   $('dis').innerHTML = DIS.map(([k, t, s, g]) => `<button type="button" data-k="${k}" aria-pressed="${D.diseno === k}"><div class="sw" style="background:${g}"></div><b>${t}</b><small>${s}</small></button>`).join('');
-  const PL = LOGO ? [LOGO].concat(PAL) : PAL;
-  $('pal').innerHTML = PL.map(([a, b], i) => `<button type="button" data-i="${i}" aria-label="Colores ${i + 1}" aria-pressed="${a === D.colorPrincipal && b === D.colorAcento}"><i style="background:${a}"></i><i style="background:${b}"></i></button>`).join('');
+  const PL = LOGO ? LOGO.concat(PAL) : PAL, nL = LOGO ? LOGO.length : 0;
+  $('pal').innerHTML = PL.map(([a, b], i) => `<button type="button" data-i="${i}"${i < nL ? ' class="de-logo"' : ''} aria-label="${i < nL ? 'Colores de tu logo' : 'Colores ' + (i + 1)}" aria-pressed="${a === D.colorPrincipal && b === D.colorAcento}"><i style="background:${a}"></i><i style="background:${b}"></i></button>`).join('');
   $('pLogo').hidden = $('xLogo').hidden = !D.logo; if (D.logo) $('pLogo').src = D.logo;
+  $('tLogo').textContent = D.logo ? 'Cambiar mi logo' : 'Subir mi logo';
+  $('bColLogo').hidden = !(LOGO && LOGO.length);
+  $('hDias').innerHTML = DIAS.map((x, i) => `<button type="button" data-d="${i}" aria-pressed="${HSEL.includes(i)}" aria-label="${x}">${x.slice(0, 2)}</button>`).join('');
+  document.querySelectorAll('.nota-pro').forEach(n => { n.hidden = plan !== 'basica'; });
   $('pPort').hidden = $('xPort').hidden = !D.portada; if (D.portada) $('pPort').src = D.portada;
   $('boxPort').hidden = D.diseno !== 'portada';
-  document.querySelectorAll('.chips[data-g]').forEach(c => { const g = c.dataset.g; c.innerHTML = OPS[g].map(([k, t]) => `<button type="button" data-k="${k}" aria-pressed="${(D[g] || '') === k}">${t}</button>`).join(''); });
+  /* 31 · cada opción muestra cómo se ve (letra, forma y estilo del botón, fondo) */
+  const MUESTRA = { fuente: { moderna: "font-family:Inter,sans-serif", elegante: "font-family:'Playfair Display',serif", redonda: "font-family:Nunito,sans-serif", fuerte: "font-family:Oswald,sans-serif;text-transform:uppercase", clasica: "font-family:Lora,serif" },
+    botones: { '': 'border-radius:10px', redondo: 'border-radius:14px', cuadrado: 'border-radius:3px', pildora: 'border-radius:99px' },
+    estiloBoton: { '': '', relleno: 'background:' + D.colorAcento + ';color:#fff;border-color:' + D.colorAcento, borde: 'background:transparent', sombra: 'box-shadow:0 3px 8px rgba(0,0,0,.35)' } };
+  document.querySelectorAll('.chips[data-g]').forEach(c => { const g = c.dataset.g; c.innerHTML = OPS[g].map(([k, t]) => {
+    const m = MUESTRA[g], st = m && m[k] != null ? m[k] : '';
+    return `<button type="button" data-k="${k}" aria-pressed="${(D[g] || '') === k}"${g === 'fuente' && st ? ` style="${st}"` : ''}>${t}${g === 'botones' || g === 'estiloBoton' ? `<span class="mini" style="${st}">Botón</span>` : ''}</button>`; }).join(''); });
   sugerir();
   $('hor').innerHTML = HOR.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${String(D.horario || '').split('\n').includes(x)}">${x}</button>`).join('');
   $('gpsOk').textContent = D.mapa ? '✓ Ubicación GPS guardada' : ''; $('gpsOk').className = 'gps-msg ok';
   $('rub').innerHTML = RUB.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${RUBSEL === i && D.rubro === x[3]}">${x[0]}</button>`).join('');
   $('boxFc').hidden = D.fondo !== 'color'; $('boxFf').hidden = D.fondo !== 'foto';
   $('pFondo').hidden = !D.fondoFoto; if (D.fondoFoto) $('pFondo').src = D.fondoFoto;
-  pintarServ();
+  pintarServ(); pintarSugServ();
 }
 function pintarServ() {
   if (!D.servicios || !D.servicios.length) D.servicios = [['', '']];
@@ -461,7 +603,8 @@ function pintarServ() {
 
 fm.addEventListener('input', e => {
   const el = e.target;
-  if (el.dataset.c) { const i = +el.closest('.row').dataset.i; D.servicios[i][+el.dataset.c] = el.value; render(); return; }
+  if (el.dataset.sv) return;
+  if (el.dataset.c) { const i = +el.closest('.row').dataset.i; D.servicios[i][+el.dataset.c] = el.value; pintarSugServ(); render(); return; }
   if (!el.name || el.type === 'file') return;
   D[el.name] = el.value;
   if (el.type === 'color') pintar();
@@ -520,11 +663,36 @@ $('gps').addEventListener('click', () => {
     pintar(); render(); say('📍 Ubicación guardada');
   }, err => { msg(err && err.code === 1 ? 'No diste permiso para usar tu ubicación.' : 'No pudimos encontrar tu ubicación.', false); ayudaGps(err && err.code); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
 });
-$('pal').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; [D.colorPrincipal, D.colorAcento] = (LOGO ? [LOGO].concat(PAL) : PAL)[+b.dataset.i]; pintar(); render(); });
+$('pal').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; [D.colorPrincipal, D.colorAcento] = (LOGO ? LOGO.concat(PAL) : PAL)[+b.dataset.i]; pintar(); render(); });
 $('sv').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   D.servicios.splice(+b.closest('.row').dataset.i, 1); pintarServ(); render();
 });
+$('svChecks').addEventListener('change', e => {
+  const c = e.target.closest('[data-sv]'); if (!c) return;
+  const t = c.dataset.sv, L = (D.servicios || []).filter(x => x[0] && x[0].trim());
+  if (c.checked) { if (L.length >= 12) { c.checked = false; say('Máximo 12 servicios'); return; } L.push([t, '']); }
+  else { const k = L.findIndex(x => norm(limpiaNum(x[0])) === norm(t)); if (k >= 0) L.splice(k, 1); }
+  D.servicios = L.length ? L : [['', '']]; pintarServ(); render(); say(c.checked ? '✓ ' + t + ' agregado' : t + ' quitado');
+});
+/* 34 · horario a la medida: días + desde/hasta → «Lunes a viernes 9:00 a 18:00» */
+function textoDias(L) {
+  L = [...new Set(L)].sort((a, b) => a - b); if (L.length === 7) return 'Todos los días';
+  const g = []; L.forEach(d => { const u = g[g.length - 1]; if (u && d === u[u.length - 1] + 1) u.push(d); else g.push([d]); });
+  const p = []; g.forEach(u => { if (u.length >= 3) p.push(DIAS[u[0]] + ' a ' + DIAS[u[u.length - 1]].toLowerCase()); else u.forEach(d => p.push(DIAS[d])); });
+  const t = p.map((x, i) => i ? x.charAt(0).toLowerCase() + x.slice(1) : x);
+  return t.length > 1 ? t.slice(0, -1).join(', ') + ' y ' + t[t.length - 1] : t[0];
+}
+const horaBonita = h => String(h || '').replace(/^0(\d)/, '$1');
+$('hDias').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = +b.dataset.d; HSEL = HSEL.includes(d) ? HSEL.filter(x => x !== d) : HSEL.concat(d); b.setAttribute('aria-pressed', String(HSEL.includes(d))); });
+$('hAdd').addEventListener('click', () => {
+  const a = $('hDesde').value, z = $('hHasta').value;
+  if (!HSEL.length) { say('Elige al menos un día'); return; }
+  if (!a || !z || z <= a) { say('Revisa las horas: «hasta» debe ser más tarde que «desde»'); return; }
+  const t = textoDias(HSEL) + ' ' + horaBonita(a) + ' a ' + horaBonita(z), L = String(D.horario || '').split('\n').filter(Boolean);
+  if (!L.includes(t)) L.push(t); D.horario = L.join('\n'); pintar(); render(); say('✓ Horario agregado: ' + t);
+});
+$('bColLogo').addEventListener('click', () => { if (!LOGO || !LOGO.length) return; [D.colorPrincipal, D.colorAcento] = LOGO[0]; pintar(); render(); say('🎨 Usamos los colores de tu logo'); });
 $('addS').addEventListener('click', () => {
   if (D.servicios.length >= 12) return;
   D.servicios.push(['', '']); pintarServ(); render();
@@ -533,22 +701,43 @@ $('addS').addEventListener('click', () => {
 
 function hex(r, g, b) { return '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join(''); }
 function lumi(r, g, b) { return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; }
+/* 50 · Colores del logo (comparado con MiPedido y AUROSANAX/IASYN 2; se toma lo mejor de cada uno):
+   se ignoran blanco, gris y fondo; se agrupan colores parecidos; el principal se oscurece hasta que el texto
+   blanco se lea bien; el de botones es el más vivo y distinto. Logo en blanco y negro → combinaciones elegantes. */
+function contraste(h1, h2) {
+  const L = h => { const c = [1, 3, 5].map(i => { const x = parseInt(h.slice(i, i + 2), 16) / 255; return x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+  const a = L(h1), b = L(h2); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+}
+function oscurecer(c) { let r = c.r, g = c.g, b = c.b, n = 0; while (contraste(hex(r, g, b), '#ffffff') < 4.5 && n++ < 25) { r *= .9; g *= .9; b *= .9; } return hex(r, g, b); }
 function coloresDe(cv) {
   const x = cv.getContext('2d'), px = x.getImageData(0, 0, cv.width, cv.height).data, cub = {};
-  for (let i = 0; i < px.length; i += 16) {
-    const [r, g, b, a] = [px[i], px[i + 1], px[i + 2], px[i + 3]]; if (a < 128) continue;
-    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = lumi(r, g, b);
-    if (l > 0.93 || (mx - mn < 18 && l > 0.85)) continue;
-    const k = (r >> 5) + ',' + (g >> 5) + ',' + (b >> 5), c = cub[k] || (cub[k] = { n: 0, r: 0, g: 0, b: 0, s: 0 });
+  let oscuros = 0, total = 0;
+  for (let i = 0; i < px.length; i += 8) {
+    const [r, g, b, a] = [px[i], px[i + 1], px[i + 2], px[i + 3]]; if (a < 160) continue;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b); total++;
+    if (mn > 232 || (mx - mn < 26 && mx > 60)) continue;          // blanco o gris (fondo)
+    if (mx < 45 || mx - mn < 26) { oscuros++; continue; }           // negro: se cuenta aparte
+    const k = (r >> 4) + ',' + (g >> 4) + ',' + (b >> 4), c = cub[k] || (cub[k] = { n: 0, r: 0, g: 0, b: 0, s: 0 });
     c.n++; c.r += r; c.g += g; c.b += b; c.s += mx - mn;
   }
-  const L = Object.values(cub).map(c => ({ n: c.n, r: c.r / c.n, g: c.g / c.n, b: c.b / c.n, s: c.s / c.n })).sort((a, b) => b.n * (1 + b.s / 80) - a.n * (1 + a.s / 80));
-  if (!L.length) return null;
-  const a = L[0], dist = (p, q) => Math.hypot(p.r - q.r, p.g - q.g, p.b - q.b);
-  let b = L.find(c => dist(c, a) > 90) || { r: Math.min(255, a.r + 90), g: Math.min(255, a.g + 90), b: Math.min(255, a.b + 90) };
-  let p = a, q = b; if (lumi(p.r, p.g, p.b) > lumi(q.r, q.g, q.b)) [p, q] = [q, p];
-  if (lumi(p.r, p.g, p.b) > 0.45) { p = { r: p.r * .55, g: p.g * .55, b: p.b * .55 }; }
-  return [hex(p.r, p.g, p.b), hex(q.r, q.g, q.b)];
+  const L = Object.values(cub).map(c => ({ n: c.n, r: c.r / c.n, g: c.g / c.n, b: c.b / c.n, s: c.s / c.n })).filter(c => c.n >= 2)
+    .sort((a, b) => b.n * (1 + b.s / 90) - a.n * (1 + a.s / 90));
+  const dist = (p, q) => Math.abs(p.r - q.r) + Math.abs(p.g - q.g) + Math.abs(p.b - q.b);
+  const el = []; L.forEach(c => { if (el.length < 3 && el.every(e => dist(e, c) > 110)) el.push(c); });
+  if (!el.length) return oscuros > total * .02 ? [['#111111', '#c9a45c'], ['#111111', '#e4002b'], ['#1e293b', '#22d3ee']] : null;
+  const base = el[0], viva = el.slice(1).sort((a, b) => b.s - a.s)[0];
+  const C = [];
+  if (viva) { C.push([oscurecer(base), hex(viva.r, viva.g, viva.b)]); C.push([oscurecer(viva), hex(base.r, base.g, base.b)]); }
+  else { const cl = { r: Math.min(255, base.r + 80), g: Math.min(255, base.g + 80), b: Math.min(255, base.b + 80) }; C.push([oscurecer(base), hex(cl.r, cl.g, cl.b)]); }
+  if (oscuros > total * .05) C.push(['#111111', hex(base.r, base.g, base.b)]);
+  if (el[2]) C.push([oscurecer(base), hex(el[2].r, el[2].g, el[2].b)]);
+  return C.filter((c, i) => C.findIndex(d => d[0] === c[0] && d[1] === c[1]) === i).slice(0, 3);
+}
+/* al volver a la página con logo ya puesto, se recuperan sus colores para mostrarlos de nuevo */
+function coloresDeLogo(src) {
+  if (!src) return; const img = new Image(); img.crossOrigin = 'anonymous';
+  img.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 128; const k = Math.min(128 / img.width, 128 / img.height); c.getContext('2d').drawImage(img, (128 - img.width * k) / 2, (128 - img.height * k) / 2, img.width * k, img.height * k); LOGO = coloresDe(c); pintar(); } catch (e) {} };
+  img.src = src;
 }
 function imagen(input, W, H, campo) {
   input.addEventListener('change', () => {
@@ -560,7 +749,7 @@ function imagen(input, W, H, campo) {
       const r = entero ? Math.min(W / img.width, H / img.height) * 0.9 : Math.max(W / img.width, H / img.height), w = img.width * r, h = img.height * r;
       x.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
       D[campo] = entero ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .85); pend[campo] = 1;
-      if (entero) { const col = coloresDe(c); if (col) { [D.colorPrincipal, D.colorAcento] = col; LOGO = col; say('Colores tomados de tu logo'); } }
+      if (entero) { const col = coloresDe(c); LOGO = col; if (col && col.length) { [D.colorPrincipal, D.colorAcento] = col[0]; say('🎨 Usamos los colores de tu logo. Puedes cambiarlos en «Tus colores».'); } else say('Logo listo. Elige tus colores en «Tus colores».'); }
       URL.revokeObjectURL(img.src); pintar(); render();
     };
     img.onerror = () => say('No se pudo leer la imagen');
@@ -570,7 +759,7 @@ function imagen(input, W, H, campo) {
 imagen($('fLogo'), 256, 256, 'logo');
 imagen($('fPort'), 900, 450, 'portada');
 imagen($('fFondo'), 720, 1280, 'fondoFoto');
-$('xLogo').addEventListener('click', () => { D.logo = ''; pend.logo = 1; $('fLogo').value = ''; pintar(); render(); });
+$('xLogo').addEventListener('click', () => { D.logo = ''; pend.logo = 1; $('fLogo').value = ''; LOGO = null; pintar(); render(); });
 $('xPort').addEventListener('click', () => { D.portada = ''; pend.portada = 1; $('fPort').value = ''; pintar(); render(); });
 
 const vista = v => { $('grid').dataset.v = v; $('tE').setAttribute('aria-pressed', v === 'E'); $('tV').setAttribute('aria-pressed', v === 'V'); window.scrollTo({ top: 0 }); };
@@ -593,7 +782,7 @@ $('vFull').addEventListener('click', abrirFull);
 $('fEdit').addEventListener('click', () => cerrarFull());
 $('fBuy').addEventListener('click', () => { cerrarFull(true); try { history.replaceState(null, ''); } catch (e) {} $('buy').click(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !CUADROS.length && $('full').classList.contains('on')) cerrarFull(); });
-$('reset').addEventListener('click', () => { if (EDITAR) { location.reload(); return; } G = {}; try { localStorage.removeItem(GK); } catch (e) {} D = Object.assign({}, VACIO, { servicios: [['', '']] }); $('fLogo').value = $('fPort').value = ''; pintar(); render(); });
+$('reset').addEventListener('click', () => { if (EDITAR) { location.reload(); return; } G = {}; try { localStorage.removeItem(GK); } catch (e) {} D = Object.assign({}, VACIO, { servicios: [['', '']] }); LOGO = null; RUBSEL = -1; $('fLogo').value = $('fPort').value = ''; pintar(); render(); });
 
 /* Número internacional (solo dígitos, con código de país). Ecuador: 0991234567 → 593991234567 */
 function intl(num, pais) {
@@ -637,11 +826,14 @@ function guardar(extra) {
 }
 function pintarPlanes() {
   $('plans').innerHTML = CONFIG.planes.map(([k, t, p, d, tag, inc]) => `<button type="button" class="plan" data-k="${k}" aria-pressed="${plan === k}">${tag ? `<span class="tag">${tag}</span>` : ''}<b>${t}</b><span class="pr">${p}</span><small>${d}</small>${inc ? `<ul>${inc.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}</button>`).join('');
+  const tieneP = (D.servicios || []).some(x => x[0] && x[0].trim()) || String(D.horario || '').trim();
+  $('notaPlan').hidden = !(plan === 'basica' && tieneP);
+  $('notaPlan').textContent = 'Tu diseño tiene servicios u horario: con la Básica no salen en tu tarjeta. Con la Pro sí.';
   $('boxPin').hidden = !!G.id;
   $('aWa').href = `https://wa.me/${waNum(CONFIG.whatsapp)}?text=${encodeURIComponent('Hola IASYN, tengo una duda sobre mi tarjeta digital' + (G.id ? ' (' + G.id + ')' : '') + '.')}`;
   if (G.id) $('aPay').href = CONFIG.comprar + plan + '&t=' + encodeURIComponent(G.id);
 }
-$('plans').addEventListener('click', e => { const b = e.target.closest('.plan'); if (!b) return; plan = b.dataset.k; pintarPlanes(); });
+$('plans').addEventListener('click', e => { const b = e.target.closest('.plan'); if (!b) return; plan = b.dataset.k; pintarPlanes(); document.querySelectorAll('.nota-pro').forEach(n => { n.hidden = plan !== 'basica'; }); render(); });
 function errorEn(id, m) { const e = $(id); e.textContent = m; e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 /* 25 · Varias tarjetas en una compra: cada diseño guardado se agrega al carrito de la plataforma */
 const CARRO = 'iasyn_carrito';
@@ -768,20 +960,31 @@ $('bRecuperar').addEventListener('click', () => {
 if (EDITAR) {
   document.title = 'Mi Tarjeta · IASYN';
   $('tit').innerHTML = 'Mi <b>Tarjeta</b>'; $('sub').textContent = 'Cargando tu tarjeta…'; $('bRec').hidden = true;
-  $('buy').textContent = 'Guardar cambios'; $('reset').textContent = 'Deshacer';
+  $('buy').textContent = 'Guardar cambios'; $('reset').textContent = 'Deshacer'; $('secRub').hidden = true;
   api('tarjeta', { id: q.get('id'), k: q.get('k') }, true).then(r => {
     if (!r.ok) { $('sub').textContent = r.mensaje || 'No encontramos tu tarjeta.'; return; }
     cargar(r);
     $('sub').innerHTML = r.estado === 'Publicada'
       ? `Tu tarjeta está en línea: <a style="color:#fff;font-weight:700" target="_blank" rel="noopener" href="../t/?id=${encodeURIComponent(r.id)}">ver mi tarjeta →</a>`
-      : 'Estado: ' + esc(r.estado);
+      : 'Estado: ' + esc(r.estado === 'Pago en revisión' ? (q.get('pagada') ? 'Pagada · lista para publicar' : 'Pago por verificar') : r.estado === 'Borrador' ? 'Borrador (aún sin compra)' : r.estado === 'Suspendida' ? 'Pausada' : r.estado);
   }).catch(() => { $('sub').textContent = 'Sin conexión. Recarga la página.'; });
 }
 $('cerrar').addEventListener('click', () => cerrarCuadro($('dlg')));
+$('bSeguir').addEventListener('click', () => { cerrarCuadro($('dlgB')); say('✓ Sigue donde te quedaste'); });
+$('cerrarB').addEventListener('click', () => cerrarCuadro($('dlgB')));
+$('bNuevo').addEventListener('click', () => { cerrarCuadro($('dlgB')); setTimeout(() => { $('reset').click(); window.scrollTo({ top: 0 }); say('Listo: empieza tu diseño nuevo'); }, 60); });
 
 pintar(); render();
+if (D.logo) coloresDeLogo(D.logo);
+/* 26 · al volver con un diseño a medias, se pregunta una vez por visita */
+(function () {
+  let visto = false; try { visto = sessionStorage.getItem('iasyn-crear-pregunta') === '1'; sessionStorage.setItem('iasyn-crear-pregunta', '1'); } catch (e) {}
+  if (EDITAR || visto || !String(D.nombre || '').trim() || q.get('nuevo')) return;
+  $('bTxt').textContent = `Tienes un diseño sin terminar: «${D.nombre}»${G.id ? ' (ya guardado)' : ''}. ¿Quieres seguir con él o empezar uno nuevo?`;
+  setTimeout(() => abrirCuadro($('dlgB')), 300);
+})();
 }
 </script>
-<script src="../../js/app.js?v=1.7.0"></script>
+<script src="../../js/app.js?v=1.8.0"></script>
 </body>
 </html>

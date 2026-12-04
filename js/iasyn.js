@@ -1,4 +1,4 @@
-/* IASYN · funciones comunes · v1.7.0 (carrito, Mis compras, instalar app) */
+/* IASYN · funciones comunes · v1.8.0 (carrito, Mis compras, instalar app) */
 (function () {
   "use strict";
   var CFG = window.IASYN_CONFIG || {};
@@ -38,6 +38,20 @@
     var o = s && s.opciones.filter(function (x) { return x.id === oid; })[0];
     return o ? o.precio : 0;
   };
+  /* 1.8.0: una opción se puede comprar solo si está activa en la hoja Precios (mientras no cargan los precios, todas) */
+  I.disponible = function (sid, oid) { return !I.precios || I.precios[sid + "|" + oid] != null; };
+  /* 1.8.0: cuadro propio para preguntar (no el confirm() del navegador, que falla dentro de Facebook/WhatsApp) */
+  I.confirmar = function (msg, si, no) {
+    return new Promise(function (res) {
+      var v = document.createElement("div"); v.className = "ia-pvelo"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true");
+      v.innerHTML = '<div class="ia-preg"><p></p><div class="ia-preg-btn"><button type="button" class="btn btn-gris" data-r="0"></button><button type="button" class="btn btn-oro" data-r="1"></button></div></div>';
+      v.querySelector("p").textContent = msg; v.querySelector('[data-r="1"]').textContent = si || "Sí"; v.querySelector('[data-r="0"]').textContent = no || "No";
+      var fin = function (r) { v.remove(); document.removeEventListener("keydown", tecla); res(r); };
+      var tecla = function (e) { if (e.key === "Escape") fin(false); };
+      v.addEventListener("click", function (e) { var b = e.target.closest("[data-r]"); if (b) fin(b.dataset.r === "1"); else if (e.target === v) fin(false); });
+      document.addEventListener("keydown", tecla); document.body.appendChild(v); v.querySelector('[data-r="1"]').focus();
+    });
+  };
   I.mult = function (did) {
     var m = I.config["mult_" + did]; if (m) return Number(m);
     var d = D.duracion.filter(function (x) { return x.id === did; })[0]; return d ? d.mult : 1;
@@ -60,12 +74,30 @@
       var k = el.getAttribute("data-precio") || el.getAttribute("data-precio3") || el.getAttribute("data-preciosv");
       var p = k.split("|"), base = I.precio(p[0], p[1]);
       var m = el.hasAttribute("data-precio3") ? I.mult("3a") : el.hasAttribute("data-preciosv") ? I.mult("sv") : 1;
-      el.textContent = I.dinero(base * m);
+      /* 1.8.0 (66): si esa opción no está en la hoja Precios, no se muestra un precio que no se puede comprar */
+      el.textContent = I.disponible(p[0], p[1]) ? I.dinero(base * m) : (el.hasAttribute("data-precio") ? "Consultar" : "—");
+      el.classList.toggle("sin-precio", !I.disponible(p[0], p[1]));
     });
     document.querySelectorAll("[data-desde]").forEach(function (el) {
       var s = D.sistemas.filter(function (x) { return x.id === el.getAttribute("data-desde"); })[0]; if (!s) return;
-      var min = Math.min.apply(null, s.opciones.map(function (o) { return I.precio(s.id, o.id); }));
+      var L = s.opciones.filter(function (o) { return I.disponible(s.id, o.id); });
+      if (!L.length) { el.firstChild.textContent = "Consultar precio "; return; }
+      var min = Math.min.apply(null, L.map(function (o) { return I.precio(s.id, o.id); }));
       el.firstChild.textContent = "Desde " + I.dinero(min) + " ";
+    });
+    /* 1.8.0 (66): botón «Comprar» de una opción que no está en la hoja → «Consultar por WhatsApp» (vuelve solo si la activas en el panel) */
+    document.querySelectorAll('a[href^="comprar.html?s="],a[data-compra]').forEach(function (a) {
+      var h = a.getAttribute("data-compra") || a.getAttribute("href"), u = new URLSearchParams(h.split("?")[1] || ""), s = sist(u.get("s")), o = s && opc(s, u.get("o"));
+      if (!s || !o || s.id === "tarjeta-digital") return;
+      var bt = a.classList.contains("btn") || a.classList.contains("mas") ? a : a.querySelector(".btn");
+      if (!I.disponible(s.id, o.id)) {
+        if (!a.hasAttribute("data-compra")) { a.setAttribute("data-compra", h); if (bt) bt.setAttribute("data-txt", bt.textContent); }
+        a.href = I.linkWa("Hola IASYN 👋 Quiero información de " + s.nombre + " · " + o.nombre + "."); a.target = "_blank"; a.rel = "noopener"; a.classList.add("consultar");
+        if (bt) bt.textContent = bt === a && a.classList.contains("mas") ? "Consultar" : "Consultar por WhatsApp";
+      } else if (a.hasAttribute("data-compra")) {
+        a.href = h; a.removeAttribute("target"); a.removeAttribute("data-compra"); a.classList.remove("consultar"); a.removeAttribute("data-carro");
+        if (bt && bt.getAttribute("data-txt")) bt.textContent = bt.getAttribute("data-txt");
+      }
     });
     // Enlaces "Míralo funcionando"
     document.querySelectorAll("[data-ejemplo]").forEach(function (el) {
@@ -128,7 +160,7 @@
     cuenta: function () { return I.carrito.leer().reduce(function (a, x) { return a + (x.n || 1); }, 0); },
     linea: function (x) { var s = sist(x.s), o = opc(s, x.o); return { sistema: s.nombre, opcion: o.nombre, unico: !!s.unico, unitario: I.precio(x.s, x.o) * (s.unico ? 1 : I.mult(x.d)), subtotal: I.precio(x.s, x.o) * (s.unico ? 1 : I.mult(x.d)) * (x.n || 1) }; },
     total: function () { return I.carrito.leer().reduce(function (a, x) { return a + I.carrito.linea(x).subtotal; }, 0); },
-    disponible: function (x) { return !I.precios || I.precios[x.s + "|" + x.o] != null; },
+    disponible: function (x) { return I.disponible(x.s, x.o); },
     vaciar: function () { I.carrito.guardar([]); }
   };
   function enCheckout() { return /comprar\.html$|comprar$/.test(location.pathname); }
