@@ -1,4 +1,4 @@
-/* IASYN · Asistente Personal · VOZ 1.0 (04/12/2026)
+/* IASYN · Asistente Personal · VOZ 1.0.1 (04/12/2026) · 1.0.1: Android reintenta una vez con es-MX si no acepta es-EC (como Aura)
    Habla (speechSynthesis) y escucha (SpeechRecognition) en iPhone, Android, tableta y computadora.
    iPhone: RECETA probada en Aura 1.3.2 (WebKit bug 321436):
      · reconocedor NUEVO en cada intento, continuous=false, interimResults=true, maxAlternatives=3
@@ -64,14 +64,15 @@
     if (V.oyendo) return;
     if (synth && synth.speaking) { try { synth.cancel(); } catch (e) {} }
     var r; try { r = new RS(); } catch (e) { est('error', 'No pude abrir el micrófono'); return; }
-    r.lang = 'es-EC'; r.continuous = false; r.interimResults = true; r.maxAlternatives = 3;
+    r.lang = V._langAlt || 'es-EC'; r.continuous = false; r.interimResults = true; r.maxAlternatives = 3;
     var listo = false;
     r.onstart = function () { V.oyendo = true; est('oye', 'Te escucho… habla'); dep('▶ escuchando'); };
     r.onresult = function (e) { var res = e.results[e.results.length - 1], alts = []; for (var i = 0; i < res.length; i++) alts.push(res[i].transcript);
       est('parcial', alts[0]); if (res.isFinal && !listo) { listo = true; V.fallosSeguidos = 0; dep('✔ ' + alts[0]); if (cb.final) cb.final(alts[0], alts); } };
-    r.onerror = function (e) { dep('✖ ' + e.error); if (e.error === 'language-not-supported') { r.lang = 'es-MX'; }
+    var otraVez = false;
+    r.onerror = function (e) { dep('✖ ' + e.error); if (e.error === 'language-not-supported' && !V._langAlt) { V._langAlt = 'es-MX'; otraVez = true; }
       if (/not-allowed|service-not-allowed/.test(e.error)) est('error', 'Necesito permiso del micrófono, o escríbeme'); };
-    r.onend = function () { V.oyendo = false; dep('■ fin'); if (!listo) { V.fallosSeguidos++; if (cb.nada) cb.nada('no-oyo'); } };
+    r.onend = function () { V.oyendo = false; dep('■ fin'); if (otraVez && !listo) { dep('idioma es-EC no aceptado → es-MX'); setTimeout(function () { V.escuchar(cb); }, 150); return; } if (!listo) { V.fallosSeguidos++; if (cb.nada) cb.nada('no-oyo'); } };
     try { r.start(); } catch (e) { V.oyendo = false; est('error', 'No pude abrir el micrófono. Toca 🎤 otra vez'); }
     V._rec = r;
   };
