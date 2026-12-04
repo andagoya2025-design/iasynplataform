@@ -1,22 +1,37 @@
-/* IASYN · Asistente Personal · PRUEBA 3 DÍAS · prototipo 1.0 (04/12/2026)
-   Todo se guarda SOLO en este teléfono (localStorage). Sin Drive, sin script, sin IA pagada.
-   ?dia=3 → muestra la pantalla del día 3 · ?reiniciar=1 → borra la prueba · ?depurar=1 → registro del micrófono */
+/* IASYN · Asistente Personal · 1.1.0 (04/12/2026) · sin IA pagada
+   DOS MODOS (la misma app para todos):
+   · PRUEBA 3 DÍAS: todo se guarda SOLO en este teléfono (localStorage «iasyn_asistente_prueba_v1»). Sin Drive ni script.
+   · DRIVE (cliente): sus datos en SU Google Drive (script «ASISTENTE PERSONAL», js/nube.js). Funciona sin internet y sincroniza.
+     Se activa con ?s=ID-DEL-SCRIPT (enlace personal) o si este teléfono ya entró antes. Pide la clave del dueño una vez.
+   ?dia=3 → pantalla del día 3 (prueba) · ?reiniciar=1 → borra la prueba · ?depurar=1 → registro del micrófono */
 (function () {
   'use strict';
-  var VERSION = '1.0.0', CLAVE = 'iasyn_asistente_prueba_v1', DIAS_PRUEBA = 3;
-  var WHATSAPP = '593986535080'; /* respaldo de ventas (js/config.js de la plataforma) */
-  var F = window.AsisFechas, VOZ = window.AsisVoz, P = window.AsisPersonaje;
+  var CONF = window.ASIS_CONFIG || {}, VERSION = CONF.VERSION || '1.1.0', CLAVE = 'iasyn_asistente_prueba_v1', DIAS_PRUEBA = 3;
+  var WHATSAPP = CONF.WHATSAPP || '593986535080'; /* respaldo de ventas (js/config.js de la plataforma) */
+  var F = window.AsisFechas, VOZ = window.AsisVoz, P = window.AsisPersonaje, N = window.AsisNube;
   var M = window.AsisMotor(window.ASIS_BASE, [], window.ASIS_SINONIMOS);
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var Q = new URLSearchParams(location.search);
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   /* ---------- datos (solo en el teléfono) ---------- */
-  var S = null;
+  var S = null, MODO = 'prueba';
   function leerDatos() { try { return JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch (e) { return null; } }
-  function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch (e) { aviso('No pude guardar en este teléfono (¿modo incógnito?)'); } }
+  function guardar() { try { localStorage.setItem(MODO === 'drive' ? N.CLAVE : CLAVE, JSON.stringify(S)); } catch (e) { aviso('No pude guardar en este teléfono (¿modo incógnito?)'); } }
   if (Q.get('reiniciar') === '1') { try { localStorage.removeItem(CLAVE); } catch (e) {} history.replaceState(null, '', location.pathname); }
   S = leerDatos();
+  /* modo DRIVE: enlace personal ?s=… o un teléfono que ya entró */
+  (function () {
+    var sp = Q.get('s'), D = N.cargar();
+    if (sp && N.RE_ID.test(sp) && (!D || D.s !== sp)) D = { v: 1, modo: 'drive', s: sp, token: '', cfg: null, rec: [], notas: [], cola: [], avisados: {}, stats: { avisos: 0, creados: 0 } };
+    if (D && D.s) { MODO = 'drive'; S = D; S.avisados = S.avisados || {}; S.stats = S.stats || { avisos: 0, creados: 0 }; S.rec = S.rec || []; S.notas = S.notas || []; S.cola = S.cola || []; N.guardar(S); }
+  })();
+  /* cada cambio va también a la nube (solo en modo Drive; en la prueba no hace nada) */
+  var tSync = null;
+  function nube(t, op, o) { if (MODO !== 'drive') return; N.encolar(S, t, op, o); guardar(); clearTimeout(tSync); tSync = setTimeout(sincronizar, 700); }
+  var estadoNube = 'ok';
+  function sincronizar() { if (MODO !== 'drive' || !S.token) return; N.sincronizar(S, { estado: function (e) { estadoNube = e; pintarDias(); if (e === 'clave') pedirClave('Tu clave cambió o tu sesión terminó. Escríbela otra vez.'); },
+    datos: function () { if (!$('#app').hidden) { pintarHoy(); refrescarCfg(); } } }); }
 
   function aviso(t) { var a = $('#aviso'); a.textContent = t; a.classList.add('ver'); clearTimeout(aviso.t); aviso.t = setTimeout(function () { a.classList.remove('ver'); }, 3800); }
   function nid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -40,6 +55,7 @@
     e.preventDefault();
     var asis = $('#cAsis').value.trim() || 'Max', nom = $('#cNom').value.trim(), lev = $('#cLev').value || '06:00', ent = $('#cEnt').value, sal = $('#cSal').value;
     if (!nom) { aviso('Escribe cómo te llamo'); $('#cNom').focus(); return; }
+    if (enAjustes) { guardarAjustes({ asis: asis.slice(0, 20), nombre: nom.split(' ')[0].slice(0, 24), levanta: $('#cLev').value, entra: ent, sale: sal, color: colorSel, voz: generoVoz, whatsapp: ($('#cWa').value || '').replace(/\D/g, '').slice(0, 13) }); return; }
     if (!$('#cAcepto').checked) { aviso('Para crear tu asistente acepta el aviso de privacidad'); return; }
     S = { v: 1, cfg: { asis: asis.slice(0, 20), nombre: nom.split(' ')[0].slice(0, 24), levanta: lev, entra: ent, sale: sal, color: colorSel, voz: generoVoz, creado: Date.now(), whatsapp: ($('#cWa').value || '').replace(/\D/g, '').slice(0, 13) }, rec: [], notas: [], avisados: {}, stats: { avisos: 0, creados: 0 } };
     guardar();
@@ -49,8 +65,10 @@
 
   /* ---------- pantalla 2: el asistente ---------- */
   var pendiente = null, ultimoPorVoz = false;
+  var abierta = false;
   function abrirApp(recienCreado) {
-    $('#crear').hidden = true; $('#app').hidden = false;
+    $('#crear').hidden = true; $('#entrar').hidden = true; $('#app').hidden = false; abierta = true;
+    document.body.classList.toggle('drive', MODO === 'drive');
     VOZ.genero(S.cfg.voz === 'mujer' ? 'mujer' : 'hombre'); VOZ.silencio = S.cfg.voz === 'no';
     $('#pjApp').innerHTML = P.svg({ saco: S.cfg.color });
     $('#tNombre').textContent = A();
@@ -61,11 +79,14 @@
     if (recienCreado) { saludar(); VOZ.hablar(saludo.voz); }
     else saludar();
     if (!recienCreado && !VOZ.puedeOir) decir('🎙️ Para hablarme usa el micrófono de tu teclado: toca la cajita de abajo y luego el 🎙️ del teclado.');
-    revisarAvisos(); setInterval(revisarAvisos, 15000);
+    if (!abrirApp.reloj) { revisarAvisos(); abrirApp.reloj = setInterval(revisarAvisos, 15000); }
+    if (MODO === 'drive') { pintarMenu(); sincronizar(); if (!abrirApp.nubeReloj) abrirApp.nubeReloj = setInterval(function () { if (!document.hidden) sincronizar(); }, 90000); setTimeout(ofrecerPrueba, recienCreado ? 2500 : 1200); return; }
     if (diasRestantes() <= 0 || Q.get('dia') === '3') setTimeout(abrirDia3, recienCreado ? 1500 : 600);
   }
   function diasRestantes() { return Math.max(0, DIAS_PRUEBA - Math.floor((Date.now() - S.cfg.creado) / 86400000)); }
-  function pintarDias() { var d = diasRestantes(); $('#tSub').textContent = d > 1 ? 'Tu asistente · Prueba: quedan ' + d + ' días' : d === 1 ? 'Tu asistente · Prueba: último día' : 'Tu prueba terminó'; }
+  function pintarDias() {
+    if (MODO === 'drive') { var pend = (S.cola || []).length; $('#tSub').textContent = estadoNube === 'guardando' ? 'Tu asistente · ⏳ Guardando en tu Drive…' : estadoNube === 'sin-internet' ? 'Tu asistente · 📴 Sin internet' + (pend ? ' · se guarda al volver' : '') : estadoNube === 'error' ? 'Tu asistente · ⚠️ No pude guardar' + (pend ? ' (' + pend + ' pendiente' + (pend > 1 ? 's' : '') + ')' : '') + ' · reintento solo' : estadoNube === 'clave' ? 'Tu asistente · 🔑 Escribe tu clave' : 'Tu asistente · ☁️ En tu Google Drive'; return; }
+    var d = diasRestantes(); $('#tSub').textContent = d > 1 ? 'Tu asistente · Prueba: quedan ' + d + ' días' : d === 1 ? 'Tu asistente · Prueba: último día' : 'Tu prueba terminó'; }
   function saludar() { var s = $('#pjApp svg'); if (!s) return; s.classList.add('saluda'); setTimeout(function () { s.classList.remove('saluda'); }, 2600); }
   VOZ.onHabla = function (si) { var s = $('#pjApp svg'); if (s) s.classList.toggle('habla', si); };
 
@@ -126,16 +147,18 @@
 
   function crearRecordatorio(texto, o, orig) {
     var cuando = F.proxima(o, '09:00'), r = { id: nid(), texto: texto.slice(0, 120), cuando: cuando.toISOString(), rep: o.rep || null, hecho: false, creado: Date.now() };
-    S.rec.push(r); S.stats.creados++; guardar(); pintarHoy();
+    S.rec.push(r); S.stats.creados++; guardar(); nube('rec', 'guardar', r); pintarHoy();
     var sinHora = !o.hora && !o.enMin;
     var html = '✅ Listo. ' + esc(F.bonito(cuando, r.rep)).replace(/^./, function (c) { return c.toUpperCase(); }) + ' te recuerdo <b>' + esc(r.texto.charAt(0).toLowerCase() + r.texto.slice(1)) + '</b>.' + (sinHora ? '<br><small>Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7».</small>' : '');
     if (sinHora) pendiente = { tipo: 'hora', id: r.id };
-    responder(html, 'Listo. ' + F.bonito(cuando, r.rep) + ' te recuerdo ' + r.texto + '.', [['📅 Google Calendar', 'gcal', gcal(r)], ['📲 Calendario del teléfono', 'ics', null, r.id], ['↩️ Deshacer', 'deshacer', null, r.id]]);
+    var calAuto = MODO === 'drive' && S.cfg.cal;
+    if (calAuto) html += '<br><small>📅 Se pone solo en tu Google Calendar: te avisa aunque me cierres.</small>';
+    responder(html, 'Listo. ' + F.bonito(cuando, r.rep) + ' te recuerdo ' + r.texto + '.', (calAuto ? [] : [['📅 Google Calendar', 'gcal', gcal(r)]]).concat([['📲 Calendario del teléfono', 'ics', null, r.id], ['↩️ Deshacer', 'deshacer', null, r.id]]));
   }
   function anotar(texto) {
     var t = texto.replace(/^\s*(oye\s+)?(anota|an[oó]tame|apunta|ap[uú]ntame|guarda|escribe|nota)(\s+(que|una nota|en mis notas|esto))?[:,]?\s*/i, '').trim();
     if (!t) { pendiente = { tipo: 'nota' }; responder('📝 ¿Qué quieres que anote?', '¿Qué quieres que anote?', null, true); return; }
-    S.notas.unshift({ id: nid(), texto: t.slice(0, 400), fecha: Date.now() }); guardar();
+    S.notas.unshift({ id: nid(), texto: t.slice(0, 400), fecha: Date.now() }); guardar(); nube('nota', 'guardar', S.notas[0]);
     responder('📝 Anotado: «' + esc(t) + '». Dime «mis notas» para verlas.', 'Anotado.');
   }
   function listar(dia, titulo) {
@@ -159,11 +182,11 @@
     if (pendiente && esOrden && pendiente.tipo !== 'nota') pendiente = null; /* una orden nueva cancela la pregunta pendiente */
     if (pendiente) {
       var p = pendiente; pendiente = null;
-      if (p.tipo === 'hora') { var oh = F.leer(n); if (oh.hora || F.tieneFecha(oh)) { var r0 = S.rec.find(function (x) { return x.id === p.id; }); if (r0) { var d0 = new Date(r0.cuando); var nueva = F.proxima(Object.assign({ fecha: oh.fecha || (oh.dsem === undefined && !oh.dmes ? F.iso(d0) : undefined) }, oh), oh.hora || F.pad(d0.getHours()) + ':' + F.pad(d0.getMinutes())); r0.cuando = nueva.toISOString(); if (oh.rep) r0.rep = oh.rep; guardar(); pintarHoy(); responder('👌 Cambiado: ' + esc(F.bonito(nueva, r0.rep)) + '.', 'Cambiado: ' + F.bonito(nueva, r0.rep) + '.'); return; } } }
+      if (p.tipo === 'hora') { var oh = F.leer(n); if (oh.hora || F.tieneFecha(oh)) { var r0 = S.rec.find(function (x) { return x.id === p.id; }); if (r0) { var d0 = new Date(r0.cuando); var nueva = F.proxima(Object.assign({ fecha: oh.fecha || (oh.dsem === undefined && !oh.dmes ? F.iso(d0) : undefined) }, oh), oh.hora || F.pad(d0.getHours()) + ':' + F.pad(d0.getMinutes())); r0.cuando = nueva.toISOString(); if (oh.rep) r0.rep = oh.rep; guardar(); nube('rec', 'guardar', r0); pintarHoy(); responder('👌 Cambiado: ' + esc(F.bonito(nueva, r0.rep)) + '.', 'Cambiado: ' + F.bonito(nueva, r0.rep) + '.'); return; } } }
       if (p.tipo === 'cuando') { var oc = F.leer(n); if (F.tieneFecha(oc) || oc.hora) { crearRecordatorio(p.texto, oc, texto); return; } if (/^(no|nada|cancela|olvidalo|dejalo)\b/.test(n)) { responder('Está bien, no lo guardo.', 'Está bien.'); return; } }
       if (p.tipo === 'que') { var o2 = p.o; crearRecordatorio(queTexto(texto) || texto, o2, texto); return; }
       if (p.tipo === 'nota' && !/^(no|nada|cancela)\b/.test(n)) { anotar('anota ' + texto); return; }
-      if (p.tipo === 'borrar') { if (/^(si|claro|dale|ok|borra|borralo|de una)\b/.test(n)) { borrarTodo(); return; } responder('Perfecto, no borré nada.', 'No borré nada.'); return; }
+      if (p.tipo === 'borrar') { if (/^(si|claro|dale|ok|borra|borralo|de una)\b/.test(n)) { if (MODO === 'drive') panelBorrar(); else borrarTodo(); return; } responder('Perfecto, no borré nada.', 'No borré nada.'); return; }
     }
     /* órdenes directas */
     if (/^(oye )?(por favor )?(recuerdame|recordarme|recordar|avisame|no me dejes olvidar|pon(me)? un recordatorio|agendame|tengo que|debo|necesito)\b/.test(n) || /\b(recuerdame|avisame)\b/.test(n)) {
@@ -193,23 +216,23 @@
       case 'cmd-hora': var h = F.pad(hoy.getHours()) + ':' + F.pad(hoy.getMinutes()); responder('🕒 Son las ' + h + '.', 'Son las ' + h); return;
       case 'cmd-fecha': var f = 'Hoy es ' + F.NDIA[hoy.getDay()] + ' ' + hoy.getDate() + ' de ' + F.MESES[hoy.getMonth()] + ' de ' + hoy.getFullYear(); responder('📅 ' + f + '.', f); return;
       case 'cmd-borrar-ultimo': borrarUltimo(); return;
-      case 'cmd-silencio': S.cfg.voz = 'no'; VOZ.silencio = true; guardar(); decir('🔇 Listo, ya no hablo. Dime «activa la voz» cuando quieras.'); return;
-      case 'cmd-voz': S.cfg.voz = S.cfg.voz === 'no' ? 'hombre' : S.cfg.voz; VOZ.silencio = false; guardar(); responder('🔊 Voz activada.', 'Listo, ya puedo hablar.'); return;
+      case 'cmd-silencio': S.cfg.voz = 'no'; VOZ.silencio = true; guardar(); nube('cfg', 'guardar', { voz: 'no' }); decir('🔇 Listo, ya no hablo. Dime «activa la voz» cuando quieras.'); return;
+      case 'cmd-voz': S.cfg.voz = S.cfg.voz === 'no' ? 'hombre' : S.cfg.voz; VOZ.silencio = false; guardar(); nube('cfg', 'guardar', { voz: S.cfg.voz }); responder('🔊 Voz activada.', 'Listo, ya puedo hablar.'); return;
       case 'cmd-ayuda': ayuda(); return;
     }
-    var txt = String(r.r || '').replace(/\{A\}/g, A());
+    var txt = String((MODO === 'drive' && TXT_DRIVE[r.id]) || r.r || '').replace(/\{A\}/g, A());
     responder(esc(txt), txt);
   }
   function borrarUltimo() { var r = S.rec.filter(function (x) { return !x.hecho; }).sort(function (a, b) { return b.creado - a.creado; })[0], nt = S.notas[0];
-    if (r && (!nt || r.creado >= nt.fecha)) { S.rec = S.rec.filter(function (x) { return x !== r; }); guardar(); pintarHoy(); responder('🗑️ Borré el recordatorio «' + esc(r.texto) + '».', 'Borrado.'); }
-    else if (nt) { S.notas.shift(); guardar(); responder('🗑️ Borré la nota «' + esc(nt.texto) + '».', 'Borrada.'); }
+    if (r && (!nt || r.creado >= nt.fecha)) { S.rec = S.rec.filter(function (x) { return x !== r; }); guardar(); nube('rec', 'borrar', { id: r.id }); pintarHoy(); responder('🗑️ Borré el recordatorio «' + esc(r.texto) + '».', 'Borrado.'); }
+    else if (nt) { S.notas.shift(); guardar(); nube('nota', 'borrar', { id: nt.id }); responder('🗑️ Borré la nota «' + esc(nt.texto) + '».', 'Borrada.'); }
     else responder('No hay nada que borrar.', 'No hay nada que borrar.'); }
   function borrarPorTexto(q, hecho) {
     var qq = M.norm(q), mejor = null, pts = 0;
     S.rec.forEach(function (r) { if (r.hecho) return; var t = M.norm(r.texto), w = qq.split(' ').filter(function (x) { return x.length > 2 && t.indexOf(x) >= 0; }).length; if (w > pts) { pts = w; mejor = r; } });
     if (!mejor) { responder('No encontré un recordatorio con «' + esc(q) + '». Dime «mis recordatorios» para verlos.', 'No lo encontré.'); return; }
     if (hecho && mejor.rep) { responder('👏 ¡Bien! «' + esc(mejor.texto) + '» se repite, así que lo dejo para la próxima vez.', 'Muy bien.'); return; }
-    S.rec = S.rec.filter(function (x) { return x !== mejor; }); guardar(); pintarHoy();
+    S.rec = S.rec.filter(function (x) { return x !== mejor; }); guardar(); nube('rec', 'borrar', { id: mejor.id }); pintarHoy();
     responder(hecho ? '👏 ¡Bien hecho! Quité «' + esc(mejor.texto) + '».' : '🗑️ Borré «' + esc(mejor.texto) + '».', hecho ? 'Bien hecho.' : 'Borrado.');
   }
   function borrarTodo() { try { localStorage.removeItem(CLAVE); } catch (e) {} VOZ.callar(); location.href = location.pathname; }
@@ -253,9 +276,12 @@
     if (a === 'escuchar-saludo') { VOZ.hablar(saludoHoy().voz); saludar(); }
     else if (a === 'rapido') procesar(x, false);
     else if (a === 'ics') { var r = S.rec.find(function (z) { return z.id === x; }); if (r) ics(r); }
-    else if (a === 'deshacer' || a === 'borrar') { S.rec = S.rec.filter(function (z) { return z.id !== x; }); guardar(); pintarHoy(); decir('🗑️ Borrado.'); }
-    else if (a === 'borrar-nota') { S.notas = S.notas.filter(function (z) { return z.id !== x; }); guardar(); decir('🗑️ Nota borrada.'); }
-    else if (a === 'hecho') { var r2 = S.rec.find(function (z) { return z.id === x; }); if (r2 && !r2.rep) { r2.hecho = true; guardar(); pintarHoy(); } decir('👏 ¡Bien hecho!'); }
+    else if (a === 'deshacer' || a === 'borrar') { S.rec = S.rec.filter(function (z) { return z.id !== x; }); guardar(); nube('rec', 'borrar', { id: x }); pintarHoy(); decir('🗑️ Borrado.'); }
+    else if (a === 'borrar-nota') { S.notas = S.notas.filter(function (z) { return z.id !== x; }); guardar(); nube('nota', 'borrar', { id: x }); decir('🗑️ Nota borrada.'); }
+    else if (a === 'hecho') { var r2 = S.rec.find(function (z) { return z.id === x; }); if (r2 && !r2.rep) { r2.hecho = true; guardar(); nube('rec', 'guardar', r2); pintarHoy(); } decir('👏 ¡Bien hecho!'); }
+    else if (a === 'pasar-prueba') pasarPrueba(true);
+    else if (a === 'no-pasar') pasarPrueba(false);
+    else if (a === 'copiar-enlace') copiar(enlacePersonal(), 'Enlace copiado. Ábrelo en tu otro teléfono');
   };
 
   /* ---------- menú ---------- */
@@ -264,10 +290,15 @@
     if (a === 'avisos') { if (!window.Notification) { aviso('Este navegador no permite notificaciones. Usa «Agregar a mi calendario».'); return; } Notification.requestPermission().then(function (p) { aviso(p === 'granted' ? 'Listo: te aviso con notificación mientras esté abierto' : 'Sin permiso: usa «Agregar a mi calendario»'); }); }
     else if (a === 'instalar') instalar();
     else if (a === 'quedarme') abrirDia3();
+    else if (a === 'ajustes') abrirAjustes();
+    else if (a === 'enlace') mostrarEnlace();
+    else if (a === 'clave') panelClave();
+    else if (a === 'salir') salir();
     else if (a === 'notas') descargarNotas();
+    else if (a === 'borrar' && MODO === 'drive') panelBorrar();
     else if (a === 'borrar') { pendiente = { tipo: 'borrar' }; responder('⚠️ ¿Borro <b>todo</b> lo de la prueba de este teléfono? Responde «sí» para borrar.', '¿Borro todo lo de la prueba? Responde sí para borrar.', [['Sí, borrar todo', 'rapido', null, 'si borra'], ['No', 'rapido', null, 'no']]); }
     else if (a === 'ayuda') ayuda(); };
-  function descargarNotas() { var t = 'Mis datos de la prueba de ' + A() + '\n\nRECORDATORIOS\n' + S.rec.map(function (r) { return '- ' + r.texto + ' · ' + F.bonito(new Date(r.cuando), r.rep); }).join('\n') + '\n\nNOTAS\n' + S.notas.map(function (n) { return '- ' + n.texto; }).join('\n');
+  function descargarNotas() { var t = 'Mis datos ' + (MODO === 'drive' ? 'de ' : 'de la prueba de ') + A() + '\n\nRECORDATORIOS\n' + S.rec.map(function (r) { return '- ' + r.texto + ' · ' + F.bonito(new Date(r.cuando), r.rep); }).join('\n') + '\n\nNOTAS\n' + S.notas.map(function (n) { return '- ' + n.texto; }).join('\n');
     var a = document.createElement('a'); a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(t); a.download = 'mis-datos-asistente.txt'; document.body.appendChild(a); a.click(); a.remove(); }
 
   /* ---------- instalar ---------- */
@@ -293,9 +324,144 @@
   $('#btnD3Cerrar').onclick = function () { $('#dia3').hidden = true; };
   $('#btnD3Datos').onclick = descargarNotas;
 
+  /* ---------- modo DRIVE: entrar, pasar la prueba, ajustes, enlace, clave ---------- */
+  var TXT_DRIVE = {
+    privacidad: 'Tus datos se guardan en TU Google Drive (tu hoja «ASISTENTE-PERSONAL»): IASYN no los ve. Puedes borrarlos desde el menú ⋮.',
+    avisos: 'Cada recordatorio se pone solo en tu Google Calendar con alarma: te avisa aunque me cierres. Mientras me tienes abierto también te aviso con voz.',
+    comprar: 'Ya soy tuyo 🙌 Si quieres otro nivel o un asistente para tu negocio, escríbenos por WhatsApp.'
+  };
+  var colorPintado = '';
+  function refrescarCfg() {
+    if (!S || !S.cfg) return;
+    if (colorPintado !== S.cfg.color) { colorPintado = S.cfg.color; $('#pjApp').innerHTML = P.svg({ saco: S.cfg.color }); }
+    $('#tNombre').textContent = A(); $('#entrada').placeholder = 'Escríbele a ' + A() + '…';
+    VOZ.genero(S.cfg.voz === 'mujer' ? 'mujer' : 'hombre'); VOZ.silencio = S.cfg.voz === 'no';
+    pintarHoy(); pintarDias();
+  }
+  function pintarMenu() { document.querySelectorAll('#menu [data-m]').forEach(function (b) { var m = b.dataset.m; b.hidden = MODO === 'drive' ? m === 'quedarme' : /^(enlace|clave|salir)$/.test(m); }); }
+  function copiar(t, msg) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { aviso(msg || 'Copiado'); }, function () { aviso(t); }); }
+  function enlacePersonal() { return location.origin + location.pathname.replace(/[^\/]*$/, '') + 'index.html?s=' + S.s; }
+  function mostrarEnlace() {
+    var u = enlacePersonal();
+    decir('🔗 Para usarme en otro teléfono o en la computadora, abre este enlace en Chrome o Safari y escribe tu clave:<br><small>' + esc(u) + '</small>', null,
+      [['📋 Copiar enlace', 'copiar-enlace'], ['💬 Enviármelo por WhatsApp', 'wa', 'https://wa.me/?text=' + encodeURIComponent('Mi asistente ' + A() + ': ' + u)]]);
+  }
+
+  /* pantalla «Entrar» (pide la clave una vez en cada teléfono) */
+  function pedirClave(msg) {
+    $('#app').hidden = true; $('#crear').hidden = true; $('#entrar').hidden = false; $('#dia3').hidden = true;
+    $('#pjEntrar').innerHTML = P.svg({ saco: (S.cfg && S.cfg.color) || '#1f2a44' });
+    if (msg) $('#eMsg').textContent = msg;
+    $('#eInstalar').href = 'instalar.html?s=' + encodeURIComponent(S.s);
+    setTimeout(function () { try { $('#eClave').focus(); } catch (e) {} }, 300);
+  }
+  $('#fEntrar').onsubmit = function (e) {
+    e.preventDefault();
+    var c = $('#eClave').value, b = $('#eBtn'), err = $('#eErr');
+    if (!c) { aviso('Escribe tu clave'); return; }
+    if (b.disabled) return; b.disabled = true; b.textContent = 'Entrando…'; err.hidden = true;
+    N.post(S.s, { accion: 'entrar', clave: c, equipo: N.equipo() }, 30000).then(function (r) {
+      b.disabled = false; b.textContent = 'Entrar ➜';
+      if (r && r.ok) {
+        $('#eClave').value = ''; S.token = r.token; N.aplicarServidor(S, r); guardar(); estadoNube = 'ok';
+        if (abierta) { $('#entrar').hidden = true; $('#app').hidden = false; refrescarCfg(); sincronizar(); } else abrirApp(false);
+        return;
+      }
+      err.innerHTML = r && r.instalar ? 'Tu asistente todavía no está instalado. <a href="instalar.html?s=' + encodeURIComponent(S.s) + '">Abre el instalador</a>' : esc((r && r.mensaje) || 'No pude entrar. Inténtalo otra vez.');
+      err.hidden = false;
+    }).catch(function () { b.disabled = false; b.textContent = 'Entrar ➜'; err.textContent = 'Sin conexión con tu Drive. Revisa tu internet e inténtalo otra vez.'; err.hidden = false; });
+  };
+
+  /* «¿Paso tus datos de la prueba?» (solo una vez; la prueba no se borra) */
+  function datosPrueba() { var T = leerDatos(); if (!T || !T.cfg || T.pasado) return null; var r = (T.rec || []).filter(function (x) { return !x.hecho; }), n = T.notas || []; return r.length || n.length ? { T: T, rec: r, notas: n } : null; }
+  function ofrecerPrueba() {
+    var d = datosPrueba(); if (!d || MODO !== 'drive' || ofrecerPrueba.hecho) return; ofrecerPrueba.hecho = 1;
+    responder('📦 En este teléfono tienes <b>' + d.rec.length + ' recordatorio' + (d.rec.length === 1 ? '' : 's') + '</b> y <b>' + d.notas.length + ' nota' + (d.notas.length === 1 ? '' : 's') + '</b> de tu prueba. ¿Los paso a tu asistente?',
+      '¿Paso tus datos de la prueba?', [['✅ Sí, pásalos', 'pasar-prueba'], ['No, gracias', 'no-pasar']]);
+  }
+  function pasarPrueba(si) {
+    var d = datosPrueba(); if (!d) { decir('Ya revisamos tus datos de la prueba 👍'); return; }
+    var nr = 0, nn = 0;
+    if (si) {
+      d.rec.forEach(function (r) { if (S.rec.some(function (x) { return x.id === r.id; })) return; var o = Object.assign({}, r, { origen: 'prueba' }); S.rec.push(o); N.encolar(S, 'rec', 'guardar', o); nr++; });
+      d.notas.slice().reverse().forEach(function (x) { if (S.notas.some(function (y) { return y.id === x.id; })) return; var o = Object.assign({}, x, { origen: 'prueba' }); S.notas.unshift(o); N.encolar(S, 'nota', 'guardar', o); nn++; });
+    }
+    d.T.pasado = si ? Date.now() : 'no'; try { localStorage.setItem(CLAVE, JSON.stringify(d.T)); } catch (e) {}
+    guardar(); pintarHoy();
+    if (si) { sincronizar(); responder('✅ Listo: pasé ' + nr + ' recordatorio' + (nr === 1 ? '' : 's') + ' y ' + nn + ' nota' + (nn === 1 ? '' : 's') + ' a tu Google Drive.', 'Listo, ya los pasé.'); }
+    else decir('Está bien. Tu prueba sigue guardada en este teléfono.');
+  }
+
+  /* ⚙️ cambiar mis datos y rutina (usa la misma pantalla de «Crear») */
+  var enAjustes = false;
+  function abrirAjustes() {
+    var c = S.cfg; enAjustes = true;
+    $('#cAsis').value = c.asis || 'Max'; $('#cNom').value = c.nombre || ''; $('#cLev').value = c.levanta || ''; $('#cEnt').value = c.entra || ''; $('#cSal').value = c.sale || ''; $('#cWa').value = c.whatsapp || '';
+    colorSel = c.color || '#1f2a44'; generoVoz = c.voz || 'hombre'; pintarCreador();
+    $('#cAcepto').closest('label').hidden = true; $('#cGuardar').textContent = 'Guardar cambios ✔'; $('#cCancelar').hidden = false;
+    $('#crearTit').textContent = 'Tus datos y tu rutina'; $('#crearSub').textContent = MODO === 'drive' ? 'Se guarda en tu Google Drive' : 'Se guarda en este teléfono';
+    $('#app').hidden = true; $('#crear').hidden = false; window.scrollTo(0, 0);
+  }
+  function cerrarAjustes() {
+    enAjustes = false; $('#cAcepto').closest('label').hidden = false; $('#cGuardar').textContent = 'Crear mi asistente ✨'; $('#cCancelar').hidden = true;
+    $('#crearTit').textContent = 'Crea tu asistente'; $('#crearSub').textContent = 'Prueba gratis 3 días · sin tarjeta';
+    $('#crear').hidden = true; $('#app').hidden = false;
+  }
+  $('#cCancelar').onclick = cerrarAjustes;
+  function guardarAjustes(o) {
+    Object.assign(S.cfg, o); guardar(); nube('cfg', 'guardar', o);
+    cerrarAjustes(); refrescarCfg();
+    responder('✔ Listo, guardé tus cambios' + (MODO === 'drive' ? ' en tu Google Drive' : '') + '.', 'Listo, guardé tus cambios.');
+  }
+
+  /* ventanita (sin confirm ni prompt): cambiar clave y borrar todo */
+  function abrirPanel(titulo, html, alEnviar) {
+    $('#pTit').textContent = titulo; $('#pForm').innerHTML = html + '<p class="eErr" id="pErr" hidden></p>'; $('#panel').hidden = false;
+    $('#pForm').onsubmit = function (e) { e.preventDefault(); var b = $('#pForm [type=submit]'); if (b.disabled) return; alEnviar(b, function (m) { var x = $('#pErr'); x.textContent = m; x.hidden = !m; }); };
+    setTimeout(function () { var i = $('#pForm input'); if (i) try { i.focus(); } catch (e) {} }, 200);
+  }
+  function cerrarPanel() { $('#panel').hidden = true; $('#pForm').innerHTML = ''; }
+  $('#pCerrar').onclick = cerrarPanel;
+  function llamarConBoton(b, txt, datos, ok, err) {
+    if (navigator.onLine === false) { err('Necesitas internet para esto.'); return; }
+    var t0 = b.textContent; b.disabled = true; b.textContent = txt; err('');
+    N.post(S.s, Object.assign({ token: S.token, equipo: N.equipo() }, datos), 45000).then(function (r) {
+      b.disabled = false; b.textContent = t0;
+      if (r && r.sesion === false) { cerrarPanel(); pedirClave('Escribe tu clave otra vez.'); return; }
+      if (!r || !r.ok) { err((r && r.mensaje) || 'No se pudo. Inténtalo otra vez.'); return; }
+      ok(r);
+    }).catch(function () { b.disabled = false; b.textContent = t0; err('Sin conexión con tu Drive. Inténtalo otra vez.'); });
+  }
+  function panelClave() {
+    abrirPanel('🔑 Cambiar mi clave', '<label for="pAct">Clave actual</label><input id="pAct" type="password" autocomplete="current-password"><label for="pNue">Clave nueva (mínimo 6)</label><input id="pNue" type="password" autocomplete="new-password"><label for="pNue2">Repite la clave nueva</label><input id="pNue2" type="password" autocomplete="new-password"><button class="btn" type="submit">Cambiar clave</button><p class="nota">Tus otros teléfonos te pedirán la clave nueva.</p>',
+      function (b, err) {
+        var a = $('#pAct').value, nn = $('#pNue').value;
+        if (nn.length < 6) return err('La clave nueva debe tener al menos 6 letras o números.');
+        if (nn !== $('#pNue2').value) return err('Las dos claves nuevas no son iguales.');
+        llamarConBoton(b, 'Cambiando…', { accion: 'cambiarClave', actual: a, nueva: nn }, function (r) { cerrarPanel(); aviso(r.mensaje || 'Listo'); decir('🔑 ' + esc(r.mensaje || 'Clave cambiada.')); }, err);
+      });
+  }
+  function panelBorrar() {
+    abrirPanel('🗑️ Borrar mis datos', '<p class="nota">⚠️ Esto borra <b>todos</b> tus recordatorios y notas de tu Google Drive. No se puede deshacer. Tu nombre, tu rutina y tu clave se quedan.</p><label for="pBor">Escribe tu clave para confirmar</label><input id="pBor" type="password" autocomplete="current-password"><button class="btn rojo" type="submit">Sí, borrar todo</button>',
+      function (b, err) {
+        llamarConBoton(b, 'Borrando…', { accion: 'borrarTodo', clave: $('#pBor').value }, function (r) {
+          S.cola = (S.cola || []).filter(function (x) { return x.t === 'cfg'; }); N.aplicarServidor(S, r); guardar(); pintarHoy(); cerrarPanel();
+          decir('🗑️ Listo: borré ' + (r.borrados || 0) + ' recordatorios y notas de tu Google Drive.');
+        }, err);
+      });
+  }
+  function salir() {
+    if ((S.cola || []).length) { aviso('Tienes cambios sin guardar en tu Drive. Conéctate a internet y espera «☁️ En tu Google Drive».'); sincronizar(); return; }
+    N.post(S.s, { accion: 'salir', token: S.token }, 8000).catch(function () {});
+    var s = S.s; N.borrar(); setTimeout(function () { location.href = 'index.html?s=' + encodeURIComponent(s); }, 300);
+  }
+
   /* ---------- arranque ---------- */
-  $('#ver').textContent = 'Prototipo ' + VERSION + (VOZ.IOS ? ' · iPhone' : '') + (VOZ.puedeOir ? '' : ' · sin micrófono de página');
+  $('#ver').textContent = (MODO === 'drive' ? 'Versión ' : 'Prueba ') + VERSION + (VOZ.IOS ? ' · iPhone' : '') + (VOZ.puedeOir ? '' : ' · sin micrófono de página');
   if (Q.get('depurar') === '1') { VOZ.onDep = function (m) { var d = $('#dep'); d.hidden = false; d.textContent = VOZ.registro.slice(-14).join('\n'); }; }
-  if (S && S.cfg) abrirApp(false); else { $('#crear').hidden = false; pintarCreador(); }
-  window.__asis = { procesar: procesar, estado: function () { return S; }, queTexto: queTexto };
+  if (MODO === 'drive') { if (S.token && S.cfg) abrirApp(false); else pedirClave(); }
+  else if (S && S.cfg) abrirApp(false); else { $('#crear').hidden = false; pintarCreador(); }
+  window.addEventListener('online', function () { sincronizar(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) sincronizar(); });
+  window.__asis = { procesar: procesar, estado: function () { return S; }, queTexto: queTexto, modo: function () { return MODO; }, sincronizar: sincronizar };
 })();
