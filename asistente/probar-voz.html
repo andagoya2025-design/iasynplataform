@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probar voz y micrófono · Asistente IASYN</title><meta name="robots" content="noindex">
+<style>body{font:16px/1.45 system-ui,-apple-system,sans-serif;margin:0;padding:16px;background:#fbf8f1;color:#1d1b16;max-width:640px;margin:auto}
+h1{font-size:20px}button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px;width:100%;margin:6px 0;cursor:pointer;background:#1d1a14;color:#f3d88f}
+.b2{background:linear-gradient(135deg,#c99a35,#f0cf7a);color:#1d1a14}#est{padding:10px;border-radius:12px;background:#fff;border:1px solid #eadfc4;min-height:44px}
+#oido{font-size:18px;font-weight:700;margin:8px 0}pre{background:#14110a;color:#c8f5d6;padding:10px;border-radius:12px;font-size:12px;white-space:pre-wrap;max-height:260px;overflow:auto}</style></head>
+<body><h1>🎤 Probar voz y micrófono</h1>
+<p id="info"></p>
+<button class="b2" id="hablar">🔊 1 · Que hable</button>
+<button id="oir">🎤 2 · Escucharme (habla después de «te escucho»)</button>
+<button id="tres">🔁 3 · Tres intentos seguidos</button>
+<div id="est">Toca un botón</div><div id="oido"></div>
+<pre id="log"></pre>
+<p><a href="index.html">← Volver al asistente</a></p>
+<script src="js/voz.js?v=1.0.0"></script>
+<script>
+var V=AsisVoz,$=function(i){return document.getElementById(i)};
+$('info').textContent=(V.IOS?'iPhone/iPad':'Android o computadora')+' · voz: '+(V.puedeHablar?'sí':'no')+' · micrófono de página: '+(V.puedeOir?'sí':'no (usa el del teclado)')+(V.DENTRO_APP?' · estás dentro de una app: ábrelo en Chrome/Safari':'');
+V.onDep=function(){ $('log').textContent=V.registro.slice(-30).join('\n'); };
+$('hablar').onclick=function(){ V.hablar('Hola, soy tu asistente. Si me escuchas, la voz funciona.'); };
+var n=0;
+function oir(despues){ V.escuchar({estado:function(t,x){ $('est').textContent=t+': '+x; },
+  final:function(t,a){ n++; $('oido').textContent='✔ '+n+': «'+t+'»'+(a&&a.length>1?' (+'+(a.length-1)+' alternativas)':''); if(despues) despues(); },
+  nada:function(m){ $('oido').textContent='✖ no escuché ('+m+')'; if(despues) despues(); }}); }
+$('oir').onclick=function(){ oir(); };
+$('tres').onclick=function(){ n=0; oir(function(){ setTimeout(function(){ oir(function(){ setTimeout(function(){ oir(); },300); }); },300); }); };
+</script></body></html>
