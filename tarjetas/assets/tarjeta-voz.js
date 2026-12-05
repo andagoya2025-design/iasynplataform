@@ -1,4 +1,4 @@
-/* IASYN · TARJETA CON VOZ 1.0.1 (04/12/2026) · 1.0.1: voz 1.2.3 (escucha sola después del saludo sin repetir «Te escucho»)
+/* IASYN · TARJETA CON VOZ 1.0.2 (04/12/2026) · 1.0.2: iPhone igual que el Asistente Personal 1.2.3 y Aura: el micrófono se abre en el MISMO toque («Te escucho» y escucha); el saludo va en letras · 1.0.1: voz 1.2.3
    Lee window.DATOS (mismos campos que las tarjetas de siempre + voz, asistente) y dibuja la tarjeta «Voz Premium».
    El asistente responde SOLO con los datos de la tarjeta. Sin IA, sin memoria, sin base de datos: no guarda ni escribe nada.
    Usa AsisMotor (entendimiento) y AsisVoz (hablar y escuchar, receta iPhone de Aura) sin cambios. */
@@ -348,16 +348,23 @@
     V.escuchar({ callado: !!auto,
       estado: function (tipo, txt) { if (tipo === 'parcial') { inp.value = txt; } else if (tipo === 'permiso') { ay.textContent = 'Permite el micrófono en tu navegador o escribe tu pregunta'; } else if (txt) ay.textContent = txt; },
       final: function (txt) { orbe.dataset.st = ''; ay.innerHTML = ayOrig; inp.value = ''; preguntar(txt); },
-      nada: function (m) { orbe.dataset.st = ''; if (m !== 'permiso') ay.textContent = 'No te escuché bien. Toca de nuevo o escribe tu pregunta'; abrir(); }
+      nada: function (m) { orbe.dataset.st = ''; abrir();
+        if (m === 'permiso') return;
+        /* como Aura: en iPhone NO reintenta solo (un intento seguido lo deja sordo) */
+        ay.textContent = (V.IOS && window.top !== window) ? 'En la vista previa el iPhone no deja usar el micrófono: toca «▶ Probar mi tarjeta» o escribe tu pregunta'
+          : 'No alcancé a escucharte. Toca 🎙️ y habla enseguida, o escribe tu pregunta'; }
     });
   }
   orbe.addEventListener('click', function () {
     if (V.hablando) { V.callar(); orbe.dataset.st = ''; return; }
     if (V.oyendo) return;
-    if (!saludado) { saludado = true; abrir(); var s = saludo(); var m = burbuja('bot', pintar(s)); V.hablar(s.t, function () { escuchar(true); }); if (!V.puedeHablar) escuchar(); return; }
-    escuchar();
+    if (!saludado) { saludado = true; abrir(); var s = saludo(); burbuja('bot', pintar(s));
+      /* iPhone (receta de Aura): el micrófono solo se abre desde el toque; abrirlo después del saludo hablado lo deja sordo */
+      if (V.IOS) { escuchar(false); return; }
+      V.hablar(s.t, function () { escuchar(true); }); if (!V.puedeHablar) escuchar(); return; }
+    escuchar(false);
   });
-  $('#bMic').addEventListener('click', function () { if (!V.oyendo) escuchar(); });
+  $('#bMic').addEventListener('click', function () { if (!V.oyendo) escuchar(false); });
   $('#fq').addEventListener('submit', function (e) { e.preventDefault(); var q = inp.value; inp.value = ''; saludado = true; preguntar(q); });
   document.addEventListener('click', function (e) {
     var q = e.target.closest('[data-q]'); if (q) { saludado = true; preguntar(q.dataset.q, q.textContent); return; }
