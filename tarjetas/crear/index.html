@@ -580,7 +580,7 @@ function render() {
       if ($('full').classList.contains('on')) $('frameFull').srcdoc = dv;
       guardarAvance(); return;
     }
-    const doc = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta.css"><style>.tc{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/tarjeta.js?v=1.8.0"><\/script></body></html>`;
+    const doc = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta.css?v=1.9.0"><style>.tc{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/tarjeta.js?v=1.9.0"><\/script></body></html>`;
     $('frame').srcdoc = doc; ultimo = doc;
     if ($('full').classList.contains('on')) $('frameFull').srcdoc = doc;
     guardarAvance();

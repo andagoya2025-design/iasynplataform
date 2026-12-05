@@ -85,10 +85,30 @@ ${R.length ? `<nav class="rs" aria-label="Redes">${R.map(([c,k,t,s,h]) => `<a hr
 ${d.horario && !basica ? `<section class="x hr">${ic('clk')}<div><h2>Horario</h2><p>${esc(d.horario)}</p></div></section>` : ''}
 ${S.length ? `<section class="x"><h2>Servicios</h2>${S.map(([t, s]) => `<a class="s" href="${n ? esc(wa('Hola, quiero información sobre ' + t)) : '#'}" target="_blank" rel="noopener">${ic('ok')}<span>${esc(t)}${s ? `<small>${esc(s)}</small>` : ''}</span></a>`).join('')}</section>` : ''}
 ${G.length ? `<section class="x"><h2>Galería</h2><div class="gl">${G.map(g => `<img src="${esc(g)}" alt="" loading="lazy">`).join('')}</div></section>` : ''}
-${qr ? `<section class="x q"><div class="qr">${qr}</div><div><h2>Escanea y escríbeme</h2><p>Abre WhatsApp directo.</p><button class="v" id="vc">Guardar contacto</button></div></section>` : ''}
+${qr ? `<section class="x q"><div class="qf" id="qf" role="button" tabindex="0" aria-label="Girar el código QR"><div class="qi"><div class="qc qa"><div class="qr">${qr}</div></div><div class="qc qb"><div class="lg2">${logo}</div><b>${esc(d.nombre)}</b><small>Toca para ver mi QR ↻</small></div></div></div><div><h2>Escanea y escríbeme</h2><p>Abre WhatsApp directo. Toca el QR y gira.</p><button class="v" id="vc">Guardar contacto</button></div></section>` : ''}
 <button class="sh" id="sh" type="button">${ic('sh')}<span>Compartir esta tarjeta</span></button>
 ${d.firma ? `<footer class="f">${esc(d.firma)}</footer>` : ''}
 </main>`;
+
+  /* 1.9.0 · MOVIMIENTO PREMIUM (todas las tarjetas): entrada en cascada, QR que gira, brillo. En la vista previa del diseñador la entrada se ve solo una vez. */
+  let pre = false; try { pre = !!(window.frameElement && /^frame/.test(window.frameElement.id || '')); } catch (e) {}
+  let ent = true; try { if (pre && parent.__tcVisto) ent = false; if (pre) parent.__tcVisto = 1; } catch (e) {}
+  if (ent) Array.prototype.forEach.call(document.querySelectorAll('.tc > *'), (el, i) => { el.classList.add('ent'); el.style.setProperty('--i', i); });
+  const qf = document.getElementById('qf');
+  if (qf) {
+    const girar = () => qf.classList.toggle('vuelta');
+    qf.addEventListener('click', girar);
+    qf.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); girar(); } });
+    if (!pre && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const io = new IntersectionObserver(es => { if (!es[0].isIntersecting) return; io.disconnect();
+        setTimeout(() => { qf.classList.add('vuelta'); setTimeout(() => qf.classList.remove('vuelta'), 2200); }, 450); }, { threshold: .6 });
+      io.observe(qf);
+    }
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+      qf.addEventListener('pointermove', e => { const r = qf.getBoundingClientRect(); qf.style.setProperty('--rx', ((.5 - (e.clientY - r.top) / r.height) * 14) + 'deg'); qf.style.setProperty('--ry', (((e.clientX - r.left) / r.width - .5) * 16) + 'deg'); });
+      qf.addEventListener('pointerleave', () => { qf.style.removeProperty('--rx'); qf.style.removeProperty('--ry'); });
+    }
+  }
 
   const sh = document.getElementById('sh');
   sh.addEventListener('click', async () => {
