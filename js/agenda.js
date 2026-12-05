@@ -64,6 +64,7 @@
     var n = $("cNombre").value.trim(), c = $("cCelular").value.trim();
     if (!n) { $("cNombre").focus(); return I.aviso("Escribe tu nombre.", "error"); }
     if (I.soloNumeros(c).length < 9) { $("cCelular").focus(); return I.aviso("Revisa tu número de celular.", "error"); }
+    if (!$("cAcepto").checked) { $("cAcepto").focus(); return I.aviso("Marca la casilla de privacidad para agendar.", "error"); }
     if (!I.conectado()) return I.aviso("Estamos actualizando el sistema. Escríbenos por WhatsApp.", "error");
     var b = $("btnCita"); b.disabled = true; b.textContent = "Agendando…";
     I.api("crearCita", { fecha: sel.fecha, hora: sel.hora, nombre: n, celular: c, interes: $("cInteres").value, modalidad: $("cModo").value, nota: $("cNota").value.trim() })
