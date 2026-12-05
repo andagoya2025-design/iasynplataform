@@ -10,6 +10,7 @@ tarjetas/
 ├── generador/        → Centro de control: llenas datos y copias la tarjeta. No compartir.
 ├── t/                → Tarjeta publicada desde el sistema: t/?id=SLUG (lee la hoja Tarjetas vía script; instalable con el logo del negocio).
 ├── editar/           → App «Mi Tarjeta» (Elite): recuerda el enlace privado ?id&k y abre el editor.
+├── voz/            → NUEVA «Tarjeta con voz» 1.0.1 (prueba): tarjeta 3D + asistente que habla y escucha. Responde solo con los datos de la tarjeta; sin IA, sin memoria, no escribe nada.
 ├── crear/            → PÚBLICO: el cliente diseña su tarjeta en vivo, elige plan, envía su diseño por WhatsApp y paga en la plataforma.
 ├── disenos/          → Vitrina de los 5 diseños (ejecutiva, elegante, minimal, portada, vibrante).
 ├── assets/           → tarjeta.css + tarjeta.js: el diseño común de TODAS las tarjetas. Cambiar aquí cambia todas.
