@@ -1,4 +1,4 @@
-/* IASYN Tarjetas - motor de dibujo comun. Lee window.DATOS y dibuja la tarjeta.
+/* IASYN Tarjetas 1.10.0 - motor de dibujo comun. 1.10.0: «Guardar contacto» grande arriba, «▶ Escuchar la tarjeta» visible y 🎙️ en cada servicio (Pro/Elite). Lee window.DATOS y dibuja la tarjeta.
    Disenos: ejecutiva, elegante, minimal, portada, vibrante.
    Vista previa de otro diseno: agregar ?d=elegante al link. */
 (function () {
@@ -48,6 +48,9 @@
     map:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
     ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     clk:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    usr:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M19 3v5M16.5 5.5h5"/>',
+    mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    play:'<path d="M7 4v16l13-8Z"/>',
     sh:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>'
   };
   const ic = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
@@ -55,6 +58,8 @@
   const B = [], R = [], ICO = !!d.redesIconos;
   const red = (k, t, s, h) => (ICO ? R : B).push(['', k, t, s, h]);
   if (n) B.push(['main','wa','Escríbeme por WhatsApp', d.whatsapp, wa(d.mensaje || 'Hola, vi tu tarjeta digital')]);
+  /* 1.10.0 · «Guardar contacto» como botón grande, arriba (antes estaba abajo junto al QR) */
+  B.push(['gc','usr','Guardar contacto','En tu teléfono, con un toque','#']);
   if (n) B.push(['','tel','Llamar', d.whatsapp, 'tel:+' + n]);
   if (d.correo) red('mail','Correo', d.correo, 'mailto:' + d.correo);
   if (d.instagram) red('ig','Instagram', '@' + user(d.instagram), 'https://instagram.com/' + user(d.instagram));
@@ -79,6 +84,10 @@
   if (n && window.qrcode) { try { const k = qrcode(0, 'H'); k.addData(wa(d.mensaje || 'Hola')); k.make(); QRK = k; qr = k.createSvgTag({ cellSize: 4, margin: 0, scalable: true }) + `<span class="ql">${logo}</span>`; } catch (e) {} }
   /* 1.9.0 · Pro y Premium Elite hablan (asistente de voz); la Básica no */
   const conVoz = !basica && !d.sinVoz;
+  /* 1.10.0 · «▶ Escuchar la tarjeta» visible (antes solo dentro del chat) */
+  if (conVoz) B.splice(B.findIndex(x => x[0] === 'gc') + 1, 0, ['esc','play','Escuchar la tarjeta','Te la presento en voz alta','#']);
+  /* botones de media fila: si quedan impares, el último ocupa la fila entera */
+  const medio = B.filter(x => !['main','gc','esc'].includes(x[0])); if (medio.length % 2) medio[medio.length - 1][0] = 'ancho';
 
   document.body.innerHTML = `<main class="tc">
 <header class="h"><div class="cv"${cover}></div><div class="hi">
@@ -89,12 +98,16 @@
   ${d.frase ? `<p class="t">${esc(d.frase)}</p>` : ''}
 </div></header>
 ${R.length ? `<nav class="rs" aria-label="Redes">${R.map(([c,k,t,s,h]) => `<a href="${esc(h)}" target="_blank" rel="noopener" aria-label="${esc(t)}" title="${esc(t)}">${ic(k)}</a>`).join('')}</nav>` : ''}
-<nav class="a">${B.map(([c,k,t,s,h]) => `<a class="b ${c}" href="${esc(h)}" target="_blank" rel="noopener">${ic(k)}<span>${esc(t)}<small>${esc(s)}</small></span></a>`).join('')}</nav>
+<nav class="a">${B.map(([c,k,t,s,h]) => c === 'gc' ? `<button type="button" class="b gc" data-vc>${ic(k)}<span>${esc(t)}<small>${esc(s)}</small></span></button>`
+  : c === 'esc' ? `<button type="button" class="b esc" data-q="__presentar">${ic(k)}<span>${esc(t)}<small>${esc(s)}</small></span></button>`
+  : `<a class="b ${c}" href="${esc(h)}" target="_blank" rel="noopener">${ic(k)}<span>${esc(t)}<small>${esc(s)}</small></span></a>`).join('')}</nav>
 ${conVoz ? '<section class="x" id="tvoz" aria-label="Asistente de voz"></section>' : ''}
 ${d.horario && !basica ? `<section class="x hr">${ic('clk')}<div><h2>Horario</h2>${conVoz ? '<span class="ab" id="tcEstado2" hidden></span>' : ''}<p>${esc(d.horario)}</p></div></section>` : ''}
-${S.length ? `<section class="x"><h2>Servicios</h2>${S.map(([t, s]) => `<a class="s" href="${n ? esc(wa('Hola, quiero información sobre ' + t)) : '#'}" target="_blank" rel="noopener">${ic('ok')}<span>${esc(t)}${s ? `<small>${esc(s)}</small>` : ''}</span></a>`).join('')}</section>` : ''}
+${S.length ? `<section class="x"><h2>Servicios</h2>${S.map(([t, s], k) => { const a = `<a class="s" href="${n ? esc(wa('Hola, quiero información sobre ' + t)) : '#'}" target="_blank" rel="noopener">${ic('ok')}<span>${esc(t)}${s ? `<small>${esc(s)}</small>` : ''}</span></a>`;
+    /* 1.10.0 · 🎙️ en cada servicio: le pregunta al asistente por ese servicio (Pro/Elite) */
+    return conVoz ? `<div class="sw">${a}<button type="button" class="smic" data-sv="${k}" aria-label="Preguntarle al asistente por ${esc(t)}" title="Pregúntale al asistente">${ic('mic')}</button></div>` : a; }).join('')}</section>` : ''}
 ${G.length ? `<section class="x"><h2>Galería</h2><div class="gl">${G.map(g => `<img src="${esc(g)}" alt="" loading="lazy">`).join('')}</div></section>` : ''}
-${qr ? `<section class="x q"><div class="qf" id="qf" role="button" tabindex="0" aria-label="Girar el código QR"><div class="qi"><div class="qc qa"><div class="qr">${qr}</div></div><div class="qc qb"><div class="lg2">${logo}</div><b>${esc(d.nombre)}</b><small>Toca para ver mi QR ↻</small></div></div></div><div><h2>Escanea y escríbeme</h2><p>Abre WhatsApp directo. Toca el QR y gira.</p><button class="v" id="vc">Guardar contacto</button> <button class="v" id="bQr" type="button">${ic('dl')} Descargar QR</button></div></section>` : ''}
+${qr ? `<section class="x q"><div class="qf" id="qf" role="button" tabindex="0" aria-label="Girar el código QR"><div class="qi"><div class="qc qa"><div class="qr">${qr}</div></div><div class="qc qb"><div class="lg2">${logo}</div><b>${esc(d.nombre)}</b><small>Toca para ver mi QR ↻</small></div></div></div><div><h2>Escanea y escríbeme</h2><p>Abre WhatsApp directo. Toca el QR y gira.</p><button class="v" id="bQr" type="button">${ic('dl')} Descargar QR</button></div></section>` : ''}
 <button class="sh" id="sh" type="button">${ic('sh')}<span>Compartir esta tarjeta</span></button>
 ${d.firma ? `<footer class="f">${esc(d.firma)}</footer>` : ''}
 </main>`;
@@ -130,9 +143,8 @@ ${d.firma ? `<footer class="f">${esc(d.firma)}</footer>` : ''}
     } catch (e) { sp.textContent = 'No se pudo compartir'; }
     setTimeout(() => sp.textContent = t0, 2000);
   });
-  const vc = document.getElementById('vc');
-  /* 1.9.0 · contacto completo: dirección, web, redes, horario y foto (si el logo va dentro) */
-  if (vc) vc.addEventListener('click', () => {
+  /* 1.9.0 · contacto completo: dirección, web, redes, horario y foto (si el logo va dentro) · 1.10.0: botón grande [data-vc] */
+  document.querySelectorAll('[data-vc]').forEach(vc => vc.addEventListener('click', () => {
     const cl = v => String(v || '').replace(/[\n\r]+/g, ' ').replace(/([,;])/g, '\\$1');
     const v = ['BEGIN:VCARD','VERSION:3.0','FN:' + cl(d.nombre),'ORG:' + cl(d.nombre), d.rubro && 'TITLE:' + cl(d.rubro), n && 'TEL;TYPE=CELL:+' + n, d.correo && 'EMAIL:' + cl(d.correo),
       d.direccion && 'ADR;TYPE=WORK:;;' + cl(d.direccion) + ';;;;', d.web && 'URL:' + (/^https?:/.test(d.web) ? d.web : 'https://' + d.web),
@@ -144,7 +156,11 @@ ${d.firma ? `<footer class="f">${esc(d.firma)}</footer>` : ''}
     a.href = URL.createObjectURL(new Blob([v.filter(Boolean).join('\r\n')], { type: 'text/vcard' }));
     a.download = (d.nombre || 'contacto').replace(/\s+/g, '_') + '.vcf';
     document.body.appendChild(a); a.click(); a.remove();
-  });
+    const sp = vc.querySelector('small'); if (sp) { const t0 = sp.textContent; sp.textContent = 'Abre el archivo para guardarlo ✓'; setTimeout(() => sp.textContent = t0, 2600); }
+  }));
+  /* 1.10.0 · «▶ Escuchar la tarjeta»: baja al asistente (él la presenta en voz alta) */
+  const bEsc = document.querySelector('.b.esc');
+  if (bEsc) bEsc.addEventListener('click', () => { const t = document.getElementById('tvoz'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   /* 1.9.0 · Descargar QR en PNG para imprimir, con logo y nombre */
   const bq = document.getElementById('bQr');
   if (bq) bq.addEventListener('click', e => {
@@ -164,8 +180,8 @@ ${d.firma ? `<footer class="f">${esc(d.firma)}</footer>` : ''}
   /* 1.9.0 · asistente de voz (Pro y Premium Elite): misma voz y receta de iPhone que la «Tarjeta con voz» */
   if (conVoz && document.getElementById('tvoz')) {
     window.TARJETA_SOLO_ASISTENTE = true;
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'assets/tarjeta-asistente.css?v=1.9.0'; document.head.appendChild(l);
-    const cola = ['assets/asis-motor.js?v=1.0.1', 'assets/asis-voz.js?v=1.2.6', 'assets/tarjeta-voz.js?v=1.0.3'];
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'assets/tarjeta-asistente.css?v=1.10.0'; document.head.appendChild(l);
+    const cola = ['assets/asis-motor.js?v=1.0.1', 'assets/asis-voz.js?v=1.2.6', 'assets/tarjeta-voz.js?v=1.0.4'];
     const sig = () => { const u = cola.shift(); if (!u) return; const s = document.createElement('script'); s.src = base + u; s.onload = sig; document.body.appendChild(s); };
     sig();
   }

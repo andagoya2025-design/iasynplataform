@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tarjetas digitales IASYN</title>
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="../iconos/favicon.png"><link rel="apple-touch-icon" href="../iconos/icono-192.png"><link rel="manifest" href="../manifest-cliente.json">
+<link rel="stylesheet" href="assets/iasyn-tienda.css?v=1.10.0">
 <script src="../js/config.js"></script>
 <script>
 /* ===== CONFIGURACION (cambia solo lo que esta entre comillas) ===== */
@@ -18,60 +21,44 @@ const CONFIG = {
     ["Extras", "$5", "Cada cambio adicional, o el QR listo para imprimir en tu local."]
   ]};
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--blue:#0b1f4b;--acc:#e0115f;--ink:#0b1f4b;--soft:#55607a}
+/* 1.10.0 · mismos colores que la tienda IASYN: oscuro + dorado (antes azul y fucsia) */
+:root{--blue:#12151c;--acc:#d4af37;--ink:#ece8dc;--soft:#9aa0ab;--linea:#2a303c;--tarj:#181c25}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#eef1f7;color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif}
-h1,h2,h3{font-family:"Red Hat Display",sans-serif;margin:0;line-height:1.05}
-.hero{background:var(--blue);color:#fff;padding:clamp(32px,6vw,72px) max(5vw,16px);position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;right:-90px;top:-90px;width:320px;height:320px;border-radius:50%;border:48px solid rgba(255,255,255,.06)}
+body{margin:0;background:#0b0d12;color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.01em}
+.hero{background:radial-gradient(900px 400px at 85% -10%,rgba(212,175,55,.16),transparent 60%),var(--blue);color:var(--ink);padding:clamp(32px,6vw,72px) max(5vw,16px);position:relative;overflow:hidden;border-bottom:1px solid var(--linea)}
+.hero::after{content:"";position:absolute;right:-90px;top:-90px;width:320px;height:320px;border-radius:50%;border:48px solid rgba(212,175,55,.06)}
 .in{max-width:980px;margin:0 auto;position:relative}
-.hero h1{font-size:clamp(34px,7vw,56px)}
-.hero h1 b{color:#ff4d8d}
-.hero p{max-width:560px;color:#c9d3ec;font-size:18px;margin:14px 0 22px}
+.eti{display:inline-block;color:var(--acc);font-weight:700;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+.hero h1{font-size:clamp(32px,7vw,54px);font-weight:900}
+.hero h1 b{background:linear-gradient(90deg,#d4af37,#f0d77a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:560px;color:var(--soft);font-size:18px;margin:14px 0 22px}
 .row{display:flex;flex-wrap:wrap;gap:10px}
-.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;border-radius:14px;font-weight:700;text-decoration:none}
-.p{background:var(--acc);color:#fff}.g{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border-radius:14px;font-weight:700;text-decoration:none;text-align:center}
+.p{background:linear-gradient(135deg,#d4af37,#b8922a);color:#14110a;box-shadow:0 6px 20px rgba(212,175,55,.25)}.g{background:transparent;color:var(--acc);border:1px solid var(--acc)}
 .band{padding:clamp(28px,5vw,56px) max(5vw,16px)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:18px}
-.card{background:#fff;border:1px solid #dde2ee;border-radius:20px;padding:20px}
-.card .pr{font:900 34px "Red Hat Display",sans-serif;color:var(--acc);margin:6px 0}
+.band h2{font-size:clamp(24px,4.5vw,32px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px;margin-top:18px}
+.card{background:var(--tarj);border:1px solid var(--linea);border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card h3{font-size:20px}
+.card .pr{font:900 34px/1.2 system-ui,sans-serif;color:var(--acc);margin:6px 0}
 .card p{margin:0;color:var(--soft)}
 .cb{margin-top:14px;min-height:44px;padding:0 18px}
 .steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:10px;margin:18px 0 0}
-.steps li{background:#fff;border:1px solid #dde2ee;border-radius:16px;padding:14px 16px 14px 58px;position:relative}
-.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700}
-footer{text-align:center;color:var(--soft);font-size:14px;padding:24px}
+.steps li{background:var(--tarj);border:1px solid var(--linea);border-radius:16px;padding:14px 16px 14px 58px;position:relative}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#14110a;display:grid;place-items:center;font-weight:800}
+footer{text-align:center;color:var(--soft);font-size:14px;padding:24px;border-top:1px solid var(--linea)}
+footer a{color:var(--acc)}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<!-- 63 · Barra IASYN: siempre se puede volver al sitio principal (teléfono, tablet y computadora) -->
-<style>
-.ia-top{position:sticky;top:0;z-index:30;background:#0b0d12;color:#fff;border-bottom:1px solid rgba(255,255,255,.1);padding-top:env(safe-area-inset-top)}
-.ia-top .ia-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px max(4vw,12px);min-height:56px}
-.ia-top a,.ia-top button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 10px;border-radius:12px;color:#fff;text-decoration:none;font:600 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:transparent;border:1px solid rgba(255,255,255,.16);cursor:pointer}
-.ia-top .ia-marca{border:0;padding-left:0;font-weight:800;font-size:17px;letter-spacing:.3px}
-.ia-top .ia-marca svg{width:22px;height:22px}.ia-top .ia-marca b{color:#e9c65a}
-.ia-top .ia-sp{flex:1}
-.ia-top .ia-t{display:inline}
-.ia-top a,.ia-top button{white-space:nowrap}
-.ia-top .ia-in{gap:6px}
-@media(max-width:560px){.ia-top .ia-t{display:none}.ia-top .ia-volver .ia-t,.ia-top .ia-ins .ia-t{display:inline}.ia-top .ia-in{padding:6px 10px}.ia-top a,.ia-top button{padding:0 8px;font-size:14px}}
-@media(max-width:400px){.ia-top .ia-marca span{display:none}}
-@media(max-width:340px){.ia-top .ia-ins .ia-t{display:none}}
-</style>
-<nav class="ia-top" aria-label="IASYN"><div class="ia-in">
-  <a class="ia-marca" href="../index.html" aria-label="IASYN, ir al inicio"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l14 14-14 14L2 16z" fill="none" stroke="#e9c65a" stroke-width="3"/><path d="M16 10l6 6-6 6-6-6z" fill="#e9c65a"/></svg><span>IA<b>SYN</b></span></a>
-  <a class="ia-volver" href="../index.html">← <span class="ia-t">Inicio</span></a>
-  <span class="ia-sp"></span>
-  <a href="../cliente.html" aria-label="Mis compras">📦<span class="ia-t"> Mis compras</span></a>
-  <a href="../comprar.html" aria-label="Mi carrito">🛒<span class="ia-t"> Carrito</span></a>
-  <button type="button" class="ia-ins" data-instalar aria-label="Instalar app">📲<span class="ia-t"> Instalar</span></button>
-</div></nav>
+<!-- 1.10.0 · cabecera y menú de la tienda IASYN + «← Volver a IASYN» -->
+<script src="assets/iasyn-tienda.js?v=1.10.0" data-raiz="../"></script>
 
 <header class="hero"><div class="in">
+  <span class="eti">Tarjetas digitales IASYN</span>
   <h1>Tu tarjeta digital<br><b>lista hoy mismo</b></h1>
   <p>Un link y un QR con tu WhatsApp, redes, ubicación y servicios. Sin apps ni mensualidades.</p>
   <div class="row">
@@ -97,7 +84,7 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:24px}
   </ol>
 </div></section>
 
-<footer>IASYN · Sistemas, páginas web e IA para negocios</footer>
+<footer>IASYN · Sistemas, páginas web e IA para negocios · <a href="../privacidad.html">Privacidad</a> · <a href="../terminos.html">Términos</a></footer>
 
 <script>
 {

@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crea tu tarjeta digital · IASYN</title>
-<link rel="manifest" href="../../manifest-cliente.json"><meta name="theme-color" content="#0b1f4b">
+<link rel="manifest" href="../../manifest-cliente.json"><meta name="theme-color" content="#0b0d12"><meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="../assets/iasyn-tienda.css?v=1.10.0">
 <link rel="apple-touch-icon" href="../../iconos/icono-192.png"><meta name="apple-mobile-web-app-title" content="IASYN">
 <meta name="description" content="Diseña tu tarjeta digital gratis, mírala en vivo y cómprala solo si te gusta.">
 <script src="../../js/config.js"></script>
@@ -39,29 +40,8 @@ button{font:inherit;cursor:pointer}
 </style>
 </head>
 <body>
-<!-- 63 · Barra IASYN: siempre se puede volver al sitio principal (teléfono, tablet y computadora) -->
-<style>
-.ia-top{position:sticky;top:0;z-index:30;background:#0b0d12;color:#fff;border-bottom:1px solid rgba(255,255,255,.1);padding-top:env(safe-area-inset-top)}
-.ia-top .ia-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px max(4vw,12px);min-height:56px}
-.ia-top a,.ia-top button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 10px;border-radius:12px;color:#fff;text-decoration:none;font:600 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:transparent;border:1px solid rgba(255,255,255,.16);cursor:pointer}
-.ia-top .ia-marca{border:0;padding-left:0;font-weight:800;font-size:17px;letter-spacing:.3px}
-.ia-top .ia-marca svg{width:22px;height:22px}.ia-top .ia-marca b{color:#e9c65a}
-.ia-top .ia-sp{flex:1}
-.ia-top .ia-t{display:inline}
-.ia-top a,.ia-top button{white-space:nowrap}
-.ia-top .ia-in{gap:6px}
-@media(max-width:560px){.ia-top .ia-t{display:none}.ia-top .ia-volver .ia-t,.ia-top .ia-ins .ia-t{display:inline}.ia-top .ia-in{padding:6px 10px}.ia-top a,.ia-top button{padding:0 8px;font-size:14px}}
-@media(max-width:400px){.ia-top .ia-marca span{display:none}}
-@media(max-width:340px){.ia-top .ia-ins .ia-t{display:none}}
-</style>
-<nav class="ia-top" aria-label="IASYN"><div class="ia-in">
-  <a class="ia-marca" href="../../index.html" aria-label="IASYN, ir al inicio"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l14 14-14 14L2 16z" fill="none" stroke="#e9c65a" stroke-width="3"/><path d="M16 10l6 6-6 6-6-6z" fill="#e9c65a"/></svg><span>IA<b>SYN</b></span></a>
-  <a class="ia-volver" href="../../index.html">← <span class="ia-t">Inicio</span></a>
-  <span class="ia-sp"></span>
-  <a href="../../cliente.html" aria-label="Mis compras">📦<span class="ia-t"> Mis compras</span></a>
-  <a href="../../comprar.html" aria-label="Mi carrito">🛒<span class="ia-t"> Carrito</span></a>
-  <button type="button" class="ia-ins" data-instalar aria-label="Instalar app">📲<span class="ia-t"> Instalar</span></button>
-</div></nav>
+<!-- 1.10.0 · cabecera y menú de la tienda IASYN + «← Volver a IASYN» -->
+<script src="../assets/iasyn-tienda.js?v=1.10.0" data-raiz="../../"></script>
 
 
 <style>
@@ -317,6 +297,7 @@ dialog:not([open]){display:none}dialog[open]{display:block}
   <p class="nota-plan" id="notaPlan" hidden></p>
   <div class="fin" id="paso1">
     <label id="boxPin">Crea una clave de 4 números <small>con tu WhatsApp y esta clave vuelves a tu diseño desde cualquier teléfono</small><input id="pin" type="tel" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" autocomplete="off"></label>
+    <label class="acepto"><input type="checkbox" id="acepto"> <span>Acepto la <a href="../../privacidad.html" target="_blank" rel="noopener">política de privacidad</a> y los <a href="../../terminos.html" target="_blank" rel="noopener">términos</a>. Mis datos (nombre, WhatsApp, ubicación y servicios) se guardan para hacer y publicar mi tarjeta.</span></label>
     <button class="pay" id="bGuardar" type="button">Guardar mi diseño y pagar</button>
     <p class="err" id="err1" role="alert"></p>
   </div>
@@ -575,12 +556,12 @@ function render() {
   tm = setTimeout(() => {
     const json = JSON.stringify(datosTarjeta()).replace(/</g, '\\u003c');
     if (D.diseno === 'voz') { /* Tarjeta con voz: su propio diseño y asistente */
-      const dv = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta-voz.css?v=1.0.1"><style>.tv{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/asis-motor.js?v=1.0.1"><\/script><script src="../assets/asis-voz.js?v=1.0.1"><\/script><script src="../assets/tarjeta-voz.js?v=1.0.2"><\/script></body></html>`;
+      const dv = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta-voz.css?v=1.0.4"><style>.tv{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/asis-motor.js?v=1.0.1"><\/script><script src="../assets/asis-voz.js?v=1.2.6"><\/script><script src="../assets/tarjeta-voz.js?v=1.0.4"><\/script></body></html>`;
       $('frame').srcdoc = dv; ultimo = dv;
       if ($('full').classList.contains('on')) $('frameFull').srcdoc = dv;
       guardarAvance(); return;
     }
-    const doc = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta.css?v=1.9.0"><style>.tc{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/tarjeta.js?v=1.9.0"><\/script></body></html>`;
+    const doc = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta.css?v=1.10.0"><style>.tc{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/tarjeta.js?v=1.10.0"><\/script></body></html>`;
     $('frame').srcdoc = doc; ultimo = doc;
     if ($('full').classList.contains('on')) $('frameFull').srcdoc = doc;
     guardarAvance();
@@ -898,6 +879,8 @@ $('bGuardar').addEventListener('click', () => {
   if (pin) ultimoPin = pin;
   $('err1').textContent = '';
   if (!G.id && !/^\d{4}$/.test(pin)) { errorEn('err1', 'Escribe una clave de 4 números (la usarás para volver a tu diseño).'); $('pin').focus(); return; }
+  /* 1.10.0 · 98: consentimiento antes de guardar los datos en la hoja */
+  if (!$('acepto').checked) { errorEn('err1', 'Marca la casilla de privacidad para guardar tu diseño.'); $('acepto').focus(); return; }
   b.disabled = true; b.textContent = 'Guardando tu diseño…';
   const fin = () => { b.disabled = false; b.textContent = 'Guardar mi diseño y pagar'; };
   guardar({ pin }).then(r => {
@@ -1011,5 +994,57 @@ if (D.logo) coloresDeLogo(D.logo);
 }
 </script>
 <script src="../../js/app.js?v=1.8.0"></script>
+<!-- 1.10.0 · COLORES DE LA TIENDA IASYN (oscuro + dorado). Va al final para mandar sobre los estilos de arriba.
+     Solo cambia el diseñador; la tarjeta que se ve en el teléfono conserva los colores que elige el cliente. -->
+<style>
+:root{color-scheme:dark;--bg:#0b0d12;--card:#181c25;--ink:#ece8dc;--soft:#9aa0ab;--line:#2a303c;--blue:#d4af37;--acc:#d4af37;--ff:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{font-family:var(--ff)}
+h1,h2,h3{font-family:var(--ff)}
+input,textarea,.tel select,.hrs input{font-family:var(--ff);background:#12151c;color:var(--ink);border-color:var(--line)}
+input:focus,textarea:focus{background:#0f1218;border-color:var(--acc)}
+input::placeholder,textarea::placeholder{color:#6b7280}
+input[type=color]{background:#12151c}
+.top{background:radial-gradient(700px 260px at 90% -40%,rgba(212,175,55,.18),transparent 60%),#12151c;color:var(--ink);border-bottom:1px solid var(--line)}
+.top h1 b{background:linear-gradient(90deg,#d4af37,#f0d77a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top p{color:var(--soft)}
+.rec{border-color:var(--acc);color:var(--acc)}
+.tabs{background:#0b0d12;top:calc(64px + env(safe-area-inset-top))}
+.tabs div{background:#181c25;border:1px solid var(--line)}
+.tabs button{color:var(--ink)}
+.tabs button[aria-pressed=true]{background:linear-gradient(135deg,#d4af37,#b8922a);color:#14110a}
+.paso{box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.paso h2 i,.subir-logo,.chips button[aria-pressed=true],.sug button[aria-pressed=true],.fin .pay,.fin button.pay{background:linear-gradient(135deg,#d4af37,#b8922a);border-color:#d4af37;color:#14110a}
+.fin button.pay.otra,.rfila button{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+.dis button,.ghost,.chips button,.sv .row button,.checks label,.vfull,.plan,.sug button{background:#12151c;color:var(--ink);border-color:var(--line)}
+.dis button[aria-pressed=true],.plan[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px rgba(212,175,55,.18)}
+.dis small,.plan small{color:var(--soft)}
+.checks input{accent-color:#d4af37}
+.checks label:has(input:checked){border-color:var(--acc);background:rgba(212,175,55,.1)}
+.hb,.revisa{background:#12151c;border-color:var(--line)}
+#hAdd{border-color:var(--acc);color:var(--acc)}
+.op{border-top-color:var(--line)}
+.usar-col{border-color:var(--acc);color:var(--acc)}
+.phone{box-shadow:0 30px 60px -28px rgba(0,0,0,.9),0 0 0 1px #2a303c}
+.dock{background:rgba(11,13,18,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top-color:var(--line)}
+.go,.fbar .k,.plan .tag{background:linear-gradient(135deg,#d4af37,#b8922a);color:#14110a;box-shadow:0 10px 24px -12px rgba(212,175,55,.6)}
+.plan .pr{color:var(--acc)}
+.plan li::before{color:#2fbf71}
+dialog{background:#181c25;color:var(--ink);border:1px solid var(--line)}
+.velo-d{background:rgba(0,0,0,.7)}
+.dl>p,.fin p{color:var(--soft)}
+.x{background:#12151c;color:var(--ink)}
+.ayuda{color:var(--acc)}
+.rfila a{background:linear-gradient(135deg,#d4af37,#b8922a);color:#14110a}
+.fbar,.fcerrar,.letrero{background:rgba(18,21,28,.96);border:1px solid var(--line);color:var(--ink)}
+.mtel{border-color:#2a303c}
+.fin .err{color:#f87171}
+.gps-msg.ok{color:#4ade80}.gps-msg.mal{color:#fbbf24}
+:focus-visible{outline-color:#f0d77a}
+/* 1.10.0 · casilla de privacidad (como en el carrito) */
+.acepto{display:flex!important;align-items:flex-start;gap:10px;font-weight:500!important;font-size:14px!important;line-height:1.45;color:var(--soft);cursor:pointer;grid-template-columns:none!important}
+.acepto input{width:22px;height:22px;min-height:0;flex:0 0 auto;margin:0;accent-color:#d4af37}
+.acepto span{display:block}
+.acepto a{display:inline!important;min-height:0!important;padding:0!important;color:var(--acc);font-weight:700;text-decoration:underline}
+</style>
 </body>
 </html>

@@ -6,7 +6,7 @@
 <title>Tarjeta digital</title>
 <meta name="theme-color" content="#0b1f4b">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="../assets/tarjeta.css?v=1.9.0">
+<link rel="stylesheet" href="../assets/tarjeta.css?v=1.10.0">
 <style>
 .esp{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px;color:#5b6378;font:17px/1.5 system-ui,sans-serif}
 .esp b{display:block;color:#151a2d;font-size:20px;margin-bottom:6px}
@@ -44,15 +44,15 @@
     window.DATOS = Object.assign({}, r.datos || {}, r.plan ? { plan: r.plan } : {});
     instalable(window.DATOS);
     if (window.DATOS.diseno === 'voz') return dibujarVoz(); // Tarjeta con voz 1.0.1 (las demás siguen igual)
-    const s = document.createElement('script'); s.src = '../assets/tarjeta.js?v=1.9.0';
+    const s = document.createElement('script'); s.src = '../assets/tarjeta.js?v=1.10.0';
     s.onload = () => setTimeout(() => escritorio(window.DATOS), 50); // después de que el motor dibuje la tarjeta
     document.body.appendChild(s);
   }
   /* Tarjeta con voz: usa su propio diseño y su asistente (solo lee los datos de la tarjeta; no guarda nada) */
   function dibujarVoz() {
     const viejo = document.querySelector('link[href*="tarjeta.css"]'); if (viejo) viejo.remove();
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '../assets/tarjeta-voz.css?v=1.0.1'; document.head.appendChild(l);
-    const cola = ['../assets/asis-motor.js?v=1.0.1', '../assets/asis-voz.js?v=1.0.1', '../assets/tarjeta-voz.js?v=1.0.2'];
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '../assets/tarjeta-voz.css?v=1.0.4'; document.head.appendChild(l);
+    const cola = ['../assets/asis-motor.js?v=1.0.1', '../assets/asis-voz.js?v=1.2.6', '../assets/tarjeta-voz.js?v=1.0.4'];
     const sig = () => { const u = cola.shift(); if (!u) return setTimeout(() => escritorio(window.DATOS), 50);
       const s = document.createElement('script'); s.src = u; s.onload = sig; s.onerror = () => fallo('Revisa tu conexión a internet.'); document.body.appendChild(s); };
     sig();
@@ -68,7 +68,7 @@
     document.body.appendChild(a);
   }
   /* Vista previa del comprador o del dueño (enlace con clave): barra «Volver»; la tarjeta pública no la lleva */
-  if (k) { const b = document.createElement('script'); b.src = '../assets/barra.js?v=1.0.1'; b.setAttribute('data-texto', 'Vista previa'); document.head.appendChild(b); }
+  if (k) { const b = document.createElement('script'); b.src = '../assets/barra.js?v=1.10.0'; b.setAttribute('data-texto', 'Vista previa'); document.head.appendChild(b); }
   if (!id) fallo('Falta el código de la tarjeta.');
   else {
     let guardada = null; try { guardada = JSON.parse(localStorage.getItem(CK) || 'null'); } catch (e) {}

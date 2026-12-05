@@ -4,14 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Diseños de tarjetas IASYN</title>
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="../../iconos/favicon.png">
+<link rel="stylesheet" href="../assets/iasyn-tienda.css?v=1.10.0">
 <style>
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#0b1f4b;color:#fff;font:16px/1.5 "Red Hat Text",system-ui,sans-serif}
+body{margin:0;background:#0b0d12;color:#ece8dc;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 header{padding:clamp(28px,5vw,56px) max(5vw,16px) 8px;max-width:1240px;margin:0 auto}
-h1{font:900 clamp(30px,6vw,48px)/1.05 "Red Hat Display",sans-serif;margin:0}
-h1 b{color:#ff4d8d}
-header p{color:#c9d3ec;max-width:600px}
+h1{font:900 clamp(30px,6vw,48px)/1.08 system-ui,-apple-system,sans-serif;margin:0}
+h1 b{background:linear-gradient(90deg,#d4af37,#f0d77a);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:#9aa0ab;max-width:600px}
 .row{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px max(5vw,16px) 30px;max-width:1240px;margin:0 auto}
 .it{flex:none;width:340px;max-width:82vw;scroll-snap-align:center}
 .ph{background:#05070d;border-radius:34px;padding:10px;box-shadow:0 30px 50px -30px #000}
@@ -19,40 +21,19 @@ header p{color:#c9d3ec;max-width:600px}
 .ph iframe{position:absolute;top:0;left:0;width:390px;height:720px;border:0;transform-origin:0 0;pointer-events:none}
 .ph a.tap{position:absolute;inset:0;z-index:2}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:6px max(5vw,16px) 0;max-width:1240px;margin:0 auto;scrollbar-width:none}
-.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:600 14px inherit}
-.chips button[aria-pressed=true]{background:#fff;color:#0b1f4b}
-.it .go{display:flex;align-items:center;justify-content:center;min-height:48px;margin:12px 0 0;border-radius:14px;background:#e0115f;color:#fff;font-weight:700;text-decoration:none}
-.it h2{font:700 20px "Red Hat Display",sans-serif;margin:14px 4px 2px}
-.it p{margin:0 4px;color:#c9d3ec;font-size:14px}
-.it a{display:inline-flex;align-items:center;min-height:44px;margin:4px;color:#ff4d8d;font-weight:600;text-decoration:none}
+.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid #2a303c;background:transparent;color:#ece8dc;font:600 14px inherit;cursor:pointer}
+.chips button[aria-pressed=true]{background:#d4af37;border-color:#d4af37;color:#14110a}
+.it .go{display:flex;align-items:center;justify-content:center;min-height:48px;margin:12px 0 0;border-radius:14px;background:linear-gradient(135deg,#d4af37,#b8922a);color:#14110a;font-weight:800;text-decoration:none}
+.it h2{font:700 20px system-ui,sans-serif;margin:14px 4px 2px}
+.it p{margin:0 4px;color:#9aa0ab;font-size:14px}
+.it a{display:inline-flex;align-items:center;min-height:44px;margin:4px;color:#d4af37;font-weight:600;text-decoration:none}
 .nav{display:flex;gap:10px;justify-content:center;padding-bottom:30px}
-.nav button{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:600 15px inherit;cursor:pointer}
+.nav button{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid #d4af37;background:transparent;color:#d4af37;font:600 15px inherit;cursor:pointer}
 </style>
 </head>
 <body>
-<!-- 63 · Barra IASYN: siempre se puede volver al sitio principal (teléfono, tablet y computadora) -->
-<style>
-.ia-top{position:sticky;top:0;z-index:30;background:#0b0d12;color:#fff;border-bottom:1px solid rgba(255,255,255,.1);padding-top:env(safe-area-inset-top)}
-.ia-top .ia-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px max(4vw,12px);min-height:56px}
-.ia-top a,.ia-top button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 10px;border-radius:12px;color:#fff;text-decoration:none;font:600 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:transparent;border:1px solid rgba(255,255,255,.16);cursor:pointer}
-.ia-top .ia-marca{border:0;padding-left:0;font-weight:800;font-size:17px;letter-spacing:.3px}
-.ia-top .ia-marca svg{width:22px;height:22px}.ia-top .ia-marca b{color:#e9c65a}
-.ia-top .ia-sp{flex:1}
-.ia-top .ia-t{display:inline}
-.ia-top a,.ia-top button{white-space:nowrap}
-.ia-top .ia-in{gap:6px}
-@media(max-width:560px){.ia-top .ia-t{display:none}.ia-top .ia-volver .ia-t,.ia-top .ia-ins .ia-t{display:inline}.ia-top .ia-in{padding:6px 10px}.ia-top a,.ia-top button{padding:0 8px;font-size:14px}}
-@media(max-width:400px){.ia-top .ia-marca span{display:none}}
-@media(max-width:340px){.ia-top .ia-ins .ia-t{display:none}}
-</style>
-<nav class="ia-top" aria-label="IASYN"><div class="ia-in">
-  <a class="ia-marca" href="../../index.html" aria-label="IASYN, ir al inicio"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l14 14-14 14L2 16z" fill="none" stroke="#e9c65a" stroke-width="3"/><path d="M16 10l6 6-6 6-6-6z" fill="#e9c65a"/></svg><span>IA<b>SYN</b></span></a>
-  <a class="ia-volver" href="../../index.html">← <span class="ia-t">Inicio</span></a>
-  <span class="ia-sp"></span>
-  <a href="../../cliente.html" aria-label="Mis compras">📦<span class="ia-t"> Mis compras</span></a>
-  <a href="../../comprar.html" aria-label="Mi carrito">🛒<span class="ia-t"> Carrito</span></a>
-  <button type="button" class="ia-ins" data-instalar aria-label="Instalar app">📲<span class="ia-t"> Instalar</span></button>
-</div></nav>
+<!-- 1.10.0 · cabecera y menú de la tienda IASYN + «← Volver a IASYN» -->
+<script src="../assets/iasyn-tienda.js?v=1.10.0" data-raiz="../../"></script>
 
 <header>
   <h1>Elige el diseño de <b>tu tarjeta</b></h1>

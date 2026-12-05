@@ -129,3 +129,5 @@ button{font:inherit;color:inherit}
 .aviso.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:350px){.atras{grid-template-columns:1fr;justify-items:center;text-align:center;padding:12px;gap:8px}.atras p{display:none}.qrb{width:96px}.acciones{grid-template-columns:1fr}.acciones .b{grid-column:auto!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ap,.m{opacity:1;transform:none}}
+/* 1.0.4 · «▶ Escuchar la tarjeta» resaltado */
+.chips button.dest{background:var(--c2);border-color:var(--c2);color:var(--on,#fff);font-weight:800}

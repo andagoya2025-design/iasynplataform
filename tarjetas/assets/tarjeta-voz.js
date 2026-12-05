@@ -1,4 +1,4 @@
-/* IASYN · TARJETA CON VOZ 1.0.3 (05/12/2026) · 1.0.3: modo «solo asistente» (window.TARJETA_SOLO_ASISTENTE) para poner la voz en los otros 5 diseños; voz 1.2.6 · 1.0.2: iPhone igual que el Asistente Personal 1.2.3 y Aura: el micrófono se abre en el MISMO toque («Te escucho» y escucha); el saludo va en letras · 1.0.1: voz 1.2.3
+/* IASYN · TARJETA CON VOZ 1.0.4 (05/12/2026) · 1.0.4: «▶ Escuchar la tarjeta» primero y resaltado (antes era el último botón y quedaba escondido) · 1.0.3 (05/12/2026) · 1.0.3: modo «solo asistente» (window.TARJETA_SOLO_ASISTENTE) para poner la voz en los otros 5 diseños; voz 1.2.6 · 1.0.2: iPhone igual que el Asistente Personal 1.2.3 y Aura: el micrófono se abre en el MISMO toque («Te escucho» y escucha); el saludo va en letras · 1.0.1: voz 1.2.3
    Lee window.DATOS (mismos campos que las tarjetas de siempre + voz, asistente) y dibuja la tarjeta «Voz Premium».
    El asistente responde SOLO con los datos de la tarjeta. Sin IA, sin memoria, sin base de datos: no guarda ni escribe nada.
    Usa AsisMotor (entendimiento) y AsisVoz (hablar y escuchar, receta iPhone de Aura) sin cambios. */
@@ -124,14 +124,14 @@
   if (d.tiktok) RS.push(['tt', 'TikTok', 'https://www.tiktok.com/@' + user(d.tiktok)]);
   if (d.facebook) RS.push(['fb', 'Facebook', 'https://facebook.com/' + user(d.facebook)]);
   if (web) RS.push(['web', 'Sitio web', web]);
-  var CHIPS = [['¿Quiénes son?', 'quienes son'], HOR || d.horario ? ['🕒 Horario', 'horario'] : null, mapa ? ['📍 Ubicación', 'donde quedan'] : null,
-    SERV.length ? ['✨ Servicios', 'que servicios ofrecen'] : null, ['💲 Precios', 'cuanto cuesta'], num ? ['📅 Agendar', 'quiero agendar'] : null, ['▶ Escuchar la tarjeta', '__presentar']].filter(Boolean);
+  var CHIPS = [['▶ Escuchar la tarjeta', '__presentar'], ['¿Quiénes son?', 'quienes son'], HOR || d.horario ? ['🕒 Horario', 'horario'] : null, mapa ? ['📍 Ubicación', 'donde quedan'] : null,
+    SERV.length ? ['✨ Servicios', 'que servicios ofrecen'] : null, ['💲 Precios', 'cuanto cuesta'], num ? ['📅 Agendar', 'quiero agendar'] : null].filter(Boolean);
   var i = 0, ap = function () { return ' ap" style="--i:' + (i++); };
 
   var apE = ap(); /* la tarjeta 3D va primero en la entrada */
   var VOZ = '<section class="voz' + (SOLO ? '' : ap()) + '"><button class="orbe" id="orbe" type="button" aria-label="Hablar con el asistente">' + ic('mic') + '<span class="barras"><b></b><b></b><b></b><b></b><b></b></span></button>' +
       '<h2>Pregúntame</h2><p class="ay" id="ay">' + (d.frase ? esc(d.frase) : 'Toca y habla: horario, ubicación, servicios…') + '</p>' +
-      '<div class="chips" id="chips">' + CHIPS.map(function (c) { return '<button type="button" data-q="' + esc(c[1]) + '">' + esc(c[0]) + '</button>'; }).join('') + '</div>' +
+      '<div class="chips" id="chips">' + CHIPS.map(function (c) { return '<button type="button"' + (c[1] === '__presentar' ? ' class="dest"' : '') + ' data-q="' + esc(c[1]) + '">' + esc(c[0]) + '</button>'; }).join('') + '</div>' +
       '<div class="chat" id="chat"><div class="msgs" id="msgs" aria-live="polite"></div><form class="entrada" id="fq"><input id="q" autocomplete="off" enterkeyhint="send" placeholder="Escribe tu pregunta…" aria-label="Tu pregunta">' +
         '<button type="button" class="sec" id="bMic" aria-label="Hablar">' + ic('mic') + '</button><button type="submit" aria-label="Enviar">' + ic('env') + '</button></form></div>' +
     '</section>';

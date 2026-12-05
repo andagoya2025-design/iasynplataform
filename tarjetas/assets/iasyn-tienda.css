@@ -1,0 +1,33 @@
+/* IASYN Tarjetas 1.10.0 · cabecera y colores de la TIENDA IASYN (oscuro + dorado) para las páginas de venta de tarjetas
+   (tarjetas/, crear/, disenos/, voz/). Copia de los estilos de la cabecera de css/iasyn.css, con nombres propios (.ix-)
+   para no chocar con nada. La tarjeta PUBLICADA (t/ y plantilla/) NO usa este archivo: conserva sus colores. */
+:root{--ix-fondo:#0b0d12;--ix-fondo2:#12151c;--ix-tarjeta:#181c25;--ix-linea:#2a303c;--ix-oro:#d4af37;--ix-oro2:#f0d77a;--ix-texto:#ece8dc;--ix-suave:#9aa0ab}
+.ix-cab{position:sticky;top:0;z-index:50;background:rgba(11,13,18,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--ix-linea);padding-top:env(safe-area-inset-top);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.ix-cab *{box-sizing:border-box}
+.ix-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:10px;height:64px;padding:0 max(4vw,12px)}
+.ix-cab a{text-decoration:none}
+.ix-volver{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--ix-linea);color:var(--ix-texto);font:600 14px/1 inherit;white-space:nowrap}
+.ix-volver:hover{border-color:var(--ix-oro);color:var(--ix-oro2)}
+.ix-marca{display:inline-flex;align-items:center;gap:8px;color:var(--ix-texto);font:800 19px/1 inherit;letter-spacing:.04em}
+.ix-marca svg{width:28px;height:28px;flex:none}.ix-marca span{color:var(--ix-oro)}
+.ix-sp{flex:1}
+.ix-menu{display:flex;gap:18px;align-items:center}
+@media(max-width:1260px){.ix-volver .ix-t{display:none}.ix-volver{padding:0 12px}}
+.ix-menu a{color:var(--ix-suave);font-size:.95rem;font-weight:500;transition:color .2s;white-space:nowrap}
+.ix-menu a:hover,.ix-menu a.ix-activo{color:var(--ix-texto)}
+.ix-menu .ix-solo-movil{display:none}
+.ix-oro{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 18px;border-radius:12px;background:linear-gradient(135deg,var(--ix-oro),#b8922a);color:#14110a!important;font-weight:800!important;box-shadow:0 6px 20px rgba(212,175,55,.25)}
+.ix-carro{display:inline-grid;place-items:center;min-width:44px;height:40px;border-radius:10px;border:1px solid var(--ix-linea);color:var(--ix-texto);font-size:18px}
+.ix-btn-menu{display:none;background:none;border:1px solid var(--ix-linea);color:var(--ix-texto);border-radius:10px;width:44px;height:40px;font-size:1.3rem;cursor:pointer}
+@media(max-width:1080px){
+  .ix-btn-menu{display:block}
+  .ix-menu{position:fixed;left:0;right:0;top:calc(64px + env(safe-area-inset-top));flex-direction:column;align-items:stretch;gap:2px;background:var(--ix-fondo2);padding:14px 6% 18px;border-bottom:1px solid var(--ix-linea);transform:translateY(-140%);transition:transform .3s;max-height:calc(100vh - 64px);overflow:auto}
+  .ix-menu.ix-abierto{transform:none}
+  .ix-menu a{padding:12px 4px;font-size:1.05rem;border-bottom:1px solid var(--ix-linea)}
+  .ix-menu .ix-solo-movil{display:block}
+  .ix-menu .ix-oro{margin-top:10px;border:0}
+}
+@media(max-width:1080px){.ix-volver .ix-t{display:inline}}
+@media(max-width:420px){.ix-in{gap:6px}.ix-volver .ix-t{display:none}.ix-volver{padding:0 10px}.ix-marca{font-size:17px}}
+@media(max-width:340px){.ix-marca b{display:none}}
+@media (prefers-reduced-motion:reduce){.ix-menu{transition:none}}
