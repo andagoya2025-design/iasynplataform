@@ -161,3 +161,4 @@ select{border:1px solid #e3d6b8;border-radius:12px;padding:11px 12px;background:
 .estado.piensa{background:#fffaf0;color:#7a5d14}
 .estado.fijo{display:flex;align-items:center;gap:8px}
 .estado .tocar{margin-left:auto;border:0;border-radius:999px;padding:4px 10px;background:#1d1b16;color:#f3d88f;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.chips .chipVoz{background:#c0392b;color:#fff;border-color:#c0392b;font-weight:700}

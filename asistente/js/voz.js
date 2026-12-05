@@ -1,7 +1,7 @@
 /* IASYN · Asistente Personal · VOZ 1.2.1 (04/12/2026)
    1.2.1 · Android: si terminó sin «final» pero oyó algo (voz baja), usa lo oído · 1 reintento callado si no oyó nada ·
-           es-EC y, si el teléfono no lo tiene, es-MX y es-US · iPhone: «Te escucho» solo cuando la persona toca 🎤
-           (cuando Max acaba de preguntar, abre el micrófono 0,4 s después de su voz, sin decir nada: misma receta).
+           es-EC y, si el teléfono no lo tiene, es-MX y es-US · iPhone: receta de Aura SIN cambios: siempre «Te escucho» y el micrófono 0,4 s después
+           (1.2.2: la 1.2.1 lo quitaba en la escucha automática y el iPhone quedaba sordo).
    1.0
    Habla (speechSynthesis) y escucha (SpeechRecognition) en iPhone, Android, tableta y computadora.
    iPhone: RECETA probada en Aura 1.3.2 (WebKit bug 321436):
@@ -25,13 +25,17 @@
   var voces = [], genero = 'hombre';
   function cargarVoces() { voces = synth ? synth.getVoices().filter(function (v) { return /^es/i.test(v.lang); }) : []; }
   if (synth) { cargarVoces(); try { synth.addEventListener('voiceschanged', cargarVoces); } catch (e) { synth.onvoiceschanged = cargarVoces; } }
-  var RE_H = /male|hombre|jorge|diego|juan|carlos|pablo|jose|miguel|andres|enrique|alvaro|raul|google espa.ol$/i;
-  var RE_M = /female|mujer|paulina|helena|sabina|monica|laura|lucia|elena|marisol|conchita|penelope|isabela|google espa.ol de estados/i;
+  var RE_H = /\bmale|hombre|jorge|diego|juan|carlos|pablo|jose|miguel|andres|enrique|alvaro|raul|reed|eddy|rocko|grandpa|esd|google espa.ol$/i;
+  var RE_M = /female|mujer|esc|paulina|helena|sabina|monica|laura|lucia|elena|marisol|conchita|penelope|isabela|google espa.ol de estados/i;
+  /* 1.2.2 · voz de hombre: busca primero en es-EC/US/MX, luego en TODAS las voces en español (iPhone: Jorge, Juan, Diego);
+     si el teléfono no tiene ninguna voz de hombre, usa la que hay con tono más grave (V.vozFalsa = true). */
   function voz() {
     if (!voces.length) cargarVoces();
     var pref = voces.filter(function (v) { return /es[-_](EC|US|MX|419|CO)/i.test(v.lang); });
-    var lista = pref.length ? pref : voces, re = genero === 'mujer' ? RE_M : RE_H;
-    return lista.find(function (v) { return re.test(v.name); }) || lista[0] || null;
+    var lista = pref.length ? pref : voces, re = genero === 'mujer' ? RE_M : RE_H, otro = genero === 'mujer' ? RE_H : RE_M;
+    var v = lista.find(function (x) { return re.test(x.name); }) || voces.find(function (x) { return re.test(x.name); });
+    V.vozFalsa = !v;
+    return v || lista.find(function (x) { return !otro.test(x.name); }) || lista[0] || null;
   }
 
   var IDIOMAS = ['es-EC', 'es-MX', 'es-US'];
@@ -48,7 +52,7 @@
     try {
       synth.cancel();
       var u = new SpeechSynthesisUtterance(texto), vv = voz();
-      u.lang = vv ? vv.lang : 'es-MX'; if (vv) u.voice = vv; u.rate = 1; u.pitch = genero === 'mujer' ? 1.08 : 0.95;
+      u.lang = vv ? vv.lang : 'es-MX'; if (vv) u.voice = vv; u.rate = 1; u.pitch = genero === 'mujer' ? (V.vozFalsa ? 1.15 : 1.08) : (V.vozFalsa ? 0.7 : 0.95);
       var hecho = false, terminar = function () { if (hecho) return; hecho = true; clearInterval(vig); fin(); };
       u.onstart = function () { V.hablando = true; if (V.onHabla) V.onHabla(true); };
       u.onend = terminar; u.onerror = terminar;
@@ -94,7 +98,7 @@
     if (V.ocupado) { esperando = cb; est('espera', 'Un segundo… termino de escucharte'); return; }
     est('prepara', 'Preparándome para escucharte…');
     var ya = false, empezar = function () { if (ya) return; ya = true; setTimeout(function () { arrancarIOS(cb); }, 400); };
-    if (synth && !V.silencio && !cb.callado) {
+    if (synth && !V.silencio) { /* 1.2.2 · RECETA: en iPhone SIEMPRE «Te escucho» antes de abrir (es lo que despierta el micrófono) */
       try { synth.cancel(); var u = new SpeechSynthesisUtterance('Te escucho'), vv = voz(); u.lang = vv ? vv.lang : 'es-MX'; if (vv) u.voice = vv; u.rate = 1.05;
         u.onend = empezar; u.onerror = empezar; synth.speak(u); dep('voz: «Te escucho»'); setTimeout(empezar, 2500); } catch (e) { empezar(); }
     } else empezar();

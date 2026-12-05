@@ -136,6 +136,7 @@
       : '<li class="vacio">Nada para hoy. Prueba: «recuérdame llamar a mamá a las 7 de la noche»</li>';
     $('#hoyTit').textContent = 'Hoy · ' + F.NDIA[new Date().getDay()] + ' ' + new Date().getDate();
     pintarTarjetas();
+    var vo = $('#vozOff'); if (vo) vo.hidden = !(S && S.cfg && S.cfg.voz === 'no'); /* 1.2.2 · se ve cuando Max está en silencio */
   }
   /* 1.2.1 · tarjetas grandes de los módulos (número = lo que viene en 7 días; rojo = atrasado) */
   function pintarTarjetas() {
@@ -159,11 +160,17 @@
     c.appendChild(d); while (c.children.length > 40) c.removeChild(c.firstChild);
     d.scrollIntoView({ block: 'end', behavior: 'smooth' });
   }
+  /* 1.2.2 · MODO CONVERSACIÓN: si le hablaste por voz, después de cada respuesta vuelve a escuchar solo (sin decir «Te escucho»).
+     No repite: si no te oye 2 veces seguidas, o no te entiende 2 veces, se apaga y lo dice en letras. «gracias», «chao», «eso es todo» lo apagan. */
+  var turnoVoz = 0, detener = false;
   function responder(html, voz, botones, seguirEscuchando, g) {
     decir(html, voz, botones); if (g) gesto(g);
-    var porVoz = ultimoPorVoz && VOZ.puedeOir;
+    var porVoz = ultimoPorVoz && VOZ.puedeOir, mio = ++turnoVoz;
+    var conversa = porVoz && !detener && !proxApagado && Date.now() - ultimoMsg < 20000;
     if (porVoz) estadoMic('piensa', '🗣️ ' + A() + ' te responde…');
-    VOZ.hablar(voz || html.replace(/<[^>]+>/g, ''), function () { if (seguirEscuchando && porVoz && ultimoPorVoz && VOZ.fallosSeguidos < 2) escuchar(true); else if (porVoz && ultimoPorVoz && !VOZ.oyendo) micApagado(); });
+    VOZ.hablar(voz || html.replace(/<[^>]+>/g, ''), function () { if (mio !== turnoVoz) return; /* solo la última respuesta decide */
+      if ((seguirEscuchando || conversa) && porVoz && ultimoPorVoz && !detener && !proxApagado && VOZ.fallosSeguidos < 2) escuchar(true);
+      else if (porVoz && ultimoPorVoz && !VOZ.oyendo) micApagado(detener ? 'Listo, apagué el micrófono. Toca 🎤 cuando quieras' : null); });
   }
   /* frases variadas: nunca la misma dos veces seguidas */
   var ULT_FRASE = {};
@@ -218,11 +225,13 @@
       'Puedo recordarte cosas, anotar, avisarte tus pagos, lo de tu carro, tus estudios y tu trabajo, y aprender lo que me enseñes. Toca Mis cosas o dime pregúntame.', null, false, 'asiente');
   }
 
-  var noEnt = 0;
+  var noEnt = 0, ultimoN = '';
   function procesar(texto, porVoz, alts) {
     texto = arreglar(String(texto || '').trim()); if (!texto) return;
     ultimoPorVoz = !!porVoz; ultimoMsg = Date.now(); if (!porVoz) estadoMic('', '');
-    var noEntAntes = noEnt; noEnt = 0;
+    var noEntAntes = noEnt; noEnt = 0; ultimoN = M.norm(texto);
+    detener = false;
+    if (porVoz && !pendiente && !(ENT && ENT.activa()) && /^(gracias|muchas gracias|ya esta|ya nada|nada mas|eso es todo|eso seria todo|chao|chau|adios|hasta luego|hasta manana|nos vemos|deja de escuchar|apagate|callate|silencio|listo gracias|ok gracias)\b/.test(M.norm(texto))) detener = true;
     decir(esc(texto), null, null, true);
     var n = M.norm(texto);
     /* respuesta a una pregunta pendiente */
@@ -381,8 +390,9 @@
       case 'cmd-hora': var h = F.pad(hoy.getHours()) + ':' + F.pad(hoy.getMinutes()); responder('🕒 Son las ' + h + '.', 'Son las ' + h); return;
       case 'cmd-fecha': var f = 'Hoy es ' + F.NDIA[hoy.getDay()] + ' ' + hoy.getDate() + ' de ' + F.MESES[hoy.getMonth()] + ' de ' + hoy.getFullYear(); responder('📅 ' + f + '.', f); return;
       case 'cmd-borrar-ultimo': borrarUltimo(); return;
-      case 'cmd-silencio': S.cfg.voz = 'no'; VOZ.silencio = true; guardar(); nube('cfg', 'guardar', { voz: 'no' }); decir('🔇 Listo, ya no hablo. Dime «activa la voz» cuando quieras.'); return;
-      case 'cmd-voz': S.cfg.voz = S.cfg.voz === 'no' ? 'hombre' : S.cfg.voz; VOZ.silencio = false; guardar(); nube('cfg', 'guardar', { voz: S.cfg.voz }); responder('🔊 Voz activada.', 'Listo, ya puedo hablar.'); return;
+      case 'cmd-silencio': if (ultimoPorVoz && !/\b(callate|silencio|no hables|no me hables|sin voz|apaga (la )?voz|quitale la voz)\b/.test(ultimoN)) { responder('🤔 No te entendí bien. ¿Me lo repites?', 'No te entendí bien. ¿Me lo repites?', null, true, 'piensa'); return; } /* 1.2.2 · por voz solo se calla si se lo pides claro (un ruido no le quita la voz) */
+        S.cfg.voz = 'no'; VOZ.silencio = true; guardar(); nube('cfg', 'guardar', { voz: 'no' }); pintarHoy(); decir('🔇 Listo, ya no hablo. Dime «activa la voz» cuando quieras.'); return;
+      case 'cmd-voz': S.cfg.voz = S.cfg.voz === 'no' ? 'hombre' : S.cfg.voz; VOZ.silencio = false; guardar(); nube('cfg', 'guardar', { voz: S.cfg.voz }); pintarHoy(); responder('🔊 Voz activada.', 'Listo, ya puedo hablar.'); return;
       case 'cmd-ayuda': ayuda(); return;
       case 'cmd-modulos': MC.abrir(); decir('🗂️ Aquí están tus cosas: 💡 servicios, 🚗 vehículo, 🎓 estudios y 💼 trabajo.'); gesto('asiente'); return;
       case 'cmd-entrevista': ENT.empezar(null, ultimoPorVoz); return;
@@ -439,7 +449,7 @@
   function estadoMic(tipo, txt) { var e = $('#estado');
     if (tipo === 'permiso') { tipo = 'error'; txt = VOZ.IOS ? PERMISO.ios : PERMISO.and; }
     e.className = 'estado ' + (tipo || '') + (tipo === 'apagado' ? ' fijo' : '');
-    if (tipo === 'apagado') e.innerHTML = '<span>' + esc(txt) + '</span><button type="button" class="tocar" data-mic="1">🎤 Hablar</button>'; else e.textContent = txt || '';
+    if (tipo === 'apagado') e.textContent = txt + ' · toca el 🎤 de abajo'; else e.textContent = txt || ''; /* 1.2.2 · un solo micrófono: el de abajo */
     e.hidden = !txt; e.dataset.tipo = tipo || ''; $('#mic').classList.toggle('oye', tipo === 'oye' || tipo === 'parcial'); if (tipo === 'teclado') { var i = $('#entrada'); i.focus(); } }
   function micApagado(msg) { if (!VOZ.puedeOir || $('#estado').dataset.tipo === 'error') return; msg = msg || proxApagado || 'Micrófono apagado'; proxApagado = null; estadoMic('apagado', '🔇 ' + msg); }
   var autoSeguidos = 0;
@@ -458,7 +468,7 @@
   $('#mic').onclick = function () { if (VOZ.oyendo && !VOZ.IOS) { VOZ.parar(); return; } escuchar(false); };
   $('#estado').onclick = function (e) { if (e.target.closest('[data-mic]')) escuchar(false); };
   $('#fEsc').onsubmit = function (e) { e.preventDefault(); var i = $('#entrada'), t = i.value; i.value = ''; procesar(t, false); };
-  $('#chips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.poner) { var i = $('#entrada'); i.value = b.dataset.poner; i.focus(); return; } procesar(b.textContent.replace(/[…]/g, ''), false); };
+  $('#chips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.id === 'vozOff') { procesar('activa la voz', false); pintarHoy(); return; } if (b.dataset.poner) { var i = $('#entrada'); i.value = b.dataset.poner; i.focus(); return; } procesar(b.textContent.replace(/[…]/g, ''), false); };
   $('#chat').onclick = function (e) {
     var b = e.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a, x = b.dataset.x;
     if (a === 'escuchar-saludo') { VOZ.hablar(saludoHoy().voz); saludar(); }
