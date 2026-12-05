@@ -109,6 +109,29 @@ window.IASYN_DATOS = {
    ]
   },
   {
+   "id": "asistente-personal",
+   "nombre": "Asistente Personal (Max)",
+   "unidad": "asistente",
+   "unico": true,
+   "opciones": [
+    {
+     "id": "basico",
+     "nombre": "Básico",
+     "precio": 15
+    },
+    {
+     "id": "pro",
+     "nombre": "Pro",
+     "precio": 29
+    },
+    {
+     "id": "elite",
+     "nombre": "Elite",
+     "precio": 49
+    }
+   ]
+  },
+  {
    "id": "agenda-de-citas",
    "nombre": "Agenda de citas",
    "unidad": "agenda",

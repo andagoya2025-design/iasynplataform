@@ -522,9 +522,12 @@
     VOZ.hablar(S.cfg.nombre + ', ¿me quedo contigo?');
   }
   $('#niveles').onclick = function (e) { var b = e.target.closest('[data-n]'); if (!b) return; document.querySelectorAll('#niveles [data-n]').forEach(function (x) { x.classList.toggle('on', x === b); }); $('#btnQuiero').textContent = 'Quiero a ' + A() + ' · ' + b.dataset.n + ' 🛒'; };
-  $('#btnQuiero').onclick = function () { var nv = ($('#niveles .on') || {}).dataset ? $('#niveles .on').dataset.n : 'Pro';
+  /* 1.2.4 · «Quiero a Max» lleva al CARRITO de la tienda (pago con foto del comprobante); si no hay producto configurado, WhatsApp como antes */
+  $('#btnQuiero').onclick = function () { var nv = ($('#niveles .on') || {}).dataset ? $('#niveles .on').dataset.n : 'Pro', NV = CONF.NIVELES || {};
+    if (CONF.PRODUCTO && NV[nv]) { location.href = '../comprar.html?s=' + encodeURIComponent(CONF.PRODUCTO) + '&o=' + NV[nv][0]; return; }
     var msg = 'Hola, probé el Asistente Personal IASYN («' + A() + '») y quiero el nivel ' + nv + '. Mi nombre: ' + S.cfg.nombre;
     window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg), '_blank'); };
+  (function () { var NV = CONF.NIVELES || {}; document.querySelectorAll('#niveles [data-n]').forEach(function (b) { var x = NV[b.dataset.n], i = b.querySelector('i'); if (x && i) i.textContent = '$' + x[1]; }); })();
   $('#btnWa').onclick = function () { window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola, tengo una pregunta sobre el Asistente Personal IASYN'), '_blank'); };
   $('#btnD3Cerrar').onclick = function () { $('#dia3').hidden = true; };
   $('#btnD3Datos').onclick = descargarNotas;
