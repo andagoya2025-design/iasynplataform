@@ -2,6 +2,6 @@
 # Enlace corto de tarjeta: /t/panaderia-lucy → /tarjetas/t/?id=panaderia-lucy
 /t/:id   /tarjetas/t/?id=:id   302
 # Direcciones cortas
-/panel    /panel.html     301
-/cliente  /cliente.html   301
-/carrito  /comprar.html   301
+# OJO: Cloudflare ya sirve /panel y /cliente solos (quita el .html). Mandar /panel → /panel.html
+# hacía un círculo sin fin (panel.html → /panel → panel.html…) y el panel no abría.
+/carrito  /comprar        301
