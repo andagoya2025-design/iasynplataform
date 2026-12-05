@@ -46,6 +46,15 @@
 #pasosInicio .paso-visual{margin:0 -22px 20px;aspect-ratio:2/1;overflow:hidden;border-bottom:1px solid var(--linea)}
 #pasosInicio .paso::before{position:absolute;top:12px;left:12px;z-index:1;margin:0}
 @media(max-width:760px){#vozInicio{grid-template-columns:1fr;padding:20px;gap:20px}}
+
+/* Inicio · fase 3 · confianza y asesoría */
+#confianzaInicio .tarjeta{min-width:0;overflow:hidden;padding:0 22px 22px}
+#confianzaInicio .confianza-visual{margin:0 -22px 18px;aspect-ratio:2/1;overflow:hidden;border-bottom:1px solid var(--linea)}
+#confianzaInicio img,#asesoriaInicio img{display:block;width:100%;height:100%;object-fit:cover}
+#asesoriaInicio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:28px;padding:28px}
+#asesoriaInicio .asesoria-texto{min-width:0}
+#asesoriaInicio .asesoria-visual{min-width:0;overflow:hidden;border-radius:16px;aspect-ratio:16/9;border:1px solid var(--linea)}
+@media(max-width:760px){#asesoriaInicio{grid-template-columns:1fr;gap:20px;padding:20px}}
 </style>
 </head>
 <body>
@@ -97,11 +106,11 @@
 <section><div class="contenedor"><span class="etiqueta">Cómo comprar</span><h2 class="titulo">Tres pasos y empiezas a trabajar</h2>
 <div class="rejilla r3 pasos" id="pasosInicio"><div class="tarjeta paso"><div class="paso-visual"><img src="img/premium/inicio-paso-elige.webp" alt="Profesional eligiendo una solución digital desde una computadora" width="640" height="320" loading="lazy" decoding="async"></div><h3>Elige</h3><p>Escoge tu sistema y tu licencia: 1 año, 3 años o sin vencimiento.</p></div><div class="tarjeta paso"><div class="paso-visual"><img src="img/premium/inicio-paso-pago.webp" alt="Persona cargando un comprobante ilustrativo desde su celular" width="640" height="320" loading="lazy" decoding="async"></div><h3>Paga y sube el comprobante</h3><p>Transferencia o Payphone. Sube la foto del comprobante desde tu celular.</p></div><div class="tarjeta paso"><div class="paso-visual"><img src="img/premium/inicio-paso-instalacion.webp" alt="Especialista acompañando a una clienta en la instalación de un sistema" width="640" height="320" loading="lazy" decoding="async"></div><h3>Te instalamos</h3><p>Lo dejamos funcionando en tu propio Google Drive, con tu logo y tus datos.</p></div></div></div></section>
 <section><div class="contenedor"><span class="etiqueta">Por qué IASYN</span><h2 class="titulo">Tecnología premium, trato cercano</h2>
-<div class="rejilla r3"><div class="tarjeta"><div class="icono"><svg viewBox="0 0 24 24"><path d="M8 3h8l6 11-4 7H6l-4-7z"/><path d="M8 3l6 11H2M16 3l-6 11 4 7"/></svg></div><h3>Tus datos en tu Drive</h3><p>Toda tu información queda en tu propia cuenta de Google. Nadie más la tiene.</p></div><div class="tarjeta"><div class="icono"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></div><h3>Pago único</h3><p>Sin mensualidades ni comisiones por venta. Pagas tu licencia y listo.</p></div><div class="tarjeta"><div class="icono"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Seguro y multidispositivo</h3><p>Funciona en todas tus computadoras y celulares, con acceso protegido.</p></div></div></div></section>
-<section><div class="contenedor"><div class="llamada">
+<div class="rejilla r3" id="confianzaInicio"><div class="tarjeta"><div class="confianza-visual"><img src="img/premium/fase3-datos-drive.webp" alt="Ejecutiva con archivos digitales ilustrativos" width="640" height="320" loading="lazy" decoding="async"></div><h3>Tus datos en tu Drive</h3><p>Toda tu información queda en tu propia cuenta de Google. Nadie más la tiene.</p></div><div class="tarjeta"><div class="confianza-visual"><img src="img/premium/fase3-pago-unico.webp" alt="Ejecutivo consultando su tableta" width="640" height="320" loading="lazy" decoding="async"></div><h3>Pago único</h3><p>Sin mensualidades ni comisiones por venta. Pagas tu licencia y listo.</p></div><div class="tarjeta"><div class="confianza-visual"><img src="img/premium/fase3-multidispositivo.webp" alt="Computadora, tableta y celular con interfaces ilustrativas" width="640" height="320" loading="lazy" decoding="async"></div><h3>Seguro y multidispositivo</h3><p>Funciona en todas tus computadoras y celulares, con acceso protegido.</p></div></div></div></section>
+<section><div class="contenedor"><div class="llamada" id="asesoriaInicio"><div class="asesoria-texto">
 <h2 class="titulo">¿No sabes qué necesitas?</h2><p class="subtitulo" style="margin:0 auto 24px">Escríbenos y te ayudamos a elegir el sistema o servicio ideal para tu negocio.</p>
 <div class="acciones" style="justify-content:center"><a class="btn btn-verde" data-wa="Hola IASYN, quiero información.">Hablar por WhatsApp</a><a class="btn btn-borde" href="agenda.html">Agenda una cita</a></div>
-</div></div></section>
+</div><div class="asesoria-visual"><img src="img/premium/fase3-asesoria.webp" alt="Reunión de asesoría tecnológica ilustrativa" width="800" height="450" loading="lazy" decoding="async"></div></div></div></section>
 </main>
 <footer class="pie"><div class="contenedor">
 <div class="rejilla">
