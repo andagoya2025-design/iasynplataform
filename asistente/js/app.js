@@ -449,7 +449,7 @@
   function estadoMic(tipo, txt) { var e = $('#estado');
     if (tipo === 'permiso') { tipo = 'error'; txt = VOZ.IOS ? PERMISO.ios : PERMISO.and; }
     e.className = 'estado ' + (tipo || '') + (tipo === 'apagado' ? ' fijo' : '');
-    if (tipo === 'apagado') e.textContent = txt + ' · toca el 🎤 de abajo'; else e.textContent = txt || ''; /* 1.2.2 · un solo micrófono: el de abajo */
+    if (tipo === 'apagado') e.textContent = /🎤/.test(txt) ? txt : txt + ' · toca el 🎤 de abajo'; else e.textContent = txt || ''; /* 1.2.2 · un solo micrófono: el de abajo */
     e.hidden = !txt; e.dataset.tipo = tipo || ''; $('#mic').classList.toggle('oye', tipo === 'oye' || tipo === 'parcial'); if (tipo === 'teclado') { var i = $('#entrada'); i.focus(); } }
   function micApagado(msg) { if (!VOZ.puedeOir || $('#estado').dataset.tipo === 'error') return; msg = msg || proxApagado || 'Micrófono apagado'; proxApagado = null; estadoMic('apagado', '🔇 ' + msg); }
   var autoSeguidos = 0;
@@ -458,8 +458,8 @@
     VOZ.escuchar({ callado: !!auto, estado: function (t, x) { if (t === 'permiso') { estadoMic('permiso'); return; } estadoMic(t, t === 'parcial' ? '🟢 «' + String(x).slice(-36) + '»' : (t === 'oye' ? '🟢 ' : t === 'error' ? '🔒 ' : t === 'teclado' ? '🎙️ ' : '⏳ ') + x); },
       final: function (t, alts) { autoSeguidos = 0; estadoMic('piensa', '⏳ Pensando…'); procesar(elegir(alts || [t]), true); },
       nada: function (m) { if (m === 'permiso') { estadoMic('permiso'); return; }
-        if (m === 'no-oyo' && auto && VOZ.IOS && autoSeguidos < 1) { autoSeguidos++; estadoMic('espera', '🟡 No te escuché bien… te sigo escuchando'); setTimeout(function () { escuchar(true); }, 300); return; }
-        if (m === 'no-oyo') micApagado(VOZ.fallosSeguidos >= 2 ? 'No te escucho: habla cerca del teléfono o escríbeme' : 'No te escuché. Micrófono apagado'); } });
+        /* 1.2.3 · como Aura: en iPhone NO reintenta solo (un intento seguido deja sordo al iPhone) */
+        if (m === 'no-oyo') micApagado('No alcancé a escucharte. Toca 🎤 y habla enseguida, o escríbeme'); } });
   }
   function elegir(alts) { alts = alts.map(arreglar);
     var en = ENT && ENT.elegir(alts); if (en) return en;

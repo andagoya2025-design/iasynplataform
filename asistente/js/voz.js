@@ -1,7 +1,7 @@
 /* IASYN · Asistente Personal · VOZ 1.2.1 (04/12/2026)
    1.2.1 · Android: si terminó sin «final» pero oyó algo (voz baja), usa lo oído · 1 reintento callado si no oyó nada ·
-           es-EC y, si el teléfono no lo tiene, es-MX y es-US · iPhone: receta de Aura SIN cambios: siempre «Te escucho» y el micrófono 0,4 s después
-           (1.2.2: la 1.2.1 lo quitaba en la escucha automática y el iPhone quedaba sordo).
+           es-EC y, si el teléfono no lo tiene, es-MX y es-US · iPhone: copia EXACTA de Aura 1.3.2 (aura-widget.js): «Te escucho» solo al tocar 🎤; sola, 0,8 s después de la voz;
+           si no oye, NO reintenta: se detiene y pide tocar 🎤 (1.2.3).
    1.0
    Habla (speechSynthesis) y escucha (SpeechRecognition) en iPhone, Android, tableta y computadora.
    iPhone: RECETA probada en Aura 1.3.2 (WebKit bug 321436):
@@ -98,7 +98,10 @@
     if (V.ocupado) { esperando = cb; est('espera', 'Un segundo… termino de escucharte'); return; }
     est('prepara', 'Preparándome para escucharte…');
     var ya = false, empezar = function () { if (ya) return; ya = true; setTimeout(function () { arrancarIOS(cb); }, 400); };
-    if (synth && !V.silencio) { /* 1.2.2 · RECETA: en iPhone SIEMPRE «Te escucho» antes de abrir (es lo que despierta el micrófono) */
+    /* 1.2.3 · IGUAL QUE AURA (aurosanax.com): al tocar 🎤 dice «Te escucho» y abre 0,4 s después;
+       cuando sigue escuchando sola (Max acaba de hablar) NO dice nada y abre 0,8 s después de su voz. */
+    if (cb.callado) { ya = true; setTimeout(function () { arrancarIOS(cb); }, 800); return; }
+    if (synth && !V.silencio) {
       try { synth.cancel(); var u = new SpeechSynthesisUtterance('Te escucho'), vv = voz(); u.lang = vv ? vv.lang : 'es-MX'; if (vv) u.voice = vv; u.rate = 1.05;
         u.onend = empezar; u.onerror = empezar; synth.speak(u); dep('voz: «Te escucho»'); setTimeout(empezar, 2500); } catch (e) { empezar(); }
     } else empezar();
