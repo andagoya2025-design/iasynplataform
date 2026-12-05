@@ -1,4 +1,4 @@
-/* IASYN · TARJETA CON VOZ 1.0.4 (05/12/2026) · 1.0.4: «▶ Escuchar la tarjeta» primero y resaltado (antes era el último botón y quedaba escondido) · 1.0.3 (05/12/2026) · 1.0.3: modo «solo asistente» (window.TARJETA_SOLO_ASISTENTE) para poner la voz en los otros 5 diseños; voz 1.2.6 · 1.0.2: iPhone igual que el Asistente Personal 1.2.3 y Aura: el micrófono se abre en el MISMO toque («Te escucho» y escucha); el saludo va en letras · 1.0.1: voz 1.2.3
+/* IASYN · TARJETA CON VOZ 1.0.5 (05/12/2026) · 1.0.5: «Guardar contacto» grande debajo de WhatsApp (como los otros 5 diseños) · 1.0.4 (05/12/2026) · 1.0.4: «▶ Escuchar la tarjeta» primero y resaltado (antes era el último botón y quedaba escondido) · 1.0.3 (05/12/2026) · 1.0.3: modo «solo asistente» (window.TARJETA_SOLO_ASISTENTE) para poner la voz en los otros 5 diseños; voz 1.2.6 · 1.0.2: iPhone igual que el Asistente Personal 1.2.3 y Aura: el micrófono se abre en el MISMO toque («Te escucho» y escucha); el saludo va en letras · 1.0.1: voz 1.2.3
    Lee window.DATOS (mismos campos que las tarjetas de siempre + voz, asistente) y dibuja la tarjeta «Voz Premium».
    El asistente responde SOLO con los datos de la tarjeta. Sin IA, sin memoria, sin base de datos: no guarda ni escribe nada.
    Usa AsisMotor (entendimiento) y AsisVoz (hablar y escuchar, receta iPhone de Aura) sin cambios. */
@@ -114,11 +114,13 @@
   var EH = estadoHoy();
   var B = [];
   if (num) B.push(['main', 'wa', 'Escríbeme por WhatsApp', d.whatsapp, wa(d.mensaje || 'Hola, vi tu tarjeta digital')]);
+  B.push(['vc', 'usr', 'Guardar contacto', 'En tu teléfono, con un toque', '#']); /* 1.0.5 · grande, arriba */
   if (num) B.push(['', 'tel', 'Llamar', d.whatsapp, 'tel:+' + num]);
   if (mapa) B.push(['', 'map', 'Cómo llegar', d.direccion || 'Ver en el mapa', mapa]);
   if (waze) B.push(['', 'nav', 'Ir con Waze', 'Navegar ahora', waze]);
   if (d.correo) B.push(['', 'mail', 'Correo', d.correo, 'mailto:' + d.correo]);
-  B.push(['vc', 'usr', 'Guardar contacto', 'En tu teléfono', '#']);
+  /* 1.0.5 · botones de media fila impares: el último ocupa la fila entera */
+  var medio = B.filter(function (b) { return b[0] === ''; }); if (medio.length % 2) medio[medio.length - 1][0] = 'ancho';
   var RS = [];
   if (d.instagram) RS.push(['ig', 'Instagram', 'https://instagram.com/' + user(d.instagram)]);
   if (d.tiktok) RS.push(['tt', 'TikTok', 'https://www.tiktok.com/@' + user(d.tiktok)]);
@@ -145,7 +147,7 @@
         '<button class="mini" id="bQr" type="button">' + ic('dl') + 'Descargar QR</button></div></div>' +
     '</div></div></div>' +
     VOZ +
-    '<nav class="acciones' + ap() + '">' + B.map(function (b) { return b[0] === 'vc' ? '<button type="button" class="b" id="vc">' + ic(b[1]) + '<span>' + esc(b[2]) + '<small>' + esc(b[3]) + '</small></span></button>'
+    '<nav class="acciones' + ap() + '">' + B.map(function (b) { return b[0] === 'vc' ? '<button type="button" class="b gc" id="vc">' + ic(b[1]) + '<span>' + esc(b[2]) + '<small>' + esc(b[3]) + '</small></span></button>'
       : '<a class="b ' + b[0] + '" href="' + esc(b[4]) + '" target="_blank" rel="noopener">' + ic(b[1]) + '<span>' + esc(b[2]) + '<small>' + esc(b[3]) + '</small></span></a>'; }).join('') + '</nav>' +
     (RS.length ? '<nav class="rs' + ap() + '">' + RS.map(function (r) { return '<a href="' + esc(r[2]) + '" target="_blank" rel="noopener" aria-label="' + r[1] + '" title="' + r[1] + '">' + ic(r[0]) + '</a>'; }).join('') + '</nav>' : '') +
     (d.horario && d.plan !== 'basica' ? '<section class="sec-b' + ap() + '"><h2>' + ic('clk') + 'Horario</h2>' + (EH ? '<span class="chip hoy ' + (EH.abierto ? 'si' : 'no') + '"><i></i>' + esc(EH.txt) + '</span>' : '') + '<p class="hr">' + esc(d.horario) + '</p></section>' : '') +

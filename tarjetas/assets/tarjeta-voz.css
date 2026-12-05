@@ -131,3 +131,7 @@ button{font:inherit;color:inherit}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ap,.m{opacity:1;transform:none}}
 /* 1.0.4 · «▶ Escuchar la tarjeta» resaltado */
 .chips button.dest{background:var(--c2);border-color:var(--c2);color:var(--on,#fff);font-weight:800}
+/* 1.0.5 · «Guardar contacto» grande debajo de WhatsApp; impares: el último a lo ancho */
+.acciones .b:not(.main):last-child:nth-child(even){grid-column:auto}
+.acciones .b.gc,.acciones .b.ancho{grid-column:1/-1!important}
+.acciones .b.gc{justify-content:center;min-height:60px;border:2px solid var(--c2);font-size:16px;width:100%;text-align:left;color:inherit;font-family:inherit}

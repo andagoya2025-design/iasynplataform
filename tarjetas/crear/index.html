@@ -556,12 +556,12 @@ function render() {
   tm = setTimeout(() => {
     const json = JSON.stringify(datosTarjeta()).replace(/</g, '\\u003c');
     if (D.diseno === 'voz') { /* Tarjeta con voz: su propio diseño y asistente */
-      const dv = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta-voz.css?v=1.0.4"><style>.tv{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/asis-motor.js?v=1.0.1"><\/script><script src="../assets/asis-voz.js?v=1.2.6"><\/script><script src="../assets/tarjeta-voz.js?v=1.0.4"><\/script></body></html>`;
+      const dv = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta-voz.css?v=1.0.5"><style>.tv{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/asis-motor.js?v=1.0.1"><\/script><script src="../assets/asis-voz.js?v=1.2.6"><\/script><script src="../assets/tarjeta-voz.js?v=1.0.5"><\/script></body></html>`;
       $('frame').srcdoc = dv; ultimo = dv;
       if ($('full').classList.contains('on')) $('frameFull').srcdoc = dv;
       guardarAvance(); return;
     }
-    const doc = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta.css?v=1.10.0"><style>.tc{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/tarjeta.js?v=1.10.0"><\/script></body></html>`;
+    const doc = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta.css?v=1.10.1"><style>.tc{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/tarjeta.js?v=1.10.1"><\/script></body></html>`;
     $('frame').srcdoc = doc; ultimo = doc;
     if ($('full').classList.contains('on')) $('frameFull').srcdoc = doc;
     guardarAvance();
@@ -778,6 +778,9 @@ function cerrarFull(desdeAtras) {
   if (desdeAtras !== true && history.state && history.state.full) history.back();
 }
 $('fCerrar').addEventListener('click', () => cerrarFull());
+/* 1.10.1 · en la vista completa la tarjeta baja un poco para que el botón «✕ Volver a editar» no tape su parte de arriba */
+$('frameFull').addEventListener('load', () => { try { const dd = $('frameFull').contentDocument; if (!dd || !dd.head) return; const st = dd.createElement('style');
+  st.textContent = '.tc,.tv{padding-top:calc(68px + env(safe-area-inset-top))!important}'; dd.head.appendChild(st); } catch (e) {} });
 $('tV').addEventListener('click', abrirFull);
 $('vFull').addEventListener('click', abrirFull);
 $('fEdit').addEventListener('click', () => cerrarFull());
@@ -1040,6 +1043,9 @@ dialog{background:#181c25;color:var(--ink);border:1px solid var(--line)}
 .fin .err{color:#f87171}
 .gps-msg.ok{color:#4ade80}.gps-msg.mal{color:#fbbf24}
 :focus-visible{outline-color:#f0d77a}
+/* 1.10.1 · la vista completa («Ver mi tarjeta») va ENCIMA de la cabecera de la tienda: antes la cabecera tapaba la parte de arriba de la tarjeta */
+.full{z-index:55}.fbar{z-index:56}.fcerrar{z-index:57}
+@media(min-width:900px){.pv{top:calc(80px + env(safe-area-inset-top))}.phone iframe{height:min(720px,calc(100vh - 150px))}}
 /* 1.10.0 · casilla de privacidad (como en el carrito) */
 .acepto{display:flex!important;align-items:flex-start;gap:10px;font-weight:500!important;font-size:14px!important;line-height:1.45;color:var(--soft);cursor:pointer;grid-template-columns:none!important}
 .acepto input{width:22px;height:22px;min-height:0;flex:0 0 auto;margin:0;accent-color:#d4af37}
