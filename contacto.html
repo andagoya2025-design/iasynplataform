@@ -17,6 +17,14 @@
 <link rel="icon" href="iconos/favicon.png">
 <link rel="apple-touch-icon" href="iconos/icono-192.png"><link rel="manifest" href="manifest-cliente.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IASYN"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/iasyn.css?v=1.9.3">
+<style>
+/* Fase 4 · fotografías editoriales · ámbito exclusivo de la portada */
+.fase4-portada .fase4-visual{position:relative;min-width:0;overflow:hidden;margin:0 0 20px;border-radius:14px;border:1px solid var(--linea);background:var(--tarjeta)}
+.fase4-portada .fase4-visual img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.fase4-portada .fase4-visual figcaption{position:absolute;bottom:8px;right:8px;padding:4px 8px;border-radius:6px;color:#fff;background:rgba(11,13,18,.9);font-size:.72rem}
+.fase4-portada.portada-mini .fase4-visual{margin:0}
+@media(max-width:900px){.fase4-portada .ficha-cabeza{gap:24px}.fase4-portada{padding:48px 0 36px}}
+</style>
 </head>
 <body>
 <header class="cabecera"><div class="contenedor">
@@ -26,7 +34,7 @@
 </div></header>
 <main>
 
-<section class="portada portada-mini"><div class="contenedor"><span class="etiqueta">Contacto</span><h1>Estamos para <em>ayudarte</em></h1><p>Escríbenos y te respondemos lo antes posible.</p></div></section>
+<section class="portada portada-mini fase4-portada"><div class="contenedor ficha-cabeza"><div><span class="etiqueta">Contacto</span><h1>Estamos para <em>ayudarte</em></h1><p>Escríbenos y te respondemos lo antes posible.</p></div><figure class="fase4-visual"><img src="img/premium/fase4-contacto.webp" alt="Escena ilustrativa de asesoría profesional" width="640" height="480" decoding="async" fetchpriority="high"><figcaption>Imagen ilustrativa</figcaption></figure></div></section>
 <section style="padding-top:10px"><div class="contenedor"><div class="rejilla r3">
 <a class="tarjeta" data-wa="Hola IASYN, quiero información."><div class="icono"><svg viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="14" width="5" height="6" rx="2"/><rect x="17" y="14" width="5" height="6" rx="2"/></svg></div><h3>WhatsApp</h3><p id="txtWhatsapp">Escríbenos directamente</p><span class="mas">Abrir WhatsApp →</span></a>
 <a class="tarjeta" id="lnkCorreo" href="#"><div class="icono"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M6 6.5h.01M9 6.5h.01"/></svg></div><h3>Correo</h3><p id="txtCorreo">Te respondemos en el día</p></a>

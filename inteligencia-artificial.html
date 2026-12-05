@@ -17,6 +17,14 @@
 <link rel="icon" href="iconos/favicon.png">
 <link rel="apple-touch-icon" href="iconos/icono-192.png"><link rel="manifest" href="manifest-cliente.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IASYN"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/iasyn.css?v=1.9.3">
+<style>
+/* Fase 4 · fotografías editoriales · ámbito exclusivo de la portada */
+.fase4-portada .fase4-visual{position:relative;min-width:0;overflow:hidden;margin:0 0 20px;border-radius:14px;border:1px solid var(--linea);background:var(--tarjeta)}
+.fase4-portada .fase4-visual img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.fase4-portada .fase4-visual figcaption{position:absolute;bottom:8px;right:8px;padding:4px 8px;border-radius:6px;color:#fff;background:rgba(11,13,18,.9);font-size:.72rem}
+.fase4-portada.portada-mini .fase4-visual{margin:0}
+@media(max-width:900px){.fase4-portada .ficha-cabeza{gap:24px}.fase4-portada{padding:48px 0 36px}}
+</style>
 </head>
 <body>
 <header class="cabecera"><div class="contenedor">
@@ -26,9 +34,9 @@
 </div></header>
 <main>
 
-<section class="portada"><div class="contenedor ficha-cabeza"><div><span class="etiqueta">Servicios</span><h1>Inteligencia artificial</h1><p><b style="color:var(--texto)">Asistentes que responden, ordenan y te ahorran horas.</b> Ponemos la inteligencia artificial a trabajar en tu negocio: asistentes que responden a tus clientes, ordenan tu información y automatizan tareas repetitivas.</p>
+<section class="portada fase4-portada"><div class="contenedor ficha-cabeza"><div><span class="etiqueta">Servicios</span><h1>Inteligencia artificial</h1><p><b style="color:var(--texto)">Asistentes que responden, ordenan y te ahorran horas.</b> Ponemos la inteligencia artificial a trabajar en tu negocio: asistentes que responden a tus clientes, ordenan tu información y automatizan tareas repetitivas.</p>
 <div class="acciones"><a class="btn btn-oro" data-wa="Hola IASYN, quiero cotizar Inteligencia artificial.">Cotizar por WhatsApp</a><a class="btn btn-borde" href="agenda.html">Agenda una cita</a><a class="btn btn-borde" href="asistentes-web.html">🤖 Ver el asistente para tu web</a></div></div>
-<div class="tarjeta"><div class="icono"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="M10 10h4v4h-4z"/></svg></div><h3>Qué incluye</h3><ul class="lista"><li>Asistentes para atender clientes</li><li>Automatización de tareas repetitivas</li><li>Ingreso de datos con IA a tus sistemas</li><li>Dictado por voz</li><li>Capacitación para tu equipo</li></ul><div class="precio-desde">Desde $200</div></div></div></section>
+<div class="tarjeta"><figure class="fase4-visual"><img src="img/premium/fase4-inteligencia-artificial.webp" alt="Especialistas revisando un flujo de automatización ilustrativo" width="640" height="480" decoding="async" fetchpriority="high"><figcaption>Imagen ilustrativa</figcaption></figure><h3>Qué incluye</h3><ul class="lista"><li>Asistentes para atender clientes</li><li>Automatización de tareas repetitivas</li><li>Ingreso de datos con IA a tus sistemas</li><li>Dictado por voz</li><li>Capacitación para tu equipo</li></ul><div class="precio-desde">Desde $200</div></div></div></section>
 <!-- 1.9.4 · Asistente Personal Max en la tienda (prueba gratis 3 días; abre asistente/) -->
 <section id="asistente-personal" style="padding-top:10px"><div class="contenedor"><div class="tarjeta" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;border-color:#c9a03a">
 <img src="asistente/icono-192.png" alt="Max, tu asistente personal" width="84" height="84" loading="lazy" style="border-radius:18px;flex:none">

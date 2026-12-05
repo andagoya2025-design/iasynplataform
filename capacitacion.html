@@ -17,6 +17,14 @@
 <link rel="icon" href="iconos/favicon.png">
 <link rel="apple-touch-icon" href="iconos/icono-192.png"><link rel="manifest" href="manifest-cliente.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IASYN"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/iasyn.css?v=1.9.3">
+<style>
+/* Fase 4 · fotografías editoriales · ámbito exclusivo de la portada */
+.fase4-portada .fase4-visual{position:relative;min-width:0;overflow:hidden;margin:0 0 20px;border-radius:14px;border:1px solid var(--linea);background:var(--tarjeta)}
+.fase4-portada .fase4-visual img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.fase4-portada .fase4-visual figcaption{position:absolute;bottom:8px;right:8px;padding:4px 8px;border-radius:6px;color:#fff;background:rgba(11,13,18,.9);font-size:.72rem}
+.fase4-portada.portada-mini .fase4-visual{margin:0}
+@media(max-width:900px){.fase4-portada .ficha-cabeza{gap:24px}.fase4-portada{padding:48px 0 36px}}
+</style>
 </head>
 <body>
 <header class="cabecera"><div class="contenedor">
@@ -26,9 +34,9 @@
 </div></header>
 <main>
 
-<section class="portada"><div class="contenedor ficha-cabeza"><div><span class="etiqueta">Servicios</span><h1>Capacitación</h1><p><b style="color:var(--texto)">Aprende a usar la tecnología a tu favor.</b> Cursos y asesorías prácticas, presenciales o en línea, para ti y tu equipo.</p>
+<section class="portada fase4-portada"><div class="contenedor ficha-cabeza"><div><span class="etiqueta">Servicios</span><h1>Capacitación</h1><p><b style="color:var(--texto)">Aprende a usar la tecnología a tu favor.</b> Cursos y asesorías prácticas, presenciales o en línea, para ti y tu equipo.</p>
 <div class="acciones"><a class="btn btn-oro" data-wa="Hola IASYN, quiero cotizar Capacitación.">Cotizar por WhatsApp</a><a class="btn btn-borde" href="agenda.html">Agenda una cita</a></div></div>
-<div class="tarjeta"><div class="icono"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></div><h3>Qué incluye</h3><ul class="lista"><li>Uso de tus sistemas IASYN</li><li>Inteligencia artificial para tu trabajo</li><li>Marketing digital y redes</li><li>Grupos o asesoría personal</li><li>Certificado de participación</li></ul><div class="precio-desde">Desde $15 la hora</div></div></div></section>
+<div class="tarjeta"><figure class="fase4-visual"><img src="img/premium/fase4-capacitacion.webp" alt="Instructora impartiendo una capacitación empresarial" width="640" height="480" decoding="async" fetchpriority="high"><figcaption>Imagen ilustrativa</figcaption></figure><h3>Qué incluye</h3><ul class="lista"><li>Uso de tus sistemas IASYN</li><li>Inteligencia artificial para tu trabajo</li><li>Marketing digital y redes</li><li>Grupos o asesoría personal</li><li>Certificado de participación</li></ul><div class="precio-desde">Desde $15 la hora</div></div></div></section>
 <section><div class="contenedor"><div class="llamada">
 <h2 class="titulo">¿No sabes qué necesitas?</h2><p class="subtitulo" style="margin:0 auto 24px">Escríbenos y te ayudamos a elegir el sistema o servicio ideal para tu negocio.</p>
 <div class="acciones" style="justify-content:center"><a class="btn btn-verde" data-wa="Hola IASYN, quiero información.">Hablar por WhatsApp</a><a class="btn btn-borde" href="agenda.html">Agenda una cita</a></div>

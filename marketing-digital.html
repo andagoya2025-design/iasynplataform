@@ -17,6 +17,14 @@
 <link rel="icon" href="iconos/favicon.png">
 <link rel="apple-touch-icon" href="iconos/icono-192.png"><link rel="manifest" href="manifest-cliente.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IASYN"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/iasyn.css?v=1.9.3">
+<style>
+/* Fase 4 · fotografías editoriales · ámbito exclusivo de la portada */
+.fase4-portada .fase4-visual{position:relative;min-width:0;overflow:hidden;margin:0 0 20px;border-radius:14px;border:1px solid var(--linea);background:var(--tarjeta)}
+.fase4-portada .fase4-visual img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.fase4-portada .fase4-visual figcaption{position:absolute;bottom:8px;right:8px;padding:4px 8px;border-radius:6px;color:#fff;background:rgba(11,13,18,.9);font-size:.72rem}
+.fase4-portada.portada-mini .fase4-visual{margin:0}
+@media(max-width:900px){.fase4-portada .ficha-cabeza{gap:24px}.fase4-portada{padding:48px 0 36px}}
+</style>
 </head>
 <body>
 <header class="cabecera"><div class="contenedor">
@@ -26,9 +34,9 @@
 </div></header>
 <main>
 
-<section class="portada"><div class="contenedor ficha-cabeza"><div><span class="etiqueta">Servicios</span><h1>Marketing digital</h1><p><b style="color:var(--texto)">Más clientes desde tus redes y Google.</b> Creamos y manejamos tus campañas para que más personas encuentren tu negocio y te escriban.</p>
+<section class="portada fase4-portada"><div class="contenedor ficha-cabeza"><div><span class="etiqueta">Servicios</span><h1>Marketing digital</h1><p><b style="color:var(--texto)">Más clientes desde tus redes y Google.</b> Creamos y manejamos tus campañas para que más personas encuentren tu negocio y te escriban.</p>
 <div class="acciones"><a class="btn btn-oro" data-wa="Hola IASYN, quiero cotizar Marketing digital.">Cotizar por WhatsApp</a><a class="btn btn-borde" href="agenda.html">Agenda una cita</a></div></div>
-<div class="tarjeta"><div class="icono"><svg viewBox="0 0 24 24"><path d="M3 11v3l4 1 9 5V5L7 10z"/><path d="M19 9a4 4 0 0 1 0 6"/></svg></div><h3>Qué incluye</h3><ul class="lista"><li>Estrategia para tu negocio</li><li>Contenido para Facebook, Instagram y TikTok</li><li>Anuncios en redes y Google</li><li>Informes claros de resultados</li><li>Atención directa por WhatsApp</li></ul><div class="precio-desde">Plan a tu medida</div></div></div></section>
+<div class="tarjeta"><figure class="fase4-visual"><img src="img/premium/fase4-marketing-digital.webp" alt="Profesionales analizando estadísticas de campañas digitales" width="640" height="480" decoding="async" fetchpriority="high"><figcaption>Imagen ilustrativa</figcaption></figure><h3>Qué incluye</h3><ul class="lista"><li>Estrategia para tu negocio</li><li>Contenido para Facebook, Instagram y TikTok</li><li>Anuncios en redes y Google</li><li>Informes claros de resultados</li><li>Atención directa por WhatsApp</li></ul><div class="precio-desde">Plan a tu medida</div></div></div></section>
 <section><div class="contenedor"><div class="llamada">
 <h2 class="titulo">¿No sabes qué necesitas?</h2><p class="subtitulo" style="margin:0 auto 24px">Escríbenos y te ayudamos a elegir el sistema o servicio ideal para tu negocio.</p>
 <div class="acciones" style="justify-content:center"><a class="btn btn-verde" data-wa="Hola IASYN, quiero información.">Hablar por WhatsApp</a><a class="btn btn-borde" href="agenda.html">Agenda una cita</a></div>
