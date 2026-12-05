@@ -36,6 +36,8 @@
   mt.content = dis === 'elegante' ? '#0e0e10' : dis === 'minimal' ? '#ffffff' : c1; document.head.appendChild(mt);
 
   const I = {
+    nav:'<path d="m3 11 18-8-8 18-2-8-8-2Z"/>',
+    dl:'<path d="M12 3v12m0 0-5-5m5 5 5-5"/><path d="M4 17v3h16v-3"/>',
     wa:'<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z"/><path d="M8.8 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.2.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.1.6-.5.8-1.3.7-3.2.2-5.1-1.7s-2.4-3.8-1.7-5.1Z"/>',
     tel:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/>',
     mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
@@ -62,6 +64,8 @@
   const geo = /^-?\d{1,3}\.\d+,-?\d{1,3}\.\d+$/.test(String(d.mapa || '')) ? d.mapa : '';
   const murl = /^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)\//i.test(String(d.mapaUrl || '')) ? d.mapaUrl : '';
   if (d.direccion || geo || murl) B.push(['','map','Ubicación', d.direccion || 'Ver en el mapa', geo ? 'https://maps.google.com/?q=' + geo : murl || 'https://maps.google.com/?q=' + encodeURIComponent(d.direccion)]);
+  /* 1.9.0 · Waze (como la tarjeta con voz) */
+  if (geo || d.direccion) B.push(['','nav','Ir con Waze','Navegar ahora', geo ? 'https://waze.com/ul?ll=' + geo + '&navigate=yes' : 'https://waze.com/ul?q=' + encodeURIComponent(d.direccion) + '&navigate=yes']);
 
   /* 52 · cada plan muestra solo lo suyo: la Básica no lleva servicios ni horario */
   const basica = d.plan === 'basica';
@@ -71,21 +75,26 @@
   const cover = d.portada ? ` style="background-image:url('${esc(d.portada)}')"` : '';
 
   let qr = '';
-  if (n && window.qrcode) { try { const k = qrcode(0, 'M'); k.addData(wa(d.mensaje || 'Hola')); k.make(); qr = k.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) {} }
+  let QRK = null; /* 1.9.0 · QR con el logo al centro (corrección alta) y descargable para imprimir */
+  if (n && window.qrcode) { try { const k = qrcode(0, 'H'); k.addData(wa(d.mensaje || 'Hola')); k.make(); QRK = k; qr = k.createSvgTag({ cellSize: 4, margin: 0, scalable: true }) + `<span class="ql">${logo}</span>`; } catch (e) {} }
+  /* 1.9.0 · Pro y Premium Elite hablan (asistente de voz); la Básica no */
+  const conVoz = !basica && !d.sinVoz;
 
   document.body.innerHTML = `<main class="tc">
 <header class="h"><div class="cv"${cover}></div><div class="hi">
   <div class="lg">${logo}</div>
   <h1>${esc(d.nombre)}</h1>
   ${d.rubro ? `<div class="r">${esc(d.rubro)}</div>` : ''}
+  ${conVoz ? '<span class="ab" id="tcEstado" hidden></span>' : ''}
   ${d.frase ? `<p class="t">${esc(d.frase)}</p>` : ''}
 </div></header>
 ${R.length ? `<nav class="rs" aria-label="Redes">${R.map(([c,k,t,s,h]) => `<a href="${esc(h)}" target="_blank" rel="noopener" aria-label="${esc(t)}" title="${esc(t)}">${ic(k)}</a>`).join('')}</nav>` : ''}
 <nav class="a">${B.map(([c,k,t,s,h]) => `<a class="b ${c}" href="${esc(h)}" target="_blank" rel="noopener">${ic(k)}<span>${esc(t)}<small>${esc(s)}</small></span></a>`).join('')}</nav>
-${d.horario && !basica ? `<section class="x hr">${ic('clk')}<div><h2>Horario</h2><p>${esc(d.horario)}</p></div></section>` : ''}
+${conVoz ? '<section class="x" id="tvoz" aria-label="Asistente de voz"></section>' : ''}
+${d.horario && !basica ? `<section class="x hr">${ic('clk')}<div><h2>Horario</h2>${conVoz ? '<span class="ab" id="tcEstado2" hidden></span>' : ''}<p>${esc(d.horario)}</p></div></section>` : ''}
 ${S.length ? `<section class="x"><h2>Servicios</h2>${S.map(([t, s]) => `<a class="s" href="${n ? esc(wa('Hola, quiero información sobre ' + t)) : '#'}" target="_blank" rel="noopener">${ic('ok')}<span>${esc(t)}${s ? `<small>${esc(s)}</small>` : ''}</span></a>`).join('')}</section>` : ''}
 ${G.length ? `<section class="x"><h2>Galería</h2><div class="gl">${G.map(g => `<img src="${esc(g)}" alt="" loading="lazy">`).join('')}</div></section>` : ''}
-${qr ? `<section class="x q"><div class="qf" id="qf" role="button" tabindex="0" aria-label="Girar el código QR"><div class="qi"><div class="qc qa"><div class="qr">${qr}</div></div><div class="qc qb"><div class="lg2">${logo}</div><b>${esc(d.nombre)}</b><small>Toca para ver mi QR ↻</small></div></div></div><div><h2>Escanea y escríbeme</h2><p>Abre WhatsApp directo. Toca el QR y gira.</p><button class="v" id="vc">Guardar contacto</button></div></section>` : ''}
+${qr ? `<section class="x q"><div class="qf" id="qf" role="button" tabindex="0" aria-label="Girar el código QR"><div class="qi"><div class="qc qa"><div class="qr">${qr}</div></div><div class="qc qb"><div class="lg2">${logo}</div><b>${esc(d.nombre)}</b><small>Toca para ver mi QR ↻</small></div></div></div><div><h2>Escanea y escríbeme</h2><p>Abre WhatsApp directo. Toca el QR y gira.</p><button class="v" id="vc">Guardar contacto</button> <button class="v" id="bQr" type="button">${ic('dl')} Descargar QR</button></div></section>` : ''}
 <button class="sh" id="sh" type="button">${ic('sh')}<span>Compartir esta tarjeta</span></button>
 ${d.firma ? `<footer class="f">${esc(d.firma)}</footer>` : ''}
 </main>`;
@@ -122,12 +131,42 @@ ${d.firma ? `<footer class="f">${esc(d.firma)}</footer>` : ''}
     setTimeout(() => sp.textContent = t0, 2000);
   });
   const vc = document.getElementById('vc');
+  /* 1.9.0 · contacto completo: dirección, web, redes, horario y foto (si el logo va dentro) */
   if (vc) vc.addEventListener('click', () => {
-    const cl = v => String(v || '').replace(/[\n\r]/g, ' ');
-    const v = ['BEGIN:VCARD','VERSION:3.0','FN:' + cl(d.nombre),'TITLE:' + cl(d.rubro), n && 'TEL;TYPE=CELL:+' + n, d.correo && 'EMAIL:' + cl(d.correo), d.web && 'URL:' + cl(d.web),'END:VCARD'].filter(Boolean).join('\n');
+    const cl = v => String(v || '').replace(/[\n\r]+/g, ' ').replace(/([,;])/g, '\\$1');
+    const v = ['BEGIN:VCARD','VERSION:3.0','FN:' + cl(d.nombre),'ORG:' + cl(d.nombre), d.rubro && 'TITLE:' + cl(d.rubro), n && 'TEL;TYPE=CELL:+' + n, d.correo && 'EMAIL:' + cl(d.correo),
+      d.direccion && 'ADR;TYPE=WORK:;;' + cl(d.direccion) + ';;;;', d.web && 'URL:' + (/^https?:/.test(d.web) ? d.web : 'https://' + d.web),
+      d.instagram && 'X-SOCIALPROFILE;TYPE=instagram:https://instagram.com/' + user(d.instagram), (d.frase || d.horario) && 'NOTE:' + cl([d.frase, d.horario].filter(Boolean).join(' · '))];
+    const m = /^data:image\/(png|jpe?g);base64,(.+)$/i.exec(String(d.logo || ''));
+    if (m) v.push('PHOTO;ENCODING=b;TYPE=' + (m[1].toLowerCase() === 'png' ? 'PNG' : 'JPEG') + ':' + m[2]);
+    v.push('END:VCARD');
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([v], { type: 'text/vcard' }));
+    a.href = URL.createObjectURL(new Blob([v.filter(Boolean).join('\r\n')], { type: 'text/vcard' }));
     a.download = (d.nombre || 'contacto').replace(/\s+/g, '_') + '.vcf';
     document.body.appendChild(a); a.click(); a.remove();
   });
+  /* 1.9.0 · Descargar QR en PNG para imprimir, con logo y nombre */
+  const bq = document.getElementById('bQr');
+  if (bq) bq.addEventListener('click', e => {
+    e.stopPropagation(); if (!QRK) return;
+    const N = QRK.getModuleCount(), S = 1200, pad = 120, cel = (S - pad * 2) / N, cv = document.createElement('canvas'); cv.width = S; cv.height = S + 170;
+    const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height);
+    x.fillStyle = lum(c1) < .5 ? c1 : '#111';
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (QRK.isDark(r, c)) x.fillRect(Math.floor(pad + c * cel), Math.floor(pad + r * cel), Math.ceil(cel), Math.ceil(cel));
+    const L = S * .22, lx = (S - L) / 2; x.fillStyle = '#fff'; x.fillRect(lx - 14, lx - 14, L + 28, L + 28);
+    const fin = () => { x.fillStyle = '#111'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.font = 'bold 54px system-ui,sans-serif'; x.fillText(String(d.nombre || '').slice(0, 34), S / 2, S + 40);
+      x.fillStyle = '#555'; x.font = '38px system-ui,sans-serif'; x.fillText('Escanea y escríbeme por WhatsApp', S / 2, S + 105);
+      try { const a = document.createElement('a'); a.download = 'QR_' + String(d.nombre || 'tarjeta').replace(/[^\wáéíóúñ]+/gi, '_') + '.png'; a.href = cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); } catch (e2) {} };
+    const letras = () => { x.fillStyle = c1; x.font = 'bold ' + Math.round(L * .42) + 'px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(String(d.iniciales || String(d.nombre || '?').slice(0, 2)).toUpperCase(), S / 2, S / 2); fin(); };
+    if (d.logo) { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { try { x.drawImage(im, lx, lx, L, L); } catch (e3) {} fin(); }; im.onerror = letras; im.src = d.logo; } else letras();
+  });
+  /* 1.9.0 · asistente de voz (Pro y Premium Elite): misma voz y receta de iPhone que la «Tarjeta con voz» */
+  if (conVoz && document.getElementById('tvoz')) {
+    window.TARJETA_SOLO_ASISTENTE = true;
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'assets/tarjeta-asistente.css?v=1.9.0'; document.head.appendChild(l);
+    const cola = ['assets/asis-motor.js?v=1.0.1', 'assets/asis-voz.js?v=1.2.6', 'assets/tarjeta-voz.js?v=1.0.3'];
+    const sig = () => { const u = cola.shift(); if (!u) return; const s = document.createElement('script'); s.src = base + u; s.onload = sig; document.body.appendChild(s); };
+    sig();
+  }
 })();

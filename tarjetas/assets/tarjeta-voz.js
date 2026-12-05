@@ -1,10 +1,11 @@
-/* IASYN · TARJETA CON VOZ 1.0.2 (04/12/2026) · 1.0.2: iPhone igual que el Asistente Personal 1.2.3 y Aura: el micrófono se abre en el MISMO toque («Te escucho» y escucha); el saludo va en letras · 1.0.1: voz 1.2.3
+/* IASYN · TARJETA CON VOZ 1.0.3 (05/12/2026) · 1.0.3: modo «solo asistente» (window.TARJETA_SOLO_ASISTENTE) para poner la voz en los otros 5 diseños; voz 1.2.6 · 1.0.2: iPhone igual que el Asistente Personal 1.2.3 y Aura: el micrófono se abre en el MISMO toque («Te escucho» y escucha); el saludo va en letras · 1.0.1: voz 1.2.3
    Lee window.DATOS (mismos campos que las tarjetas de siempre + voz, asistente) y dibuja la tarjeta «Voz Premium».
    El asistente responde SOLO con los datos de la tarjeta. Sin IA, sin memoria, sin base de datos: no guarda ni escribe nada.
    Usa AsisMotor (entendimiento) y AsisVoz (hablar y escuchar, receta iPhone de Aura) sin cambios. */
 (function () {
   'use strict';
   var d = window.DATOS || {};
+  var SOLO = !!window.TARJETA_SOLO_ASISTENTE; /* 1.0.3 · otro diseño ya dibujó la tarjeta: aquí solo va el asistente en #tvoz */
   var V = window.AsisVoz || { puedeHablar: false, puedeOir: false, hablar: function (t, f) { if (f) f(); }, callar: function () {}, escuchar: function (cb) { cb && cb.nada && cb.nada('sin'); }, genero: function () {} };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -16,13 +17,13 @@
   function lum(h) { var c = rgb(h).map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
   var c1 = /^#[0-9a-f]{3,6}$/i.test(d.colorPrincipal) ? d.colorPrincipal : '#0f4c81', c2 = /^#[0-9a-f]{3,6}$/i.test(d.colorAcento) ? d.colorAcento : '#14b8a6';
   var R = document.documentElement, A1 = rgb(c1), A2 = rgb(c2);
-  R.style.setProperty('--c1', c1); R.style.setProperty('--c2', c2);
+  if (!SOLO) { R.style.setProperty('--c1', c1); R.style.setProperty('--c2', c2); }
   R.style.setProperty('--c1d', hx(A1.map(function (v) { return v * .55; })));
   R.style.setProperty('--c2d', hx(A2.map(function (v) { return v * .72; })));
   R.style.setProperty('--g1', 'rgba(' + A1.join(',') + ',.38)'); R.style.setProperty('--g2', 'rgba(' + A2.join(',') + ',.26)');
-  R.style.setProperty('--on', lum(c2) > .45 ? '#0b0d12' : '#fff');
+  if (!SOLO) { R.style.setProperty('--on', lum(c2) > .45 ? '#0b0d12' : '#fff');
   document.title = d.nombre || 'Tarjeta con voz';
-  var mt = document.createElement('meta'); mt.name = 'theme-color'; mt.content = '#07090f'; document.head.appendChild(mt);
+  var mt = document.createElement('meta'); mt.name = 'theme-color'; mt.content = '#07090f'; document.head.appendChild(mt); }
 
   /* ---------- contacto ---------- */
   var num = String(d.whatsapp || '').replace(/\D/g, '');
@@ -127,20 +128,23 @@
     SERV.length ? ['✨ Servicios', 'que servicios ofrecen'] : null, ['💲 Precios', 'cuanto cuesta'], num ? ['📅 Agendar', 'quiero agendar'] : null, ['▶ Escuchar la tarjeta', '__presentar']].filter(Boolean);
   var i = 0, ap = function () { return ' ap" style="--i:' + (i++); };
 
-  document.body.innerHTML = '<main class="tv">' +
-    '<div class="escena' + ap() + '"><div class="incl" id="incl"><div class="flip" id="flip" role="button" tabindex="0" aria-label="Girar la tarjeta">' +
+  var apE = ap(); /* la tarjeta 3D va primero en la entrada */
+  var VOZ = '<section class="voz' + (SOLO ? '' : ap()) + '"><button class="orbe" id="orbe" type="button" aria-label="Hablar con el asistente">' + ic('mic') + '<span class="barras"><b></b><b></b><b></b><b></b><b></b></span></button>' +
+      '<h2>Pregúntame</h2><p class="ay" id="ay">' + (d.frase ? esc(d.frase) : 'Toca y habla: horario, ubicación, servicios…') + '</p>' +
+      '<div class="chips" id="chips">' + CHIPS.map(function (c) { return '<button type="button" data-q="' + esc(c[1]) + '">' + esc(c[0]) + '</button>'; }).join('') + '</div>' +
+      '<div class="chat" id="chat"><div class="msgs" id="msgs" aria-live="polite"></div><form class="entrada" id="fq"><input id="q" autocomplete="off" enterkeyhint="send" placeholder="Escribe tu pregunta…" aria-label="Tu pregunta">' +
+        '<button type="button" class="sec" id="bMic" aria-label="Hablar">' + ic('mic') + '</button><button type="submit" aria-label="Enviar">' + ic('env') + '</button></form></div>' +
+    '</section>';
+  if (SOLO) { var host = document.getElementById('tvoz'); if (!host) return; host.innerHTML = VOZ; }
+  else document.body.innerHTML = '<main class="tv">' +
+    '<div class="escena' + apE + '"><div class="incl" id="incl"><div class="flip" id="flip" role="button" tabindex="0" aria-label="Girar la tarjeta">' +
       '<div class="cara frente"><div class="fila1"><div class="lg">' + logo + '</div>' + (EH ? '<span class="chip ' + (EH.abierto ? 'si' : 'no') + '"><i></i>' + (EH.abierto ? 'Abierto' : 'Cerrado') + '</span>' : '') + '</div>' +
         '<div class="pie"><div class="nm"><h1>' + esc(d.nombre) + '</h1>' + (d.rubro ? '<div class="rb">' + esc(d.rubro) + '</div>' : '') + '</div>' +
         '<span class="pista">' + ic('gir') + '<span>Toca para girar</span></span></div></div>' +
       '<div class="cara atras"><div class="qrb" id="qrb"></div><div><h3>Escanea y escríbeme</h3><p>Abre WhatsApp directo con ' + esc(corto) + '.</p>' +
         '<button class="mini" id="bQr" type="button">' + ic('dl') + 'Descargar QR</button></div></div>' +
     '</div></div></div>' +
-    '<section class="voz' + ap() + '"><button class="orbe" id="orbe" type="button" aria-label="Hablar con el asistente">' + ic('mic') + '<span class="barras"><b></b><b></b><b></b><b></b><b></b></span></button>' +
-      '<h2>Pregúntame</h2><p class="ay" id="ay">' + (d.frase ? esc(d.frase) : 'Toca y habla: horario, ubicación, servicios…') + '</p>' +
-      '<div class="chips" id="chips">' + CHIPS.map(function (c) { return '<button type="button" data-q="' + esc(c[1]) + '">' + esc(c[0]) + '</button>'; }).join('') + '</div>' +
-      '<div class="chat" id="chat"><div class="msgs" id="msgs" aria-live="polite"></div><form class="entrada" id="fq"><input id="q" autocomplete="off" enterkeyhint="send" placeholder="Escribe tu pregunta…" aria-label="Tu pregunta">' +
-        '<button type="button" class="sec" id="bMic" aria-label="Hablar">' + ic('mic') + '</button><button type="submit" aria-label="Enviar">' + ic('env') + '</button></form></div>' +
-    '</section>' +
+    VOZ +
     '<nav class="acciones' + ap() + '">' + B.map(function (b) { return b[0] === 'vc' ? '<button type="button" class="b" id="vc">' + ic(b[1]) + '<span>' + esc(b[2]) + '<small>' + esc(b[3]) + '</small></span></button>'
       : '<a class="b ' + b[0] + '" href="' + esc(b[4]) + '" target="_blank" rel="noopener">' + ic(b[1]) + '<span>' + esc(b[2]) + '<small>' + esc(b[3]) + '</small></span></a>'; }).join('') + '</nav>' +
     (RS.length ? '<nav class="rs' + ap() + '">' + RS.map(function (r) { return '<a href="' + esc(r[2]) + '" target="_blank" rel="noopener" aria-label="' + r[1] + '" title="' + r[1] + '">' + ic(r[0]) + '</a>'; }).join('') + '</nav>' : '') +
@@ -153,6 +157,7 @@
 
   var aviso = function (t) { var a = $('#aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(aviso.t); aviso.t = setTimeout(function () { a.classList.remove('on'); }, 2200); };
 
+  if (!SOLO) {
   /* ---------- tarjeta 3D: girar e inclinar ---------- */
   var flip = $('#flip'), incl = $('#incl');
   var girar = function () { flip.classList.toggle('vuelta'); };
@@ -212,6 +217,8 @@
     if (u && navigator.clipboard) navigator.clipboard.writeText(u).then(function () { aviso('Enlace copiado'); }, function () { aviso('No se pudo copiar'); });
     else aviso('Disponible cuando esté publicada');
   });
+
+  } /* fin de lo propio del diseño «Voz» */
 
   /* =====================================================================
      ASISTENTE: responde solo con los datos de la tarjeta. No guarda nada.
@@ -274,7 +281,7 @@
     if (k >= 0 && (!id || ['precio', 'cita', 'servicios', 'quien', 'contacto'].indexOf(id) >= 0 || (r.puntaje || 0) < .8)) return deServicio(k, id);
     if (r && r.dudas) return { t: '¿Te refieres a esto?', ch: r.dudas.map(function (x) { return [etiqueta(x.id), x.p[0]]; }) };
     switch (id) {
-      case 'quien': return { t: (d.nombre ? 'Somos ' + d.nombre + '. ' : '') + (d.rubro ? d.rubro + '. ' : '') + (d.frase ? d.frase + ' ' : '') + (SERV.length ? 'Te puedo contar nuestros servicios, el horario o cómo llegar.' : 'Te puedo dar el horario o cómo llegar.'), ch: SERV.length ? [['Servicios', 'servicios'], ['Horario', 'horario']] : [['Horario', 'horario']] };
+      case 'quien': return { t: (d.nombre ? 'Somos ' + d.nombre + '. ' : '') + (d.rubro ? d.rubro + '. ' : '') + (d.frase ? String(d.frase).replace(/[.!?…]?\s*$/, '. ') : '') + (SERV.length ? 'Te puedo contar nuestros servicios, el horario o cómo llegar.' : 'Te puedo dar el horario o cómo llegar.'), ch: SERV.length ? [['Servicios', 'servicios'], ['Horario', 'horario']] : [['Horario', 'horario']] };
       case 'horario': if (!d.horario || d.plan === 'basica') return { t: 'El horario no está en mi tarjeta, pero te lo confirman al instante por WhatsApp.', a: [accWa('Hola, ¿cuál es su horario de atención?')] };
         var dq = HOR ? diaPregunta(q) : -1;
         if (dq >= 0 && dq !== new Date().getDay()) return { t: horarioDia(dq), a: [accWa('Hola, quiero confirmar su horario del ' + DIASB[dq])] };
@@ -368,8 +375,10 @@
   $('#fq').addEventListener('submit', function (e) { e.preventDefault(); var q = inp.value; inp.value = ''; saludado = true; preguntar(q); });
   document.addEventListener('click', function (e) {
     var q = e.target.closest('[data-q]'); if (q) { saludado = true; preguntar(q.dataset.q, q.textContent); return; }
-    var b = e.target.closest('[data-b]'); if (b) { var bb = b.dataset.b; if (bb === 'gira') { window.scrollTo({ top: 0, behavior: 'smooth' }); if (!flip.classList.contains('vuelta')) girar(); } else $('#' + bb).click(); return; }
+    var b = e.target.closest('[data-b]'); if (b) { var bb = b.dataset.b; if (bb === 'gira') { if (SOLO) { var qf = $('#qf'); if (qf) { qf.scrollIntoView({ behavior: 'smooth', block: 'center' }); qf.classList.add('vuelta'); setTimeout(function () { qf.classList.remove('vuelta'); }, 50); } } else { window.scrollTo({ top: 0, behavior: 'smooth' }); if (!flip.classList.contains('vuelta')) girar(); } } else if ($('#' + bb)) $('#' + bb).click(); return; }
     var sv = e.target.closest('[data-sv]'); if (sv) { var s = SERV[+sv.dataset.sv]; saludado = true; $('.voz').scrollIntoView({ behavior: 'smooth', block: 'start' }); preguntar(s[0], '¿Qué es ' + s[0] + '?'); }
   });
+  if (SOLO) { var EHs = estadoHoy(); ['tcEstado', 'tcEstado2'].forEach(function (id) { var e = document.getElementById(id); if (!e || !EHs) return;
+      e.className = 'ab ' + (EHs.abierto ? 'si' : 'no'); e.innerHTML = '<i></i>' + esc(id === 'tcEstado' ? (EHs.abierto ? 'Abierto ahora' : 'Cerrado ahora') : EHs.txt); e.hidden = false; }); }
   window.__tarjetaVoz = { resp: resp, estadoHoy: estadoHoy, leerHorario: leerHorario };
 })();

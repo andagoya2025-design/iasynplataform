@@ -16,8 +16,8 @@ const CONFIG = {
   comprar: "../../comprar.html?s=tarjeta-digital&o=",
   planes: [
     ["basica", "Básica", "$15", "Para tener tu tarjeta ya.", "", ["Tu logo, nombre y frase", "WhatsApp, llamar, redes y ubicación", "Código QR para imprimir", "Cualquiera de los 5 diseños"]],
-    ["pro", "Pro", "$29", "La más completa para vender.", "Recomendado", ["Todo lo de la Básica", "Lista de servicios o productos con botón «pedir»", "Horario de atención", "1 cambio gratis después de entregada"]],
-    ["elite", "Premium Elite", "$59", "Incluye el primer año. Renovación $24/año.", "", ["Todo lo de la Pro", "🎙️ Diseño «Voz»: tu tarjeta habla y responde a tus clientes", "Tú la editas cuando quieras", "Galería de fotos", "Cambios ilimitados durante el año"]]
+    ["pro", "Pro", "$29", "La más completa para vender.", "Recomendado", ["Todo lo de la Básica", "🎙️ Tu tarjeta habla y responde a tus clientes", "Lista de servicios o productos con botón «pedir»", "Horario de atención", "1 cambio gratis después de entregada"]],
+    ["elite", "Premium Elite", "$59", "Incluye el primer año. Renovación $24/año.", "", ["Todo lo de la Pro", "🎙️ Voz completa y el diseño 3D «Tarjeta con voz»", "Tú la editas cuando quieras", "Galería de fotos", "Cambios ilimitados durante el año"]]
   ]
 };
 </script>
@@ -187,7 +187,7 @@ details.mas[open]>summary{margin-bottom:14px}
   </div></section>
 
   <section class="paso"><h2><i>3</i>Elige tu diseño</h2><div class="dis" id="dis"></div>
-    <div class="op" id="boxVoz" hidden style="margin-top:12px"><b>🎙️ Tu tarjeta habla <small style="font-weight:400;color:var(--soft)">· incluida en Premium Elite</small></b><div class="chips" data-g="voz"></div>
+    <div class="op" id="boxVoz" hidden style="margin-top:12px"><b>🎙️ Tu tarjeta habla <small style="font-weight:400;color:var(--soft)">· en Pro y Premium Elite (la Básica no habla)</small></b><div class="chips" data-g="voz"></div>
       <label class="w" style="margin-top:10px">Nombre de tu asistente <small>opcional · ej.: Sofía o Andrés</small><input name="asistente" maxlength="20" autocomplete="off" placeholder="Sin nombre"></label></div></section>
 
   <section class="paso"><h2><i>4</i>Tus colores</h2>
@@ -599,7 +599,7 @@ function pintar() {
   document.querySelectorAll('.nota-pro').forEach(n => { n.hidden = plan !== 'basica'; });
   $('pPort').hidden = $('xPort').hidden = !D.portada; if (D.portada) $('pPort').src = D.portada;
   $('boxPort').hidden = D.diseno !== 'portada';
-  $('boxVoz').hidden = D.diseno !== 'voz';
+  $('boxVoz').hidden = false; /* 1.9.0 · todos los diseños hablan en Pro y Premium Elite */
   /* 31 · cada opción muestra cómo se ve (letra, forma y estilo del botón, fondo) */
   const MUESTRA = { fuente: { moderna: "font-family:Inter,sans-serif", elegante: "font-family:'Playfair Display',serif", redonda: "font-family:Nunito,sans-serif", fuerte: "font-family:Oswald,sans-serif;text-transform:uppercase", clasica: "font-family:Lora,serif" },
     botones: { '': 'border-radius:10px', redondo: 'border-radius:14px', cuadrado: 'border-radius:3px', pildora: 'border-radius:99px' },
