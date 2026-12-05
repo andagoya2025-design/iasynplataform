@@ -17,7 +17,7 @@ const CONFIG = {
   planes: [
     ["basica", "Básica", "$15", "Para tener tu tarjeta ya.", "", ["Tu logo, nombre y frase", "WhatsApp, llamar, redes y ubicación", "Código QR para imprimir", "Cualquiera de los 5 diseños"]],
     ["pro", "Pro", "$29", "La más completa para vender.", "Recomendado", ["Todo lo de la Básica", "Lista de servicios o productos con botón «pedir»", "Horario de atención", "1 cambio gratis después de entregada"]],
-    ["elite", "Premium Elite", "$59", "Incluye el primer año. Renovación $24/año.", "", ["Todo lo de la Pro", "Tú la editas cuando quieras", "Galería de fotos", "Cambios ilimitados durante el año"]]
+    ["elite", "Premium Elite", "$59", "Incluye el primer año. Renovación $24/año.", "", ["Todo lo de la Pro", "🎙️ Diseño «Voz»: tu tarjeta habla y responde a tus clientes", "Tú la editas cuando quieras", "Galería de fotos", "Cambios ilimitados durante el año"]]
   ]
 };
 </script>
@@ -186,7 +186,9 @@ details.mas[open]>summary{margin-bottom:14px}
     <label class="w">O pega el enlace de Google Maps <small>opcional · en Google Maps toca «Compartir» y «Copiar enlace»</small><input name="mapaUrl" inputmode="url" placeholder="https://maps.app.goo.gl/…" autocomplete="off"></label>
   </div></section>
 
-  <section class="paso"><h2><i>3</i>Elige tu diseño</h2><div class="dis" id="dis"></div></section>
+  <section class="paso"><h2><i>3</i>Elige tu diseño</h2><div class="dis" id="dis"></div>
+    <div class="op" id="boxVoz" hidden style="margin-top:12px"><b>🎙️ Tu tarjeta habla <small style="font-weight:400;color:var(--soft)">· incluida en Premium Elite</small></b><div class="chips" data-g="voz"></div>
+      <label class="w" style="margin-top:10px">Nombre de tu asistente <small>opcional · ej.: Sofía o Andrés</small><input name="asistente" maxlength="20" autocomplete="off" placeholder="Sin nombre"></label></div></section>
 
   <section class="paso"><h2><i>4</i>Tus colores</h2>
     <div class="pal" id="pal"></div>
@@ -231,7 +233,7 @@ details.mas[open]>summary{margin-bottom:14px}
 @media(max-width:899px){.pv{position:static}.phone{max-width:420px;margin:0 auto}.phone iframe{height:calc(100vh - 230px);min-height:480px}}
 </style>
 <aside class="pv" aria-label="Tu tarjeta en vivo">
-  <div class="phone"><iframe id="frame" title="Tu tarjeta en vivo"></iframe></div>
+  <div class="phone"><iframe id="frame" title="Tu tarjeta en vivo" allow="microphone; autoplay"></iframe></div>
   <p class="tip">Así la verán tus clientes. Toca los botones: funcionan de verdad.</p>
   <button class="vfull" id="vFull" type="button">⤢ Ver en pantalla completa</button>
 </aside>
@@ -247,7 +249,7 @@ details.mas[open]>summary{margin-bottom:14px}
 .fbar .e{background:rgba(255,255,255,.14);color:#fff}.fbar .k{background:var(--acc);color:#fff}
 .vfull{display:block;margin:12px auto 0;min-height:46px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700}
 </style>
-<div class="full" id="full" role="dialog" aria-label="Tu tarjeta en pantalla completa"><iframe id="frameFull" title="Tu tarjeta en pantalla completa"></iframe></div>
+<div class="full" id="full" role="dialog" aria-label="Tu tarjeta en pantalla completa"><iframe id="frameFull" title="Tu tarjeta en pantalla completa" allow="microphone; autoplay"></iframe></div>
 <div class="fbar" id="fbar" hidden><button class="e" id="fEdit" type="button">✎ Seguir editando</button><button class="k" id="fBuy" type="button">¡La quiero!</button></div>
 <button class="fcerrar" id="fCerrar" type="button" hidden>✕ Volver a editar</button>
 
@@ -365,7 +367,8 @@ const DIS = [
   ['elegante','Elegante','Oscuro y dorado','linear-gradient(160deg,#17171b 60%,#c9a45c 60%)'],
   ['minimal','Minimal','Blanca y limpia','linear-gradient(160deg,#fff 60%,#111 60%)'],
   ['portada','Portada','Foto grande','linear-gradient(180deg,#14b8a6 0 45%,#fff 45%)'],
-  ['vibrante','Vibrante','Degradado','linear-gradient(135deg,#7c3aed,#ff4d8d)']
+  ['vibrante','Vibrante','Degradado','linear-gradient(135deg,#7c3aed,#ff4d8d)'],
+  ['voz','🎙️ Voz','Habla · Elite','radial-gradient(circle at 50% 62%,#14b8a6 0 16%,transparent 17%),linear-gradient(135deg,#0f4c81,#07090f 70%)']
 ];
 let LOGO = null;
 const PAL = [['#0f4c81','#14b8a6'],['#0b1f4b','#e0115f'],['#0f5257','#f2a541'],['#7a1f3d','#f4b6c2'],['#3b2416','#e3a857'],['#111111','#e4002b'],['#14532d','#facc15'],['#1e3a5f','#ff7a59'],
@@ -376,7 +379,8 @@ const OPS = {
   botones: [['','Normal'],['redondo','Redondos'],['cuadrado','Cuadrados'],['pildora','Píldora']],
   estiloBoton: [['','Normal'],['relleno','Relleno'],['borde','Solo borde'],['sombra','Con sombra']],
   fondo: [['','Normal'],['color','Color'],['degradado','Degradado'],['foto','Foto']],
-  redesIconos: [['','Botones grandes'],['si','Íconos en fila']]
+  redesIconos: [['','Botones grandes'],['si','Íconos en fila']],
+  voz: [['mujer','Voz de mujer'],['hombre','Voz de hombre']]
 };
 const RUB = [
   ['Dentista','portada',['#0f4c81','#14b8a6'],'Odontología general y estética','Sonrisas sanas, sin dolor y con precios claros',[['Limpieza dental','Revisión completa'],['Blanqueamiento','En una sesión'],['Ortodoncia','Brackets y alineadores']],'Lunes a viernes 9:00 a 18:00\nSábados 9:00 a 13:00'],
@@ -474,12 +478,13 @@ const FRASES = ['Atención rápida y de confianza', 'Calidad que se nota', 'Te a
 const EJ = { nombre:'Tu negocio aquí', rubro:'Lo que haces, en una línea', frase:'', whatsapp:'0991234567' };
 const VACIO = { diseno:'ejecutiva', nombre:'', rubro:'', frase:'', logo:'', portada:'', colorPrincipal:'#0f4c81', colorAcento:'#14b8a6',
   whatsapp:'', instagram:'', tiktok:'', facebook:'', correo:'', web:'', direccion:'', horario:'', servicios:[['','']],
-  pais:'593', mapa:'', mapaUrl:'', fuente:'', botones:'', estiloBoton:'', fondo:'', fondoColor:'#f1f3f8', fondoFoto:'', redesIconos:'' };
+  pais:'593', mapa:'', mapaUrl:'', fuente:'', botones:'', estiloBoton:'', fondo:'', fondoColor:'#f1f3f8', fondoFoto:'', redesIconos:'', voz:'mujer', asistente:'' };
 let D;
 try { D = Object.assign({}, VACIO, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { D = Object.assign({}, VACIO); }
 const q = new URLSearchParams(location.search);
 if (DIS.some(x => x[0] === q.get('d'))) D.diseno = q.get('d');
 let plan = ['basica', 'pro', 'elite'].includes(new URLSearchParams(location.search).get('plan')) ? new URLSearchParams(location.search).get('plan') : 'pro';
+if (D.diseno === 'voz') plan = 'elite'; // la tarjeta con voz es Premium Elite
 const GK = 'iasyn-crear-id';
 let G = {}; try { G = JSON.parse(localStorage.getItem(GK)) || {}; } catch (e) {}
 const pend = {};
@@ -562,6 +567,12 @@ function render() {
   clearTimeout(tm);
   tm = setTimeout(() => {
     const json = JSON.stringify(datosTarjeta()).replace(/</g, '\\u003c');
+    if (D.diseno === 'voz') { /* Tarjeta con voz: su propio diseño y asistente */
+      const dv = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta-voz.css?v=1.0.1"><style>.tv{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/asis-motor.js?v=1.0.1"><\/script><script src="../assets/asis-voz.js?v=1.0.1"><\/script><script src="../assets/tarjeta-voz.js?v=1.0.1"><\/script></body></html>`;
+      $('frame').srcdoc = dv; ultimo = dv;
+      if ($('full').classList.contains('on')) $('frameFull').srcdoc = dv;
+      guardarAvance(); return;
+    }
     const doc = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta.css"><style>.tc{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/tarjeta.js?v=1.8.0"><\/script></body></html>`;
     $('frame').srcdoc = doc; ultimo = doc;
     if ($('full').classList.contains('on')) $('frameFull').srcdoc = doc;
@@ -581,6 +592,7 @@ function pintar() {
   document.querySelectorAll('.nota-pro').forEach(n => { n.hidden = plan !== 'basica'; });
   $('pPort').hidden = $('xPort').hidden = !D.portada; if (D.portada) $('pPort').src = D.portada;
   $('boxPort').hidden = D.diseno !== 'portada';
+  $('boxVoz').hidden = D.diseno !== 'voz';
   /* 31 · cada opción muestra cómo se ve (letra, forma y estilo del botón, fondo) */
   const MUESTRA = { fuente: { moderna: "font-family:Inter,sans-serif", elegante: "font-family:'Playfair Display',serif", redonda: "font-family:Nunito,sans-serif", fuerte: "font-family:Oswald,sans-serif;text-transform:uppercase", clasica: "font-family:Lora,serif" },
     botones: { '': 'border-radius:10px', redondo: 'border-radius:14px', cuadrado: 'border-radius:3px', pildora: 'border-radius:99px' },
@@ -635,7 +647,7 @@ function guardarAvance() {
   if (!guardarAvance.a) { guardarAvance.a = 1; say('⚠ Este navegador no guarda tu avance. Termina tu diseño sin salir, o ábrelo en Chrome / Safari.'); }
 }
 fm.addEventListener('submit', e => e.preventDefault());
-$('dis').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; D.diseno = b.dataset.k; pintar(); render(); });
+$('dis').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; D.diseno = b.dataset.k; if (D.diseno === 'voz') plan = 'elite'; pintar(); render(); });
 document.querySelectorAll('.chips[data-g]').forEach(c => c.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; D[c.dataset.g] = b.dataset.k; pintar(); render();
 }));
@@ -833,7 +845,8 @@ function pintarPlanes() {
   $('aWa').href = `https://wa.me/${waNum(CONFIG.whatsapp)}?text=${encodeURIComponent('Hola IASYN, tengo una duda sobre mi tarjeta digital' + (G.id ? ' (' + G.id + ')' : '') + '.')}`;
   if (G.id) $('aPay').href = CONFIG.comprar + plan + '&t=' + encodeURIComponent(G.id);
 }
-$('plans').addEventListener('click', e => { const b = e.target.closest('.plan'); if (!b) return; plan = b.dataset.k; pintarPlanes(); document.querySelectorAll('.nota-pro').forEach(n => { n.hidden = plan !== 'basica'; }); render(); });
+$('plans').addEventListener('click', e => { const b = e.target.closest('.plan'); if (!b) return; plan = b.dataset.k;
+  if (D.diseno === 'voz' && plan !== 'elite') { plan = 'elite'; pintarPlanes(); $('notaPlan').hidden = false; $('notaPlan').textContent = '🎙️ La tarjeta con voz viene en Premium Elite. Si prefieres Básica o Pro, elige otro diseño.'; return; } pintarPlanes(); document.querySelectorAll('.nota-pro').forEach(n => { n.hidden = plan !== 'basica'; }); render(); });
 function errorEn(id, m) { const e = $(id); e.textContent = m; e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 /* 25 · Varias tarjetas en una compra: cada diseño guardado se agrega al carrito de la plataforma */
 const CARRO = 'iasyn_carrito';
