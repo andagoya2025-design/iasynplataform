@@ -33,7 +33,7 @@
     if (!voces.length) cargarVoces();
     var pref = voces.filter(function (v) { return /es[-_](EC|US|MX|419|CO)/i.test(v.lang); });
     var lista = pref.length ? pref : voces, re = genero === 'mujer' ? RE_M : RE_H, otro = genero === 'mujer' ? RE_H : RE_M;
-    var v = lista.find(function (x) { return re.test(x.name); }) || voces.find(function (x) { return re.test(x.name); });
+    var v = lista.find(function (x) { return re.test(x.name); }) || (IOS ? null : voces.find(function (x) { return re.test(x.name); })); /* 1.2.5 · iPhone: solo voces es-MX/US/419 como Aura (otras pueden no estar descargadas y quedar mudas) */
     V.vozFalsa = !v;
     return v || lista.find(function (x) { return !otro.test(x.name); }) || lista[0] || null;
   }
@@ -54,6 +54,7 @@
       var u = new SpeechSynthesisUtterance(texto), vv = voz();
       u.lang = vv ? vv.lang : 'es-MX'; if (vv) u.voice = vv; u.rate = 1; u.pitch = genero === 'mujer' ? (V.vozFalsa ? 1.15 : 1.08) : (V.vozFalsa ? 0.7 : 0.95);
       var hecho = false, terminar = function () { if (hecho) return; hecho = true; clearInterval(vig); fin(); };
+      dep('voz: ' + (vv ? vv.name + ' (' + vv.lang + ')' : 'del teléfono') + (V.vozFalsa ? ' · tono grave' : ''));
       u.onstart = function () { V.hablando = true; if (V.onHabla) V.onHabla(true); };
       u.onend = terminar; u.onerror = terminar;
       synth.speak(u);
@@ -111,7 +112,8 @@
     try { r = new RS(); } catch (e) { est('teclado', 'Usa el 🎙️ de tu teclado para dictarme'); return; }
     r.lang = 'es-MX'; r.continuous = false; r.interimResults = true; r.maxAlternatives = 3;
     function procesar() { if (procesado || !ult) return; procesado = true; V.fallosSeguidos = 0; clearInterval(vigila); dep('✔ ' + ult); if (cb.final) cb.final(ult, alts.length ? alts : [ult]); }
-    r.onstart = function () { V.ocupado = true; V.oyendo = true; dep('▶ escuchando (iPhone)'); est('oye', 'Te escucho… habla');
+    var arranco = false;
+    r.onstart = function () { arranco = true; V.ocupado = true; V.oyendo = true; dep('▶ escuchando (iPhone)'); est('oye', 'Te escucho… habla');
       vigila = setInterval(function () { if (!procesado && ult && Date.now() - tCambio > 1200) procesar(); }, 250); };
     r.onresult = function (e) { if (mia !== sesion || procesado) return; oyoAlgo = true; var res = e.results[e.results.length - 1], a = [];
       for (var i = 0; i < res.length; i++) a.push(res[i].transcript);
@@ -122,6 +124,9 @@
       else if (!procesado && !oyoAlgo) { V.fallosSeguidos++; if (cb.nada) cb.nada('no-oyo'); }
       if (pendiente) { var p = pendiente; pendiente = null; setTimeout(function () { V.hablar(p[0], p[1]); }, 150); }
       if (esperando) { var c = esperando; esperando = null; setTimeout(function () { escucharIOS(c); }, 300); } };
+    /* 1.2.6 · si el iPhone no abre el micrófono en 4 s, no se queda «Preparándome…»: se libera (sin stop/abort) y se avisa */
+    setTimeout(function () { if (arranco || mia !== sesion || procesado) return; procesado = true; sesion++; V.ocupado = false; V.oyendo = false; dep('⚠ el iPhone no abrió el micrófono en 4 s');
+      if (cb.nada) cb.nada('no-abrio'); }, 4000);
     try { r.start(); dep('pidiendo micrófono (iPhone)'); } catch (e) { V.ocupado = false; est('error', 'No pude abrir el micrófono. Toca 🎤 otra vez o escríbeme'); }
   }
   g.AsisVoz = V;

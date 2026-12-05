@@ -251,8 +251,11 @@
       }
       if (p.tipo === 'mod-valor') { var vv = MOD.L.dinero(texto); if (vv != null && vv >= 0 && !legacy) { var hv = (S.mod[p.mod].hist || []).filter(function (x) { return x.id === p.id; })[0]; if (hv) { grabar('hist', 'guardar', Object.assign({}, hv, { valor: vv })); responder('👌 Corregido: ' + MOD.plata(vv) + '.', 'Corregido.', null, false, 'asiente'); return; } } }
       if (p.tipo === 'mod-km') { var kv = MOD.L.numero(texto); if (kv && !legacy) { var hk = (S.mod[p.mod].hist || []).filter(function (x) { return x.id === p.id; })[0]; if (hk) { grabar('hist', 'guardar', Object.assign({}, hk, { km: kv })); var vk = MOD.items(S, 'vehiculo').filter(function (x) { return x.id === hk.item; })[0]; if (vk && (!vk.km || kv > +vk.km)) grabar('ficha', 'guardar', Object.assign({}, vk, { km: kv })); responder('📟 Anotado: ' + MOD.miles(kv) + ' km.', 'Anotado.', null, false, 'asiente'); return; } } }
-      if (p.tipo === 'ense' && !/^(no|nada|cancela)\b/.test(n)) { if (ensenar('enséñate ' + texto, n)) return; }
+      if (p.tipo === 'ense' && !/^(no|nada|cancela)\b/.test(n) && !/[¿?]/.test(texto) && !/^(pero |y )?(no sabes |sabes )?(que|cual|cuales|cuanto|cuando|donde|quien|como|a que)\b/.test(n)) { /* 1.2.6 · una pregunta no es una lección */ if (ensenar('enséñate ' + texto, n)) return; }
       if (p.tipo === 'hora') { var oh = F.leer(n); if (oh.hora || F.tieneFecha(oh)) { var r0 = S.rec.find(function (x) { return x.id === p.id; }); if (r0) { var d0 = new Date(r0.cuando); var nueva = F.proxima(Object.assign({ fecha: oh.fecha || (oh.dsem === undefined && !oh.dmes ? F.iso(d0) : undefined) }, oh), oh.hora || F.pad(d0.getHours()) + ':' + F.pad(d0.getMinutes())); r0.cuando = nueva.toISOString(); if (oh.rep) r0.rep = oh.rep; guardar(); nube('rec', 'guardar', r0); pintarHoy(); responder('👌 Cambiado: ' + esc(F.bonito(nueva, r0.rep)) + '.', 'Cambiado: ' + F.bonito(nueva, r0.rep) + '.'); return; } } }
+      if (p.tipo === 'cuando' && /\b(tengo que|debo|necesito|recuerdame|avisame|hay que)\b/.test(n) && queTexto(texto)) { /* 1.2.6 · «mañana tengo que levantarme a las 6» */
+        var o5 = F.leer(n), q5 = queTexto(texto.replace(/^.*?\b(tengo que|debo|necesito|recu[eé]rdame|av[ií]same|hay que)\s+/i, ''));
+        if (q5) { if (F.tieneFecha(o5) || o5.hora) { crearRecordatorio(q5, o5, texto); return; } pendiente = { tipo: 'cuando', texto: q5 }; responder('⏰ ¿Cuándo te recuerdo <b>' + esc(q5.toLowerCase()) + '</b>?', '¿Cuándo te lo recuerdo?', null, true); return; } }
       if (p.tipo === 'cuando') { var oc = F.leer(n); if (F.tieneFecha(oc) || oc.hora) { crearRecordatorio(p.texto, oc, texto); return; } if (/^(no|nada|cancela|olvidalo|dejalo)\b/.test(n)) { responder('Está bien, no lo guardo.', 'Está bien.'); return; }
         /* 1.2.1 · no repite «¿cuándo?» sin fin: 1 vez corta, 2.ª sin micrófono, 3.ª lo deja */
         var bq0 = M.buscar(n) || {};
@@ -277,7 +280,7 @@
     }
     /* órdenes directas */
     if (/^(oye )?(por favor )?(recuerdame|recordarme|recordar|avisame|no me dejes olvidar|pon(me)? un recordatorio|agendame|tengo que|debo|necesito)\b/.test(n) || /\b(recuerdame|avisame)\b/.test(n)) {
-      var o = F.leer(n), que = queTexto(texto);
+      var o = F.leer(n), que = queTexto(texto); if (/^(necesito|debo|tengo que|recuerdame|recordarme|avisame|hay que|ponme un recordatorio)$/i.test(M.norm(que))) que = '';
       if (!que) { pendiente = { tipo: 'que', o: o }; responder('¿Qué quieres que te recuerde?', '¿Qué quieres que te recuerde?', null, true); return; }
       if (!F.tieneFecha(o) && !o.hora) { pendiente = { tipo: 'cuando', texto: que }; responder('⏰ ¿Cuándo te recuerdo <b>' + esc(que.toLowerCase()) + '</b>? Por ejemplo: «mañana a las 8» o «el 15».', '¿Cuándo te lo recuerdo?', [['Hoy en 1 hora', 'rapido', null, 'en una hora'], ['Mañana 8:00', 'rapido', null, 'mañana a las 8'], ['Todos los días', 'rapido', null, 'todos los días a las 8']], true); return; }
       crearRecordatorio(que, o, texto); return;
@@ -333,10 +336,11 @@
     /* C · «¿a qué hora es la reunión?» · «¿cuándo tengo que llamar a mamá?» · «¿cuándo es la prueba?» */
     var mc = /^(y )?(a que hora|cuando|que dia) (es|era|son|tengo|tenia|toca|tocaba|hay|habia|debo|tengo que|tenia que)( que)? (.{3,})$/.exec(n);
     if (mc && !/\b(vence|me pagan|pague|cambie|pagaste|cumple)\b/.test(n)) {
-      var NO = /^(el|la|los|las|de|del|que|a|al|mi|mis|con|en|para|un|una|hacer|ir|y|lo|le|me|tengo|es)$/, pal = M.norm(mc[5]).split(' ').filter(function (w) { return w.length > 2 && !NO.test(w); });
+      var NO = /^(el|la|los|las|de|del|que|a|al|mi|mis|con|en|para|un|una|hacer|ir|y|lo|le|me|tengo|es|manana|hoy|pasado|lunes|martes|miercoles|jueves|viernes|sabado|domingo)$/, pal = M.norm(mc[5]).split(' ').filter(function (w) { return w.length > 2 && !NO.test(w); });
       if (!pal.length) return false;
       var mejor = null, pts = 0;
-      for (var k = 0; k <= 45 && pts < pal.length; k++) { var dk = new Date(hoy); dk.setDate(dk.getDate() + k);
+      var k0 = dia ? Math.max(0, Math.round((dia - hoy) / 86400000)) : 0; /* 1.2.6 · «¿a qué hora me levanto mañana?» busca desde mañana */
+      for (var k = k0; k <= k0 + 45 && pts < pal.length; k++) { var dk = new Date(hoy); dk.setDate(dk.getDate() + k);
         delDia(dk).forEach(function (x) { var t = ' ' + M.norm(x.r.texto) + ' ', s0 = pal.filter(function (w) { return t.indexOf(' ' + w) >= 0 || t.indexOf(' ' + w.slice(0, Math.max(4, w.length - 2))) >= 0; }).length;
           if (s0 > pts) { pts = s0; mejor = { x: x, d: new Date(dk) }; } }); }
       if (!mejor) return false;
@@ -459,6 +463,7 @@
       final: function (t, alts) { autoSeguidos = 0; estadoMic('piensa', '⏳ Pensando…'); procesar(elegir(alts || [t]), true); },
       nada: function (m) { if (m === 'permiso') { estadoMic('permiso'); return; }
         /* 1.2.3 · como Aura: en iPhone NO reintenta solo (un intento seguido deja sordo al iPhone) */
+        if (m === 'no-abrio') { micApagado('El iPhone no abrió el micrófono. Toca 🎤 otra vez'); return; }
         if (m === 'no-oyo') micApagado('No alcancé a escucharte. Toca 🎤 y habla enseguida, o escríbeme'); } });
   }
   function elegir(alts) { alts = alts.map(arreglar);
@@ -489,6 +494,7 @@
   /* ---------- menú ---------- */
   $('#menuBtn').onclick = function () { $('#menu').hidden = !$('#menu').hidden; };
   $('#menu').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; $('#menu').hidden = true; var a = b.dataset.m;
+    if (a === 'registro') { verRegistro(); return; }
     if (a === 'avisos') { if (!window.Notification) { aviso('Este navegador no permite notificaciones. Usa «Agregar a mi calendario».'); return; } Notification.requestPermission().then(function (p) { aviso(p === 'granted' ? 'Listo: te aviso con notificación mientras esté abierto' : 'Sin permiso: usa «Agregar a mi calendario»'); }); }
     else if (a === 'instalar') instalar();
     else if (a === 'quedarme') abrirDia3();
@@ -510,7 +516,13 @@
   var promptInst = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); promptInst = e; });
   function instalar() { if (promptInst) { promptInst.prompt(); promptInst = null; return; }
     decir(VOZ.IOS ? '📲 Para instalarme en tu iPhone: en <b>Safari</b> toca <b>Compartir</b> (el cuadrito con flecha) › <b>Agregar a pantalla de inicio</b>.' : '📲 Para instalarme: abre el menú <b>⋮</b> de Chrome › <b>Instalar app</b> (o «Agregar a pantalla principal»).'); }
-  if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(function () {}); }
+  /* 1.2.6 · al abrir revisa si hay versión nueva y se cambia sola (no espera minutos con la vieja) */
+  if ('serviceWorker' in navigator && location.protocol === 'https:') { var yaRec = false;
+    navigator.serviceWorker.register('sw.js').then(function (r) { try { r.update(); } catch (e) {} }).catch(function () {});
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (yaRec || !navigator.serviceWorker.controller) return; yaRec = true; if (!VOZ.ocupado && !VOZ.oyendo) location.reload(); }); }
+  /* 1.2.6 · registro del micrófono desde el menú (también en la app instalada) */
+  function verRegistro() { var d = $('#dep'); VOZ.onDep = function () { d.hidden = false; d.textContent = 'Versión ' + VERSION + (VOZ.IOS ? ' · iPhone' : '') + '\n' + VOZ.registro.slice(-16).join('\n'); };
+    VOZ.onDep(); d.scrollIntoView({ block: 'end' }); aviso('🔧 Registro activado: toca 🎤 y mándame foto del cuadro negro'); }
 
   /* ---------- pantalla 3: día 3 ---------- */
   function abrirDia3() {

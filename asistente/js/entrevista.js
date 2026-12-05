@@ -81,12 +81,21 @@
         acepta: function (t) { return L.lista(t).length > 0; },
         responder: function (t) {
           if (hay && L.sino(t) === false) { antes([pasoPendientes('academico')]); return; }
-          var L0 = L.lista(t).map(M.cap).filter(function (x) { return x.length > 1; }); if (!L0.length) return 'Dime tus materias, por ejemplo: <b>Matemáticas, Inglés, Física</b>.';
+          /* 1.2.6 · «ya tengo maestría los lunes a las 6» → materia Maestría, lunes, 18:00 (sin volver a preguntar) */
+          var limpio = String(t).replace(/^\s*(ya\s+)?(tengo|estudio|curso|veo|llevo|mis materias son|son|es)\s+/i, '');
+          var L0 = [];
+          L.lista(limpio).forEach(function (x) { var ds = L.dias(x), h = /\b(a las?|desde las?)\b/i.test(x) ? L.hora(x) : null;
+            var nom = M.cap(x.replace(/\b(los|las|el|la|cada)?\s*(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados?|domingos?)\b/gi, ' ').replace(/\b(a|desde)\s+las?\s+\S+(\s+(de la|en la)\s+(ma[nñ]ana|tarde|noche))?/gi, ' ').replace(/\s+/g, ' ').trim());
+            if (nom.length > 1 && !/^(hola|buenas|buenos dias|si|sí|no|ok|ya|nada|gracias)$/i.test(M.norm(nom))) L0.push({ nom: nom, ds: ds, h: h }); });
+          if (!L0.length) return 'Dime tus materias, por ejemplo: <b>Matemáticas, Inglés, Física</b>.';
           var pasos = [];
-          L0.forEach(function (nom) {
-            var ya = M.items(S(), 'academico').filter(function (it) { return M.norm(it.materia) === M.norm(nom); })[0];
-            pasos.push(pasoDias(ya ? Object.assign({}, ya) : grabar('ficha', M.nuevaFicha('academico', { materia: nom }))));
+          L0.forEach(function (z) {
+            var ya = M.items(S(), 'academico').filter(function (it) { return M.norm(it.materia) === M.norm(z.nom); })[0];
+            var f = ya ? Object.assign({}, ya) : M.nuevaFicha('academico', { materia: z.nom });
+            if (z.ds) f.dias = L.diasTexto(z.ds); if (z.h) f.hora_inicio = z.h; grabar('ficha', f);
+            pasos.push(pasoDias(f));
           });
+          L0 = L0.map(function (z) { return z.nom + (z.ds ? ' ' + L.diasTexto(z.ds).replace(/,/g, ' y ') : '') + (z.h ? ' ' + z.h : ''); });
           pasos.push(pasoPendientes('academico')); antes(pasos); ok(L0.join(', '));
         } };
     }
@@ -212,6 +221,7 @@
       if (!E.activa || E.pausada || !E.actual) return false;
       if (L.terminar(texto)) { fin(false); return true; }
       if (L.saltar(texto)) { if (E.actual.alSaltar) E.actual.alSaltar(); siguiente(); return true; }
+      if (/^(hola|ola|buenas|buenos dias|buenas tardes|buenas noches|hey)\b\W*$/.test(M.norm(texto))) { var p0 = E.actual; api.preguntar('👋 ¡Hola! Sigamos: ' + p0.html, '¡Hola! ' + (p0.voz || quitar(p0.html)), botonesDe(p0)); return true; } /* 1.2.6 · un saludo no es respuesta */
       var res = E.actual.responder(texto, n);
       if (typeof res === 'string') { noEntendi(res); return true; }
       api.gesto('asiente'); siguiente(); return true;

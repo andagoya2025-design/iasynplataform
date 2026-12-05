@@ -376,6 +376,14 @@
     var tp = vtipo(n), habla = tp || /\b(carro|auto|vehiculo|moto|camioneta|placa|kilometraje|kilometros|km)\b/.test(n);
     if (!habla) return null;
     var L0 = items(S, 'vehiculo'), it = buscarItem(S, 'vehiculo', n) || L0[0];
+    /* 1.2.6 · «mi carro es un Chevrolet Aveo 2015» */
+    var mc = afirma(texto, n) && /^(mi |el )?(carro|auto|moto|vehiculo|camioneta) es (un |una )?([a-z].+)$/.exec(n);
+    if (mc && !/\b(placa|km|kilometros)\b/.test(n)) { var w = crudo(mc[4]).split(/\s+/), an = w.filter(function (x) { return /^(19|20)\d{2}$/.test(x); })[0]; w = w.filter(function (x) { return x !== an; });
+      var marca = cap(w[0] || ''), modelo = w.slice(1).join(' '), nuevoV = Object.assign({}, it || nuevaFicha('vehiculo', { alias: /moto/.test(mc[2]) ? 'Mi moto' : 'Mi carro' }), { marca: marca, modelo: modelo }, an ? { anio: +an } : {});
+      var txtV = (marca + ' ' + modelo + (an ? ' ' + an : '')).trim();
+      if (it && it.marca && norm(it.marca + ' ' + (it.modelo || '')) !== norm(marca + ' ' + modelo)) return confirmar('tu carro', (it.marca + ' ' + (it.modelo || '')).trim(), txtV, [['ficha', 'guardar', nuevoV]]);
+      if (it && it.marca && norm(it.marca) === norm(marca)) return yaLoTengo('tu carro es ' + txtV);
+      var rm = R('🚗 Anoté: tu carro es <b>' + esc(txtV) + '</b> ✓', null, [btnAbrir('vehiculo')], { gesto: 'celebra' }); rm.cambios.push(['ficha', 'guardar', nuevoV]); return rm; }
     if (afirma(texto, n) && /\bplaca\b/.test(n) && !/^(ya )?(le )?(cambie|renove|saque|pague)\b/.test(n)) { var pl = L.placa(String(texto).replace(/placa/i, ' '));
       if (pl) { if (!it) { var fv = nuevaFicha('vehiculo', { alias: /\bmoto\b/.test(n) ? 'Mi moto' : 'Mi carro', placa: pl }); var rv = R('🚗 Anoté la placa <b>' + pl + '</b> ✓', 'Anoté la placa ' + pl.split('').join(' ') + '.', [btnAbrir('vehiculo')], { gesto: 'celebra' }); rv.cambios.push(['ficha', 'guardar', fv]); return rv; }
         if (it.placa === pl) return yaLoTengo('la placa ' + pl);
@@ -403,6 +411,7 @@
       if (k2) { var r2 = R('📟 Listo: ' + esc(al) + ' tiene <b>' + miles(k2) + ' km</b>.', null, null, { gesto: 'asiente' }); r2.cambios.push(['ficha', 'guardar', Object.assign({}, it, { km: k2 })]);
       var ac0 = proximoAceite(S, Object.assign({}, it, { km: k2 })); if (ac0 && ac0.faltaKm != null) r2.html += ac0.faltaKm <= 0 ? '<br>🛢️ ¡Ya te toca el cambio de aceite!' : '<br><small>Faltan ' + miles(ac0.faltaKm) + ' km para el cambio de aceite.</small>'; return r2; } }
     if (!pregunta) return null;
+    if (/\b(marca|modelo|que carro)\b/.test(n)) return it.marca ? R('🚗 Tu carro es <b>' + esc((it.marca + ' ' + (it.modelo || '') + (it.anio ? ' ' + it.anio : '')).trim()) + '</b>.', null, null, { gesto: 'asiente' }) : R('No tengo la marca de tu carro. Dime, por ejemplo: «mi carro es un Chevrolet Aveo 2015».');
     if (/\bplaca\b/.test(n)) return it.placa ? R('🚗 La placa de ' + esc(al) + ' es <b>' + esc(it.placa) + '</b>.', 'La placa es ' + it.placa.split('').join(' '), null, { gesto: 'asiente' }) : R('No tengo la placa de ' + esc(al) + '.', null, [['✏️ Completar', 'mod-editar', null, 'vehiculo|' + it.id]]);
     if (/\b(cuantos? (km|kilometros)|kilometraje)\b/.test(n)) return tiene(it.km) && it.km != null ? R('📟 ' + esc(al) + ' tiene <b>' + miles(it.km) + ' km</b> (lo último que me dijiste).') : R('No sé el kilometraje. Dime, por ejemplo, «el carro tiene 45000 km».');
     if (/\b(gastado|gaste|gasto|gastos|cuanto llevo)\b/.test(n)) {
