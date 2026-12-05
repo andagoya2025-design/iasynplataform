@@ -57,11 +57,14 @@
   function hayLicencias() { return K.leer().some(function (x) { var s = sistemaDe(x.s); return s && !s.unico; }); }
 
   /* ---------- Paso 1: carrito ---------- */
+  /* Antes de pagar: enlace a la vista previa real de la tarjeta (clave guardada en este teléfono por el diseñador) */
+  function verTarjeta(id) { try { var g = JSON.parse(localStorage.getItem("iasyn-crear-id") || "null"); if (g && g.id === id && g.clave) return "tarjetas/t/?id=" + encodeURIComponent(id) + "&k=" + encodeURIComponent(g.clave); } catch (e) {} return ""; }
   function pintarCarrito() {
     var L = K.leer();
     $("lineas").innerHTML = L.length ? L.map(function (x, i) {
-      var l = K.linea(x), s = sistemaDe(x.s);
-      return '<div class="linea"><div><h4>' + esc(l.sistema) + "</h4><small>" + esc(l.opcion) + (l.unico ? " · pago único" : "") + (x.t ? " · diseño «" + esc(x.t) + "»" : x.wa ? " · diseño por WhatsApp" : "") + "</small><small>" + I.dinero(l.unitario) + (l.unico ? "" : " c/u") + '</small></div><div class="sub">' + I.dinero(l.subtotal) + "</div>" +
+      var l = K.linea(x), s = sistemaDe(x.s), pv = x.t ? verTarjeta(x.t) : "";
+      return '<div class="linea"><div><h4>' + esc(l.sistema) + "</h4><small>" + esc(l.opcion) + (l.unico ? " · pago único" : "") + (x.t ? " · diseño «" + esc(x.t) + "»" : x.wa ? " · diseño por WhatsApp" : "") + "</small>" +
+        (pv ? '<small><a href="' + esc(pv) + '" target="_blank" rel="noopener" style="font-weight:700">👀 Ver y probar mi tarjeta</a></small>' : "") + "<small>" + I.dinero(l.unitario) + (l.unico ? "" : " c/u") + '</small></div><div class="sub">' + I.dinero(l.subtotal) + "</div>" +
         '<div class="ctl">' + (l.unico ? "" : '<span class="cant"><button type="button" data-menos="' + i + '" aria-label="Menos">−</button><b>' + (x.n || 1) + '</b><button type="button" data-mas="' + i + '" aria-label="Más">＋</button></span>' +
         D.duracion.map(function (d) { return '<button type="button" class="chip-d' + (x.d === d.id ? " sel" : "") + '" data-dur="' + i + '" data-d="' + d.id + '">' + d.nombre + "</button>"; }).join("")) +
         '<button type="button" class="quitar" data-quitar="' + i + '">Quitar</button></div>' + (K.disponible(x) ? "" : '<p class="nota" style="grid-column:1/-1;color:#ffb4a8;margin:0">⚠️ Esta opción no está a la venta en línea por ahora. Quítala para continuar o <a target="_blank" rel="noopener" style="color:#57d896;font-weight:700" href="' + linkConsulta(s, x.o) + '">consúltala por WhatsApp</a>.</p>') + "</div>";

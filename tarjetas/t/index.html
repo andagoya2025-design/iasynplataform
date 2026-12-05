@@ -67,6 +67,8 @@
     a.querySelector('button').onclick = e => { try { navigator.clipboard.writeText(url).then(() => e.target.textContent = '✓ Copiado'); } catch (x) { prompt('Copia el enlace:', url); } };
     document.body.appendChild(a);
   }
+  /* Vista previa del comprador o del dueño (enlace con clave): barra «Volver»; la tarjeta pública no la lleva */
+  if (k) { const b = document.createElement('script'); b.src = '../assets/barra.js?v=1.0.1'; b.setAttribute('data-texto', 'Vista previa'); document.head.appendChild(b); }
   if (!id) fallo('Falta el código de la tarjeta.');
   else {
     let guardada = null; try { guardada = JSON.parse(localStorage.getItem(CK) || 'null'); } catch (e) {}

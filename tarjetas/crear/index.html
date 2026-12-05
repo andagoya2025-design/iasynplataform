@@ -290,6 +290,10 @@ dialog:not([open]){display:none}dialog[open]{display:block}
 .fin a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:16px;font-weight:700;text-decoration:none;text-align:center;padding:0 14px}
 .fin .wa{background:#1fa855;color:#fff}.fin .pay{background:var(--blue);color:#fff}
 .fin p{margin:0;font-size:14px;color:var(--soft)}
+.revisa{display:grid;gap:8px;padding:12px;border-radius:16px;background:#f4f6fb;border:1px solid var(--line)}.revisa>b{font-size:15px}
+.mtel{height:min(52vh,440px);border-radius:18px;overflow:hidden;border:6px solid #0b0d12;background:#eef1f7}.mtel iframe{width:100%;height:100%;border:0;display:block}
+.rfila{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rfila a,.rfila button{min-height:46px;border-radius:14px;font:700 15px var(--ff,inherit);display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+.rfila a{background:#e0115f;color:#fff}.rfila button{background:#fff;color:var(--blue);border:2px solid var(--blue)}
 .fin button.pay.otra{background:#fff;color:var(--blue);border:2px solid var(--blue)}
 .fin button.pay{border:0;min-height:52px;border-radius:16px;font-weight:700;font-size:16px;background:var(--blue);color:#fff}
 .fin button.pay:disabled{opacity:.6}
@@ -318,6 +322,9 @@ dialog:not([open]){display:none}dialog[open]{display:block}
   </div>
   <div class="fin" id="paso2" hidden>
     <div class="okbox">✓ <b>Tu diseño quedó guardado</b><br><small>Código: <b id="okId"></b> · vuelve a él con tu WhatsApp y tu clave</small></div>
+    <div class="revisa" id="revisa" hidden><b>👀 Revisa y prueba tu tarjeta antes de pagar</b>
+      <div class="mtel"><iframe id="frameRev" title="Así quedó tu tarjeta" allow="microphone; autoplay"></iframe></div>
+      <div class="rfila"><a id="aProbar" target="_blank" rel="noopener">▶ Probar mi tarjeta</a><button type="button" id="bCambiar">✏️ Cambiar algo</button></div></div>
     <a class="pay" id="aPay" target="_blank" rel="noopener">Pagar y subir mi comprobante →</a>
     <button class="pay otra" id="bOtra" type="button" hidden>➕ Diseñar otra tarjeta con el mismo diseño</button>
     <p class="nt" id="enCarro" hidden></p>
@@ -654,9 +661,10 @@ document.querySelectorAll('.chips[data-g]').forEach(c => c.addEventListener('cli
 $('rub').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   RUBSEL = +b.dataset.i; const [t, dis, col, rubro, frase, serv, hor] = RUB[RUBSEL];
-  Object.assign(D, { diseno: dis, colorPrincipal: col[0], colorAcento: col[1], rubro, frase, servicios: serv.map(x => x.slice()), horario: hor });
+  /* 1.0.2 · si ya eligió la Tarjeta con voz, el ejemplo cambia datos y colores pero NO le quita la voz */
+  Object.assign(D, { diseno: D.diseno === 'voz' ? 'voz' : dis, colorPrincipal: col[0], colorAcento: col[1], rubro, frase, servicios: serv.map(x => x.slice()), horario: hor });
   if (!D.nombre) D.nombre = '';
-  pintar(); render(); say('✅ Ejemplo de ' + t + ' listo. Ahora escribe el nombre de tu negocio');
+  pintar(); render(); say('✅ Ejemplo de ' + t + ' listo' + (D.diseno === 'voz' ? ' con voz 🎙️' : '') + '. Ahora escribe el nombre de tu negocio');
   const nb = fm.elements.nombre; setTimeout(() => { nb.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 250);
 });
 $('hor').addEventListener('click', e => {
@@ -872,6 +880,9 @@ function irAPagar(conDiseno) {
   }
   $('paso1').hidden = true; $('paso2').hidden = false;
   if (conDiseno) $('okId').textContent = G.id;
+  /* Antes de pagar: ver cómo quedó y probarla (la tarjeta real guardada, con su voz si es «Tarjeta con voz») */
+  $('revisa').hidden = !(conDiseno && G.id);
+  if (conDiseno && G.id) { $('frameRev').srcdoc = ultimo; $('aProbar').href = '../t/?id=' + encodeURIComponent(G.id) + '&k=' + encodeURIComponent(G.clave || ''); }
   $('paso2').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 function sinSistema() {
@@ -930,6 +941,7 @@ let serviciosOk = '';
 $('cSi').addEventListener('click', () => { serviciosOk = JSON.stringify(D.servicios); cerrarCuadro($('dlgC')); setTimeout(() => $('buy').click(), 50); });
 $('cNo').addEventListener('click', () => { cerrarCuadro($('dlgC')); vista('E'); const sv = $('sv'); setTimeout(() => { sv.scrollIntoView({ behavior: 'smooth', block: 'center' }); const i = sv.querySelector('input'); if (i) i.focus(); }, 80); });
 $('cerrarC').addEventListener('click', () => cerrarCuadro($('dlgC')));
+$('bCambiar').addEventListener('click', () => { cerrarCuadro($('dlg')); vista('E'); });
 $('buy').addEventListener('click', () => {
   const ej = !EDITAR && serviciosDeEjemplo();
   if (ej && serviciosOk !== JSON.stringify(D.servicios)) {
