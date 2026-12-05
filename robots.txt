@@ -2,4 +2,4 @@ User-agent: *
 Disallow: /panel
 Disallow: /instalar
 Disallow: /herramientas
-Sitemap: https://andagoya2025-design.github.io/iasynplataform/sitemap.xml
+Sitemap: https://iasyndigital.fyi/sitemap.xml
