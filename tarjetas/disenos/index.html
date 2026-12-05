@@ -69,7 +69,7 @@ const D = [
   ['minimal','Minimal','Blanca y limpia. Profesionales y consultorios.'],
   ['portada','Portada con foto','Foto grande arriba. Restaurantes, salones, tiendas.'],
   ['vibrante','Vibrante','Degradado en movimiento. Emprendedores y gimnasios.'],
-  ['voz','🎙️ Con voz','¡Habla! Responde horario, ubicación y servicios. Premium Elite.']
+  ['voz','🎙️ Tarjeta con voz','¡Habla! Responde horario, ubicación y servicios. Premium Elite.']
 ];
 const row = document.getElementById('row');
 row.innerHTML = D.map(([k,t,p]) => `<div class="it" id="d-${k}"><div class="ph"><div class="vp"><iframe loading="lazy" tabindex="-1" title="${t}" src="${k === 'voz' ? '../voz/' : '../plantilla/?d=' + k}"></iframe><a class="tap" href="../crear/?d=${k}" aria-label="Personalizar ${t}"></a></div></div><h2>${t}</h2><p>${p}</p><a class="go" href="../crear/?d=${k}">Personalizar este diseño →</a></div>`).join('');

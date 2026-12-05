@@ -96,7 +96,7 @@
     if (!opD.some(function (o) { return o.id === estado.o; })) estado.o = (opD[0] || s.opciones[0]).id;
     var disenar = s.id === "tarjeta-digital";
     $("primeroDisena").classList.toggle("oculto", !disenar);
-    $("aDisenar").href = "tarjetas/crear/?plan=" + encodeURIComponent(estado.o || "pro");
+    $("aDisenar").href = "tarjetas/crear/?plan=" + encodeURIComponent(estado.o || "pro") + (estado.o === "elite" ? "&d=voz" : ""); /* Elite = tarjeta con voz */
     $("btnAgregar").classList.toggle("oculto", disenar || !opD.length);
     $("tDuracion").classList.toggle("oculto", !!s.unico); $("opDuracion").classList.toggle("oculto", !!s.unico || disenar);
     $("opTamano").innerHTML = s.opciones.map(function (o) {

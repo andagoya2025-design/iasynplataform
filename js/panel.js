@@ -144,7 +144,7 @@
         ["🏠", "Mi página", "Lo que ven tus clientes: sistemas, servicios y precios.", B + "index.html"],
         ["🛒", "Carrito y compra", "Donde tus clientes pagan.", B + "comprar.html"],
         ["📇", "Diseñador de tarjetas", "Donde tus clientes crean su tarjeta (envíales este enlace).", TARJ + "crear/"],
-        ["🎨", "Vitrina de diseños", "Los 5 diseños para mostrar a tus clientes.", TARJ + "disenos/"],
+        ["🎨", "Vitrina de diseños", "Los 6 diseños (uno es la tarjeta con voz) para mostrar a tus clientes.", TARJ + "disenos/"],
         ["📦", "Seguimiento del cliente", "La app «IASYN Cliente»: ahí ven en qué va su compra.", B + "cliente.html"]];
       $("sec").innerHTML = '<div class="grid-pag">' + L.map(function (x) {
         return '<div class="item pag"><div class="pag-ico">' + x[0] + '</div><div class="pag-txt"><h3>' + x[1] + '</h3><p class="meta">' + x[2] + '</p><code>' + esc(x[3]) + '</code><div class="fila-btn"><a class="btn btn-oro btn-peq" target="_blank" rel="noopener" href="' + esc(x[3]) + '">Abrir</a><button type="button" class="btn btn-borde btn-peq" data-copiar="' + esc(x[3]) + '">🔗 Copiar</button><a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(x[3]) + '">💬 Compartir</a><button type="button" class="btn btn-gris btn-peq" data-qr="' + esc(x[3]) + '">▦ QR</button></div></div></div>';

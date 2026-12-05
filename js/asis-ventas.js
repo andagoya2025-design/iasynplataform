@@ -20,7 +20,7 @@
     'aurosanax-erp': 'para clínicas y centros médicos con varios profesionales: consulta completa por especialidad, seguridad avanzada y no se detiene aunque falle el internet.',
     'mipedido': 'el sistema de pedidos a domicilio para restaurantes y comida rápida: tus clientes piden desde el celular, tu caja confirma y tus motorizados entregan con seguimiento.',
     'toque-urbano': 'la tienda virtual para boutiques, calzado, accesorios y cualquier negocio que vende productos: catálogo elegante y pedidos directos a tu WhatsApp.',
-    'tarjeta-digital': 'tu tarjeta de presentación en el celular, con tu logo, tus colores, WhatsApp y redes. La diseñas tú mismo en minutos.',
+    'tarjeta-digital': 'tu tarjeta de presentación en el celular, con tu logo, tus colores, WhatsApp y redes. La diseñas tú mismo en minutos. En Premium Elite es una tarjeta con voz: habla y responde a tus clientes.',
     'agenda-de-citas': 'una página de citas con tu marca: el paciente ve los días y horas libres, elige médico y especialidad, y tú recibes el aviso al instante.',
     'paginas-web': 'diseñamos tu página web con tu marca, lista para celular, con WhatsApp, mapa y formulario.',
     'asistentes-web': 'un asistente como yo para tu página: con tu marca y tu personaje, responde a tus clientes, recomienda tus productos y agenda citas. Lo armamos a tu medida.' };
