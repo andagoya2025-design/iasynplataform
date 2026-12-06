@@ -1,4 +1,8 @@
-/* IASYN · Asistente Personal · 1.3.0 (06/12/2026) · sin IA pagada
+/* IASYN · Asistente Personal · 1.3.1 (06/12/2026) · sin IA pagada
+   1.3.1 PREMIUM: estado SIEMPRE visible por colores (verde te escucho · dorado Max habla · gris en pausa), botón «⏹ Parar»
+          (el 🎤 se vuelve ⏹), pausa sola si en conversación no te entiende, tarjeta «Para pararme di…», hoja «❓ Cómo hablarme»,
+          contadores del día, «Hoy» deslizable (derecha = hecho · izquierda = mañana), vibración suave y resumen de la mañana.
+          La receta del micrófono del iPhone NO cambia (nunca stop/abort en iPhone: «Parar» solo ignora lo que llegue).
    1.3.0: js/extra.js (mover y cambiar por voz, sigue el hilo, frases cortas, «¿Ya lo hiciste?», gastos, listas, cumpleaños y números, resumen)
           + js/fechas.js 1.3.0 (fechas naturales) + tocar 🎤 interrumpe a Max. La voz y el micrófono (receta iPhone) no cambian.
    1.2.1 (04/12/2026):
@@ -96,7 +100,8 @@
     else saludar();
     if (!recienCreado && !VOZ.puedeOir) decir('🎙️ Para hablarme usa el micrófono de tu teclado: toca la cajita de abajo y luego el 🎙️ del teclado.');
     if (!abrirApp.reloj) { revisarAvisos(); abrirApp.reloj = setInterval(revisarAvisos, 15000); }
-    if (!recienCreado) setTimeout(function () { if (!(ENT && ENT.activa()) && !pendiente) EXT.preguntarViejo(); }, 2200); /* 1.3.0 · «¿Ya lo hiciste?» */
+    if (!recienCreado) setTimeout(function () { if (!(ENT && ENT.activa()) && !pendiente) { resumenManana(); EXT.preguntarViejo(); } }, 1600); /* 1.3.0 · «¿Ya lo hiciste?» · 1.3.1 · resumen de la mañana */
+    var vistoH = '1'; try { vistoH = localStorage.getItem('asis_hablar_v1'); } catch (e) {} if (!vistoH) setTimeout(abrirHablar, recienCreado ? 3200 : 1200); /* 1.3.1 · la 1.ª vez: cómo hablarme */
     if (MODO === 'drive') { pintarMenu(); sincronizar(); if (!abrirApp.nubeReloj) abrirApp.nubeReloj = setInterval(function () { if (!document.hidden) sincronizar(); }, 90000); setTimeout(function () { if (!ofrecerPrueba()) setTimeout(ofrecerQuieto, 1500); }, recienCreado ? 2500 : 1200); return; }
     if (diasRestantes() <= 0 || Q.get('dia') === '3') setTimeout(abrirDia3, recienCreado ? 1500 : 600);
     else setTimeout(ofrecerQuieto, recienCreado ? 2600 : 1400);
@@ -109,7 +114,10 @@
     if (MODO === 'drive') { var pend = (S.cola || []).length; $('#tSub').textContent = estadoNube === 'guardando' ? 'Tu asistente · ⏳ Guardando en tu Drive…' : estadoNube === 'sin-internet' ? 'Tu asistente · 📴 Sin internet' + (pend ? ' · se guarda al volver' : '') : estadoNube === 'error' ? 'Tu asistente · ⚠️ No pude guardar' + (pend ? ' (' + pend + ' pendiente' + (pend > 1 ? 's' : '') + ')' : '') + ' · reintento solo' : estadoNube === 'clave' ? 'Tu asistente · 🔑 Escribe tu clave' : (S.cola || []).some(function (x) { return !N.enviable(S, x); }) ? 'Tu asistente · ⚠️ Actualiza tu asistente (lo nuevo espera en este teléfono)' : 'Tu asistente · ☁️ En tu Google Drive'; return; }
     var d = diasRestantes(); $('#tSub').textContent = d > 1 ? 'Tu asistente · Prueba: quedan ' + d + ' días' : d === 1 ? 'Tu asistente · Prueba: último día' : 'Tu prueba terminó'; }
   function saludar() { var s = $('#pjApp svg'); if (!s) return; s.classList.add('saluda'); setTimeout(function () { s.classList.remove('saluda'); }, 2600); }
-  VOZ.onHabla = function (si) { var s = $('#pjApp svg'); if (s) s.classList.toggle('habla', si); };
+  VOZ.onHabla = function (si) { var s = $('#pjApp svg'); if (s) s.classList.toggle('habla', si); pintarMic(); };
+  /* 1.3.1 · el 🎤 se vuelve ⏹ mientras Max escucha o habla */
+  function pintarMic() { var b = $('#mic'); if (!b) return; var act = VOZ.oyendo || VOZ.hablando; b.classList.toggle('stop', !!act); b.textContent = act ? '⏹' : '🎤'; b.setAttribute('aria-label', act ? 'Parar' : 'Hablar'); }
+  function vib(ms) { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms || 15); } catch (e) {} }
 
   function franjaSaludo() { var h = new Date().getHours(); return h < 12 ? '☀️ ¡Buenos días' : h < 19 ? '🌤️ ¡Buenas tardes' : '🌙 ¡Buenas noches'; }
   function rutina() { var c = S.cfg, L = [];
@@ -138,11 +146,45 @@
   }
   function pintarHoy() {
     var L = delDia(new Date()), ahora = F.pad(new Date().getHours()) + ':' + F.pad(new Date().getMinutes());
-    $('#hoyLista').innerHTML = L.length ? L.map(function (x) { return '<li class="' + (x.hora < ahora ? 'paso' : '') + '"><span class="hora">' + x.hora + '</span><span>' + esc(x.r.texto) + (x.r.rep ? ' <small>🔁</small>' : '') + '</span></li>'; }).join('')
+    $('#hoyLista').innerHTML = L.length ? L.map(function (x) { var des = !x.r.rutina && !x.r.mod && !x.r.cumple && !x.r.clase && S.rec.some(function (z) { return z.id === x.r.id; }); return '<li class="' + (x.hora < ahora ? 'paso' : '') + (des ? ' desl' : '') + '"' + (des ? ' data-id="' + esc(x.r.id) + '"' : '') + '><span class="hora">' + x.hora + '</span><span>' + esc(x.r.texto) + (x.r.rep ? ' <small>🔁</small>' : '') + '</span></li>'; }).join('')
       : '<li class="vacio">Nada para hoy. Prueba: «recuérdame llamar a mamá a las 7 de la noche»</li>';
     $('#hoyTit').textContent = 'Hoy · ' + F.NDIA[new Date().getDay()] + ' ' + new Date().getDate();
-    pintarTarjetas();
+    pintarTarjetas(); pintarCont();
     var vo = $('#vozOff'); if (vo) vo.hidden = !(S && S.cfg && S.cfg.voz === 'no'); /* 1.2.2 · se ve cuando Max está en silencio */
+  }
+  /* 1.3.1 · contadores del día (tocables) */
+  function pintarCont() {
+    var el = $('#cont'); if (!el || !S || !EXT) return; var nu = EXT.numeros(), n = delDia(new Date()).filter(function (x) { return !x.r.rutina; }).length;
+    el.innerHTML = [['hoy', n, n === 1 ? 'cosa hoy' : 'cosas hoy', 'que tengo hoy'], ['plata', '$' + Math.round(nu.semana), 'esta semana', 'cuanto gaste esta semana'], ['lista', nu.compras, 'por comprar', 'mi lista'],
+      ['cumple', nu.cumple ? '🎂' : '—', nu.cumple ? esc(String(nu.cumple.nombre || '').replace(/^mi /i, '')) + ' · ' + nu.cumple.cuanto : 'cumpleaños', 'proximos cumpleaños']]
+      .map(function (c) { return '<button type="button" class="cn cn-' + c[0] + '" data-q="' + c[3] + '"><b>' + c[1] + '</b><small>' + c[2] + '</small></button>'; }).join('');
+  }
+  $('#cont').onclick = function (e) { var b = e.target.closest('[data-q]'); if (b) { vib(10); procesar(b.dataset.q, false); } };
+  /* 1.3.1 · «Hoy» deslizable: derecha = ✅ hecho · izquierda = ⏭️ mañana */
+  (function () { var ul = $('#hoyLista'), li = null, x0 = 0, y0 = 0, dx = 0, mov = false;
+    ul.addEventListener('touchstart', function (e) { li = e.target.closest('li.desl'); if (!li) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; mov = false; li.style.transition = 'none'; }, { passive: true });
+    ul.addEventListener('touchmove', function (e) { if (!li) return; dx = e.touches[0].clientX - x0; var dy = e.touches[0].clientY - y0; if (!mov && Math.abs(dy) > Math.abs(dx)) { li = null; return; } mov = true;
+      li.style.transform = 'translateX(' + Math.max(-110, Math.min(110, dx)) + 'px)'; li.classList.toggle('a-hecho', dx > 60); li.classList.toggle('a-manana', dx < -60); }, { passive: true });
+    ul.addEventListener('touchend', function () { if (!li) return; var el = li, id = el.dataset.id; li = null; el.style.transition = ''; el.style.transform = ''; el.classList.remove('a-hecho', 'a-manana');
+      if (dx > 60) { vib(20); var r = S.rec.filter(function (z) { return z.id === id; })[0]; if (r && !r.rep) { r.hecho = true; guardar(); nube('rec', 'guardar', r); pintarHoy(); decir('✅ ¡Bien hecho! Marqué <b>' + esc(sinEmoji(r.texto)) + '</b> como hecho.', null, [['↩️ Deshacer', 'deshecho', null, id]]); } else if (r) decir('🔁 <b>' + esc(sinEmoji(r.texto)) + '</b> se repite: lo dejo para la próxima vez.'); }
+      else if (dx < -60) { vib(20); EXT.accion('ext-manana', id); } });
+  })();
+  /* 1.3.1 · hoja «Cómo hablarme» y tarjeta «Para pararme di…» */
+  function abrirHablar() { $('#hablar').hidden = false; document.body.classList.add('sin-scroll'); try { localStorage.setItem('asis_hablar_v1', '1'); } catch (e) {} }
+  function cerrarHablar() { $('#hablar').hidden = true; document.body.classList.remove('sin-scroll'); }
+  $('#hablarBtn').onclick = abrirHablar; $('#hablarOk').onclick = cerrarHablar;
+  $('#hablar').onclick = function (e) { if (e.target.id === 'hablar') cerrarHablar(); };
+  function tarjetaComandos(forzar) { var k = 0; try { k = +localStorage.getItem('asis_cmd_n') || 0; } catch (e) {} if (!forzar && k >= 3) return; try { localStorage.setItem('asis_cmd_n', String(k + 1)); } catch (e) {}
+    decir('<div class="tCmd"><b>🎙️ Para pararme con la voz di:</b><div class="cmd"><span>«gracias»</span><span>«chao»</span><span>«eso es todo»</span><span>«para»</span><span>«cállate»</span></div><small>O toca <b>⏹</b> cuando quieras.</small></div>', null, [['❓ Cómo hablarme', 'hablar']]); }
+  /* 1.3.1 · resumen de la mañana (una vez al día, de 5:00 a 11:59) */
+  function resumenManana() {
+    var h = new Date(), k = F.iso(h); if (h.getHours() < 5 || h.getHours() >= 12 || S.resManana === k || !EXT) return false; S.resManana = k; guardar();
+    var nu = EXT.numeros(), L = delDia(h).filter(function (x) { return !x.r.rutina; }), at = []; try { at = MOD.atrasados(S); } catch (e) {}
+    var it = [['📅', L.length, L.length === 1 ? 'cosa hoy' : 'cosas hoy'], ['🔔', at.length + nu.viejos, 'pendientes'], ['🛒', nu.compras, 'por comprar'], ['💵', '$' + Math.round(nu.semana), 'esta semana']];
+    decir('<div class="rMan"><div class="rTit">☀️ Tu mañana, ' + esc(S.cfg.nombre) + '</div><div class="rNum">' + it.map(function (x) { return '<div><i>' + x[0] + '</i><b>' + x[1] + '</b><small>' + x[2] + '</small></div>'; }).join('') + '</div>'
+      + (L.length ? '<ul class="lst">' + L.slice(0, 4).map(function (x) { return '<li><b>' + x.hora + '</b> ' + esc(x.r.texto) + '</li>'; }).join('') + '</ul>' : '<p>Hoy tienes el día libre 🙌</p>')
+      + (nu.cumple && nu.cumple.cuanto === 'hoy' ? '<p>🎂 Hoy cumple años <b>' + esc(nu.cumple.nombre) + '</b></p>' : '') + '</div>', null, [['📊 Resumen de la semana', 'rapido', null, 'resumen de la semana']]);
+    return true;
   }
   /* 1.2.1 · tarjetas grandes de los módulos (número = lo que viene en 7 días; rojo = atrasado) */
   function pintarTarjetas() {
@@ -243,6 +285,7 @@
     detener = false;
     if (porVoz && !pendiente && !(ENT && ENT.activa()) && /^(gracias|muchas gracias|ya esta|ya nada|nada mas|eso es todo|eso seria todo|chao|chau|adios|hasta luego|hasta manana|nos vemos|deja de escuchar|apagate|callate|silencio|listo gracias|ok gracias)\b/.test(M.norm(texto))) detener = true;
     if (!interno) decir(esc(texto), null, null, true); /* 1.3.0 · el hilo («¿y el sábado?») no repite la burbuja */
+    if (!pendiente && /^(para|parate|pausa|pausate|detente|basta|stop|ya no|no gracias|eso es todo|deja de escuchar)$/.test(M.norm(texto))) { pausar(); return; } /* 1.3.1 · «para» = pausa */
     var n = M.norm(texto);
     /* respuesta a una pregunta pendiente */
     var esOrden = /^(oye )?(por favor )?(recuerdame|recordarme|recordar|avisame|anota|anotame|apunta|apuntame|borra|mis |que tengo|no me dejes olvidar|pon(me)? un recordatorio|tengo que|debo|necesito)\b/.test(n);
@@ -307,6 +350,7 @@
     if (res && res.id) { ejecutar(res); return; }
     /* no entendí: por voz, 1.ª vez «te estoy escuchando» (y escucha); 2.ª vez no abre el micrófono */
     noEnt = noEntAntes + 1; var bNo = [['❓ Ayuda', 'rapido', null, 'que puedes hacer'], ['🗂️ Mis cosas', 'mod-abrir', null, '']];
+    if (porVoz && escuchaAuto) { escuchaAuto = false; pausar('No te entendí, así que me pongo en pausa para no molestarte'); return; } /* 1.3.1 · en conversación, una vez y pausa */
     if (porVoz && noEnt === 1) { responder('🤔 No te entendí… <b>te estoy escuchando</b>. Dime, por ejemplo: «recuérdame…», «anota…» o «¿qué tengo hoy?».', una('noent', ['No te entendí. Te escucho.', 'Perdón, no te entendí. ¿Me lo repites?', 'No te entendí bien. Dímelo otra vez.']), bNo, true, 'piensa'); return; }
     if (porVoz) proxApagado = 'No te entendí: escríbeme o toca 🎤 y habla cerca';
     responder('No te entendí 🤔. Prueba con «recuérdame…», «anota…», «¿qué tengo hoy?» o toca <b>🗂️ Mis cosas</b>. Si quieres enseñarme, dime «enséñate: …».', porVoz ? 'No te entendí. Escríbeme o toca un botón.' : 'No te entendí. Prueba con recuérdame, anota, o qué tengo hoy.', bNo, false, 'piensa');
@@ -465,15 +509,24 @@
   var proxApagado = null;
   function estadoMic(tipo, txt) { var e = $('#estado');
     if (tipo === 'permiso') { tipo = 'error'; txt = VOZ.IOS ? PERMISO.ios : PERMISO.and; }
-    e.className = 'estado ' + (tipo || '') + (tipo === 'apagado' ? ' fijo' : '');
-    if (tipo === 'apagado') e.textContent = /🎤/.test(txt) ? txt : txt + ' · toca el 🎤 de abajo'; else e.textContent = txt || ''; /* 1.2.2 · un solo micrófono: el de abajo */
+    e.className = 'estado ' + (tipo || '') + (tipo === 'apagado' ? ' fijo' : '') + (/^(oye|parcial|piensa)$/.test(tipo) ? ' fijo' : '');
+    /* 1.3.1 · pausa = gris con «🎤 Activar» · escuchando/hablando = con «⏹ Parar» */
+    if (tipo === 'apagado') e.innerHTML = '<span class="eTxt"><b>⏸️ ' + esc(A()) + ' está en pausa</b><small>' + esc(String(txt || '').replace(/^🔇\s*/, '')) + '</small></span><button type="button" class="tocar activar" data-mic>🎤 Activar</button>';
+    else if (/^(oye|parcial|piensa)$/.test(tipo) && txt) e.innerHTML = (tipo !== 'piensa' ? '<span class="onda"><i></i><i></i><i></i><i></i><i></i></span>' : '') + '<span class="eTxt">' + esc(txt) + '</span><button type="button" class="tocar parar" data-parar>⏹ Parar</button>';
+    else e.textContent = txt || ''; /* 1.2.2 · un solo micrófono: el de abajo */
+    pintarMic();
     e.hidden = !txt; e.dataset.tipo = tipo || ''; $('#mic').classList.toggle('oye', tipo === 'oye' || tipo === 'parcial'); if (tipo === 'teclado') { var i = $('#entrada'); i.focus(); } }
-  function micApagado(msg) { if (!VOZ.puedeOir || $('#estado').dataset.tipo === 'error') return; msg = msg || proxApagado || 'Micrófono apagado'; proxApagado = null; estadoMic('apagado', '🔇 ' + msg); }
+  function micApagado(msg) { if (!VOZ.puedeOir || $('#estado').dataset.tipo === 'error') return; msg = msg || proxApagado || 'No te escucho · toca 🎤 Activar cuando me necesites'; proxApagado = null; estadoMic('apagado', '🔇 ' + msg); vib(12); }
+  /* 1.3.1 · ⏹ Parar: calla la voz y deja de escuchar (iPhone: nunca stop/abort; lo que llegue se ignora) */
+  var ignorarFinal = false, escuchaAuto = false;
+  function pausar(msg) { turnoVoz++; detener = true; pendiente = pendiente && pendiente.tipo === 'confirmar' ? null : pendiente; VOZ.callar();
+    if (VOZ.oyendo) { ignorarFinal = true; if (!VOZ.IOS) VOZ.parar(); }
+    decir('👍 ' + esc(msg || 'Listo, me pongo en pausa') + '. Toca <b>🎤</b> cuando me necesites.'); micApagado('No te escucho · toca 🎤 Activar cuando me necesites'); tarjetaComandos(); pintarMic(); }
   var autoSeguidos = 0;
   function escuchar(auto) {
-    if (!auto) autoSeguidos = 0;
+    if (!auto) autoSeguidos = 0; escuchaAuto = !!auto; ignorarFinal = false; vib(10);
     VOZ.escuchar({ callado: !!auto, estado: function (t, x) { if (t === 'permiso') { estadoMic('permiso'); return; } estadoMic(t, t === 'parcial' ? '🟢 «' + String(x).slice(-36) + '»' : (t === 'oye' ? '🟢 ' : t === 'error' ? '🔒 ' : t === 'teclado' ? '🎙️ ' : '⏳ ') + x); },
-      final: function (t, alts) { autoSeguidos = 0; estadoMic('piensa', '⏳ Pensando…'); procesar(elegir(alts || [t]), true); },
+      final: function (t, alts) { autoSeguidos = 0; if (ignorarFinal) { ignorarFinal = false; pintarMic(); return; } estadoMic('piensa', '⏳ Pensando…'); procesar(elegir(alts || [t]), true); },
       nada: function (m) { if (m === 'permiso') { estadoMic('permiso'); return; }
         /* 1.2.3 · como Aura: en iPhone NO reintenta solo (un intento seguido deja sordo al iPhone) */
         if (m === 'no-abrio') { micApagado('El iPhone no abrió el micrófono. Toca 🎤 otra vez'); return; }
@@ -483,10 +536,9 @@
     var en = ENT && ENT.elegir(alts); if (en) return en;
     if (pendiente && pendiente.tipo === 'confirmar') for (var j = 0; j < alts.length; j++) if (MOD.L.sino(alts[j]) !== null) return alts[j];
     for (var i = 0; i < alts.length; i++) { var n = M.norm(alts[i]); if (/^(recuerdame|anota|avisame|apunta|borra)/.test(n) || (M.buscar(n) || {}).id) return alts[i]; } return alts[0]; }
-  $('#mic').onclick = function () { if (VOZ.oyendo && !VOZ.IOS) { VOZ.parar(); return; }
-    if (VOZ.hablando && !VOZ.ocupado) { turnoVoz++; VOZ.callar(); setTimeout(function () { escuchar(false); }, 250); return; } /* 1.3.0 · tocar 🎤 interrumpe a Max */
+  $('#mic').onclick = function () { if (VOZ.oyendo || VOZ.hablando) { vib(20); pausar(); return; } /* 1.3.1 · ⏹ Parar */
     escuchar(false); };
-  $('#estado').onclick = function (e) { if (e.target.closest('[data-mic]')) escuchar(false); };
+  $('#estado').onclick = function (e) { if (e.target.closest('[data-parar]')) { vib(20); pausar(); return; } if (e.target.closest('[data-mic]')) escuchar(false); };
   $('#fEsc').onsubmit = function (e) { e.preventDefault(); var i = $('#entrada'), t = i.value; i.value = ''; procesar(t, false); };
   $('#chips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.id === 'vozOff') { procesar('activa la voz', false); pintarHoy(); return; } if (b.dataset.poner) { var i = $('#entrada'); i.value = b.dataset.poner; i.focus(); return; } procesar(b.textContent.replace(/[…]/g, ''), false); };
   $('#chat').onclick = function (e) {
@@ -505,6 +557,8 @@
     else if (a === 'conf-si' || a === 'conf-no') procesar(a === 'conf-si' ? 'Sí, actualiza' : 'No, déjalo', false);
     else if (a === 'ense-anular') { grabar('ense', 'anular', { id: x }); decir('↩️ Listo, lo olvidé.'); }
     else if (/^ext-/.test(a)) EXT.accion(a, x);
+    else if (a === 'hablar') abrirHablar();
+    else if (a === 'deshecho') { var r3 = S.rec.find(function (z) { return z.id === x; }); if (r3) { r3.hecho = false; guardar(); nube('rec', 'guardar', r3); pintarHoy(); decir('↩️ Lo volví a poner en tu día.'); } }
   };
 
   /* ---------- menú ---------- */
@@ -744,5 +798,5 @@
   else if (S && S.cfg) abrirApp(false); else { $('#crear').hidden = false; pintarCreador(); }
   window.addEventListener('online', function () { sincronizar(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) sincronizar(); });
-  window.__asis = { EXT: EXT, consulta: consulta, arreglar: arreglar, procesar: procesar, estado: function () { return S; }, queTexto: queTexto, modo: function () { return MODO; }, sincronizar: sincronizar, grabar: grabar, MOD: MOD, ENT: ENT, MC: MC, delDia: delDia };
+  window.__asis = { EXT: EXT, estadoMic: estadoMic, pausar: pausar, consulta: consulta, arreglar: arreglar, procesar: procesar, estado: function () { return S; }, queTexto: queTexto, modo: function () { return MODO; }, sincronizar: sincronizar, grabar: grabar, MOD: MOD, ENT: ENT, MC: MC, delDia: delDia };
 })();

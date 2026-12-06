@@ -1,4 +1,4 @@
-/* IASYN · Asistente Personal · EXTRA 1.3.0 (06/12/2026) · sin IA pagada
+/* IASYN · Asistente Personal · EXTRA 1.3.1 (06/12/2026: + numeros() para contadores y resumen de la mañana) · 1.3.0 · sin IA pagada
    Lo nuevo de la 1.3.0, en un archivo aparte (lo que ya funcionaba no se reescribe):
    · ✏️ mover y cambiar por voz: «cambia la reunión a las 5», «pásala al viernes», «cámbialo para mañana»
    · 🧵 sigue el hilo: «¿qué tengo mañana?» → «¿y el sábado?» · «recuérdame pagar el agua el 20» → «también la luz»
@@ -287,7 +287,10 @@
       if (s.personas.length) t += '\n\nPERSONAS\n' + s.personas.map(function (p) { return '- ' + p.nombre + (p.cumple ? ' · cumpleaños ' + (+p.cumple.slice(3)) + ' de ' + MES[+p.cumple.slice(0, 2) - 1] : '') + (p.tel ? ' · ' + p.tel : ''); }).join('\n');
       return t; }
     function cuantos(s) { asegurar(s); return s.gastos.length + s.listas.filter(function (x) { return !x.hecho; }).length + s.personas.length; }
-    return { manejar: manejar, accion: accion, delDia: delDia, botonesAviso: botonesAviso, proximosCumple: proximosCumple, preguntarViejo: preguntarViejo, alCrear: alCrear, tema: tema, asegurar: asegurar, texto: texto, cuantos: cuantos, cuanto: cuanto,
+    /* 1.3.1 · números para los contadores y el resumen de la mañana */
+    function numeros() { asegurar(); var pc = proximosCumple(30), hoyC = delDia(new Date());
+      return { semana: sumar(desde('semana')).total, compras: itemsDe('compras').length, cumple: hoyC.length ? { nombre: (S().personas.filter(function (p) { return 'cum-' + p.id === hoyC[0].r.id; })[0] || {}).nombre, cuanto: 'hoy' } : pc.length ? { nombre: pc[0].p.nombre, cuanto: cuanto(pc[0].d) } : null, viejos: viejos().length }; }
+    return { numeros: numeros, manejar: manejar, accion: accion, delDia: delDia, botonesAviso: botonesAviso, proximosCumple: proximosCumple, preguntarViejo: preguntarViejo, alCrear: alCrear, tema: tema, asegurar: asegurar, texto: texto, cuantos: cuantos, cuanto: cuanto,
       _ctx: ctx, catDe: catDe };
   };
 })(window);
