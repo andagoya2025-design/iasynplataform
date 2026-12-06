@@ -63,7 +63,8 @@
       if (/ y media /.test(t)) mi = 30; else if (/ y cuarto /.test(t)) mi = 15; else if (/ menos cuarto /.test(t)) { hh -= 1; mi = 45; }
       if (pm && hh < 12) hh += 12; else if (!am && !pm && hh >= 1 && hh <= 5) hh += 12; /* «a las 3» = 15:00; «a las 6» = 06:00 */
       o.hora = pad(hh % 24) + ':' + pad(mi);
-    } else if (/ (en la manana|por la manana|de manana temprano) /.test(t)) o.hora = '08:00';
+    } else if (/ temprano /.test(t)) o.hora = '06:00'; /* 1.3.4 */
+    else if (/ (en la manana|por la manana|de manana temprano) /.test(t)) o.hora = '08:00';
     else if (/ (en la tarde|por la tarde|esta tarde) /.test(t)) o.hora = '15:00';
     else if (/ (en la noche|por la noche|esta noche) /.test(t)) o.hora = '20:00';
     return o;

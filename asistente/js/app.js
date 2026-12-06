@@ -1,4 +1,8 @@
-/* IASYN · Asistente Personal · 1.3.2 (06/12/2026) · sin IA pagada
+/* IASYN · Asistente Personal · 1.3.4 (06/12/2026) · sin IA pagada
+   1.3.4 LENGUAJE NATURAL (simulación de 227 frases naturales): presente/futuro = recordatorio sin preguntar «¿cuándo?» (hoy en 1 h);
+          pasado = marca hecho o lo anota en tu historial; «¿qué hice ayer?»; muletillas («oye Max, porfa…», «acuérdame de…»);
+          «cancela lo del…», «ya no es a las 4, es a las 6», «me falta comprar…», «compré … de 45 dólares», elogios y buenas noches.
+   1.3.3: «necesito que me digas…», «unas cosas», placa; 1.3.2:
    1.3.2: entiende «ahorita», «ahora mismo», «en este momento», «en un rato», «más tarde», «luego»; «lo que tengo que…»; habla de «tu esposa» (no «mi»).
    1.3.1 PREMIUM: estado SIEMPRE visible por colores (verde te escucho · dorado Max habla · gris en pausa), botón «⏹ Parar»
           (el 🎤 se vuelve ⏹), pausa sola si en conversación no te entiende, tarjeta «Para pararme di…», hoja «❓ Cómo hablarme»,
@@ -249,6 +253,7 @@
   function queTexto(orig) {
     var t = ' ' + String(orig).replace(RE_ORDEN, '').replace(/^\s*(ahorita|ahora mismo|ahora|ya mismo|en este momento)\s+/i, '').replace(/^\s*(lo\s+)?(que\s+)?(tengo\s+que|debo|hay\s+que|necesito)\s+/i, '') + ' ';
     RE_FECHA.forEach(function (re) { t = t.replace(re, ' '); });
+    t = t.replace(/^\s*(tengo|tendr[eé]|hay)\s+(una?\s+|mi\s+)?(?=(reuni[oó]n|cita|junta|examen|prueba|clase|turno|entrevista|partido|vuelo|viaje|consulta|evento|fiesta|misa|almuerzo|cena|control|terapia)\b)/i, '');
     t = t.replace(/\s+/g, ' ').replace(/\s+([,.;])/g, '$1').replace(/^[\s,]+/, '').replace(/^\s*(que|de|para)\s+/i, '').replace(/\s+(el|a|de|para|que|y|la)\s*$/i, '').replace(/[.,;:!¡¿?]+$/g, '').trim();
     return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
   }
@@ -285,13 +290,24 @@
   }
 
   var noEnt = 0, ultimoN = '';
+  /* 1.3.4 · muletillas y formas de pedir: «oye Max, porfa…», «acuérdame de…», «hazme acuerdo…», «pon que…», «avísame cuando sean las 6 para salir» */
+  function natural(t) {
+    var nom = String(A()).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), x = String(t);
+    x = x.replace(/^\s*(hola\s+)?(oye|oiga|ve|mira|mija|mijo|ya pues|pues|bueno|este|hey|ey|oe)\s*[,.]?\s+/i, function (m0, h) { return h || ''; });
+    x = x.replace(new RegExp('^\\s*(' + nom + '|max)\\s*[,.]?\\s+', 'i'), '').replace(new RegExp('[,\\s]+(' + nom + '|max)\\s*[.!]?$', 'i'), '');
+    x = x.replace(/\b(por\s*favor|porfa|porfis|porfavor|xfa|plis|please)\b\s*,?\s*/gi, '').replace(/\s+,/g, ',').replace(/^[\s,]+|[\s,]+$/g, '');
+    x = x.replace(/^(ac[uú][eé]rdame|acordame|h[aá]zme acuerdo|h[aá]zme acordar|ay[uú]dame a acordarme|ay[uú]dame a recordar|no me dejes olvidar|que no se me olvide)\s+(de\s+|que\s+)?/i, 'recuérdame ');
+    x = x.replace(/^(pon|ponme|apunta|ap[uú]ntame|anota|an[oó]tame)\s+que\s+((ma[nñ]ana|hoy|pasado|el|la|esta|este)\b.*\b(tengo|hay|toca|voy)\b.*)$/i, 'recuérdame que $2');
+    var av = /^av[ií]same\s+cuando\s+sean\s+las\s+(\S+(?:\s+y\s+media)?)\s+(?:para\s+)?(.+)$/i.exec(x); if (av) x = 'recuérdame ' + av[2] + ' a las ' + av[1];
+    return x || t;
+  }
   function procesar(texto, porVoz, alts, interno) {
-    texto = arreglar(String(texto || '').trim()); if (!texto) return;
+    texto = arreglar(String(texto || '').trim()); if (!texto) return; var original = texto; texto = natural(texto);
     ultimoPorVoz = !!porVoz; ultimoMsg = Date.now(); if (!porVoz) estadoMic('', '');
     var noEntAntes = noEnt; noEnt = 0; ultimoN = M.norm(texto);
     detener = false;
     if (porVoz && !pendiente && !(ENT && ENT.activa()) && /^(gracias|muchas gracias|ya esta|ya nada|nada mas|eso es todo|eso seria todo|chao|chau|adios|hasta luego|hasta manana|nos vemos|deja de escuchar|apagate|callate|silencio|listo gracias|ok gracias)\b/.test(M.norm(texto))) detener = true;
-    if (!interno) decir(esc(texto), null, null, true); /* 1.3.0 · el hilo («¿y el sábado?») no repite la burbuja */
+    if (!interno) decir(esc(original), null, null, true); /* 1.3.0 · el hilo («¿y el sábado?») no repite la burbuja */
     if (!pendiente && /^(para|parate|pausa|pausate|detente|basta|stop|ya no|no gracias|eso es todo|deja de escuchar)$/.test(M.norm(texto))) { pausar(); return; } /* 1.3.1 · «para» = pausa */
     var n = M.norm(texto);
     /* respuesta a una pregunta pendiente */
@@ -312,6 +328,7 @@
       if (p.tipo === 'mod-valor') { var vv = MOD.L.dinero(texto); if (vv != null && vv >= 0 && !legacy) { var hv = (S.mod[p.mod].hist || []).filter(function (x) { return x.id === p.id; })[0]; if (hv) { grabar('hist', 'guardar', Object.assign({}, hv, { valor: vv })); responder('👌 Corregido: ' + MOD.plata(vv) + '.', 'Corregido.', null, false, 'asiente'); return; } } }
       if (p.tipo === 'mod-km') { var kv = MOD.L.numero(texto); if (kv && !legacy) { var hk = (S.mod[p.mod].hist || []).filter(function (x) { return x.id === p.id; })[0]; if (hk) { grabar('hist', 'guardar', Object.assign({}, hk, { km: kv })); var vk = MOD.items(S, 'vehiculo').filter(function (x) { return x.id === hk.item; })[0]; if (vk && (!vk.km || kv > +vk.km)) grabar('ficha', 'guardar', Object.assign({}, vk, { km: kv })); responder('📟 Anotado: ' + MOD.miles(kv) + ' km.', 'Anotado.', null, false, 'asiente'); return; } } }
       if (p.tipo === 'ense' && !/^(no|nada|cancela)\b/.test(n) && !/[¿?]/.test(texto) && !/^(pero |y )?(no sabes |sabes )?(que|cual|cuales|cuanto|cuando|donde|quien|como|a que)\b/.test(n)) { /* 1.2.6 · una pregunta no es una lección */ if (ensenar('enséñate ' + texto, n)) return; }
+      if (p.tipo === 'hora' && queTexto(texto.replace(/^\s*(para|mejor|que sea|ponlo|p[aá]salo|c[aá]mbialo)\s+/i, '')).split(' ').filter(function (w) { return w.length > 2; }).length) p = { tipo: 'nada' }; /* 1.3.4 · si dice algo nuevo, no es la hora del anterior */
       if (p.tipo === 'hora') { var oh = F.leer(n); if (oh.hora || F.tieneFecha(oh)) { var r0 = S.rec.find(function (x) { return x.id === p.id; }); if (r0) { var d0 = new Date(r0.cuando); var nueva = F.proxima(Object.assign({ fecha: oh.fecha || (oh.dsem === undefined && !oh.dmes ? F.iso(d0) : undefined) }, oh), oh.hora || F.pad(d0.getHours()) + ':' + F.pad(d0.getMinutes())); r0.cuando = nueva.toISOString(); if (oh.rep) r0.rep = oh.rep; guardar(); nube('rec', 'guardar', r0); pintarHoy(); responder('👌 Cambiado: ' + esc(F.bonito(nueva, r0.rep)) + '.', 'Cambiado: ' + F.bonito(nueva, r0.rep) + '.'); return; } } }
       if (p.tipo === 'cuando' && /\b(tengo que|debo|necesito|recuerdame|avisame|hay que)\b/.test(n) && queTexto(texto)) { /* 1.2.6 · «mañana tengo que levantarme a las 6» */
         var o5 = F.leer(n), q5 = queTexto(texto.replace(/^.*?\b(tengo que|debo|necesito|recu[eé]rdame|av[ií]same|hay que)\s+/i, ''));
@@ -407,7 +424,7 @@
       responder('📅 ' + tit + ' tienes:' + lista(L2), tit + ' tienes: ' + vozLista(L2) + '.', null, false, 'asiente'); return true;
     }
     /* C · «¿a qué hora es la reunión?» · «¿cuándo tengo que llamar a mamá?» · «¿cuándo es la prueba?» */
-    var mc = /^(y )?(a que hora|cuando|que dia) (es|era|son|tengo|tenia|toca|tocaba|hay|habia|debo|tengo que|tenia que)( que)? (.{3,})$/.exec(n);
+    var mc = /^(y )?(a que hora|cuando|que dia) (es|era|son|tengo|tenia|toca|tocaba|hay|habia|debo|tengo que|tenia que|voy|vamos|me toca|voy a|tengo cita|tengo la)( que| a| al| con)? (.{3,})$/.exec(n);
     if (mc && !/\b(vence|me pagan|pague|cambie|pagaste|cumple)\b/.test(n)) {
       var NO = /^(el|la|los|las|de|del|que|a|al|mi|mis|con|en|para|un|una|hacer|ir|y|lo|le|me|tengo|es|manana|hoy|pasado|lunes|martes|miercoles|jueves|viernes|sabado|domingo)$/, pal = M.norm(mc[5]).split(' ').filter(function (w) { return w.length > 2 && !NO.test(w); });
       if (!pal.length) return false;
@@ -802,7 +819,13 @@
   API.servOk = function () { return MODO !== 'drive' || !S.verServ || N.servOk(S); };
   MC = window.AsisMisCosas(API); ENT = window.AsisEntrevista(API);
   /* 1.3.0 · lo nuevo, con su propia puerta para grabar (gastos, listas, personas) */
-  EXT = window.AsisExtra({ pedirQue: function () { pendiente = { tipo: 'que', o: {} }; }, S: function () { return S; }, modo: function () { return MODO; }, setCfg: function (o) { Object.assign(S.cfg, o); guardar(); nube('cfg', 'guardar', o); pintarHoy(); }, esc: esc, nid: nid, decir: decir, guardar: guardar, queTexto: queTexto, delDia: delDia,
+  /* 1.3.4 · recordatorio sin hora dicha: hoy en 1 hora (de noche: mañana 8:00) */
+  function porDefecto(o) { if (F.tieneFecha(o) || o.hora) { if (!o.hora && !o.enMin && !o.rep && (o.fecha || o.dsem !== undefined || o.dmes)) return Object.assign({}, o, { sinHoraDicha: 1, hora: '09:00' }); return o; } var h = new Date().getHours(); return h >= 21 || h < 6 ? { fecha: F.iso(new Date(Date.now() + (h >= 21 ? 86400000 : 0))), hora: '08:00', sinHoraDicha: 1 } : { enMin: 60, sinHoraDicha: 1 }; }
+  EXT = window.AsisExtra({ una: una, crearDefecto: function (q, o, t) { crearRecordatorio(q, porDefecto(o), t); },
+    nota: function (t, fecha) { var x = { id: nid(), texto: String(t).slice(0, 400), fecha: fecha || Date.now() }; S.notas.unshift(x); guardar(); nube('nota', 'guardar', x); },
+    borrarRec: function (r) { S.rec = S.rec.filter(function (z) { return z.id !== r.id; }); guardar(); nube('rec', 'borrar', { id: r.id }); pintarHoy(); },
+    revivir: function (r) { if (!S.rec.some(function (z) { return z.id === r.id; })) { S.rec.push(r); guardar(); nube('rec', 'guardar', r); pintarHoy(); } },
+    pedirQue: function () { pendiente = { tipo: 'que', o: {} }; }, S: function () { return S; }, modo: function () { return MODO; }, setCfg: function (o) { Object.assign(S.cfg, o); guardar(); nube('cfg', 'guardar', o); pintarHoy(); }, esc: esc, nid: nid, decir: decir, guardar: guardar, queTexto: queTexto, delDia: delDia,
     responder: function (h, v, b, seguir, g) { responder(h, v, b, seguir, g); }, procesar: function (t) { procesar(t, ultimoPorVoz, null, true); },
     crearRecordatorio: crearRecordatorio, guardarRec: function (r) { guardar(); nube('rec', 'guardar', r); pintarHoy(); },
     grabarX: function (t, op, o) { o = JSON.parse(JSON.stringify(o)); N.aplicarLocal(S, { t: t, op: op, o: o }); guardar(); nube(t, op, o); pintarHoy(); return o; } });

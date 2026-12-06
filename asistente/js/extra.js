@@ -23,7 +23,10 @@
     function tema(t) { ctx.tema = t; ctx.t = Date.now(); }
 
     /* ---------- ✏️ mover / cambiar un recordatorio ---------- */
-    var NO_PAL = /^(el|la|los|las|de|del|lo|al|a|para|que|recordatorio|un|una|mi|mis)$/;
+    var NO_PAL = /^(el|la|los|las|de|del|lo|al|a|para|que|recordatorio|un|una|unos|unas|uno|mi|mis|tu|tus|su|sus|con|por|sin|mas|muy|ya|hoy|ayer|esta|este|ese|esa)$/;
+    /* 1.3.4 · búsqueda estricta (palabra completa de 4+ letras) para «ya fui al banco» → «Ir al banco» */
+    function buscarRecEstricto(q, hasta, verbo) { var pal = MOD.norm(q).split(' ').filter(function (w) { return w.length >= 3 && !NO_PAL.test(w); }), mejor = null, pts = 0; if (!pal.length) return null;
+      S().rec.forEach(function (r) { if (r.hecho) return; var v0 = MOD.norm(sinEmoji(r.texto)).split(' ')[0]; if (verbo && /(ar|er|ir)$/.test(v0) && v0 !== verbo && /^(pagar|comprar|llamar|ir|tomar|sacar|llevar|lavar|mandar|enviar|recoger|visitar|depositar|renovar|estudiar|hacer)$/.test(v0)) return; if (hasta && new Date(r.cuando) > hasta && !r.rep) return; var t = ' ' + MOD.norm(r.texto) + ' ', sc = pal.filter(function (w) { return t.indexOf(' ' + w + ' ') >= 0; }).length; if (sc > pts) { pts = sc; mejor = r; } }); return mejor; }
     function buscarRec(q) {
       var pal = MOD.norm(q).split(' ').filter(function (w) { return w.length > 2 && !NO_PAL.test(w); }), mejor = null, pts = 0;
       if (!pal.length) return null;
@@ -33,6 +36,7 @@
     function mover(r, n0) {
       var oh = F.leer(n0); if (!F.tieneFecha(oh) && !oh.hora) return false;
       var d0 = new Date(r.cuando), antes = { cuando: r.cuando, rep: r.rep };
+      if (oh.hora && +oh.hora.slice(0, 2) < 12 && d0.getHours() >= 12 && !/\b(manana|am|madrugada)\b/.test(n0) && +oh.hora.slice(0, 2) + 12 <= 22) oh.hora = F.pad(+oh.hora.slice(0, 2) + 12) + oh.hora.slice(2); /* 1.3.4 · «es a las 6» si era de tarde = 18:00 */
       var nueva = oh.enMin ? F.proxima(oh) : F.proxima(Object.assign({ fecha: oh.fecha || (oh.dsem === undefined && !oh.dmes ? F.iso(d0) : undefined) }, oh), oh.hora || F.pad(d0.getHours()) + ':' + F.pad(d0.getMinutes()));
       if (!oh.hora && !oh.enMin && !oh.fecha && oh.dsem === undefined && !oh.dmes && nueva < new Date()) nueva.setDate(nueva.getDate() + 1);
       r.cuando = nueva.toISOString(); if (oh.rep) r.rep = oh.rep;
@@ -295,6 +299,93 @@
       return false;
     }
 
+    /* ======================= 1.3.4 · LENGUAJE NATURAL: presente · futuro · pasado ======================= */
+    var DIAS_S = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+    var PREG = /^(y )?(que|q|cual|cuales|cuando|cuanto|cuanta|cuantos|cuantas|a que hora|donde|quien|como|tengo algo|hay algo|me toca algo|tengo pendiente|que me falta|dime que)\b/;
+    var PASADO = /^(ya |ayer |anteayer |antier |anoche |hoy |esta manana |esta tarde |el (lunes|martes|miercoles|jueves|viernes|sabado|domingo) pasado |la semana pasada |el otro dia |el mes pasado )*(ya )?(me |le |les |nos )?(fui|pague|llame|compre|hice|termine|saque|tome|almorce|cene|desayune|tuve|estuve|vi|lleve|deje|entregue|mande|envie|lave|limpie|cambie|recogi|visite|sali|llegue|cobre|deposite|retire|estudie|trabaje|comi|hable|regue|bote|arregle|acabe|cumpli|resolvi|renove|saque|fuimos|pagamos|hicimos|tuvimos|terminamos|escribi|lei|corri|camine|jugue|dormi|descanse|cocine|pase|recibi|firme|revise|ordene|bañe|bane|vacune|di)\b/;
+    var OBLIG = /\b(tengo que|tenemos que|debo|debemos|necesito|necesitamos|hay que|me toca|nos toca|voy a|vamos a|ire|iremos|me voy a|tendre|tendremos|viene|vienen|llega|llegan|pagare|es el cumpleanos|cumple anos|tengo (una |un |la |el |mi )?(reunion|cita|junta|examen|prueba|clase|turno|entrevista|partido|vuelo|viaje|consulta|evento|fiesta|misa|almuerzo|cena|control|terapia)|^(manana|hoy|pasado manana|el \w+|la proxima semana|esta noche|esta tarde) (pago|voy|tengo|me toca|hay|llevo|lavo|recojo|compro|llamo|veo|salgo|entrego|viajo|trabajo))\b/;
+    function diaDe(n) { var d = hoy0(), m;
+      if (/\bayer\b/.test(n)) { d.setDate(d.getDate() - 1); return d; } if (/\b(anteayer|antier|antes de ayer)\b/.test(n)) { d.setDate(d.getDate() - 2); return d; }
+      if ((m = /\bel (lunes|martes|miercoles|jueves|viernes|sabado|domingo)( pasado)?\b/.exec(n))) { var w = DIAS_S.indexOf(m[1]); do { d.setDate(d.getDate() - 1); } while (d.getDay() !== w); return d; }
+      if (/\b(la semana pasada)\b/.test(n)) { d.setDate(d.getDate() - 7); return d; }
+      return d; }
+    function etiqueta(d) { var k = Math.round((hoy0() - d) / 86400000); return k === 0 ? 'hoy' : k === 1 ? 'ayer' : k === 2 ? 'anteayer' : 'el ' + F.NDIA[d.getDay()] + ' ' + d.getDate(); }
+    var INF = { fui: 'ir', fuimos: 'ir', pague: 'pagar', pagamos: 'pagar', llame: 'llamar', compre: 'comprar', hice: 'hacer', hicimos: 'hacer', termine: 'terminar', terminamos: 'terminar', saque: 'sacar', tome: 'tomar', lleve: 'llevar', deje: 'dejar', entregue: 'entregar', mande: 'mandar', envie: 'enviar', lave: 'lavar', limpie: 'limpiar', cambie: 'cambiar', recogi: 'recoger', visite: 'visitar', sali: 'salir', llegue: 'llegar', cobre: 'cobrar', deposite: 'depositar', retire: 'retirar', estudie: 'estudiar', regue: 'regar', bote: 'botar', arregle: 'arreglar', acabe: 'acabar', renove: 'renovar', firme: 'firmar', revise: 'revisar', recibi: 'recibir', cumpli: 'cumplir', resolvi: 'resolver' };
+    function pasado(texto, n) {
+      if (PREG.test(n) || /[¿?]/.test(texto) || /^(anota|anotame|apunta|apuntame|recuerdame|ensenate|aprende)\b/.test(n)) return false;
+      var m = PASADO.exec(n); if (!m) return false;
+      try { var rm = MOD.entender(texto, n, S()); if (rm && ((rm.cambios && rm.cambios.length) || MOD_PAL.test(n))) return false; } catch (e) {} /* luz, agua, internet, carro, aceite…: lo atiende su módulo como siempre */ /* «ya pagué la luz», «cambié el aceite»: lo hace su módulo */
+      var verbo = m[5], resto = n.slice(m[0].length).trim(), d = diaDe(n);
+      /* ¿había un recordatorio de eso? → ✅ hecho */
+      var hasta = /\b(ayer|anteayer|antier|anoche|pasado|semana pasada|otro dia|mes pasado)\b/.test(n) ? new Date(d.getTime() + 86400000 - 1) : null;
+      var r = buscarRecEstricto(resto, hasta, INF[verbo]);
+      if (r && !r.hecho && resto.length > 2) {
+        if (r.rep) { X.responder('👏 ¡Muy bien! <b>' + esc(sinEmoji(r.texto)) + '</b> se repite: lo dejo para la próxima vez.', 'Muy bien.', null, false, 'celebra'); return true; }
+        r.hecho = true; X.guardarRec(r); tema('rec');
+        X.responder(X.una('hecho', ['✅ ¡Bien hecho! ', '👏 ¡Excelente! ', '✅ ¡Listo! ']) + 'Marqué <b>' + esc(sinEmoji(r.texto)) + '</b> como hecho.', 'Bien hecho. Lo marqué como hecho.', [['↩️ Deshacer', 'deshecho', null, r.id]], false, 'celebra'); return true; }
+      /* si no, queda en tu historial del día (Notas) */
+      var et = etiqueta(d), frase = texto.replace(/^\s*(ya\s+)/i, '').trim(); frase = frase.charAt(0).toUpperCase() + frase.slice(1);
+      X.nota('📅 ' + et.charAt(0).toUpperCase() + et.slice(1) + ' (' + d.getDate() + '/' + (d.getMonth() + 1) + '): ' + frase, d.getTime() + 12 * 3600000);
+      X.responder(X.una('hist', ['👍 ¡Qué bien! ', '✅ Perfecto. ', '👌 ']) + 'Lo anoté en tu historial de <b>' + esc(et) + '</b>: «' + esc(frase) + '».', 'Lo anoté en tu historial de ' + et + '.', [['🗒️ Ver mi historial', 'rapido', null, 'que hice ' + (et === 'hoy' ? 'hoy' : et)]], false, 'asiente');
+      return true;
+    }
+    function futuro(texto, n) {
+      if (PREG.test(n) || /[¿?]/.test(texto) || /^(me voy a dormir|voy a dormir|ya me voy|me voy|vamos|voy)$/.test(n) || /^(anota|anotame|apunta|apuntame|ensenate|aprende|guarda)\b/.test(n)) return false;
+      if (!OBLIG.test(n)) return false;
+      var o = F.leer(n), q = X.queTexto(texto);
+      q = q.replace(/^(y\s+)?(tengo que|tenemos que|debo|debemos|necesito|necesitamos|hay que|me toca|nos toca|toca|voy a|vamos a|me voy a|tendr[eé]|tendremos|es el|es la|ser[aá] el|ser[aá] la)\s+/i, '');
+      q = q.replace(/^ir[eé]\s+/i, 'Ir ').replace(/^iremos\s+/i, 'Ir ').replace(/^tengo\s+(una?\s+|mi\s+|la\s+|el\s+)?/i, '').replace(/^(pago|pagar[eé])\s+/i, 'Pagar ').replace(/^(voy|vamos)\s+(a\s+)?/i, 'Ir a ').replace(/^ir\s+a\s+ir\s+/i, 'Ir ');
+      q = q.trim(); if (q.length < 3) return false;
+      if (/^(necesito|debo|tengo que|hay que|tengo|me toca|voy a|algo|eso|unas cosas|cosas)$/i.test(q)) { X.pedirQue(); X.responder('🙂 Claro, dime: ¿qué ' + (/^(necesito|debo|tengo|me toca|algo|cosas|unas cosas|eso)/i.test(q) ? 'necesitas' : 'tienes') + ' que te recuerde?', '¿Qué necesitas que te recuerde?', null, true, 'asiente'); return true; }
+      q = q.charAt(0).toUpperCase() + q.slice(1);
+      X.crearDefecto(q, o, texto); return true;
+    }
+    /* «¿qué tenía ayer?» · «¿qué hice el lunes?» · «¿qué tengo la próxima semana?» */
+    function historial(texto, n) {
+      var m;
+      if ((m = /^(y )?(que|q) (tenia|tuve|hice|habia|paso|me toco|tenia que hacer|hicimos)\b(.*)$/.exec(n)) && !/\b(a las?|como a las?|tipo)\s+\d/.test(n) && !/\b(a las?)\s+(una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)\b/.test(n)) {
+        var d = diaDe(n), k = F.iso(d), L = [];
+        (S().rec || []).forEach(function (r) { var c = new Date(r.cuando); if (!r.rep && F.iso(c) === k) L.push([F.pad(c.getHours()) + ':' + F.pad(c.getMinutes()), sinEmoji(r.texto) + (r.hecho ? ' ✅' : '')]); });
+        (S().notas || []).forEach(function (x) { if (F.iso(new Date(x.fecha)) === k) L.push(['📝', String(x.texto).replace(/^📅[^:]*:\s*/, '')]); });
+        (S().gastos || []).forEach(function (g) { if (g.fecha === k) L.push(['💵', plata(g.valor) + (g.que ? ' en ' + g.que : '')]); });
+        L.sort(function (a, b) { return a[0].localeCompare(b[0]); }); var et = etiqueta(d);
+        tema('agenda');
+        if (!L.length) { X.responder('📅 ' + cap(et) + ' no tengo nada anotado.', cap(et) + ' no tengo nada anotado.', null, false, 'asiente'); return true; }
+        X.responder('📅 ' + cap(et) + ':<ul class="lst">' + L.map(function (x) { return '<li><b>' + esc(x[0]) + '</b> ' + esc(x[1]) + '</li>'; }).join('') + '</ul>', cap(et) + ': ' + L.slice(0, 4).map(function (x) { return x[1].replace(' ✅', ', hecho'); }).join('. ') + '.', null, false, 'asiente'); return true;
+      }
+      if (PREG.test(n) && /\b(proxima|siguiente|otra) semana\b|\bsemana que viene\b/.test(n) && /\b(tengo|hay|toca|que)\b/.test(n)) {
+        var ini = hoy0(); ini.setDate(ini.getDate() + ((8 - ini.getDay()) % 7 || 7)); var h = '', vz = [];
+        for (var i = 0; i < 7; i++) { var dd = new Date(ini); dd.setDate(ini.getDate() + i); var LL = X.delDia(dd).filter(function (x) { return !x.r.rutina; }); if (LL.length) { var nom = cap(F.NDIA[dd.getDay()]) + ' ' + dd.getDate(); h += '<li><b>' + nom + ':</b> ' + LL.map(function (x) { return x.hora + ' ' + esc(x.r.texto); }).join(' · ') + '</li>'; vz.push(nom + ': ' + LL.map(function (x) { return sinEmoji(x.r.texto); }).join(', ')); } }
+        tema('agenda'); X.responder(h ? '📅 La próxima semana:<ul class="lst">' + h + '</ul>' : '📅 La próxima semana todavía no tienes nada anotado.', vz.length ? 'La próxima semana: ' + vz.join('. ') : 'La próxima semana no tienes nada anotado.', null, false, 'asiente'); return true;
+      }
+      return false;
+    }
+    /* «ya no me recuerdes lo del banco» · «cancela lo del dentista» · «olvídate de lo de la farmacia» · «la reunión ya no es a las 4, es a las 6» */
+    function cancelar(texto, n) {
+      var m = /^(ya no me recuerdes|no me recuerdes|ya no me avises|cancela|cancelalo|cancelame|olvidate de|olvida|anula|quita|elimina|borra|ya no va|ya no hay) (lo de |lo del |lo que |el recordatorio de |la |el |los |las )?(.{3,})$/.exec(n);
+      if (m) { var r = buscarRec(m[3]); if (!r) { if (/^(ya no me recuerdes|no me recuerdes|ya no me avises|cancela|olvidate de)/.test(m[1]) && !(S().ense || []).length) { X.responder('👍 No tienes nada pendiente sobre «' + esc(m[3]) + '». Todo en orden.', 'No tienes nada pendiente sobre eso.', null, false, 'asiente'); return true; } return false; } X.borrarRec(r); tema('rec');
+        X.responder('🗑️ Listo, quité <b>' + esc(sinEmoji(r.texto)) + '</b>. Ya no te lo recuerdo.', 'Listo, ya no te lo recuerdo.', [['↩️ Deshacer', 'ext-revivir', null, r.id]], false, 'asiente'); ctx.borrado = r; return true; }
+      if ((m = /^(la |el |lo de |lo del )?(.+?) ya no es (.+?),? (sino |es |sera |ahora es |mejor )(.+)$/.exec(n))) { var r2 = buscarRec(m[2]); if (r2) return mover(r2, m[5]); }
+      return false;
+    }
+    /* «me falta comprar arroz» · «se acabó la leche» → lista de compras */
+    function falta(texto, n) {
+      var m = /^(me falta|nos falta|falta|faltan|hace falta|se acabo|se acabaron|se termino|se terminaron|no hay|ya no hay) (comprar )?(el |la |los |las |un |una )?(.{2,})$/.exec(n);
+      if (!m || /\b(tiempo|dinero|plata|dias|horas)\b/.test(m[4])) return false;
+      return lista('agrega ' + texto.replace(/^\s*(me|nos)?\s*(falta|faltan|hace falta|se acab[oó]|se acabaron|se termin[oó]|se terminaron|ya no hay|no hay)\s+(comprar\s+)?/i, '') + ' a la lista', 'agrega ' + m[4] + ' a la lista');
+    }
+    /* «compré unos zapatos de 45 dólares» */
+    function compra(texto, n) {
+      var m = /^(ya )?(hoy |ayer )?(compre|pague|me compre) (.+?) (de|por|en|a|que costo|que costaron|que me costo|que me costaron) \$? ?(\d+(?: \d{1,2})?|\d+[.,]\d{1,2})( dolares| usd)?$/.exec(n);
+      if (!m || MOD_PAL.test(n)) return false;
+      return gastar('gasté ' + (texto.match(/\$?\s*\d+(?:[.,]\d{1,2})?/) || ['0'])[0].replace('$', '') + ' en ' + m[4] + (m[2] ? ' ' + m[2] : ''), 'gaste ' + m[6].replace(' ', '.') + ' en ' + m[4] + (m[2] ? ' ' + m[2].trim() : ''));
+    }
+    function charla(n) {
+      if (/^(buenas noches|hasta manana|me voy a dormir|ya me voy a dormir|a dormir)$/.test(n)) { var nu = X.delDia(new Date(Date.now() + 86400000)).filter(function (x) { return !x.r.rutina; }).length; X.responder('🌙 Buenas noches, ' + esc(X.S().cfg.nombre) + '. Que descanses.' + (nu ? ' Mañana tienes <b>' + nu + (nu === 1 ? ' cosa' : ' cosas') + '</b>; yo te aviso.' : ''), 'Buenas noches. Que descanses.' + (nu ? ' Mañana tienes ' + nu + ' cosas, yo te aviso.' : ''), null, false, 'saluda'); return true; }
+      if (/^(eres|estas|que) (muy |bien |super |lo )?(util|utiles|bueno|buena|genial|maximo|crack|inteligente|chevere|bacan|lindo|amable|pilas)\b|^(me (ayudas|sirves) (mucho|bastante))|^(te quiero|te pasaste|buen trabajo|excelente trabajo|bien hecho max)$/.test(n)) { X.responder(X.una('elogio', ['😊 ¡Gracias, ' + esc(X.S().cfg.nombre) + '! Para eso estoy.', '🙌 ¡Qué gusto leer eso! Aquí sigo para lo que necesites.', '😄 ¡Gracias! Me alegra ayudarte.']), '¡Gracias! Para eso estoy.', null, false, 'celebra'); return true; }
+      return false;
+    }
+
     /* ---------- 👍 frases cortas ---------- */
     var CORTAS = /^(ya|ok|okey|oki|okay|bueno|buena|dale|vale|listo|aja|aha|mmm|mm|ah|oh|eh|perfecto|bien|muy bien|chevere|de una|claro|entendido|si|sii|exacto|correcto|ajam)$/;
     var D_FR = ['👍 Dime.', '👍 Aquí estoy. Dime.', '🙂 ¿Qué más necesitas?', '👍 Te escucho.'], ult = '';
@@ -307,6 +398,7 @@
       if (a === 'ext-borrar-persona') { X.grabarX('persona', 'borrar', { id: x }); X.decir('↩️ Listo, lo quité.'); return; }
       if (a === 'ext-tachar') { var it = (s.listas || []).filter(function (z) { return z.id === x; })[0]; if (it && !it.hecho) { it.hecho = true; X.grabarX('lista', 'guardar', it); X.decir('✅ Taché <b>' + esc(it.item) + '</b>. Te faltan ' + itemsDe(it.lista).length + '.'); } return; }
       if (a === 'ext-vaciar') { vaciar(x); return; }
+      if (a === 'ext-revivir') { if (ctx.borrado && ctx.borrado.id === x) { X.revivir(ctx.borrado); X.decir('↩️ Listo, lo volví a poner.'); ctx.borrado = null; } return; }
       if (a === 'ext-manana') { var r = s.rec.filter(function (z) { return z.id === x; })[0]; if (!r) return; mover(r, 'manana'); return; }
       if (a === 'ext-desmover') { var r2 = s.rec.filter(function (z) { return z.id === x; })[0]; if (r2 && ctx.antes && ctx.antes.id === x) { r2.cuando = ctx.antes.a.cuando; r2.rep = ctx.antes.a.rep; X.guardarRec(r2); X.decir('↩️ Lo dejé como estaba: ' + esc(F.bonito(new Date(r2.cuando), r2.rep)) + '.'); ctx.antes = null; } return; }
     }
@@ -326,6 +418,14 @@
         if (gastar(texto, n)) return true;
         if (consultarGasto(n)) return true;
         if (resumen(n)) return true;
+        /* 1.3.4 · lenguaje natural (al final: lo específico va primero) */
+        if (charla(n)) return true;
+        if (historial(texto, n)) return true;
+        if (cancelar(texto, n)) return true;
+        if (falta(texto, n)) return true;
+        if (compra(texto, n)) return true;
+        if (pasado(texto, n)) return true;
+        if (futuro(texto, n)) return true;
       } catch (e) { try { console.error(e); } catch (e2) {} }
       return false;
     }
