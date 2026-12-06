@@ -1,4 +1,4 @@
-/* IASYN · panel de administración · v1.10.9 (🤖 Max en «▶️ Míralo funcionando»: sale con su prueba iasyndigital.fyi/asistente/ aunque la clave no exista; «Cambiar» la guarda como cualquier otra) · v1.10.8 (🤖 Max siempre en «Nueva licencia sin venta», aunque sus precios no estén guardados; el nombre del producto viaja con la licencia) · v1.10.7 (se actualiza solo al subir una versión nueva) · v1.10.6 (🍔 instalador de MiPedido en pedidos.iasyndigital.fyi) · v1.10.5 (Configuración se guarda sola, progreso, – / +, «← Volver» y atrás del navegador) · v1.10.4 (Configuración en grupos, hora sin 1899, 🏥 código en el paso 4, 🤖 Instalar asistente Max) · v1.10.1 (licencias desplegables, resumen por estado y lo urgente primero) · antes v1.1.0 (rápido: muestra lo último y actualiza por detrás) */
+/* IASYN · panel de administración · v1.10.10 (🦷 Odontología: licencias propias, «Odontología (consultorio)» en Nueva licencia sin venta, «🦷 Instalar consultorio nuevo» con su instalador) · v1.10.9 (🤖 Max en «▶️ Míralo funcionando»: sale con su prueba iasyndigital.fyi/asistente/ aunque la clave no exista; «Cambiar» la guarda como cualquier otra) · v1.10.8 (🤖 Max siempre en «Nueva licencia sin venta», aunque sus precios no estén guardados; el nombre del producto viaja con la licencia) · v1.10.7 (se actualiza solo al subir una versión nueva) · v1.10.6 (🍔 instalador de MiPedido en pedidos.iasyndigital.fyi) · v1.10.5 (Configuración se guarda sola, progreso, – / +, «← Volver» y atrás del navegador) · v1.10.4 (Configuración en grupos, hora sin 1899, 🏥 código en el paso 4, 🤖 Instalar asistente Max) · v1.10.1 (licencias desplegables, resumen por estado y lo urgente primero) · antes v1.1.0 (rápido: muestra lo último y actualiza por detrás) */
 (function () {
   "use strict";
   var CFG = window.IASYN_CONFIG || {};
@@ -8,7 +8,7 @@
 
   var SECCIONES = [
     ["resumen", "Resumen"], ["mipagina", "🌐 Mi página"], ["pagos", "💰 Pagos por revisar"], ["tarjetas", "Tarjetas"], ["ventas", "Ventas"], ["clientes", "Clientes"],
-    ["licencias", "🔑 Licencias"], ["instalar", "🏥 Instalar clínica nueva"], ["instalarrest", "🍔 Instalar restaurante nuevo"], ["instalarmax", "🤖 Instalar asistente Max"], ["citas", "Citas"], ["precios", "Precios"], ["contenido", "Textos de la página"],
+    ["licencias", "🔑 Licencias"], ["instalar", "🏥 Instalar clínica nueva"], ["instalarrest", "🍔 Instalar restaurante nuevo"], ["instalarmax", "🤖 Instalar asistente Max"], ["instalarodo", "🦷 Instalar consultorio nuevo"], ["citas", "Citas"], ["precios", "Precios"], ["contenido", "Textos de la página"],
     ["cuentas", "Cuentas bancarias"], ["config", "Configuración"], ["usuarios", "Usuarios"], ["bitacora", "Bitácora"]
   ];
   var TEXTOS = [
@@ -165,9 +165,12 @@
   function chipEstado(e) { var vis = { "Por confirmar": "Revisar pago", "Pago en revisión": "Pago por verificar", Suspendida: "Pausada" }[e] || e; var c = { "Por confirmar": "oro", "Pago en revisión": "oro", Publicada: "verde", Suspendida: "rojo", Borrador: "", Confirmada: "verde", "Pago verificado": "verde", "Pagada · lista para publicar": "verde", "Pago por verificar": "oro", "Pago rechazada": "rojo", "Pago anulada": "rojo", "En preparación": "oro", Entregado: "verde", Anulada: "rojo", Activa: "verde", Rechazada: "rojo", Cancelada: "rojo", Pendiente: "oro", Atendida: "verde", "No asistió": "rojo" }[e] || ""; return '<span class="chip ' + c + '">' + esc(vis) + "</span>"; }
 
   /* 1.10.0 · Licencias de TODOS los productos: filtro, tarjeta de cada licencia y enlaces */
-  var TIPOS_LIC = [["todo", "Todo"], ["clinica", "🏥 Clínicas"], ["asistente", "🤖 Asistentes"], ["tarjeta", "💳 Tarjetas"], ["tienda", "🛍️ Tiendas"], ["pedidos", "🛵 Pedidos"], ["agenda", "📅 Agenda"], ["web", "🌐 Páginas web"]];
+  var TIPOS_LIC = [["todo", "Todo"], ["clinica", "🏥 Clínicas"], ["asistente", "🤖 Asistentes"], ["tarjeta", "💳 Tarjetas"], ["tienda", "🛍️ Tiendas"], ["pedidos", "🛵 Pedidos"], ["agenda", "📅 Agenda"], ["web", "🌐 Páginas web"], ["odontologia", "🦷 Odontología"]];
   var BASE = location.href.split("?")[0].split("#")[0].replace(/[^/]*$/, "");
+  /* 1.10.10 · Odontología: su instalador vive en su propia casa (repo aurosanax/Odontologia-Pamela). Con dominio propio, cambiar SOLO estas líneas. */
+  var INST_ODONTO = "https://aurosanax.github.io/Odontologia-Pamela/instalar.html", WEB_ODONTO = "https://aurosanax.github.io/Odontologia-Pamela/";
   function tipoLic(l) {
+    if (/odonto/i.test(String(l.sistema || "") + " " + String(l.producto_tipo || ""))) return "odontologia"; /* 1.10.10 · antes del script 1.10.1 quedaban como «clinica» */
     if (l.producto_tipo) return l.producto_tipo;
     var t = String(l.sistema || "");
     return /tarjeta/i.test(t) ? "tarjeta" : /asistente|\bmax\b/i.test(t) ? "asistente" : /pedido/i.test(t) ? "pedidos" : /agenda/i.test(t) ? "agenda" : /toque|boutique|tienda/i.test(t) ? "tienda" : /p[aá]gina|\bweb\b/i.test(t) ? "web" : "clinica";
@@ -176,6 +179,7 @@
     var t = tipoLic(l), s = String(l.sistema || "");
     if (t === "tarjeta") return l.tarjeta_id && l.tarjeta_estado === "Publicada" ? TARJ + "t/?id=" + encodeURIComponent(l.tarjeta_id) : TARJ;
     if (t === "asistente") return BASE + "asistente/";
+    if (t === "odontologia") return WEB_ODONTO;
     if (t === "clinica") return BASE + (/aurosanax/i.test(s) ? "aurosanax-erp.html" : "iasyn-medico.html");
     return BASE + ({ pedidos: "mipedido.html", agenda: "agenda-de-citas.html", tienda: "toque-urbano.html", web: "paginas-web.html" }[t] || "sistemas.html");
   }
@@ -194,6 +198,7 @@
     if (t === "pedidos") return INST_PEDIDOS + "?lic=" + encodeURIComponent(l.codigo);
     if (t === "clinica" && !/aurosanax/i.test(l.sistema || "")) return u + (u.indexOf("?") < 0 ? "?" : "&") + "lic=" + encodeURIComponent(l.codigo);
     if (t === "asistente") return BASE + "asistente/instalar.html?lic=" + encodeURIComponent(l.codigo);
+    if (t === "odontologia") return INST_ODONTO + "?lic=" + encodeURIComponent(l.codigo);
     return "";
   }
   /* 1.10.1 · estado para ver y ordenar: primero lo urgente */
@@ -218,7 +223,7 @@
       '<div class="lic-info">' +
         "<div><small>Cliente</small><b>" + esc(l.cliente || l.negocio || "—") + "</b>" + (l.celular ? '<span>📱 ' + esc(l.celular) + "</span>" : "") + "</div>" +
         "<div><small>Compra</small><b>" + (l.venta ? esc(l.venta) : "Sin venta") + "</b><span>" + (l.total !== "" && l.total != null ? dinero(l.total) + " · " : "") + "desde " + esc(fechaBonita(l.inicio)) + "</span></div>" +
-        "<div><small>Instalación</small><b>" + (l.instalada ? "🔗 Instalada" : tipoLic(l) === "clinica" || tipoLic(l) === "asistente" || tipoLic(l) === "pedidos" ? "Sin instalar" : "No aplica") + "</b>" + (l.gmail ? "<span>" + esc(l.gmail) + "</span>" : "") + "</div>" +
+        "<div><small>Instalación</small><b>" + (l.instalada ? "🔗 Instalada" : tipoLic(l) === "clinica" || tipoLic(l) === "asistente" || tipoLic(l) === "pedidos" || tipoLic(l) === "odontologia" ? "Sin instalar" : "No aplica") + "</b>" + (l.gmail ? "<span>" + esc(l.gmail) + "</span>" : "") + "</div>" +
       "</div>" +
       '<div class="lic-datos"><span class="copiable" data-copiar="' + esc(l.codigo) + '" title="Copiar código">' + esc(l.codigo) + ' ⧉</span><span>' + vence + "</span>" +
       (l.usuarios !== "" && l.usuarios != null ? "<span>👥 " + esc(l.usuarios) + (String(l.usuarios) === "1" ? " usuario" : " usuarios") + "</span>" : "") + (l.tarjeta_estado ? "<span>Tarjeta " + esc(l.tarjeta_estado === "Suspendida" ? "pausada" : l.tarjeta_estado.toLowerCase()) + "</span>" : "") +
@@ -348,8 +353,10 @@
         var prods = r.productos && r.productos.length ? r.productos : [{ id: "iasyn-medico", nombre: "IASYN Médico", tipo: "clinica" }];
         /* 1.10.8 · Max siempre en la lista (si sus precios aún no están guardados, la lista de Precios no lo trae) */
         if (!prods.some(function (p) { return p.id === "asistente-personal" || /asistente|\bmax\b/i.test(p.nombre || ""); })) prods = prods.concat([{ id: "asistente-personal", nombre: "Asistente Personal (Max)", tipo: "asistente" }]);
+        /* 1.10.10 · Odontología siempre en la lista (aunque la hoja Precios no la traiga) */
+        if (!prods.some(function (p) { return /odonto/i.test((p.id || "") + " " + (p.nombre || "")); })) prods = prods.concat([{ id: "odontologia", nombre: "Odontología (consultorio)", tipo: "odontologia" }]);
         $("sec").innerHTML =
-          '<div class="lic-top"><button class="btn btn-oro" id="btnNuevaLic">+ Nueva licencia sin venta</button><button class="btn btn-gris" data-ir="instalar">🏥 Instalar clínica nueva</button><button class="btn btn-gris" data-ir="instalarrest">🍔 Instalar restaurante nuevo</button><button class="btn btn-gris" data-ir="instalarmax">🤖 Instalar asistente Max</button></div>' +
+          '<div class="lic-top"><button class="btn btn-oro" id="btnNuevaLic">+ Nueva licencia sin venta</button><button class="btn btn-gris" data-ir="instalar">🏥 Instalar clínica nueva</button><button class="btn btn-gris" data-ir="instalarrest">🍔 Instalar restaurante nuevo</button><button class="btn btn-gris" data-ir="instalarmax">🤖 Instalar asistente Max</button><button class="btn btn-gris" data-ir="instalarodo">🦷 Instalar consultorio nuevo</button></div>' +
           '<div id="formLic" class="item lic-form oculto"><h3>Nueva licencia sin venta</h3><p class="meta" style="margin:2px 0 12px">Para ventas por WhatsApp, cortesías o clientes antiguos. Se crea activa y lista para usar.</p>' +
           '<div class="grid-2"><div class="campo"><label for="nlPro">Producto</label><select id="nlPro">' + prods.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.nombre) + "</option>"; }).join("") + '<option value="">Otro (escribir)…</option></select></div>' +
           '<div class="campo oculto" id="nlOtroC"><label for="nlOtro">Nombre del producto</label><input id="nlOtro" placeholder="Asistente Personal Max"></div>' +
@@ -371,7 +378,8 @@
         $("btnCancLic").onclick = function () { form.classList.add("oculto"); };
         $("nlPro").onchange = function () { $("nlOtroC").classList.toggle("oculto", !!this.value);
           var esMax = /asistente|\bmax\b/i.test(this.value + " " + (this.selectedOptions[0] || {}).textContent); /* 1.10.8 */
-          $("nlNiv").placeholder = esMax ? "Básico · Pro · Elite" : "Clínica · 2 a 5 médicos"; $("nlNeg").placeholder = esMax ? "Nombre del cliente o «ASISTENTE PRUEBA»" : "Clínica San José";
+          var esOdo = /odonto/i.test(this.value + " " + (this.selectedOptions[0] || {}).textContent); /* 1.10.10 */
+          $("nlNiv").placeholder = esMax ? "Básico · Pro · Elite" : esOdo ? "Consultorio" : "Clínica · 2 a 5 médicos"; $("nlNeg").placeholder = esMax ? "Nombre del cliente o «ASISTENTE PRUEBA»" : esOdo ? "Consultorio Sonrisa" : "Clínica San José";
           if (esMax && !$("nlUsu").value) $("nlUsu").value = "1"; };
         $("btnCrearLic").onclick = function () {
           var b = this; if (!$("nlNeg").value.trim() && !$("nlCli").value.trim()) { aviso("Escribe el negocio o el responsable.", "error"); return; }
@@ -405,8 +413,8 @@
         /* 1.10.3 · dos entradas del menú: «🏥 Instalar clínica nueva» (instalar) y «🍔 Instalar restaurante nuevo» (instalarrest). Cada una abre SU instalador. */
         /* 1.10.4 · 🏥 el código y «Abrir el instalador» van en el paso 4 (antes arriba, antes de hacer 1–3); paso 2 explica el aviso de Google;
            nueva entrada «🤖 Instalar asistente Max» (asistente/instalar.html?lic=). 🍔 queda igual que 1.10.3. */
-        var rest = S.sec === "instalarrest", max = S.sec === "instalarmax", tipoI = rest ? "pedidos" : max ? "asistente" : "clinica";
-        var url = rest ? INST_PEDIDOS : max ? BASE + "asistente/instalar.html" : r.instalador || "https://medico.iasyndigital.fyi/instalacion.html", molde = rest || max ? "" : r.molde || "";
+        var rest = S.sec === "instalarrest", max = S.sec === "instalarmax", odo = S.sec === "instalarodo", tipoI = rest ? "pedidos" : max ? "asistente" : odo ? "odontologia" : "clinica"; /* 1.10.10 · 🦷 */
+        var url = rest ? INST_PEDIDOS : max ? BASE + "asistente/instalar.html" : odo ? INST_ODONTO : r.instalador || "https://medico.iasyndigital.fyi/instalacion.html", molde = rest || max || odo ? "" : r.molde || "";
         var libres = (r.datos || []).filter(function (l) { return tipoLic(l) === tipoI && !l.instalada && l.calc !== "cerrada"; });
         var caja = function (n, t, d, extra, cls) { return '<div class="paso-caja' + (cls ? " " + cls : "") + '"><b class="num-paso">' + n + "</b><h3>" + t + '</h3><p class="meta">' + d + "</p>" + (extra || "") + "</div>"; };
         var codigoHtml = '<div class="campo"><label for="instLic">Código de licencia</label>' +
@@ -415,7 +423,16 @@
         var sinCodigo = libres.length ? "" : '<p class="meta">¿No tienes código? Créalo en <a class="mas" data-ir="licencias">🔑 Licencias › + Nueva licencia sin venta</a>.</p>';
         var proximo = '<p class="meta inst-prox">Próximamente aquí: AUROSANAX ERP · Toque Urbano · Agenda de citas · Página web. 💳 Las tarjetas no se instalan: se ven y se editan en 🔑 Licencias.</p>';
         if (!rest) {
-          $("sec").innerHTML = max ?
+          $("sec").innerHTML = odo ?
+            '<div class="item inst-cab"><h3>🦷 Instalar un consultorio nuevo de Odontología</h3><p class="meta">Un código de licencia = un consultorio. Haz los pasos 1, 2 y 3 en la cuenta de Google del consultorio; en el paso 4 eliges el código y abres el instalador.</p></div>' +
+            '<div class="pasos-inst">' +
+            caja(1, "Copia del molde", "Con la cuenta de Google del consultorio: en tu Drive abre la hoja <b>ODONTOLOGIA-MAESTRO</b> → Archivo → <b>Hacer una copia</b>. El molde nunca se instala.") +
+            caja(2, "Implementar", "En la copia: Extensiones → Apps Script → <b>Implementar</b> → Aplicación web · Ejecutar como: Yo · Acceso: Cualquier usuario.",
+              '<div class="inst-google"><b>Si Google dice «Google no verificó esta app»:</b><ol><li>Toca <b>Configuración avanzada</b></li><li>Toca <b>Ir a ODONTOLOGIA PAMELA (no seguro)</b></li><li>Toca <b>Permitir</b></li></ol><span>✔ Es normal: es la propia copia del consultorio.</span></div>') +
+            caja(3, "Código", "Copiar la dirección que termina en <b>/exec</b>. El instalador te la pide junto con el código de licencia.") +
+            caja(4, "Instalar", "Elige el código, abre el instalador, pega la /exec, nombre del consultorio y clave (con ojito 👁) → <b>Instalar</b> → ¡Listo! con 4 QR (Dueño, Secretaria, Pacientes, Citas). La licencia queda «🔗 instalada».",
+              codigoHtml + '<button class="btn btn-oro" id="btnAbrirInst" style="width:100%;align-self:stretch">Abrir el instalador de Odontología →</button>' + sinCodigo, "paso-final") +
+            "</div>" + proximo : max ?
             '<div class="item inst-cab"><h3>🤖 Instalar un asistente Max</h3><p class="meta">Un código de licencia = un asistente. Elige el código y abre el instalador: te guía paso a paso y amarra la licencia al terminar.</p>' +
             '<div class="grid-2" style="margin-top:12px">' + codigoHtml + '<div class="campo"><label>&nbsp;</label><button class="btn btn-oro" id="btnAbrirInst" style="width:100%">Abrir el instalador de Max →</button></div></div>' + sinCodigo + "</div>" + proximo :
             '<div class="item inst-cab"><h3>🏥 Instalar una clínica nueva de IASYN Médico</h3><p class="meta">Un código de licencia = una clínica. Haz los pasos 1, 2 y 3 en la cuenta de Google de la clínica; en el paso 4 eliges el código y abres el instalador.</p></div>' +
@@ -458,6 +475,7 @@
     },
     instalarrest: function () { VISTAS.instalar(); },
     instalarmax: function () { VISTAS.instalar(); },
+    instalarodo: function () { VISTAS.instalar(); },
     citas: function () {
       leer("citas").then(function (r) {
         var est = r.estados || [];
