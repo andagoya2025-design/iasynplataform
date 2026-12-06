@@ -1,4 +1,4 @@
-/* IASYN · panel de administración · v1.10.5 (Configuración se guarda sola, progreso, – / +, «← Volver» y atrás del navegador) · v1.10.4 (Configuración en grupos, hora sin 1899, 🏥 código en el paso 4, 🤖 Instalar asistente Max) · v1.10.1 (licencias desplegables, resumen por estado y lo urgente primero) · antes v1.1.0 (rápido: muestra lo último y actualiza por detrás) */
+/* IASYN · panel de administración · v1.10.6 (🍔 instalador de MiPedido en pedidos.iasyndigital.fyi) · v1.10.5 (Configuración se guarda sola, progreso, – / +, «← Volver» y atrás del navegador) · v1.10.4 (Configuración en grupos, hora sin 1899, 🏥 código en el paso 4, 🤖 Instalar asistente Max) · v1.10.1 (licencias desplegables, resumen por estado y lo urgente primero) · antes v1.1.0 (rápido: muestra lo último y actualiza por detrás) */
 (function () {
   "use strict";
   var CFG = window.IASYN_CONFIG || {};
@@ -181,7 +181,7 @@
   }
   /* 1.10.2 · MiPedido (restaurantes): su instalador independiente vive en la casa de MiPedido (repo pedidos).
      Cuando exista el dominio propio, cambiar SOLO esta línea a https://pedidos.iasyndigital.fyi/instalar.html */
-  var INST_PEDIDOS = "https://andagoya2025-design.github.io/pedidos/instalar.html";
+  var INST_PEDIDOS = "https://pedidos.iasyndigital.fyi/instalar.html"; /* 1.10.6 · dominio propio de MiPedido (antes github.io) */
   function codigoCorto(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "").slice(0, 40); }
   /* Las 4 apps de un restaurante instalado: ?n=<código corto>&x=<id de su /exec>. NUNCA el código de licencia. */
   function appsPedidos(l) {
@@ -406,7 +406,7 @@
         var caja = function (n, t, d, extra, cls) { return '<div class="paso-caja' + (cls ? " " + cls : "") + '"><b class="num-paso">' + n + "</b><h3>" + t + '</h3><p class="meta">' + d + "</p>" + (extra || "") + "</div>"; };
         var codigoHtml = '<div class="campo"><label for="instLic">Código de licencia</label>' +
           (libres.length ? '<select id="instLic">' + libres.map(function (l) { return '<option value="' + esc(l.codigo) + '">' + esc(l.codigo) + " · " + esc(l.negocio || l.cliente) + "</option>"; }).join("") + '<option value="">Escribir otro…</option></select>' : "") +
-          '<input id="instLicTxt" class="' + (libres.length ? "oculto" : "") + '" placeholder="IAS-261206-7K2PQ" autocapitalize="characters"></div>';
+          '<input id="instLicTxt" class="' + (libres.length ? "oculto" : "") + '" placeholder="Pega aquí tu código · ej. IAS-261206-7K2PQ" autocapitalize="characters"></div>';
         var sinCodigo = libres.length ? "" : '<p class="meta">¿No tienes código? Créalo en <a class="mas" data-ir="licencias">🔑 Licencias › + Nueva licencia sin venta</a>.</p>';
         var proximo = '<p class="meta inst-prox">Próximamente aquí: AUROSANAX ERP · Toque Urbano · Agenda de citas · Página web. 💳 Las tarjetas no se instalan: se ven y se editan en 🔑 Licencias.</p>';
         if (!rest) {
@@ -428,7 +428,7 @@
             : '<div class="item inst-cab"><h3>🏥 Instalar una clínica nueva de IASYN Médico</h3><p class="meta">Un código de licencia = una clínica. El instalador lo pide en el paso 1 y lo amarra a la clínica al terminar.</p>') +
           '<div class="grid-2" style="margin-top:12px"><div class="campo"><label for="instLic">Código de licencia</label>' +
           (libres.length ? '<select id="instLic">' + libres.map(function (l) { return '<option value="' + esc(l.codigo) + '">' + esc(l.codigo) + " · " + esc(l.negocio || l.cliente) + "</option>"; }).join("") + '<option value="">Escribir otro…</option></select>' : "") +
-          '<input id="instLicTxt" class="' + (libres.length ? "oculto" : "") + '" placeholder="IAS-261206-7K2PQ" autocapitalize="characters"></div>' +
+          '<input id="instLicTxt" class="' + (libres.length ? "oculto" : "") + '" placeholder="Pega aquí tu código · ej. IAS-261206-7K2PQ" autocapitalize="characters"></div>' +
           '<div class="campo"><label>&nbsp;</label><button class="btn btn-oro" id="btnAbrirInst" style="width:100%">Abrir el instalador →</button></div></div>' +
           (libres.length ? "" : '<p class="meta">¿No tienes código? Créalo en <a class="mas" data-ir="licencias">🔑 Licencias › + Nueva licencia sin venta</a>.</p>') + "</div>" +
           '<div class="pasos-inst">' + (rest ?
