@@ -1,4 +1,4 @@
-/* IASYN · panel de administración · v1.1.0 (rápido: muestra lo último y actualiza por detrás) */
+/* IASYN · panel de administración · v1.10.0 (licencias de todos los productos) · antes v1.1.0 (rápido: muestra lo último y actualiza por detrás) */
 (function () {
   "use strict";
   var CFG = window.IASYN_CONFIG || {};
@@ -8,7 +8,7 @@
 
   var SECCIONES = [
     ["resumen", "Resumen"], ["mipagina", "🌐 Mi página"], ["pagos", "💰 Pagos por revisar"], ["tarjetas", "Tarjetas"], ["ventas", "Ventas"], ["clientes", "Clientes"],
-    ["licencias", "Licencias"], ["citas", "Citas"], ["precios", "Precios"], ["contenido", "Textos de la página"],
+    ["licencias", "🔑 Licencias"], ["instalar", "🏥 Instalar clínica nueva"], ["citas", "Citas"], ["precios", "Precios"], ["contenido", "Textos de la página"],
     ["cuentas", "Cuentas bancarias"], ["config", "Configuración"], ["usuarios", "Usuarios"], ["bitacora", "Bitácora"]
   ];
   var TEXTOS = [
@@ -122,6 +122,49 @@
   }
   function chipEstado(e) { var vis = { "Por confirmar": "Revisar pago", "Pago en revisión": "Pago por verificar", Suspendida: "Pausada" }[e] || e; var c = { "Por confirmar": "oro", "Pago en revisión": "oro", Publicada: "verde", Suspendida: "rojo", Borrador: "", Confirmada: "verde", "Pago verificado": "verde", "Pagada · lista para publicar": "verde", "Pago por verificar": "oro", "Pago rechazada": "rojo", "Pago anulada": "rojo", "En preparación": "oro", Entregado: "verde", Anulada: "rojo", Activa: "verde", Rechazada: "rojo", Cancelada: "rojo", Pendiente: "oro", Atendida: "verde", "No asistió": "rojo" }[e] || ""; return '<span class="chip ' + c + '">' + esc(vis) + "</span>"; }
 
+  /* 1.10.0 · Licencias de TODOS los productos: filtro, tarjeta de cada licencia y enlaces */
+  var TIPOS_LIC = [["todo", "Todo"], ["clinica", "🏥 Clínicas"], ["asistente", "🤖 Asistentes"], ["tarjeta", "💳 Tarjetas"], ["tienda", "🛍️ Tiendas"], ["pedidos", "🛵 Pedidos"], ["agenda", "📅 Agenda"], ["web", "🌐 Páginas web"]];
+  var BASE = location.href.split("?")[0].split("#")[0].replace(/[^/]*$/, "");
+  function tipoLic(l) {
+    if (l.producto_tipo) return l.producto_tipo;
+    var t = String(l.sistema || "");
+    return /tarjeta/i.test(t) ? "tarjeta" : /asistente|\bmax\b/i.test(t) ? "asistente" : /pedido/i.test(t) ? "pedidos" : /agenda/i.test(t) ? "agenda" : /toque|boutique|tienda/i.test(t) ? "tienda" : /p[aá]gina|\bweb\b/i.test(t) ? "web" : "clinica";
+  }
+  function paginaProducto(l) {
+    var t = tipoLic(l), s = String(l.sistema || "");
+    if (t === "tarjeta") return l.tarjeta_id && l.tarjeta_estado === "Publicada" ? TARJ + "t/?id=" + encodeURIComponent(l.tarjeta_id) : TARJ;
+    if (t === "asistente") return BASE + "asistente/";
+    if (t === "clinica") return BASE + (/aurosanax/i.test(s) ? "aurosanax-erp.html" : "iasyn-medico.html");
+    return BASE + ({ pedidos: "mipedido.html", agenda: "agenda-de-citas.html", tienda: "toque-urbano.html", web: "paginas-web.html" }[t] || "sistemas.html");
+  }
+  function enlaceInstalacion(l, r) {
+    var t = tipoLic(l), u = r.instalador || "https://medico.iasyndigital.fyi/instalacion.html";
+    if (t === "clinica" && !/aurosanax/i.test(l.sistema || "")) return u + (u.indexOf("?") < 0 ? "?" : "&") + "lic=" + encodeURIComponent(l.codigo);
+    if (t === "asistente") return BASE + "asistente/instalar.html?lic=" + encodeURIComponent(l.codigo);
+    return "";
+  }
+  function tarjetaLic(l, hoy, r) {
+    var calc = l.calc || "vigente", anul = l.estado === "Anulada", abierta = l.activa !== "No", sv = !/^\d{4}-\d{2}-\d{2}/.test(String(l.vence || "")), d = l.dias;
+    var chip = anul ? ["Anulada", "rojo"] : !abierta ? ["En pausa", "rojo"] : { vigente: ["Al día", "verde"], aviso: ["Vence pronto", "oro"], gracia: ["En gracia", "naranja"], cerrada: ["Cerrada", "rojo"] }[calc] || ["—", ""];
+    var vence = anul ? "Venta anulada" : sv ? "Sin vencimiento" : (d < 0 ? "Venció el " : "Vence el ") + fechaBonita(l.vence) + (d == null ? "" : d === 0 ? " · hoy" : d > 0 ? " · faltan " + d + (d === 1 ? " día" : " días") : " · hace " + -d + (d === -1 ? " día" : " días"));
+    var tipo = (TIPOS_LIC.filter(function (t) { return t[0] === tipoLic(l); })[0] || ["", "📦"])[1].split(" ")[0];
+    var inst = enlaceInstalacion(l, r), conex = l.ultima_conexion ? "Última conexión " + esc(fechaBonita(l.ultima_conexion)) + (l.version ? " · versión " + esc(l.version) : "") : "Aún no se conecta";
+    var b = function (que, txt, extra) { return '<button class="btn btn-gris btn-peq" data-lic="' + esc(l.codigo) + '" data-que="' + que + '"' + (extra || "") + ">" + txt + "</button>"; };
+    return '<div class="item lic lic-' + (anul || !abierta ? "cerrada" : calc) + '"><div class="cab"><div class="lic-tit"><span class="lic-ico" aria-hidden="true">' + tipo + "</span><div><h3>" + esc(l.negocio || l.cliente || "Sin nombre") + "</h3>" +
+      '<div class="meta">' + esc(l.sistema) + (l.nivel || l.opcion ? " · " + esc(l.nivel || l.opcion) : "") + (l.usuarios !== "" && l.usuarios != null ? " · <b>👥 " + esc(l.usuarios) + "</b>" : "") + (l.tarjeta_estado ? " · tarjeta <b>" + esc(l.tarjeta_estado === "Suspendida" ? "Pausada" : l.tarjeta_estado) + "</b>" : "") + "</div></div></div>" +
+      '<span class="chip ' + chip[1] + '">' + chip[0] + "</span></div>" +
+      '<div class="lic-datos"><span class="copiable" data-copiar="' + esc(l.codigo) + '" title="Copiar código">' + esc(l.codigo) + ' ⧉</span><span class="vence-' + (anul || !abierta ? "cerrada" : calc) + '">' + vence + "</span>" +
+      "<span>" + (l.instalada ? "🔗 Instalada" + (l.instalado ? " " + esc(fechaBonita(l.instalado)) : "") + " · " : "") + conex + "</span>" + (l.nota ? '<span class="lic-nota">📝 ' + esc(l.nota) + "</span>" : "") + "</div>" +
+      '<div class="fila-btn">' + (anul ? "" :
+        '<button class="interruptor' + (abierta ? " si" : "") + '" data-lic="' + esc(l.codigo) + '" data-que="' + (abierta ? "no" : "si") + '" aria-pressed="' + abierta + '" title="' + (abierta ? "Poner en pausa (No)" : "Activar (Sí)") + '"><i></i><span>' + (abierta ? "Sí" : "No") + "</span></button>" +
+        (sv ? "" : b("mes", "+1 mes") + b("anio", "+1 año")) + b("usuarios", "👥 Usuarios", ' data-val="' + esc(l.usuarios) + '"') + b("nivel", "⚙️ Nivel", ' data-val="' + esc(l.nivel || l.opcion) + '"') + b("nota", "📝", ' data-val="' + esc(l.nota) + '" title="Nota"') +
+        (l.instalada ? b("liberar", "♻ Liberar") : "") +
+        (inst ? '<button type="button" class="btn btn-gris btn-peq" data-copiar="' + esc(inst) + '">🔗 Copiar enlace de instalación</button>' : "")) +
+      '<a class="btn btn-gris btn-peq" href="' + esc(paginaProducto(l)) + '" target="_blank" rel="noopener">Ver producto</a>' +
+      (l.celular ? '<a class="btn btn-verde btn-peq" target="_blank" rel="noopener" href="' + wa(l.celular, "Hola " + String(l.cliente || "").split(" ")[0] + ", te escribe IASYN sobre tu licencia de " + l.sistema + " (" + l.codigo + ")" + (sv ? "." : ", válida hasta el " + fechaLarga(l.vence) + ".")) + '">WhatsApp</a>' : "") +
+      "</div></div>";
+  }
+
   var VISTAS = {
     resumen: function () {
       leer("resumen").then(function (r) {
@@ -224,13 +267,83 @@
       }).catch(falla);
     },
     licencias: function () {
+      /* 1.10.0 · PANEL ÚNICO de licencias de TODOS los productos. Cada sistema solo PREGUNTA; aquí se decide. */
       leer("licencias").then(function (r) {
-        var hoy = new Date().toISOString().slice(0, 10);
-        $("sec").innerHTML = buscador("qLic", "Buscar licencia, cliente o sistema…") + lista(r.datos || [], function (l) {
-          var vencida = l.vence !== "Sin vencimiento" && l.vence < hoy;
-          return '<div class="item lic"><div class="cab"><div><h3>' + esc(l.sistema) + " · " + esc(l.opcion) + '</h3><div class="meta">' + esc(l.cliente) + " · " + esc(l.negocio) + '</div><div class="meta">Código <b>' + esc(l.codigo) + "</b> · " + esc(l.duracion) + " · desde " + esc(l.inicio) + " · vence " + esc(l.vence) + "</div></div>" + chipEstado(vencida ? "Vencida" : l.estado) + '</div><div class="fila-btn"><a class="btn btn-verde btn-peq" target="_blank" rel="noopener" href="' + wa(l.celular, "Hola " + l.cliente + ", te escribe IASYN sobre tu licencia " + l.sistema + " (" + l.codigo + ").") + '">WhatsApp</a></div></div>';
-        }, "Todavía no hay licencias. Se crean solas al confirmar un pago.");
+        var L = r.datos || [], hoy = r.hoy || new Date().toISOString().slice(0, 10), filtro = S.filLic || "todo";
+        var cuenta = { todo: L.length }; L.forEach(function (l) { var t = tipoLic(l); cuenta[t] = (cuenta[t] || 0) + 1; });
+        var vista = L.filter(function (l) { return filtro === "todo" || tipoLic(l) === filtro; });
+        var prods = r.productos && r.productos.length ? r.productos : [{ id: "iasyn-medico", nombre: "IASYN Médico", tipo: "clinica" }];
+        $("sec").innerHTML =
+          '<div class="lic-top"><button class="btn btn-oro" id="btnNuevaLic">+ Nueva licencia sin venta</button><button class="btn btn-gris" data-ir="instalar">🏥 Instalar clínica nueva</button></div>' +
+          '<div id="formLic" class="item lic-form oculto"><h3>Nueva licencia sin venta</h3><p class="meta" style="margin:2px 0 12px">Para ventas por WhatsApp, cortesías o clientes antiguos. Se crea activa y lista para usar.</p>' +
+          '<div class="grid-2"><div class="campo"><label for="nlPro">Producto</label><select id="nlPro">' + prods.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.nombre) + "</option>"; }).join("") + '<option value="">Otro (escribir)…</option></select></div>' +
+          '<div class="campo oculto" id="nlOtroC"><label for="nlOtro">Nombre del producto</label><input id="nlOtro" placeholder="Asistente Personal Max"></div>' +
+          '<div class="campo"><label for="nlNiv">Nivel o plan</label><input id="nlNiv" placeholder="Clínica · 2 a 5 médicos"></div>' +
+          '<div class="campo"><label for="nlNeg">Negocio o clínica</label><input id="nlNeg" placeholder="Clínica San José"></div><div class="campo"><label for="nlCli">Responsable</label><input id="nlCli" placeholder="Dra. …"></div>' +
+          '<div class="campo"><label for="nlCel">WhatsApp</label><input id="nlCel" inputmode="tel" placeholder="09…"></div><div class="campo"><label for="nlUsu">Usuarios (computadoras)</label><input id="nlUsu" type="number" min="0" max="99" placeholder="3"></div>' +
+          '<div class="campo"><label for="nlPla">Válida por</label><select id="nlPla"><option value="mes">1 mes</option><option value="anio" selected>1 año</option><option value="3a">3 años</option><option value="sv">Sin vencimiento</option></select></div>' +
+          '<div class="campo"><label for="nlNota">Nota (solo la ves tú)</label><input id="nlNota" placeholder="Pagó por transferencia el…"></div></div>' +
+          '<div class="fila-btn"><button class="btn btn-oro" id="btnCrearLic">Crear licencia</button><button class="btn btn-gris" id="btnCancLic">Cancelar</button></div></div>' +
+          '<div class="lic-chips" role="tablist">' + TIPOS_LIC.map(function (t) { return '<button type="button" class="lic-chip' + (filtro === t[0] ? " sel" : "") + (t[0] !== "todo" && !cuenta[t[0]] ? " cero" : "") + '" data-fil="' + t[0] + '">' + t[1] + " <b>" + (cuenta[t[0]] || 0) + "</b></button>"; }).join("") + "</div>" +
+          buscador("qLic", "Buscar cliente, código o producto…") + lista(vista, function (l) { return tarjetaLic(l, hoy, r); }, filtro === "todo" ? "Todavía no hay licencias. Se crean solas al confirmar un pago, o con «+ Nueva licencia sin venta»." : "No hay licencias de este producto todavía.");
         filtrar("qLic", ".lic");
+        document.querySelectorAll("[data-fil]").forEach(function (b) { b.onclick = function () { S.filLic = b.dataset.fil; VISTAS.licencias(); }; });
+        var form = $("formLic");
+        $("btnNuevaLic").onclick = function () { form.classList.toggle("oculto"); if (!form.classList.contains("oculto")) $("nlNeg").focus(); };
+        $("btnCancLic").onclick = function () { form.classList.add("oculto"); };
+        $("nlPro").onchange = function () { $("nlOtroC").classList.toggle("oculto", !!this.value); };
+        $("btnCrearLic").onclick = function () {
+          var b = this; if (!$("nlNeg").value.trim() && !$("nlCli").value.trim()) { aviso("Escribe el negocio o el responsable.", "error"); return; }
+          b.disabled = true;
+          api("nuevaLicencia", { producto: $("nlPro").value, sistema: $("nlPro").value ? "" : $("nlOtro").value, nivel: $("nlNiv").value, negocio: $("nlNeg").value, cliente: $("nlCli").value, celular: $("nlCel").value, usuarios: $("nlUsu").value, plazo: $("nlPla").value, nota: $("nlNota").value }).then(function (x) {
+            b.disabled = false; aviso(x.ok ? "Licencia " + x.codigo + " creada." : x.mensaje, x.ok ? "" : "error"); if (x.ok) { delete CACHE.licencias; VISTAS.licencias(); }
+          }).catch(function () { b.disabled = false; falla(); });
+        };
+        document.querySelectorAll("[data-lic]").forEach(function (b) {
+          b.onclick = function () {
+            var que = b.dataset.que, datos = { codigo: b.dataset.lic, que: que };
+            if (que === "no" && !confirm("¿Poner en pausa la licencia " + b.dataset.lic + "?\nEl cliente podrá VER y DESCARGAR, pero no trabajar, hasta que la actives otra vez.")) return;
+            if (que === "liberar" && !confirm("¿Liberar la instalación de " + b.dataset.lic + "?\nSirve para reinstalar en otra cuenta. La instalación vieja deja de contar.")) return;
+            if (que === "usuarios") { var n = prompt("¿Cuántos usuarios (computadoras) tiene esta licencia?", b.dataset.val || "3"); if (n === null) return; datos.valor = n; }
+            if (que === "nivel") { var nv = prompt("Nivel o plan de esta licencia:", b.dataset.val || ""); if (nv === null) return; datos.valor = nv; }
+            if (que === "nota") { var nt = prompt("Nota (solo la ves tú):", b.dataset.val || ""); if (nt === null) return; datos.valor = nt; }
+            b.disabled = true;
+            api("licenciaAccion", datos).then(function (x) {
+              b.disabled = false;
+              var t = { si: "Licencia activa (Sí).", no: "Licencia en pausa (No).", mes: "Renovada +1 mes.", anio: "Renovada +1 año.", usuarios: "Usuarios guardados.", nivel: "Nivel guardado.", nota: "Nota guardada.", liberar: "Instalación liberada." }[que];
+              aviso(x.ok ? t + (x.licencia && (que === "mes" || que === "anio") ? " Nueva fecha: " + fechaBonita(x.licencia.vence) : "") : x.mensaje, x.ok ? "" : "error");
+              if (x.ok) { delete CACHE.licencias; delete CACHE.resumen; VISTAS.licencias(); }
+            }).catch(function () { b.disabled = false; falla(); });
+          };
+        });
+      }).catch(falla);
+    },
+    instalar: function () {
+      /* 1.10.0 · Instalar clínica nueva: 4 pasos. Por ahora abre el instalador de IASYN Médico con ?lic=IAS-… (luego se muda aquí completo). */
+      leer("licencias").then(function (r) {
+        var url = r.instalador || "https://medico.iasyndigital.fyi/instalacion.html", molde = r.molde || "";
+        var libres = (r.datos || []).filter(function (l) { return tipoLic(l) === "clinica" && !l.instalada && l.calc !== "cerrada"; });
+        var caja = function (n, t, d, extra) { return '<div class="paso-caja"><b class="num-paso">' + n + "</b><h3>" + t + '</h3><p class="meta">' + d + "</p>" + (extra || "") + "</div>"; };
+        $("sec").innerHTML =
+          '<div class="item inst-cab"><h3>🏥 Instalar una clínica nueva de IASYN Médico</h3><p class="meta">Un código de licencia = una clínica. El instalador lo pide en el paso 1 y lo amarra a la clínica al terminar.</p>' +
+          '<div class="grid-2" style="margin-top:12px"><div class="campo"><label for="instLic">Código de licencia</label>' +
+          (libres.length ? '<select id="instLic">' + libres.map(function (l) { return '<option value="' + esc(l.codigo) + '">' + esc(l.codigo) + " · " + esc(l.negocio || l.cliente) + "</option>"; }).join("") + '<option value="">Escribir otro…</option></select>' : "") +
+          '<input id="instLicTxt" class="' + (libres.length ? "oculto" : "") + '" placeholder="IAS-261206-7K2PQ" autocapitalize="characters"></div>' +
+          '<div class="campo"><label>&nbsp;</label><button class="btn btn-oro" id="btnAbrirInst" style="width:100%">Abrir el instalador →</button></div></div>' +
+          (libres.length ? "" : '<p class="meta">¿No tienes código? Créalo en <a class="mas" data-ir="licencias">🔑 Licencias › + Nueva licencia sin venta</a>.</p>') + "</div>" +
+          '<div class="pasos-inst">' +
+          caja(1, "Copia del molde", "Con la cuenta de Google de la clínica: abrir el molde → Archivo → <b>Hacer una copia</b>.", molde ? '<a class="btn btn-gris btn-peq" href="' + esc(molde) + '" target="_blank" rel="noopener">Abrir el molde</a> <button type="button" class="btn btn-gris btn-peq" data-copiar="' + esc(molde) + '">Copiar enlace</button>' : '<p class="meta pista">Pon el enlace del molde en Configuración › «url_molde_medico» y aparece aquí un botón.</p>') +
+          caja(2, "Implementar", "En la copia: Extensiones → Apps Script → <b>Implementar</b> → Aplicación web · Ejecutar como: Yo · Acceso: Cualquiera.") +
+          caja(3, "Código", "Copiar la dirección <b>/exec</b>. En el instalador van juntos la /exec y el <b>código de licencia</b>.") +
+          caja(4, "Instalar", "Clave del administrador de la clínica (con ojito 👁) → <b>Confirmar e instalar</b> → ¡Listo! La licencia queda «🔗 instalada».") +
+          "</div>";
+        var sel = $("instLic"), txt = $("instLicTxt");
+        if (sel) sel.onchange = function () { txt.classList.toggle("oculto", !!sel.value); if (!sel.value) txt.focus(); };
+        $("btnAbrirInst").onclick = function () {
+          var c = String((sel && sel.value) || txt.value || "").trim().toUpperCase();
+          if (c && !/^IAS-\d{6}-[A-Z0-9]{5}$/.test(c)) { aviso("Revisa el código (ej. IAS-261206-7K2PQ).", "error"); return; }
+          window.open(url + (c ? (url.indexOf("?") < 0 ? "?" : "&") + "lic=" + encodeURIComponent(c) : ""), "_blank", "noopener");
+        };
       }).catch(falla);
     },
     citas: function () {
@@ -573,15 +686,41 @@
       box.classList.remove("oculto"); $("qrCerrar").onclick = function () { box.classList.add("oculto"); };
     }
   });
-  /* 13 · Instalar «IASYN Pro» en el celular o la computadora */
+  /* 13 · Instalar «IASYN Pro» en el celular o la computadora.
+     1.10.0: visible también en la pantalla de ingreso; si el navegador no ofrece instalar, muestra los pasos;
+     se oculta cuando ya se abre como app. No carga js/app.js (ese instala la app de la TIENDA). */
   var instalarPro = null;
-  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); instalarPro = e; var b = $("btnInstalarPro"); if (b) b.classList.remove("oculto"); });
+  function esAppPro() { try { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; } catch (e) { return false; } }
+  function pasosInstalar() {
+    var ua = navigator.userAgent || "", ios = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1), dentro = /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/i.test(ua), android = /android/i.test(ua);
+    var p = dentro ? ["Estás dentro de otra app (WhatsApp, Facebook…).", "Toca ⋮ o ⋯ y elige «Abrir en Chrome» (Android) o «Abrir en Safari» (iPhone).", "Ahí toca otra vez «📲 Instalar IASYN Pro»."]
+      : ios ? ["Abre esta página en Safari.", "Toca Compartir ⬆️ (abajo o arriba).", "Elige «Agregar a pantalla de inicio» → Agregar.", "Busca el ícono «IASYN Pro» en tu pantalla."]
+      : android ? ["Abre esta página en Chrome.", "Toca ⋮ (arriba a la derecha).", "Elige «Instalar app» o «Agregar a la pantalla principal».", "Busca el ícono «IASYN Pro» en tu pantalla."]
+      : ["En Chrome o Edge: toca el ícono de instalar (⊕ o 🖥️) al final de la barra de direcciones.", "Si no aparece: ⋮ › Transmitir, guardar y compartir › «Instalar página como app».", "Se abre en su propia ventana: «IASYN Pro»."];
+    var v = document.createElement("div"); v.className = "dlg-avisar";
+    v.innerHTML = '<div class="dlg-caja"><h3>📲 Instalar IASYN Pro</h3><ol class="pasos-pro">' + p.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ol><p class="nota">Es la app del <b>panel</b>. La de la tienda («IASYN») es otra y no cambia.</p><div class="fila-btn" style="margin-top:14px"><button class="btn btn-oro" type="button">Entendido</button></div></div>';
+    v.addEventListener("click", function (e) { if (e.target === v || e.target.closest("button")) v.remove(); });
+    document.body.appendChild(v);
+  }
+  function tocarInstalar() {
+    if (instalarPro) { var ev = instalarPro; ev.prompt(); ev.userChoice.then(function (c) { instalarPro = null; if (c && c.outcome === "accepted") ocultarInstalar(); }).catch(function () {}); }
+    else pasosInstalar();
+  }
+  function ocultarInstalar() { ["btnInstalarPro", "btnInstalarProIng"].forEach(function (i) { var b = $(i); if (b) b.classList.add("oculto"); }); }
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); instalarPro = e; });
+  window.addEventListener("appinstalled", function () { instalarPro = null; ocultarInstalar(); aviso("✅ IASYN Pro instalada."); });
   (function () {
-    var bar = document.querySelector(".barra-sup"); if (!bar || $("btnInstalarPro")) return;
-    var b = document.createElement("button"); b.id = "btnInstalarPro"; b.type = "button"; b.className = "btn btn-oro btn-peq oculto"; b.textContent = "📲 Instalar app";
-    if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone) b.classList.remove("oculto");
-    b.onclick = function () { if (instalarPro) { instalarPro.prompt(); instalarPro.userChoice.then(function () { instalarPro = null; b.classList.add("oculto"); }); } else aviso("En iPhone: toca Compartir ⬆️ y «Agregar a pantalla de inicio».", ""); };
-    bar.insertBefore(b, $("btnRecargar"));
+    if (esAppPro()) return;
+    var bar = document.querySelector(".barra-sup");
+    if (bar && !$("btnInstalarPro")) {
+      var b = document.createElement("button"); b.id = "btnInstalarPro"; b.type = "button"; b.className = "btn btn-oro btn-peq btn-pro"; b.innerHTML = '📲 <span class="txt-pro">Instalar IASYN Pro</span>'; b.setAttribute("aria-label", "Instalar IASYN Pro");
+      b.onclick = tocarInstalar; bar.insertBefore(b, $("btnRecargar"));
+    }
+    var ing = $("btnIngresar");
+    if (ing && !$("btnInstalarProIng")) {
+      var b2 = document.createElement("button"); b2.id = "btnInstalarProIng"; b2.type = "button"; b2.className = "btn btn-gris btn-pro-ing"; b2.textContent = "📲 Instalar IASYN Pro";
+      b2.onclick = tocarInstalar; ing.parentNode.insertBefore(b2, ing.nextSibling);
+    }
   })();
   inicio();
 

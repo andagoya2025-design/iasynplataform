@@ -87,3 +87,40 @@ section.columna-ven{padding:0}
 .columna-ven .comp .btns-venta{grid-template-columns:1fr}
 .columna-ven .comp .btns-venta .btn{white-space:normal;text-align:center}
 .columna-ven .zona-peligro .btn{width:100%}
+/* 1.10.0 · Licencias de todos los productos (oscuro + dorado, premium) */
+.lic-top{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.lic-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;margin-bottom:2px;scrollbar-width:thin}
+.lic-chip{flex:none;border:1px solid var(--linea);background:var(--tarjeta);color:var(--suave);border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:.88rem;cursor:pointer;white-space:nowrap}
+.lic-chip b{color:var(--texto);margin-left:4px}.lic-chip.cero{opacity:.45}
+.lic-chip.sel{background:linear-gradient(135deg,#f0d77a,#b8922a);color:#14110a;border-color:transparent}.lic-chip.sel b{color:#14110a}
+.item.lic{position:relative;border-left:4px solid var(--verde)}
+.item.lic-aviso{border-left-color:var(--oro)}.item.lic-gracia{border-left-color:#e0763b}.item.lic-cerrada{border-left-color:var(--rojo)}
+.lic-tit{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.lic-ico{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:1.2rem;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.3)}
+.lic-datos{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:.88rem;color:var(--suave)}
+.lic-datos .copiable{font-weight:800;letter-spacing:.3px}
+.vence-vigente{color:var(--verde)}.vence-aviso{color:var(--oro);font-weight:700}.vence-gracia{color:#e0763b;font-weight:700}.vence-cerrada{color:var(--rojo);font-weight:700}
+.lic-nota{flex-basis:100%;color:var(--texto);opacity:.85}
+.chip.naranja{background:rgba(224,118,59,.18);color:#f0965f}
+.lic-form h3{margin-bottom:0}
+.interruptor{display:inline-flex;align-items:center;gap:8px;background:none;border:0;color:var(--texto);font:inherit;font-weight:700;cursor:pointer;padding:4px 6px 4px 0}
+.interruptor i{position:relative;width:46px;height:26px;border-radius:13px;background:#5c2621;transition:background .2s}
+.interruptor i:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.interruptor.si i{background:var(--verde)}.interruptor.si i:after{left:23px}
+.interruptor:disabled{opacity:.5}
+.copiable{cursor:pointer;color:var(--oro)}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:620px){.grid-2{grid-template-columns:1fr}}
+.grid-2 .campo select,.grid-2 .campo input{width:100%;background:var(--fondo2,#12151c);border:1px solid var(--linea);border-radius:10px;padding:11px;color:var(--texto);font:inherit}
+.inst-cab{border-color:var(--oro);background:linear-gradient(180deg,rgba(212,175,55,.08),transparent 70%),var(--tarjeta)}
+.pasos-inst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:1100px){.pasos-inst{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.pasos-inst{grid-template-columns:1fr}}
+.paso-caja{background:var(--tarjeta);border:1px solid var(--linea);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.paso-caja h3{font-size:1rem}.paso-caja .btn{align-self:flex-start}.paso-caja .pista{font-size:.8rem;opacity:.8}
+.num-paso{flex:none;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#f0d77a,#b8922a);color:#0b0d12;display:grid;place-items:center;font-weight:900}
+.btn-pro-ing{width:100%;margin-top:10px}
+.pasos-pro{margin:4px 0 10px 20px;display:grid;gap:6px}
+@media(max-width:520px){.barra-sup .btn-pro{padding:7px 11px}.barra-sup .btn-pro .txt-pro{display:none}}
+@media(max-width:520px){.barra-sup{gap:8px}.barra-sup h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:72px;font-size:1.05rem}.barra-sup .txt-act{display:none}#btnRecargar{padding:7px 11px}}
+@media(max-width:360px){.barra-sup{gap:6px}.barra-sup .btn-peq,.barra-sup #btnRecargar{padding:6px 8px}.barra-sup h1{font-size:.98rem;min-width:60px}}

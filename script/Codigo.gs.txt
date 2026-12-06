@@ -1,13 +1,13 @@
 /**
- * IASYN · Script de la plataforma · v1.9.0
+ * IASYN · Script de la plataforma · v1.10.0
  * Pegar TODO este archivo en Apps Script (reemplaza lo que haya).
  * Primera vez: Implementar > Nueva implementación > Aplicación web > Ejecutar como: Yo > Acceso: Cualquiera.
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.9.0";
-var URL_PANEL = "https://andagoya2025-design.github.io/iasynplataform/panel.html";
-var URL_TARJETAS = "https://andagoya2025-design.github.io/tarjetas/";
+var VERSION = "1.10.0"; // 1.10.0: panel único de licencias de TODOS los productos + consulta/instalación desde cada sistema
+var URL_PANEL = "https://iasyndigital.fyi/panel"; // 1.10.0: dominio propio
+var URL_TARJETAS = "https://iasyndigital.fyi/tarjetas/"; // 1.10.0: dominio propio
 var ESTADOS_TARJETA = ["Borrador", "Pago en revisión", "Publicada", "Suspendida"];
 var HOJAS = {
   Configuracion: ["clave", "valor", "descripcion"],
@@ -15,7 +15,8 @@ var HOJAS = {
   Precios: ["sistema_id", "opcion_id", "sistema", "opcion", "precio", "activo"],
   Ventas: ["codigo", "fecha", "estado", "sistema_id", "sistema", "opcion_id", "opcion", "duracion_id", "duracion", "total", "medio", "modalidad", "nombre", "celular", "correo", "negocio", "ruc", "ciudad", "nota", "comprobante", "revisado_por", "fecha_revision", "motivo", "licencia", "items", "avance", "historial", "a_pagar", "pagado", "saldo", "comprobante2", "saldo_revision"],
   Clientes: ["id", "fecha", "nombre", "celular", "correo", "negocio", "ruc", "ciudad"],
-  Licencias: ["codigo", "fecha", "cliente", "negocio", "celular", "sistema", "opcion", "duracion", "inicio", "vence", "estado", "venta", "total"],
+  Licencias: ["codigo", "fecha", "cliente", "negocio", "celular", "sistema", "opcion", "duracion", "inicio", "vence", "estado", "venta", "total",
+    "activa", "producto_tipo", "nivel", "usuarios", "gmail", "url_exec", "instalado", "ultima_conexion", "version", "nota"], // 1.10.0: columnas nuevas (se agregan solas, por nombre)
   Citas: ["id", "creada", "fecha", "hora", "estado", "nombre", "celular", "interes", "modalidad", "nota"],
   Usuarios: ["usuario", "nombre", "sal", "hash", "rol", "activo", "creado"],
   Bitacora: ["fecha", "usuario", "accion", "detalle"],
@@ -46,13 +47,15 @@ var CONFIG_INICIAL = [
   ["instagram", "", "Enlace de Instagram"],
   ["tiktok", "", "Enlace de TikTok"],
   ["video_nosotros", "", "Enlace de YouTube o Drive para Nosotros"],
+  ["url_instalador_medico", "https://medico.iasyndigital.fyi/instalacion.html", "Dirección del instalador de clínicas IASYN Médico (panel › Instalar clínica nueva)"],
+  ["url_molde_medico", "", "Enlace del molde de IASYN Médico en Drive (panel › Instalar clínica nueva, paso 1)"],
   ["ejemplo_iasyn-medico", "", "Enlace «Míralo funcionando» IASYN Médico"],
   ["ejemplo_mipedido", "", "Enlace «Míralo funcionando» MiPedido"],
   ["ejemplo_toque-urbano", "", "Enlace «Míralo funcionando» Página Boutique (Toque Urbano)"],
   ["ejemplo_agenda-de-citas", "", "Enlace «Míralo funcionando» Agenda de citas"],
   ["ejemplo_pagina-clinica", "", "Enlace «Míralo funcionando» Página Clínica"],
   ["ejemplo_pagina-odontologia", "", "Enlace «Míralo funcionando» Página Odontología"],
-  ["ejemplo_tarjeta-digital", "https://andagoya2025-design.github.io/tarjetas/disenos/", "Enlace «Míralo funcionando» Tarjeta digital"],
+  ["ejemplo_tarjeta-digital", "https://iasyndigital.fyi/tarjetas/disenos/", "Enlace «Míralo funcionando» Tarjeta digital"],
   ["intentos_max", "10", "Intentos de ingreso antes de esperar"],
   ["intentos_minutos", "5", "Minutos de espera tras muchos intentos"]
 ];
@@ -95,6 +98,7 @@ function doGet(e) {
     if (p.accion === "estado") return salida(estado());
     if (p.accion === "tarjeta") return salida(verTarjeta(p.id, p.k));
     if (p.accion === "estadoCompra") return salida(estadoCompra(p.codigo || p.compra)); // 1.4.3: Google reserva el parámetro «c»
+    if (p.accion === "licencia") return salida(licenciaPublica(p.codigo, p.version, p.exec)); // 1.10.0: cada sistema PREGUNTA su licencia (solo lectura)
     return salida({ ok: true, version: VERSION });
   } catch (err) { return error(err); }
 }
@@ -113,6 +117,8 @@ function doPost(e) {
       case "recuperarCompras": return salida(recuperarCompras(d)); // 1.6.0
       case "estadoCompra": return salida(estadoCompra(d.codigo)); // 1.4.3
       case "pagarSaldo": return salida(pagarSaldo(d)); // 1.9.0
+      case "validarLicencia": return salida(validarLicencia(d)); // 1.10.0: paso 1 del instalador
+      case "amarrarLicencia": return salida(amarrarLicencia(d)); // 1.10.0: al terminar de instalar (una sola vez)
     }
     var u = sesion(d.token);
     if (!u) return salida({ ok: false, sesion: false, mensaje: "Tu sesión terminó. Ingresa otra vez." });
@@ -125,7 +131,9 @@ function doPost(e) {
       case "cobrarSaldo": return salida(cobrarSaldo(d, u)); // 1.9.0
       case "anularVenta": return salida(anularVenta(d, u)); // 1.5.0
       case "clientes": return salida({ ok: true, datos: filas("Clientes").reverse() });
-      case "licencias": return salida({ ok: true, datos: filas("Licencias").reverse() });
+      case "licencias": return salida(licenciasPanel()); // 1.10.0: con estado, color y producto de cada licencia
+      case "licenciaAccion": return salida(licenciaAccion(d, u)); // 1.10.0
+      case "nuevaLicencia": return salida(nuevaLicencia(d, u)); // 1.10.0
       case "citas": return salida({ ok: true, datos: filas("Citas").reverse(), estados: ESTADOS_CITA });
       case "estadoCita": return salida(estadoCita(d, u));
       case "precios": migrarCatalogo(); return salida({ ok: true, datos: filas("Precios").map(function (r) { r.opcion_id = idOpc(r.opcion_id); return r; }) });
@@ -258,7 +266,9 @@ function migrarCatalogo() {
     }
     PRECIOS_INICIALES.forEach(function (r) { if (!hay[r[0] + "|" + r[1]]) agregar("Precios", { sistema_id: r[0], opcion_id: r[1], sistema: r[2], opcion: r[3], precio: r[4], activo: "sí" }); });
     var cfg = mapa("Configuracion", "clave", "valor");
-    CONFIG_INICIAL.forEach(function (r) { if (!(r[0] in cfg) && (r[0].indexOf("ejemplo_") === 0 || ["dias_historial_cliente", "paypal", "deuna_qr", "descuento_pago_completo"].indexOf(r[0]) >= 0)) agregar("Configuracion", { clave: r[0], valor: r[1], descripcion: r[2] }); });
+    CONFIG_INICIAL.forEach(function (r) { if (!(r[0] in cfg) && (r[0].indexOf("ejemplo_") === 0 || ["dias_historial_cliente", "paypal", "deuna_qr", "descuento_pago_completo", "url_instalador_medico", "url_molde_medico"].indexOf(r[0]) >= 0)) agregar("Configuracion", { clave: r[0], valor: r[1], descripcion: r[2] }); });
+    /* 1.10.0: el ejemplo de tarjeta pasa al dominio propio solo si seguía con la dirección vieja de fábrica (si lo cambiaste tú, se respeta) */
+    if (cfg["ejemplo_tarjeta-digital"] === "https://andagoya2025-design.github.io/tarjetas/disenos/") { var rt = buscarFila("Configuracion", "clave", "ejemplo_tarjeta-digital"); if (rt) poner(rt, "Configuracion", "valor", "https://iasyndigital.fyi/tarjetas/disenos/"); }
     pr.setProperty("catalogo", VERSION);
     borrarCachePublico();
     bitacora("sistema", "catálogo", "Catálogo actualizado a " + VERSION);
@@ -477,7 +487,7 @@ function resumen() {
   var en7 = Utilities.formatDate(new Date(Date.now() + 7 * 864e5), "America/Guayaquil", "yyyy-MM-dd");
   return { ok: true, datos: {
     por_confirmar: v.filter(function (x) { return x.estado === "Por confirmar"; }).length,
-    licencias_activas: l.filter(function (x) { return x.estado === "Activa" && (x.vence === "Sin vencimiento" || x.vence >= hoy); }).length,
+    licencias_activas: l.filter(function (x) { return x.estado === "Activa" && !/^no$/i.test(String(x.activa || "").trim()) && (x.vence === "Sin vencimiento" || x.vence >= hoy); }).length,
     vencen_pronto: l.filter(function (x) { return x.estado === "Activa" && x.vence !== "Sin vencimiento" && x.vence >= hoy && x.vence <= en30; }).length,
     citas_semana: c.filter(function (x) { return x.fecha >= hoy && x.fecha <= en7 && (x.estado === "Pendiente" || x.estado === "Confirmada"); }).length,
     ventas_mes: v.filter(function (x) { return x.estado === "Confirmada" && x.fecha.slice(0, 7) === mes; }).reduce(function (s, x) { return s + Number(String(x.total).replace(/[^0-9.]/g, "") || 0); }, 0),
@@ -509,7 +519,8 @@ function confirmarVenta(d, u) {
       for (var k = 0; k < Math.max(1, Number(it.cantidad) || 1); k++) {
         var lic = codigo("IAS");
         agregar("Licencias", { codigo: lic, fecha: ahora(), cliente: V.nombre, negocio: V.negocio, celular: V.celular, sistema: it.sistema, opcion: it.opcion,
-          duracion: it.duracion, inicio: f(hoy), vence: vence, estado: "Activa", venta: V.codigo, total: Math.round(Number(it.subtotal) / Math.max(1, Number(it.cantidad) || 1) * 100) / 100 });
+          duracion: it.duracion, inicio: f(hoy), vence: vence, estado: "Activa", venta: V.codigo, total: Math.round(Number(it.subtotal) / Math.max(1, Number(it.cantidad) || 1) * 100) / 100,
+          activa: "Sí", producto_tipo: tipoLicencia(it.sistema_id, it.sistema), nivel: it.opcion, usuarios: usuariosDe(it.sistema_id, it.opcion_id) }); // 1.10.0
         lics.push({ codigo: lic, sistema: it.sistema, opcion: it.opcion, vence: vence });
         if (!primero) primero = lics[0];
       }
@@ -589,6 +600,164 @@ function cobrarSaldo(d, u) {
     return { ok: true, saldo: nuevo, pagado: pag, monto: m, celular: V.celular, nombre: V.nombre };
   } finally { lock.releaseLock(); }
 }
+/* ============ 1.10.0 · LICENCIAS · PANEL ÚNICO DE TODOS LOS PRODUCTOS ============
+   La hoja «Licencias» manda. Cada sistema vendido (IASYN Médico, AUROSANAX, Max, MiPedido, tarjetas…) solo PREGUNTA
+   (GET accion=licencia) y la plataforma solo RESPONDE: desde afuera no se cambia nada ni se ven datos de clientes.
+   Columnas por NOMBRE: activa (Sí/No) es el interruptor; «estado» se conserva (Activa / Anulada) como antes. */
+var COLOR_LICENCIA = { vigente: "verde", aviso: "amarillo", gracia: "naranja", cerrada: "rojo" };
+function tipoLicencia(id, nombre) {
+  var t = String(id || "") + " " + String(nombre || "");
+  if (/tarjeta/i.test(t)) return "tarjeta";
+  if (/asistente|\bmax\b/i.test(t)) return "asistente";
+  if (/mipedido|pedido/i.test(t)) return "pedidos";
+  if (/agenda/i.test(t)) return "agenda";
+  if (/toque|boutique|tienda/i.test(t)) return "tienda";
+  if (/p[aá]gina|pagina-|\bweb\b/i.test(t)) return "web";
+  return "clinica";
+}
+/* «2-5» → 5 usuarios · «1» → 1 · tarjetas/páginas → vacío */
+function usuariosDe(id, oid) {
+  if (["clinica", "pedidos"].indexOf(tipoLicencia(id, "")) < 0 && id) return "";
+  var n = (String(idOpc(oid)).match(/\d+/g) || []).map(Number);
+  return n.length ? Math.max.apply(null, n) : "";
+}
+function hoyTxt() { return Utilities.formatDate(new Date(), "America/Guayaquil", "yyyy-MM-dd"); }
+function sumarPlazo(vence, que) {
+  var base = /^\d{4}-\d{2}-\d{2}$/.test(String(vence)) && vence > hoyTxt() ? new Date(vence + "T12:00:00") : new Date();
+  if (que === "mes") base.setMonth(base.getMonth() + 1); else base.setFullYear(base.getFullYear() + (que === "3a" ? 3 : 1));
+  return Utilities.formatDate(base, "America/Guayaquil", "yyyy-MM-dd");
+}
+function licenciaAbierta(L) { return !/^no$/i.test(String(L.activa || "").trim()); }
+/* Estado de una licencia (mismo cálculo para el panel y para cada sistema). tEst = estado de la tarjeta (Publicada/Suspendida). */
+function estadoLicencia(L, hoy, tEst) {
+  hoy = hoy || hoyTxt();
+  var tipo = L.producto_tipo || tipoLicencia("", L.sistema), fecha = /^\d{4}-\d{2}-\d{2}/.test(String(L.vence || "")), dias = null, est, msg;
+  if (fecha) dias = Math.round((new Date(String(L.vence).slice(0, 10) + "T12:00:00") - new Date(hoy + "T12:00:00")) / 864e5);
+  if (L.estado === "Anulada") { est = "cerrada"; msg = "Esta licencia fue anulada."; }
+  else if (!licenciaAbierta(L)) { est = "cerrada"; msg = "Tu licencia está en pausa. Escríbenos para activarla."; }
+  else if (tipo === "tarjeta" && tEst === "Suspendida") { est = "cerrada"; msg = "Tu tarjeta está en pausa. Escríbenos para activarla."; }
+  else if (!fecha || dias > 7) { est = "vigente"; msg = fecha ? "Licencia al día." : "Licencia sin vencimiento."; }
+  else if (dias >= 0) { est = "aviso"; msg = dias === 0 ? "Tu licencia vence hoy. Renuévala para seguir sin pausas." : "Tu licencia vence en " + dias + (dias === 1 ? " día" : " días") + ". Renuévala para seguir sin pausas."; }
+  else if (dias >= -3) { est = "gracia"; var q = 4 + dias; msg = "Tu licencia venció. Te " + (q === 1 ? "queda 1 día" : "quedan " + q + " días") + " de gracia: renuévala para no pausar tu trabajo."; }
+  else { est = "cerrada"; msg = "Tu licencia venció. Puedes ver y descargar tu información; para seguir trabajando, renuévala."; }
+  return { estado: est, color: COLOR_LICENCIA[est], dias: dias, puede_agregar: est !== "cerrada", mensaje: msg, producto_tipo: tipo };
+}
+function tarjetaDeLicencia(L, T) {
+  if ((L.producto_tipo || tipoLicencia("", L.sistema)) !== "tarjeta" || !L.venta) return null;
+  return (T || filas("Tarjetas")).filter(function (t) { return t.venta === L.venta; })[0] || null;
+}
+function buscarLicencia(cod, exec) {
+  cod = String(cod || "").trim().toUpperCase();
+  if (cod) return /^IAS-\d{6}-[A-Z0-9]{5}$/.test(cod) ? buscarFila("Licencias", "codigo", cod) : null;
+  exec = String(exec || "").trim();
+  return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(exec) ? buscarFila("Licencias", "url_exec", exec) : null;
+}
+/* GET accion=licencia&codigo=IAS-…&version=… (o &exec=<su /exec>) → respuesta del contrato. Nunca datos del cliente. */
+function licenciaPublica(cod, version, exec) {
+  var r = buscarLicencia(cod, exec);
+  if (!r) return { ok: false, estado: "no_existe", codigo: String(cod || "").trim().toUpperCase(), mensaje: "No encontramos esa licencia." };
+  var L = r.o, hoy = hoyTxt(), tj = tarjetaDeLicencia(L), e = estadoLicencia(L, hoy, tj && tj.estado);
+  /* última conexión y versión: como mucho 1 vez cada 30 min por licencia (no llena la hoja) */
+  try {
+    var c = CacheService.getScriptCache(), k = "lc_" + L.codigo;
+    if (!c.get(k)) { c.put(k, "1", 1800); poner(r, "Licencias", "ultima_conexion", ahora()); if (version) poner(r, "Licencias", "version", limpio(version, 30)); }
+  } catch (x) {}
+  return { ok: true, codigo: L.codigo, producto: L.sistema, producto_tipo: e.producto_tipo, nivel: L.nivel || L.opcion || "", usuarios: Number(L.usuarios) || 0,
+    vence: fechaLic(L.vence), estado: e.estado, color: e.color, dias: e.dias, puede_agregar: e.puede_agregar, mensaje: e.mensaje,
+    whatsapp: celularOk(mapa("Configuracion", "clave", "valor").whatsapp), hoy: hoy };
+}
+function fechaLic(v) { return /^\d{4}-\d{2}-\d{2}/.test(String(v || "")) ? String(v).slice(0, 10) : "Sin vencimiento"; }
+/* POST validarLicencia {codigo} → paso 1 del instalador */
+function validarLicencia(d) {
+  if (!limite("vl_" + String(d.codigo || "").slice(-5), 20, 900) || !limite("vl_todo", 400, 3600)) return { ok: false, mensaje: "Muchos intentos seguidos. Espera unos minutos." };
+  var r = buscarLicencia(d.codigo); if (!r) return { ok: false, mensaje: "Ese código de licencia no existe. Revísalo (ej. IAS-261206-7K2PQ)." };
+  var L = r.o, e = estadoLicencia(L, hoyTxt(), (tarjetaDeLicencia(L) || {}).estado);
+  if (e.estado === "cerrada") return { ok: false, mensaje: e.mensaje, estado: e.estado, color: e.color };
+  return { ok: true, codigo: L.codigo, producto: L.sistema, producto_tipo: e.producto_tipo, nivel: L.nivel || L.opcion || "", usuarios: Number(L.usuarios) || 0,
+    vence: fechaLic(L.vence), cliente: L.negocio || L.cliente, instalada: !!L.url_exec, estado: e.estado, color: e.color };
+}
+/* POST amarrarLicencia {codigo, url_exec, gmail, version} → una sola vez por licencia (el panel tiene «♻ Liberar instalación») */
+function amarrarLicencia(d) {
+  if (!limite("al_" + String(d.codigo || "").slice(-5), 10, 900)) return { ok: false, mensaje: "Muchos intentos seguidos. Espera unos minutos." };
+  var url = String(d.url_exec || "").trim();
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) return { ok: false, mensaje: "La dirección /exec no es válida." };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var r = buscarLicencia(d.codigo); if (!r) return { ok: false, mensaje: "Ese código de licencia no existe." };
+    var L = r.o, e = estadoLicencia(L, hoyTxt(), (tarjetaDeLicencia(L) || {}).estado);
+    if (e.estado === "cerrada") return { ok: false, mensaje: e.mensaje };
+    if (L.url_exec && L.url_exec !== url) return { ok: false, mensaje: "Esta licencia ya está instalada" };
+    var gm = String(d.gmail || "").trim().toLowerCase();
+    poner(r, "Licencias", "url_exec", url);
+    if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(gm)) poner(r, "Licencias", "gmail", limpio(gm, 120));
+    if (d.version) poner(r, "Licencias", "version", limpio(d.version, 30));
+    poner(r, "Licencias", "instalado", ahora()); poner(r, "Licencias", "ultima_conexion", ahora());
+    bitacora("instalador", "licencia", L.codigo + " · instalada en " + url.slice(0, 70));
+    return { ok: true, codigo: L.codigo };
+  } finally { lock.releaseLock(); }
+}
+/* Panel › Licencias: todas, con su estado calculado y el estado de la tarjeta (sin tocar la pestaña «Tarjetas») */
+function licenciasPanel() {
+  var hoy = hoyTxt(), T = filas("Tarjetas"), porVenta = {};
+  T.forEach(function (t) { if (t.venta && !porVenta[t.venta]) porVenta[t.venta] = t; });
+  var datos = filas("Licencias").reverse().map(function (L) {
+    var tipo = L.producto_tipo || tipoLicencia("", L.sistema), tj = tipo === "tarjeta" ? porVenta[L.venta] : null, e = estadoLicencia(L, hoy, tj && tj.estado);
+    L.producto_tipo = tipo; L.activa = licenciaAbierta(L) ? "Sí" : "No"; L.calc = e.estado; L.color = e.color; L.dias = e.dias;
+    L.instalada = !!L.url_exec; if (tj) { L.tarjeta_id = tj.id; L.tarjeta_estado = tj.estado; }
+    return L;
+  });
+  var vistos = {}, productos = [];
+  filas("Precios").forEach(function (p) { if (!vistos[p.sistema_id]) { vistos[p.sistema_id] = 1; productos.push({ id: p.sistema_id, nombre: p.sistema, tipo: tipoLicencia(p.sistema_id, p.sistema) }); } });
+  var cfg = mapa("Configuracion", "clave", "valor");
+  return { ok: true, datos: datos, hoy: hoy, productos: productos, instalador: cfg.url_instalador_medico || "https://medico.iasyndigital.fyi/instalacion.html", molde: cfg.url_molde_medico || "" };
+}
+function licenciaAccion(d, u) {
+  if (u.rol !== "Administrador") return { ok: false, mensaje: "Solo el administrador puede cambiar licencias." };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var r = buscarFila("Licencias", "codigo", d.codigo); if (!r) return { ok: false, mensaje: "No encontramos esa licencia." };
+    var L = r.o, que = d.que, det;
+    if (L.estado === "Anulada" && que !== "nota") return { ok: false, mensaje: "Esta licencia es de una venta anulada. Crea una nueva." };
+    if (que === "si") { poner(r, "Licencias", "activa", "Sí"); det = "activa: Sí"; }
+    else if (que === "no") { poner(r, "Licencias", "activa", "No"); det = "activa: No (en pausa)"; }
+    else if (que === "mes" || que === "anio") {
+      if (!/^\d{4}-\d{2}-\d{2}/.test(String(L.vence))) return { ok: false, mensaje: "Esta licencia no vence: no hace falta renovarla." };
+      var nv = sumarPlazo(String(L.vence).slice(0, 10), que); poner(r, "Licencias", "vence", nv); poner(r, "Licencias", "activa", "Sí");
+      det = "renovada +" + (que === "mes" ? "1 mes" : "1 año") + " → " + nv;
+    }
+    else if (que === "usuarios") { var n = Math.max(0, Math.min(99, Math.floor(Number(d.valor) || 0))); poner(r, "Licencias", "usuarios", n); det = "usuarios = " + n; }
+    else if (que === "nivel") { poner(r, "Licencias", "nivel", limpio(d.valor, 60)); det = "nivel = " + limpio(d.valor, 60); }
+    else if (que === "nota") { poner(r, "Licencias", "nota", limpio(d.valor, 300)); det = "nota"; }
+    else if (que === "liberar") { poner(r, "Licencias", "url_exec", ""); poner(r, "Licencias", "instalado", ""); det = "instalación liberada (se puede reinstalar)"; }
+    else return { ok: false, mensaje: "Acción no reconocida." };
+    try { CacheService.getScriptCache().remove("lc_" + L.codigo); } catch (x) {}
+    bitacora(u.usuario, "licencia", d.codigo + " · " + det);
+    return { ok: true, licencia: r.o };
+  } finally { lock.releaseLock(); }
+}
+/* «+ Nueva licencia sin venta» (venta por WhatsApp, cortesía, cliente antiguo): de cualquier producto */
+function nuevaLicencia(d, u) {
+  if (u.rol !== "Administrador") return { ok: false, mensaje: "Solo el administrador puede crear licencias." };
+  var negocio = limpio(d.negocio, 80), cliente = limpio(d.cliente, 80);
+  if (!negocio && !cliente) return { ok: false, mensaje: "Escribe el nombre del cliente o del negocio." };
+  var pid = limpio(d.producto, 40), nombre = limpio(d.sistema, 60);
+  filas("Precios").some(function (p) { if (p.sistema_id === pid) { nombre = p.sistema; return true; } return false; });
+  nombre = nombre || "IASYN Médico";
+  var plazos = { mes: "1 mes", anio: "1 año", "3a": "3 años", sv: "Sin vencimiento" }, plazo = plazos[d.plazo] ? d.plazo : "anio";
+  var hoy = hoyTxt(), vence = plazo === "sv" ? "Sin vencimiento" : sumarPlazo(hoy, plazo), tipo = tipoLicencia(pid, nombre);
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var cod = codigo("IAS"); while (buscarFila("Licencias", "codigo", cod)) cod = codigo("IAS");
+    agregar("Licencias", { codigo: cod, fecha: ahora(), cliente: cliente || negocio, negocio: negocio || cliente, celular: limpio(d.celular, 20), sistema: nombre,
+      opcion: limpio(d.nivel, 60), duracion: plazos[plazo], inicio: hoy, vence: vence, estado: "Activa", venta: "", total: "",
+      activa: "Sí", producto_tipo: tipo, nivel: limpio(d.nivel, 60), usuarios: d.usuarios === "" || d.usuarios == null ? "" : Math.max(0, Math.min(99, Math.floor(Number(d.usuarios) || 0))), nota: limpio(d.nota, 300) });
+    bitacora(u.usuario, "licencia", cod + " · nueva sin venta · " + nombre + " · " + (negocio || cliente) + " · vence " + vence);
+    return { ok: true, codigo: cod, vence: vence, producto_tipo: tipo };
+  } finally { lock.releaseLock(); }
+}
+/* Ayuda en el editor (▶): revisa cómo responde una licencia sin abrir el panel */
+function revisarLicencia() { var L = filas("Licencias"), x = L[L.length - 1]; return x ? x.codigo + " → " + JSON.stringify(estadoLicencia(x, hoyTxt(), (tarjetaDeLicencia(x) || {}).estado)) : "No hay licencias todavía."; }
+
 /* 1.5.0: anular una venta ya confirmada (devolución, error). Sus licencias quedan «Anulada». No se borra nada. */
 function anularVenta(d, u) {
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -665,7 +834,7 @@ function avisar(asunto, html) {
   } catch (e) { try { bitacora("sistema", "correo", "No se pudo enviar el aviso: " + String(e).slice(0, 200)); } catch (x) {} }
 }
 /* 1.6.0: comprobante por correo para el CLIENTE (como las tiendas grandes): al comprar y al confirmar su pago */
-function urlCliente() { return String(urlPanel()).replace(/panel\.html.*$/, "cliente.html"); }
+function urlCliente() { return String(urlPanel()).replace(/panel(\.html)?([?#].*)?$/, function (m, h) { return "cliente" + (h || ""); }); } // 1.10.0: también con /panel (dominio)
 function correoCliente(to, asunto, html) {
   try {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(to || ""))) return;
