@@ -7,18 +7,27 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1d1a14">
 <link rel="icon" type="image/png" href="icono-192.png">
-<link rel="stylesheet" href="css/app.css?v=1.3.4">
-<link rel="stylesheet" href="css/instalar.css?v=1.3.4">
+<link rel="stylesheet" href="css/app.css?v=1.4.0">
+<link rel="stylesheet" href="css/instalar.css?v=1.4.0">
 </head>
 <body>
 <main class="pantalla inst">
-  <header class="top"><div class="av">🛠️</div><div class="tt"><b>Instala tu asistente</b><small>En tu propio Google Drive · 3 pasos · una sola vez</small></div></header>
+  <header class="top"><div class="av">🛠️</div><div class="tt"><b>Instala tu asistente</b><small>En tu propio Google Drive · tu licencia + 3 pasos · una sola vez</small></div></header>
   <div id="dentroApp" class="dentro" hidden>📱 Ábreme en <b>Chrome</b> o <b>Safari</b> (menú ⋮ o ··· › «Abrir en el navegador») para instalar con tu Gmail.</div>
 
   <div class="intro">
     <div class="pj-inst" id="pjInst"></div>
     <p>Tus recordatorios y notas se guardan en <b>tu</b> Google Drive, no en el de IASYN. Nunca te pedimos la clave de tu Gmail: tú entras a tu cuenta.</p>
   </div>
+
+  <!-- 1.4.0 · LICENCIA (obligatoria, como MiPedido) -->
+  <section class="paso" id="paso0">
+    <h2><span class="num">🔑</span> Tu licencia</h2>
+    <p>Viene puesta en el enlace que te dio IASYN. Si no, pégala aquí.</p>
+    <input id="iLic" placeholder="IAS-261206-XXXXX" autocapitalize="characters" autocomplete="off" spellcheck="false">
+    <div id="licEstado" class="resultado"></div>
+    <p class="nota" id="sinLic" hidden>¿Aún no tienes licencia? <a id="aComprar" href="#" target="_blank" rel="noopener">Cómprala aquí</a> o <a id="waLic" href="#" target="_blank" rel="noopener">escríbenos por WhatsApp</a>.</p>
+  </section>
 
   <!-- PASO 1 -->
   <section class="paso" id="paso1">
@@ -35,8 +44,8 @@
       <li>En tu copia: <b>Extensiones › Apps Script</b>.</li>
       <li>Arriba a la derecha: <b>Implementar › Nueva implementación</b>.</li>
       <li>En el engranaje ⚙️ elige <b>Aplicación web</b>. Ejecutar como: <b>Yo</b> · Quién tiene acceso: <b>Cualquier usuario</b>. Toca <b>Implementar</b>.</li>
-      <li>Toca <b>Autorizar acceso</b> y elige tu Gmail. Si sale <b>«Google no verificó esta app»</b>: toca <b>Configuración avanzada › Ir a ASISTENTE PERSONAL › Permitir</b>. Es normal: la app es tuya y solo usa tu hoja y tu calendario.</li>
-      <li>Copia la <b>URL de la aplicación web</b> (termina en <b>/exec</b>) y pégala aquí abajo.</li>
+      <li>Toca <b>Autorizar acceso</b> y elige tu Gmail. Si sale <b>«Google no verificó esta app»</b>: toca <b>Configuración avanzada › Ir a … (el nombre de tu copia) › Permitir</b>. Es normal: la app es tuya y solo usa tu hoja y tu calendario.</li>
+      <li>Copia la <b>URL de la aplicación web</b> (termina en <b>/exec</b>) y pégala aquí abajo: <b>se revisa sola</b>, no hace falta tocar nada más.</li>
     </ol>
     <p class="tip2">💡 También la encuentras en tu hoja: menú <b>🤖 ASISTENTE PERSONAL › 📋 Ver la dirección de mi asistente</b>.</p>
     <label for="iUrl">Dirección de tu asistente</label>
@@ -105,10 +114,10 @@
 </div>
 <div id="aviso" class="aviso" role="status"></div>
 
-<script src="js/config.js?v=1.3.4"></script>
-<script src="js/personaje.js?v=1.3.4"></script>
-<script src="js/nube.js?v=1.3.4"></script>
-<script src="js/instalar.js?v=1.3.4"></script>
-<script src="js/ojo.js?v=1.3.4"></script>
+<script src="js/config.js?v=1.4.0"></script>
+<script src="js/personaje.js?v=1.4.0"></script>
+<script src="js/nube.js?v=1.4.0"></script>
+<script src="js/instalar.js?v=1.4.0"></script>
+<script src="js/ojo.js?v=1.4.0"></script>
 </body>
 </html>

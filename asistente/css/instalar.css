@@ -20,6 +20,7 @@
 .marca-estado{flex:none;font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;background:#f1ede4;color:#6b6252}
 .marca-estado.ok{background:#e9f8ef;color:#1d6b3e}.marca-estado.mal{background:#fff1f2;color:#9b1c1c}.marca-estado.revisar{background:#fff7e0;color:#8a6a1c}
 .resultado{font-weight:800;margin-top:6px}.resultado.ok{color:#1d6b3e}
+/* 1.4.0 · licencia */ .resultado.mal{color:#a8322d}#paso0 input{text-transform:uppercase;letter-spacing:.04em}
 .resumen{background:#fbf8f1;border:1px solid #eadfc4;border-radius:14px;padding:10px 12px;font-size:14px;margin:6px 0;overflow-wrap:anywhere}
 .resumen div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dotted #e3d6b8}.resumen div:last-child{border:0}.resumen span{color:#6b6252;flex:none}.resumen b{text-align:right}
 .pie{text-align:center;font-size:13px;color:#6b6252;padding:8px 16px}.pie a{color:#8a6a1c}

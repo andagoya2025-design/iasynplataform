@@ -1,4 +1,7 @@
-/* IASYN · Asistente Personal · INSTALADOR 1.2.0 (04/12/2026) · igual que 1.1.0; acepta copias 1.1 (avisa) y pasa los módulos de la prueba · «lo mejor de todo»
+/* IASYN · Asistente Personal · INSTALADOR 1.4.0 (06/12/2026) · RÁPIDO COMO MIPEDIDO: licencia IAS obligatoria (validarLicencia en la tienda; solo licencias de «asistente»;
+   si la tienda no responde reintenta sola), la dirección se revisa sola al pegarla, al terminar amarra la licencia (amarrarLicencia) y la revisión queda en ✅;
+   si ya estaba instalado y la licencia está suelta, la amarra sola; si Google tarda, revisa cada 5 s hasta 3 min (nunca «Error»).
+   ANTES: INSTALADOR 1.2.0 (04/12/2026) · igual que 1.1.0; acepta copias 1.1 (avisa) y pasa los módulos de la prueba · «lo mejor de todo»
    3 pasos de ODONTOLOGIA (copiar → dirección + diagnóstico → datos y clave) + protecciones de IASYN 2:
    revisa el estado justo antes, pide confirmación (sin confirm()), nunca reinstala, evita doble clic, tiempo límite,
    resumen para guardar. Sin código bootstrap y sin editar config.js: la dirección queda en este teléfono y en el enlace personal. */
@@ -14,6 +17,48 @@
   $('#ver').textContent = 'Instalador ' + (C.VERSION || '');
   $('#waAyuda').href = 'https://wa.me/' + (C.WHATSAPP || '593986535080') + '?text=' + encodeURIComponent('Hola, necesito ayuda para instalar mi Asistente Personal IASYN');
   if (/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|TikTok|musical_ly|Snapchat/i.test(navigator.userAgent || '')) $('#dentroApp').hidden = false;
+
+  /* ---------- 1.4.0 · licencia IAS (obligatoria) ---------- */
+  var LIC = { ok: false, codigo: '', d: null, amarrada: false }, licVuelta = 0;
+  $('#aComprar').href = C.COMPRAR || 'https://iasyndigital.fyi/comprar.html?s=asistente-personal';
+  $('#waLic').href = 'https://wa.me/' + (C.WHATSAPP || '593986535080') + '?text=' + encodeURIComponent('Hola, quiero la licencia de mi Asistente Personal Max');
+  function licMsg(t, cls) { var e = $('#licEstado'); e.textContent = t; e.className = 'resultado' + (cls ? ' ' + cls : ''); }
+  function validarLic(intento) {
+    var mia = ++licVuelta, cod = String($('#iLic').value || '').trim().toUpperCase().replace(/\s+/g, '');
+    LIC = { ok: false, codigo: cod, d: null, amarrada: false };
+    $('#sinLic').hidden = true;
+    if (!cod) { licMsg('Pega tu código de licencia (empieza con IAS-).'); $('#sinLic').hidden = false; return; }
+    if (!/^IAS-\d{6}-[A-Z0-9]{4,8}$/.test(cod)) { licMsg('Ese código no tiene la forma correcta (ej. IAS-261206-7K2PQ).', 'mal'); $('#sinLic').hidden = false; return; }
+    if (!C.TIENDA_ID) { licMsg('Falta configurar la tienda. Escríbenos por WhatsApp.', 'mal'); return; }
+    licMsg('⏳ Revisando tu licencia…');
+    N.post(C.TIENDA_ID, { accion: 'validarLicencia', codigo: cod }, 20000).then(function (r) {
+      if (mia !== licVuelta) return;
+      if (!r || !r.ok) { licMsg('⛔ ' + ((r && r.mensaje) || 'Esa licencia no sirve.'), 'mal'); $('#sinLic').hidden = false; return; }
+      if (r.producto_tipo && r.producto_tipo !== 'asistente') { licMsg('⛔ Esta licencia es de otro producto (' + (r.producto || r.producto_tipo) + '), no del asistente.', 'mal'); return; }
+      LIC = { ok: true, codigo: r.codigo || cod, d: r, amarrada: false };
+      licMsg('✅ Licencia válida · ' + (r.cliente || '') + (r.vence ? ' · vence ' + r.vence : ''), 'ok');
+      if (ESTADO && ESTADO.instalado) amarrar(); /* ya estaba instalado: la conecta sola */
+    }).catch(function () {
+      if (mia !== licVuelta) return;
+      var n = (intento || 0) + 1;
+      if (n > 8) { licMsg('La tienda no responde. Revisa tu internet y vuelve a pegar el código.', 'mal'); return; }
+      licMsg('⏳ La tienda tarda en responder… lo intento otra vez sola (' + n + ' de 8).');
+      setTimeout(function () { if (mia === licVuelta) validarLic(n); }, 15000);
+    });
+  }
+  /* al terminar (o si ya estaba instalado): amarra la licencia a ESTA dirección /exec */
+  function amarrar() {
+    if (!LIC.ok || LIC.amarrada || !ID) return Promise.resolve(false);
+    return N.post(C.TIENDA_ID, { accion: 'amarrarLicencia', codigo: LIC.codigo, url_exec: N.urlDe(ID), version: C.VERSION }, 25000).then(function (r) {
+      if (r && r.ok) { LIC.amarrada = true; licMsg('✅ Licencia ' + LIC.codigo + ' · 🔗 conectada a tu asistente', 'ok'); pintarLicListo(); return true; }
+      licMsg('⚠️ ' + ((r && r.mensaje) || 'No pude conectar la licencia.') + ' Escríbenos por WhatsApp.', 'mal'); return false;
+    }, function () { licMsg('⚠️ Tu asistente quedó bien, pero no pude conectar la licencia ahora. Vuelve a abrir este enlace más tarde.', 'mal'); return false; });
+  }
+  function pintarLicListo() { var x = $('#resLic'); if (x) x.innerHTML = '<span>Licencia</span><b>' + esc(LIC.codigo) + (LIC.amarrada ? ' · 🔗 conectada' : '') + '</b>'; }
+  var lq = String(Q.get('lic') || '').trim();
+  if (lq) $('#iLic').value = lq;
+  $('#iLic').addEventListener('change', function () { validarLic(0); });
+  $('#iLic').addEventListener('paste', function () { setTimeout(function () { validarLic(0); }, 50); });
 
   /* ---------- paso 1: copiar la hoja muestra (con el script adentro) ---------- */
   var plantilla = String(Q.get('plantilla') || C.PLANTILLA_ID || '').trim();
@@ -68,9 +113,10 @@
         pasos.push(fila('Instalación', 'ok', 'Ya está instalado: ' + (e.asistente || '') + ' para ' + (e.nombre || '')));
         pintarD(); $('#resultado').textContent = '✓ Tu asistente ya está instalado'; $('#resultado').classList.add('ok');
         mostrarListo({ cfg: { asistente: e.asistente, nombre: e.nombre }, hoja: e.hoja }, false);
+        amarrar(); /* 1.4.0: si la licencia está suelta, la conecta sola */
         return;
       }
-      pasos.push(fila('Instalación', 'aviso', viejo ? 'Primero hay que actualizar tu copia.' : 'Todavía no. Completa el paso 3.'));
+      pasos.push(fila('Instalación', viejo ? 'aviso' : '', viejo ? 'Primero hay que actualizar tu copia.' : 'Falta solo el paso 3, aquí abajo 👇')); /* 1.4.0: «Pendiente» neutro, no «Revisar» */
       pintarD();
       if (!viejo) { $('#paso3').classList.remove('oculto'); setTimeout(function () { $('#paso3').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 200); }
     }).catch(function () {
@@ -80,16 +126,21 @@
     });
   }
   $('#btnRevisar').onclick = verificar;
-  $('#iUrl').addEventListener('change', verificar);
-  $('#iUrl').addEventListener('paste', function () { setTimeout(verificar, 50); });
+  /* 1.4.0 · solo revisa si la dirección cambió (antes, al pasar a la casilla siguiente se cerraba y abría el paso 3) */
+  function siCambio() { if (ESTADO && N.idDe($('#iUrl').value) === ID) return; verificar(); }
+  $('#iUrl').addEventListener('change', siCambio);
+  $('#iUrl').addEventListener('paste', function () { setTimeout(siCambio, 50); });
+  /* 1.4.0 · se revisa sola al terminar de pegar o escribir (sin tocar «Comprobar») */
+  $('#iUrl').addEventListener('input', function () { clearTimeout(verificar.t); if (/\/exec\s*$/.test(this.value)) verificar.t = setTimeout(siCambio, 400); });
   if ($('#iUrl').value) verificar();
+  validarLic(0);
 
   /* ---------- paso 3: datos + clave → confirmar → instalar ---------- */
   var instalando = false, pedido = null;
   $('#paso3').onsubmit = function (ev) {
     ev.preventDefault();
     var v = function (id) { return $(id).value.trim(); }, clave = $('#iClave').value;
-    var malo = !ESTADO ? 'Primero comprueba la dirección (paso 2).' : !v('#iNom') ? 'Escribe cómo te llamo.' : clave.length < 6 ? 'La clave debe tener al menos 6 letras o números.' :
+    var malo = !LIC.ok ? 'Primero tu licencia (arriba, 🔑): pega tu código IAS-… y espera el ✅.' : !ESTADO ? 'Primero comprueba la dirección (paso 2).' : !v('#iNom') ? 'Escribe cómo te llamo.' : clave.length < 6 ? 'La clave debe tener al menos 6 letras o números.' :
       clave !== $('#iClave2').value ? 'Las dos claves no son iguales.' : !$('#iAcepto').checked ? 'Para instalar acepta el aviso de privacidad.' : '';
     if (malo) { aviso(malo); return; }
     pedido = { cfg: { asistente: v('#iAsis') || 'Max', nombre: v('#iNom').split(' ')[0], levanta: $('#iLev').value, entra: $('#iEnt').value, sale: $('#iSal').value, color: colorSel, voz: voz,
@@ -117,12 +168,31 @@
         var st = { v: 1, modo: 'drive', s: ID, token: r.token, cfg: null, rec: [], notas: [], cola: [], avisados: {}, stats: { avisos: 0, creados: 0 } };
         N.aplicarServidor(st, r); N.guardar(st);
         $('#paso3').classList.add('oculto');
+        instaladoOk();
         mostrarListo(r, true);
+        amarrar();
       });
     }).catch(function () {
-      fin(); aviso('Tardó mucho o se cortó la conexión. Toca «Comprobar»: si ya quedó instalado lo verás.'); verificar();
+      /* 1.4.0 · Google tardó o cortó: NO es error; reviso cada 5 s hasta 3 min si ya quedó instalado */
+      b.textContent = 'Google está tardando… sigo revisando (no cierres)'; var n = 0;
+      (function revisar() {
+        N.get(ID, { accion: 'estado' }, 20000).then(function (e) {
+          if (e && e.ok && e.instalado) { fin(); $('#paso3').classList.add('oculto'); instaladoOk(); mostrarListo({ cfg: { asistente: e.asistente, nombre: e.nombre }, hoja: e.hoja }, true); amarrar(); return; }
+          throw new Error('aun');
+        }).catch(function () {
+          if (++n < 36) return setTimeout(revisar, 5000);
+          fin(); aviso('Google no terminó todavía. Espera un minuto y vuelve a abrir este enlace: si ya quedó, lo verás instalado.'); verificar();
+        });
+      })();
     });
   };
+
+  /* 1.4.0 · al terminar, la revisión queda en ✅ (nada de «Revisar» en rojo) */
+  function instaladoOk() {
+    var filas = document.querySelectorAll('#diagnostico .estado-fila'), u = filas[filas.length - 1];
+    if (u) u.outerHTML = fila('Instalación', 'ok', 'Instalado ahora mismo');
+    $('#resultado').textContent = '✓ Tu asistente quedó instalado'; $('#resultado').className = 'resultado ok';
+  }
 
   /* ---------- ¡Listo! + resumen para guardar ---------- */
   function enlace() { return location.origin + location.pathname.replace(/[^\/]*$/, '') + 'index.html?s=' + ID; }
@@ -131,13 +201,14 @@
     $('#resumen').innerHTML = '<div><span>Asistente</span><b>' + esc(c.asistente || '') + '</b></div><div><span>Para</span><b>' + esc(c.nombre || '') + '</b></div>' +
       '<div><span>Hoja en tu Drive</span><b>' + esc(r.hoja || '') + '</b></div>' +
       (nuevo ? '<div><span>Instalado</span><b>' + f.toLocaleDateString('es-EC') + ' ' + f.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }) + '</b></div><div><span>Google Calendar</span><b>' + (/^s/i.test(c.calendario_google || '') ? 'Sí' : 'No') + '</b></div>' : '') +
+      (LIC.ok ? '<div id="resLic"></div>' : '') +
       '<div><span>Versión</span><b>' + esc(C.VERSION) + '</b></div><div><span>Tu enlace</span><b>' + esc(enlace()) + '</b></div>';
     $('#btnAbrir').href = 'index.html?s=' + encodeURIComponent(ID);
     $('#btnAbrir').textContent = nuevo ? 'Abrir mi asistente ➜' : 'Entrar a mi asistente ➜';
-    $('#listo').classList.remove('oculto');
+    $('#listo').classList.remove('oculto'); pintarLicListo();
     if (nuevo) setTimeout(function () { $('#listo').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
   }
   $('#btnEnlace').onclick = function () { var u = enlace(); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { aviso('Enlace copiado. Ábrelo en tu otro teléfono y escribe tu clave.'); }, function () { aviso(u); }); };
   $('#btnImprimir').onclick = function () { window.print(); };
-  window.__inst = { verificar: verificar };
+  window.__inst = { verificar: verificar, lic: function () { return LIC; } };
 })();

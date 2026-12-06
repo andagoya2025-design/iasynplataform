@@ -1,7 +1,7 @@
-/* IASYN · Asistente Personal · sw 1.3.4: guarda la app para abrir sin internet; al cambiar VERSION toma la nueva.
+/* IASYN · Asistente Personal · sw 1.4.0: guarda la app para abrir sin internet; al cambiar VERSION toma la nueva.
    Las llamadas al script de Google (otro dominio) nunca se guardan aquí. */
-var VERSION = 'asis-1.3.4';
-var ARCHIVOS = ['./', './index.html', './instalar.html', './css/app.css?v=1.3.4', './js/config.js?v=1.3.4', './js/motor.js?v=1.3.4', './js/base.js?v=1.3.4', './js/fechas.js?v=1.3.4', './js/voz.js?v=1.3.4', './js/personaje.js?v=1.3.4', './js/nube.js?v=1.3.4', './js/modulos.js?v=1.3.4', './js/mis-cosas.js?v=1.3.4', './js/entrevista.js?v=1.3.4', './js/extra.js?v=1.3.4', './js/app.js?v=1.3.4', './js/ojo.js?v=1.3.4', './js/instalar.js?v=1.3.4', './manifest.json', './icono-192.png', './icono-512.png'];
+var VERSION = 'asis-1.4.0';
+var ARCHIVOS = ['./', './index.html', './instalar.html', './css/app.css?v=1.4.0', './js/config.js?v=1.4.0', './js/motor.js?v=1.4.0', './js/base.js?v=1.4.0', './js/fechas.js?v=1.4.0', './js/voz.js?v=1.4.0', './js/personaje.js?v=1.4.0', './js/nube.js?v=1.4.0', './js/modulos.js?v=1.4.0', './js/mis-cosas.js?v=1.4.0', './js/entrevista.js?v=1.4.0', './js/extra.js?v=1.4.0', './js/app.js?v=1.4.0', './js/ojo.js?v=1.4.0', './js/instalar.js?v=1.4.0', './manifest.json', './icono-192.png', './icono-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(ARCHIVOS); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return x !== VERSION; }).map(function (x) { return caches.delete(x); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) { if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
