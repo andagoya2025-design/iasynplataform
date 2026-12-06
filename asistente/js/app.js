@@ -1,4 +1,5 @@
-/* IASYN · Asistente Personal · 1.3.1 (06/12/2026) · sin IA pagada
+/* IASYN · Asistente Personal · 1.3.2 (06/12/2026) · sin IA pagada
+   1.3.2: entiende «ahorita», «ahora mismo», «en este momento», «en un rato», «más tarde», «luego»; «lo que tengo que…»; habla de «tu esposa» (no «mi»).
    1.3.1 PREMIUM: estado SIEMPRE visible por colores (verde te escucho · dorado Max habla · gris en pausa), botón «⏹ Parar»
           (el 🎤 se vuelve ⏹), pausa sola si en conversación no te entiende, tarjeta «Para pararme di…», hoja «❓ Cómo hablarme»,
           contadores del día, «Hoy» deslizable (derecha = hecho · izquierda = mañana), vibración suave y resumen de la mañana.
@@ -229,9 +230,10 @@
   function arreglar(t) { t = String(t || ''); ARREGLOS.forEach(function (a) { t = t.replace(a[0], a[1]); }); return t; }
 
   /* quitar del texto la orden y la fecha para quedarnos con «qué» */
-  var RE_ORDEN = /^\s*(oye\s+)?(por\s*favor\s+)?(recu[eé]rdame|recordarme|recordar|av[ií]same|no me dejes olvidar|ponme un recordatorio( para| de)?|pon un recordatorio( para| de)?|agenda(me)?|tengo que|debo|necesito)\s+(que\s+|de\s+|para\s+)?/i;
+  var RE_ORDEN = /^\s*(oye\s+)?(por\s*favor\s+)?(ahorita\s+|ahora\s+)?(recu[eé]rdame|recordarme|recordar|av[ií]same|no me dejes olvidar|ponme un recordatorio( para| de)?|pon un recordatorio( para| de)?|agenda(me)?|tengo que|debo|necesito)\s+(que\s+|de\s+|para\s+)?/i;
   var RE_FECHA = [/\b(todos los d[ií]as|todas las (ma[nñ]anas|tardes|noches)|cada d[ií]a|a diario|diariamente|de lunes a viernes|entre semana|cada (lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados?|domingos?|semana|mes)|todos los (lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados|domingos|meses))\b/gi,
     /\b(en|dentro de)\s+(\d{1,3}|un|una|dos|tres|cuatro|cinco|diez|quince|veinte|treinta|cuarenta|media)\s+(minutos?|min|horas?)\b/gi,
+    /\b(ahorita|ahoritita|ahora mismo|ahora|en este momento|en este instante|ya mismo|enseguida|en seguida|de inmediato|inmediatamente|de una|al tiro|al toque|en un ratito|en un rato|al ratito|al rato|dentro de un rato|m[aá]s tarde|luego|despu[eé]s|en un momento|en un momentito)\b/gi,
     /\b(pasado\s+)?ma[nñ]ana\b(?!\s+(temprano))/gi, /\b(hoy|esta (tarde|noche|ma[nñ]ana))\b/gi,
     /\b(el\s+)?(pr[oó]ximo\s+)?(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)(\s+\d{1,2})?\b/gi,
     /\b(el|d[ií]a)\s+\d{1,2}(\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre))?\b/gi,
@@ -244,21 +246,24 @@
     /\b(la\s+)?(pr[oó]xima|otra|siguiente)\s+semana\b|\bla\s+semana\s+que\s+viene\b/gi, /\b(a\s+|al\s+|para\s+)?(fin|final|finales)\s+de(l)?\s+mes\b/gi,
     /\b(el\s+)?[uú]ltimo\s+(d[ií]a|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\s+del\s+mes\b/gi, /\b(cada|todos\s+los)\s+(\d{1,2}|primero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte|veinti\w+|treinta)\b(\s+de\s+cada\s+mes)?/gi, /\bde\s+cada\s+mes\b/gi];
   function queTexto(orig) {
-    var t = ' ' + String(orig).replace(RE_ORDEN, '') + ' ';
+    var t = ' ' + String(orig).replace(RE_ORDEN, '').replace(/^\s*(ahorita|ahora mismo|ahora|ya mismo|en este momento)\s+/i, '').replace(/^\s*(lo\s+)?(que\s+)?(tengo\s+que|debo|hay\s+que|necesito)\s+/i, '') + ' ';
     RE_FECHA.forEach(function (re) { t = t.replace(re, ' '); });
     t = t.replace(/\s+/g, ' ').replace(/^\s*(que|de|para)\s+/i, '').replace(/\s+(el|a|de|para|que|y|la)\s*$/i, '').replace(/[.,;:!¡¿?]+$/g, '').trim();
     return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
   }
 
+  /* 1.3.2 · Max habla de TUS cosas: «mi esposa» → «tu esposa» (solo en lo que dice; lo guardado queda con tus palabras) */
+  function tuyo(t) { return String(t).replace(/\bmis\b/gi, 'tus').replace(/\bmi\b/gi, 'tu').replace(/\bconmigo\b/gi, 'contigo').replace(/\bme\b/gi, 'te'); }
   function crearRecordatorio(texto, o, orig) {
     var cuando = F.proxima(o, '09:00'), r = { id: nid(), texto: texto.slice(0, 120), cuando: cuando.toISOString(), rep: o.rep || null, hecho: false, creado: Date.now() };
     S.rec.push(r); S.stats.creados++; guardar(); nube('rec', 'guardar', r); pintarHoy(); if (EXT) EXT.alCrear(r);
     var sinHora = !o.hora && !o.enMin;
-    var html = una('rec', ['✅ Listo. ', '✅ Hecho. ', '✅ Anotado. ']) + esc(F.bonito(cuando, r.rep)).replace(/^./, function (c) { return c.toUpperCase(); }) + ' te recuerdo <b>' + esc(r.texto.charAt(0).toLowerCase() + r.texto.slice(1)) + '</b>.' + (sinHora ? '<br><small>Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7».</small>' : '');
+    if (o.ahora) { r.cuando = new Date(Date.now() - 1000).toISOString(); guardar(); nube('rec', 'guardar', r); pintarHoy(); setTimeout(revisarAvisos, 900); responder('⏰ ¡Claro! Ahora mismo: <b>' + esc(tuyo(r.texto.charAt(0).toLowerCase() + r.texto.slice(1))) + '</b>. Te aviso enseguida 👍', 'Claro. Ahora mismo: ' + tuyo(r.texto) + '.', [['↩️ Deshacer', 'deshacer', null, r.id]], false, 'asiente'); return; }
+    var html = una('rec', ['✅ Listo. ', '✅ Hecho. ', '✅ Anotado. ']) + esc(F.bonito(cuando, r.rep)).replace(/^./, function (c) { return c.toUpperCase(); }) + ' te recuerdo <b>' + esc(tuyo(r.texto.charAt(0).toLowerCase() + r.texto.slice(1))) + '</b>.' + (sinHora ? '<br><small>Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7».</small>' : '');
     if (sinHora) pendiente = { tipo: 'hora', id: r.id };
     var calAuto = MODO === 'drive' && S.cfg.cal;
     if (calAuto) html += '<br><small>📅 Se pone solo en tu Google Calendar: te avisa aunque me cierres.</small>';
-    responder(html, 'Listo. ' + F.bonito(cuando, r.rep) + ' te recuerdo ' + r.texto + '.', (calAuto ? [] : [['📅 Google Calendar', 'gcal', gcal(r)]]).concat([['📲 Calendario del teléfono', 'ics', null, r.id], ['↩️ Deshacer', 'deshacer', null, r.id]]));
+    responder(html, 'Listo. ' + F.bonito(cuando, r.rep) + ' te recuerdo ' + tuyo(r.texto) + '.', (calAuto ? [] : [['📅 Google Calendar', 'gcal', gcal(r)]]).concat([['📲 Calendario del teléfono', 'ics', null, r.id], ['↩️ Deshacer', 'deshacer', null, r.id]]));
   }
   function anotar(texto) {
     var t = texto.replace(/^\s*(oye\s+)?(anota|an[oó]tame|apunta|ap[uú]ntame|guarda|escribe|nota)(\s+(que|una nota|en mis notas|esto))?[:,]?\s*/i, '').trim();

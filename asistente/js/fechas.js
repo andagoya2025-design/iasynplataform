@@ -1,4 +1,4 @@
-/* IASYN · Asistente Personal · FECHAS 1.3.0 (06/12/2026: + «en 3 días», «la próxima semana», «fin de mes», «el último viernes del mes», «cada 15») · base 1.0 (04/12/2026)
+/* IASYN · Asistente Personal · FECHAS 1.3.2 (06/12/2026: + «ahorita», «en este momento», «en un rato», «más tarde» · 1.3.0: + «en 3 días», «la próxima semana», «fin de mes», «el último viernes del mes», «cada 15») · base 1.0 (04/12/2026)
    Lector de día y hora basado en leerDiaHora() de Aura 1.3.2 («mañana a las 10», «el 15», «el lunes en la tarde»,
    «16 horas», «dieciséis horas», «y media») + repeticiones («todos los días», «cada lunes», «de lunes a viernes»,
    «cada mes») + «en 10 minutos», «en una hora». Recibe texto ya normalizado (minúsculas, sin tildes). */
@@ -24,6 +24,10 @@
       else if (/ (cada mes|todos los meses|mensual|mensualmente) /.test(t)) o.rep = 'mensual';
       else if (/ (cada semana|semanal) /.test(t)) o.rep = 'semanal'; }
     /* «en 10 minutos», «en una hora», «dentro de media hora» */
+    /* 1.3.2 · «ahorita», «ahora mismo», «en este momento», «ya mismo» = ahora · «en un ratito» 15 min · «en un rato» 30 min · «más tarde», «luego» 2 h */
+    if (/ (ahorita|ahoritita|ahora mismo|ahora|en este momento|en este instante|ya mismo|ya ya|enseguida|en seguida|de inmediato|inmediatamente|de una|al tiro|al toque) /.test(t) && !/ (ahora|ahorita) (en la|por la|a las|el|en) /.test(t)) { o.enMin = 1; o.ahora = 1; return o; }
+    var rt = / (en un ratito|en un ratico|al ratito|en un rato|dentro de un rato|al rato|mas tarde|mas tardecito|luego|despues|en un momento|en un momentito) /.exec(t);
+    if (rt && !/ (a las|de la tarde|de la noche|manana|hoy|el \d)/.test(t)) { o.enMin = /ratito|ratico|momentito/.test(rt[1]) ? 15 : /rato|momento/.test(rt[1]) ? 30 : 120; return o; }
     var en = / (en|dentro de) (\d{1,3}|un|una|dos|tres|cuatro|cinco|diez|quince|veinte|treinta|cuarenta|media) (minutos?|min|horas?) /.exec(t);
     if (en) { var q = en[2] === 'media' ? 0.5 : (+en[2] || NUM[en[2]] || 1); o.enMin = /^h/.test(en[3]) ? q * 60 : q; return o; }
     /* 1.3.0 · «en 3 días», «dentro de dos semanas», «en un mes» · «la próxima semana» · «a fin de mes» · «el último viernes del mes» · «cada 15» */
