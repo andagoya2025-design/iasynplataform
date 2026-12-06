@@ -1,4 +1,4 @@
-/* IASYN · panel de administración · v1.10.7 (se actualiza solo al subir una versión nueva) · v1.10.6 (🍔 instalador de MiPedido en pedidos.iasyndigital.fyi) · v1.10.5 (Configuración se guarda sola, progreso, – / +, «← Volver» y atrás del navegador) · v1.10.4 (Configuración en grupos, hora sin 1899, 🏥 código en el paso 4, 🤖 Instalar asistente Max) · v1.10.1 (licencias desplegables, resumen por estado y lo urgente primero) · antes v1.1.0 (rápido: muestra lo último y actualiza por detrás) */
+/* IASYN · panel de administración · v1.10.8 (🤖 Max siempre en «Nueva licencia sin venta», aunque sus precios no estén guardados; el nombre del producto viaja con la licencia) · v1.10.7 (se actualiza solo al subir una versión nueva) · v1.10.6 (🍔 instalador de MiPedido en pedidos.iasyndigital.fyi) · v1.10.5 (Configuración se guarda sola, progreso, – / +, «← Volver» y atrás del navegador) · v1.10.4 (Configuración en grupos, hora sin 1899, 🏥 código en el paso 4, 🤖 Instalar asistente Max) · v1.10.1 (licencias desplegables, resumen por estado y lo urgente primero) · antes v1.1.0 (rápido: muestra lo último y actualiza por detrás) */
 (function () {
   "use strict";
   var CFG = window.IASYN_CONFIG || {};
@@ -346,6 +346,8 @@
         var vista = porProd.filter(function (l) { var e = estLic(l) === "anulada" ? "cerrada" : estLic(l); return !fEst || e === fEst; })
           .sort(function (a, b) { var x = ORDEN_EST[estLic(a)] - ORDEN_EST[estLic(b)]; if (x) return x; var da = a.dias == null ? 1e6 : a.dias, db = b.dias == null ? 1e6 : b.dias; return da - db; });
         var prods = r.productos && r.productos.length ? r.productos : [{ id: "iasyn-medico", nombre: "IASYN Médico", tipo: "clinica" }];
+        /* 1.10.8 · Max siempre en la lista (si sus precios aún no están guardados, la lista de Precios no lo trae) */
+        if (!prods.some(function (p) { return p.id === "asistente-personal" || /asistente|\bmax\b/i.test(p.nombre || ""); })) prods = prods.concat([{ id: "asistente-personal", nombre: "Asistente Personal (Max)", tipo: "asistente" }]);
         $("sec").innerHTML =
           '<div class="lic-top"><button class="btn btn-oro" id="btnNuevaLic">+ Nueva licencia sin venta</button><button class="btn btn-gris" data-ir="instalar">🏥 Instalar clínica nueva</button><button class="btn btn-gris" data-ir="instalarrest">🍔 Instalar restaurante nuevo</button><button class="btn btn-gris" data-ir="instalarmax">🤖 Instalar asistente Max</button></div>' +
           '<div id="formLic" class="item lic-form oculto"><h3>Nueva licencia sin venta</h3><p class="meta" style="margin:2px 0 12px">Para ventas por WhatsApp, cortesías o clientes antiguos. Se crea activa y lista para usar.</p>' +
@@ -367,11 +369,14 @@
         var form = $("formLic");
         $("btnNuevaLic").onclick = function () { form.classList.toggle("oculto"); if (!form.classList.contains("oculto")) $("nlNeg").focus(); };
         $("btnCancLic").onclick = function () { form.classList.add("oculto"); };
-        $("nlPro").onchange = function () { $("nlOtroC").classList.toggle("oculto", !!this.value); };
+        $("nlPro").onchange = function () { $("nlOtroC").classList.toggle("oculto", !!this.value);
+          var esMax = /asistente|\bmax\b/i.test(this.value + " " + (this.selectedOptions[0] || {}).textContent); /* 1.10.8 */
+          $("nlNiv").placeholder = esMax ? "Básico · Pro · Elite" : "Clínica · 2 a 5 médicos"; $("nlNeg").placeholder = esMax ? "Nombre del cliente o «ASISTENTE PRUEBA»" : "Clínica San José";
+          if (esMax && !$("nlUsu").value) $("nlUsu").value = "1"; };
         $("btnCrearLic").onclick = function () {
           var b = this; if (!$("nlNeg").value.trim() && !$("nlCli").value.trim()) { aviso("Escribe el negocio o el responsable.", "error"); return; }
           b.disabled = true;
-          api("nuevaLicencia", { producto: $("nlPro").value, sistema: $("nlPro").value ? "" : $("nlOtro").value, nivel: $("nlNiv").value, negocio: $("nlNeg").value, cliente: $("nlCli").value, celular: $("nlCel").value, usuarios: $("nlUsu").value, plazo: $("nlPla").value, nota: $("nlNota").value }).then(function (x) {
+          api("nuevaLicencia", { producto: $("nlPro").value, sistema: $("nlPro").value ? ($("nlPro").selectedOptions[0] || {}).textContent || "" : $("nlOtro").value, /* 1.10.8: el nombre viaja siempre */ nivel: $("nlNiv").value, negocio: $("nlNeg").value, cliente: $("nlCli").value, celular: $("nlCel").value, usuarios: $("nlUsu").value, plazo: $("nlPla").value, nota: $("nlNota").value }).then(function (x) {
             b.disabled = false; aviso(x.ok ? "Licencia " + x.codigo + " creada." : x.mensaje, x.ok ? "" : "error"); if (x.ok) { delete CACHE.licencias; VISTAS.licencias(); }
           }).catch(function () { b.disabled = false; falla(); });
         };
