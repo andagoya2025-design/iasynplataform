@@ -1,4 +1,4 @@
-/* IASYN · panel de administración · v1.10.0 (licencias de todos los productos) · antes v1.1.0 (rápido: muestra lo último y actualiza por detrás) */
+/* IASYN · panel de administración · v1.10.1 (licencias desplegables, resumen por estado y lo urgente primero) · antes v1.1.0 (rápido: muestra lo último y actualiza por detrás) */
 (function () {
   "use strict";
   var CFG = window.IASYN_CONFIG || {};
@@ -143,6 +143,10 @@
     if (t === "asistente") return BASE + "asistente/instalar.html?lic=" + encodeURIComponent(l.codigo);
     return "";
   }
+  /* 1.10.1 · estado para ver y ordenar: primero lo urgente */
+  function estLic(l) { return l.estado === "Anulada" ? "anulada" : l.activa === "No" ? "cerrada" : (l.calc || "vigente"); }
+  var ORDEN_EST = { gracia: 0, aviso: 1, vigente: 2, cerrada: 3, anulada: 4 };
+  var RES_LIC = [["vigente", "Al día", "verde"], ["aviso", "Vencen pronto", "oro"], ["gracia", "En gracia", "naranja"], ["cerrada", "Cerradas", "rojo"]];
   function tarjetaLic(l, hoy, r) {
     var calc = l.calc || "vigente", anul = l.estado === "Anulada", abierta = l.activa !== "No", sv = !/^\d{4}-\d{2}-\d{2}/.test(String(l.vence || "")), d = l.dias;
     var chip = anul ? ["Anulada", "rojo"] : !abierta ? ["En pausa", "rojo"] : { vigente: ["Al día", "verde"], aviso: ["Vence pronto", "oro"], gracia: ["En gracia", "naranja"], cerrada: ["Cerrada", "rojo"] }[calc] || ["—", ""];
@@ -150,18 +154,29 @@
     var tipo = (TIPOS_LIC.filter(function (t) { return t[0] === tipoLic(l); })[0] || ["", "📦"])[1].split(" ")[0];
     var inst = enlaceInstalacion(l, r), conex = l.ultima_conexion ? "Última conexión " + esc(fechaBonita(l.ultima_conexion)) + (l.version ? " · versión " + esc(l.version) : "") : "Aún no se conecta";
     var b = function (que, txt, extra) { return '<button class="btn btn-gris btn-peq" data-lic="' + esc(l.codigo) + '" data-que="' + que + '"' + (extra || "") + ">" + txt + "</button>"; };
-    return '<div class="item lic lic-' + (anul || !abierta ? "cerrada" : calc) + '"><div class="cab"><div class="lic-tit"><span class="lic-ico" aria-hidden="true">' + tipo + "</span><div><h3>" + esc(l.negocio || l.cliente || "Sin nombre") + "</h3>" +
-      '<div class="meta">' + esc(l.sistema) + (l.nivel || l.opcion ? " · " + esc(l.nivel || l.opcion) : "") + (l.usuarios !== "" && l.usuarios != null ? " · <b>👥 " + esc(l.usuarios) + "</b>" : "") + (l.tarjeta_estado ? " · tarjeta <b>" + esc(l.tarjeta_estado === "Suspendida" ? "Pausada" : l.tarjeta_estado) + "</b>" : "") + "</div></div></div>" +
-      '<span class="chip ' + chip[1] + '">' + chip[0] + "</span></div>" +
-      '<div class="lic-datos"><span class="copiable" data-copiar="' + esc(l.codigo) + '" title="Copiar código">' + esc(l.codigo) + ' ⧉</span><span class="vence-' + (anul || !abierta ? "cerrada" : calc) + '">' + vence + "</span>" +
+    var corto = anul ? "Anulada" : sv ? "Sin vencimiento" : d == null ? fechaBonita(l.vence) : d < 0 ? "Venció hace " + -d + (d === -1 ? " día" : " días") : d === 0 ? "Vence hoy" : "Faltan " + d + (d === 1 ? " día" : " días");
+    var abiertaVista = !!(S.licAbiertas || {})[l.codigo], est = anul || !abierta ? "cerrada" : calc;
+    /* 1.10.1 · desplegable: una línea sencilla; al tocarla se abren el código y los botones */
+    return '<div class="item lic lic-' + est + (abiertaVista ? " abierta" : "") + '" data-cod="' + esc(l.codigo) + '">' +
+      '<button type="button" class="lic-fila" data-abrir="' + esc(l.codigo) + '" aria-expanded="' + abiertaVista + '"><span class="lic-ico" aria-hidden="true">' + tipo + '</span>' +
+      '<span class="lic-nom"><b>' + esc(l.negocio || l.cliente || "Sin nombre") + '</b><small>' + esc(l.sistema) + (l.nivel || l.opcion ? " · " + esc(l.nivel || l.opcion) : "") + "</small></span>" +
+      '<span class="lic-der"><span class="chip ' + chip[1] + '">' + chip[0] + '</span><small class="vence-' + est + '">' + corto + '</small></span><span class="lic-flecha" aria-hidden="true">▾</span></button>' +
+      '<div class="lic-cuerpo">' +
+      '<div class="lic-info">' +
+        "<div><small>Cliente</small><b>" + esc(l.cliente || l.negocio || "—") + "</b>" + (l.celular ? '<span>📱 ' + esc(l.celular) + "</span>" : "") + "</div>" +
+        "<div><small>Compra</small><b>" + (l.venta ? esc(l.venta) : "Sin venta") + "</b><span>" + (l.total !== "" && l.total != null ? dinero(l.total) + " · " : "") + "desde " + esc(fechaBonita(l.inicio)) + "</span></div>" +
+        "<div><small>Instalación</small><b>" + (l.instalada ? "🔗 Instalada" : tipoLic(l) === "clinica" || tipoLic(l) === "asistente" ? "Sin instalar" : "No aplica") + "</b>" + (l.gmail ? "<span>" + esc(l.gmail) + "</span>" : "") + "</div>" +
+      "</div>" +
+      '<div class="lic-datos"><span class="copiable" data-copiar="' + esc(l.codigo) + '" title="Copiar código">' + esc(l.codigo) + ' ⧉</span><span>' + vence + "</span>" +
+      (l.usuarios !== "" && l.usuarios != null ? "<span>👥 " + esc(l.usuarios) + (String(l.usuarios) === "1" ? " usuario" : " usuarios") + "</span>" : "") + (l.tarjeta_estado ? "<span>Tarjeta " + esc(l.tarjeta_estado === "Suspendida" ? "pausada" : l.tarjeta_estado.toLowerCase()) + "</span>" : "") +
       "<span>" + (l.instalada ? "🔗 Instalada" + (l.instalado ? " " + esc(fechaBonita(l.instalado)) : "") + " · " : "") + conex + "</span>" + (l.nota ? '<span class="lic-nota">📝 ' + esc(l.nota) + "</span>" : "") + "</div>" +
       '<div class="fila-btn">' + (anul ? "" :
-        '<button class="interruptor' + (abierta ? " si" : "") + '" data-lic="' + esc(l.codigo) + '" data-que="' + (abierta ? "no" : "si") + '" aria-pressed="' + abierta + '" title="' + (abierta ? "Poner en pausa (No)" : "Activar (Sí)") + '"><i></i><span>' + (abierta ? "Sí" : "No") + "</span></button>" +
-        (sv ? "" : b("mes", "+1 mes") + b("anio", "+1 año")) + b("usuarios", "👥 Usuarios", ' data-val="' + esc(l.usuarios) + '"') + b("nivel", "⚙️ Nivel", ' data-val="' + esc(l.nivel || l.opcion) + '"') + b("nota", "📝", ' data-val="' + esc(l.nota) + '" title="Nota"') +
-        (l.instalada ? b("liberar", "♻ Liberar") : "") +
-        (inst ? '<button type="button" class="btn btn-gris btn-peq" data-copiar="' + esc(inst) + '">🔗 Copiar enlace de instalación</button>' : "")) +
-      '<a class="btn btn-gris btn-peq" href="' + esc(paginaProducto(l)) + '" target="_blank" rel="noopener">Ver producto</a>' +
-      (l.celular ? '<a class="btn btn-verde btn-peq" target="_blank" rel="noopener" href="' + wa(l.celular, "Hola " + String(l.cliente || "").split(" ")[0] + ", te escribe IASYN sobre tu licencia de " + l.sistema + " (" + l.codigo + ")" + (sv ? "." : ", válida hasta el " + fechaLarga(l.vence) + ".")) + '">WhatsApp</a>' : "") +
+        '<button class="interruptor' + (abierta ? " si" : "") + '" data-lic="' + esc(l.codigo) + '" data-que="' + (abierta ? "no" : "si") + '" aria-pressed="' + abierta + '" title="' + (abierta ? "Poner en pausa (No)" : "Activar (Sí)") + '"><i></i><span>' + (abierta ? "Activa" : "En pausa") + "</span></button>" +
+        (sv ? "" : b("mes", "+1 mes") + b("anio", "+1 año"))) +
+      (l.celular ? '<a class="btn btn-verde btn-peq" target="_blank" rel="noopener" href="' + wa(l.celular, "Hola " + String(l.cliente || "").split(" ")[0] + ", te escribe IASYN sobre tu licencia de " + l.sistema + " (" + l.codigo + ")" + (sv ? "." : ", válida hasta el " + fechaLarga(l.vence) + ".")) + '">WhatsApp</a>' : "") + "</div>" +
+      '<div class="fila-btn lic-mas">' + (anul ? "" : b("usuarios", "👥 Usuarios", ' data-val="' + esc(l.usuarios) + '"') + b("nivel", "⚙️ Nivel", ' data-val="' + esc(l.nivel || l.opcion) + '"') + b("nota", "📝 Nota", ' data-val="' + esc(l.nota) + '"') +
+        (l.instalada ? b("liberar", "♻ Liberar") : "") + (inst ? '<button type="button" class="btn btn-gris btn-peq" data-copiar="' + esc(inst) + '">🔗 Enlace de instalación</button>' : "")) +
+      '<a class="btn btn-gris btn-peq" href="' + esc(paginaProducto(l)) + '" target="_blank" rel="noopener">Ver producto</a></div>' +
       "</div></div>";
   }
 
@@ -271,7 +286,10 @@
       leer("licencias").then(function (r) {
         var L = r.datos || [], hoy = r.hoy || new Date().toISOString().slice(0, 10), filtro = S.filLic || "todo";
         var cuenta = { todo: L.length }; L.forEach(function (l) { var t = tipoLic(l); cuenta[t] = (cuenta[t] || 0) + 1; });
-        var vista = L.filter(function (l) { return filtro === "todo" || tipoLic(l) === filtro; });
+        var fEst = S.estLic || "", porProd = L.filter(function (l) { return filtro === "todo" || tipoLic(l) === filtro; }), cEst = {};
+        porProd.forEach(function (l) { var e = estLic(l) === "anulada" ? "cerrada" : estLic(l); cEst[e] = (cEst[e] || 0) + 1; });
+        var vista = porProd.filter(function (l) { var e = estLic(l) === "anulada" ? "cerrada" : estLic(l); return !fEst || e === fEst; })
+          .sort(function (a, b) { var x = ORDEN_EST[estLic(a)] - ORDEN_EST[estLic(b)]; if (x) return x; var da = a.dias == null ? 1e6 : a.dias, db = b.dias == null ? 1e6 : b.dias; return da - db; });
         var prods = r.productos && r.productos.length ? r.productos : [{ id: "iasyn-medico", nombre: "IASYN Médico", tipo: "clinica" }];
         $("sec").innerHTML =
           '<div class="lic-top"><button class="btn btn-oro" id="btnNuevaLic">+ Nueva licencia sin venta</button><button class="btn btn-gris" data-ir="instalar">🏥 Instalar clínica nueva</button></div>' +
@@ -285,9 +303,12 @@
           '<div class="campo"><label for="nlNota">Nota (solo la ves tú)</label><input id="nlNota" placeholder="Pagó por transferencia el…"></div></div>' +
           '<div class="fila-btn"><button class="btn btn-oro" id="btnCrearLic">Crear licencia</button><button class="btn btn-gris" id="btnCancLic">Cancelar</button></div></div>' +
           '<div class="lic-chips" role="tablist">' + TIPOS_LIC.map(function (t) { return '<button type="button" class="lic-chip' + (filtro === t[0] ? " sel" : "") + (t[0] !== "todo" && !cuenta[t[0]] ? " cero" : "") + '" data-fil="' + t[0] + '">' + t[1] + " <b>" + (cuenta[t[0]] || 0) + "</b></button>"; }).join("") + "</div>" +
-          buscador("qLic", "Buscar cliente, código o producto…") + lista(vista, function (l) { return tarjetaLic(l, hoy, r); }, filtro === "todo" ? "Todavía no hay licencias. Se crean solas al confirmar un pago, o con «+ Nueva licencia sin venta»." : "No hay licencias de este producto todavía.");
+          '<div class="lic-resumen">' + RES_LIC.map(function (e) { return '<button type="button" class="lic-res res-' + e[2] + (fEst === e[0] ? " sel" : "") + '" data-est="' + e[0] + '"><b>' + (cEst[e[0]] || 0) + "</b><span>" + e[1] + "</span></button>"; }).join("") + "</div>" +
+          buscador("qLic", "Buscar cliente, código o producto…") + lista(vista, function (l) { return tarjetaLic(l, hoy, r); }, fEst ? "No hay licencias en este estado." : filtro === "todo" ? "Todavía no hay licencias. Se crean solas al confirmar un pago, o con «+ Nueva licencia sin venta»." : "No hay licencias de este producto todavía.");
         filtrar("qLic", ".lic");
         document.querySelectorAll("[data-fil]").forEach(function (b) { b.onclick = function () { S.filLic = b.dataset.fil; VISTAS.licencias(); }; });
+        document.querySelectorAll("[data-est]").forEach(function (b) { b.onclick = function () { S.estLic = S.estLic === b.dataset.est ? "" : b.dataset.est; VISTAS.licencias(); }; });
+        document.querySelectorAll("[data-abrir]").forEach(function (b) { b.onclick = function () { var it = b.closest(".lic"), si = !it.classList.contains("abierta"); it.classList.toggle("abierta", si); b.setAttribute("aria-expanded", si); S.licAbiertas = S.licAbiertas || {}; if (si) S.licAbiertas[b.dataset.abrir] = 1; else delete S.licAbiertas[b.dataset.abrir]; }; });
         var form = $("formLic");
         $("btnNuevaLic").onclick = function () { form.classList.toggle("oculto"); if (!form.classList.contains("oculto")) $("nlNeg").focus(); };
         $("btnCancLic").onclick = function () { form.classList.add("oculto"); };
