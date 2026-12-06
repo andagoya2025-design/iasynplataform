@@ -259,6 +259,7 @@
     var cuando = F.proxima(o, '09:00'), r = { id: nid(), texto: texto.slice(0, 120), cuando: cuando.toISOString(), rep: o.rep || null, hecho: false, creado: Date.now() };
     S.rec.push(r); S.stats.creados++; guardar(); nube('rec', 'guardar', r); pintarHoy(); if (EXT) EXT.alCrear(r);
     var sinHora = !o.hora && !o.enMin;
+    if (o.sinHoraDicha) { pendiente = { tipo: 'hora', id: r.id }; responder('✅ Listo, te recuerdo <b>' + esc(tuyo(r.texto.charAt(0).toLowerCase() + r.texto.slice(1))) + '</b> ' + esc(F.bonito(cuando, r.rep)) + '.<br><small>¿Otra hora? Dime «a las 5» o toca:</small>', 'Listo, te lo recuerdo ' + F.bonito(cuando, r.rep) + '.', [['⏰ Ahora', 'rapido', null, 'ahora mismo'], ['🌙 Esta noche', 'rapido', null, 'a las 8 de la noche'], ['☀️ Mañana 8:00', 'rapido', null, 'mañana a las 8'], ['↩️ Deshacer', 'deshacer', null, r.id]], false, 'asiente'); return; }
     if (o.ahora) { r.cuando = new Date(Date.now() - 1000).toISOString(); guardar(); nube('rec', 'guardar', r); pintarHoy(); setTimeout(revisarAvisos, 900); responder('⏰ ¡Claro! Ahora mismo: <b>' + esc(tuyo(r.texto.charAt(0).toLowerCase() + r.texto.slice(1))) + '</b>. Te aviso enseguida 👍', 'Claro. Ahora mismo: ' + tuyo(r.texto) + '.', [['↩️ Deshacer', 'deshacer', null, r.id]], false, 'asiente'); return; }
     var html = una('rec', ['✅ Listo. ', '✅ Hecho. ', '✅ Anotado. ']) + esc(F.bonito(cuando, r.rep)).replace(/^./, function (c) { return c.toUpperCase(); }) + ' te recuerdo <b>' + esc(tuyo(r.texto.charAt(0).toLowerCase() + r.texto.slice(1))) + '</b>.' + (sinHora ? '<br><small>Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7».</small>' : '');
     if (sinHora) pendiente = { tipo: 'hora', id: r.id };
@@ -322,7 +323,10 @@
           if (p.n === 1) { pendiente = p; responder('⏰ ¿Para cuándo? Por ejemplo: «mañana a las 8» o «el 15».', una('cuando', ['Perdón, ¿para cuándo?', '¿Para qué día y hora?', 'No te entendí la fecha. ¿Para cuándo?']), bq, true); return; }
           if (p.n === 2) { pendiente = p; proxApagado = 'No entendí la fecha: toca un botón o escríbela'; responder('⏰ No entendí la fecha. <b>Toca un botón o escríbela</b>, por ejemplo «el 15 a las 9».', 'No entendí la fecha. Toca un botón o escríbela.', bq); return; }
           responder('👍 Lo dejamos. Cuando quieras dime otra vez «recuérdame…» con la fecha.', 'Lo dejamos para después.'); return; } }
-      if (p.tipo === 'que') { var o2 = p.o; crearRecordatorio(queTexto(texto) || texto, o2, texto); return; }
+      if (p.tipo === 'que') { var o2 = p.o, oq = F.leer(n); if (F.tieneFecha(oq) || oq.hora) o2 = oq; if (!F.tieneFecha(o2) && !o2.hora) { var hQ = new Date().getHours(); o2 = hQ >= 21 || hQ < 6 ? { fecha: F.iso(new Date(Date.now() + (hQ >= 21 ? 86400000 : 0))), hora: '08:00', sinHoraDicha: 1 } : { enMin: 60, sinHoraDicha: 1 }; } var qT = queTexto(texto.replace(/^\s*(recu[eé]rdame|que)\s+/i, '')) || texto, partes = qT.split(/\s*(?:,|;|\by\s+(?:tambi[eé]n\s+)?|\btambi[eé]n\s+)\s*/i).filter(function (x) { return x && x.length > 2; });
+        if (partes.length > 1 && partes.every(function (x) { return /^\S+(ar|er|ir|arme|erme|irme|arle|erle|irle|arla|arlo)\b/i.test(x); })) { partes.forEach(function (x) { var rX = { id: nid(), texto: (x.charAt(0).toUpperCase() + x.slice(1)).slice(0, 120), cuando: F.proxima(o2, '09:00').toISOString(), rep: o2.rep || null, hecho: false, creado: Date.now() }; S.rec.push(rX); S.stats.creados++; nube('rec', 'guardar', rX); }); guardar(); pintarHoy();
+          responder('✅ Listo, te recuerdo ' + partes.length + ' cosas ' + esc(F.bonito(F.proxima(o2, '09:00'), o2.rep)) + ':<ul class="lst">' + partes.map(function (x) { return '<li>' + esc(tuyo(x)) + '</li>'; }).join('') + '</ul><small>¿Otra hora? Dime «a las 5».</small>', 'Listo, te recuerdo ' + partes.length + ' cosas: ' + partes.map(tuyo).join(', ') + '.', null, false, 'celebra'); return; } /* 1.3.3 · varias cosas seguidas */
+        crearRecordatorio(qT, o2, texto); return; }
       if (p.tipo === 'nota' && !/^(no|nada|cancela)\b/.test(n)) { anotar('anota ' + texto); return; }
       if (p.tipo === 'borrar') { if (/^(si|claro|dale|ok|borra|borralo|de una)\b/.test(n)) { if (MODO === 'drive') panelBorrar(); else borrarTodo(); return; } responder('Perfecto, no borré nada.', 'No borré nada.'); return; }
     }
@@ -347,7 +351,8 @@
         if (LQ.length) { responder('📅 ' + nQ.charAt(0).toUpperCase() + nQ.slice(1) + ' tienes:' + lista(LQ) + '⏰ Ya te aviso a su hora 👍', nQ + ' tienes: ' + vozLista(LQ) + '. Ya te aviso a su hora.', null, false, 'asiente'); return; }
         pendiente = { tipo: 'que', o: o }; responder('📝 ¿Qué tienes ' + nQ + '? Dímelo y te lo recuerdo.', '¿Qué tienes ' + nQ + '?', null, true); return; }
       if (!que) { pendiente = { tipo: 'que', o: o }; responder('¿Qué quieres que te recuerde?', '¿Qué quieres que te recuerde?', null, true); return; }
-      if (!F.tieneFecha(o) && !o.hora) { pendiente = { tipo: 'cuando', texto: que }; responder('⏰ ¿Cuándo te recuerdo <b>' + esc(que.toLowerCase()) + '</b>? Por ejemplo: «mañana a las 8» o «el 15».', '¿Cuándo te lo recuerdo?', [['Hoy en 1 hora', 'rapido', null, 'en una hora'], ['Mañana 8:00', 'rapido', null, 'mañana a las 8'], ['Todos los días', 'rapido', null, 'todos los días a las 8']], true); return; }
+      if (!F.tieneFecha(o) && !o.hora) { var hS = new Date().getHours(); crearRecordatorio(que, hS >= 21 || hS < 6 ? { fecha: F.iso(new Date(Date.now() + (hS >= 21 ? 86400000 : 0))), hora: '08:00', sinHoraDicha: 1 } : { enMin: 60, sinHoraDicha: 1 }, texto); return; } /* 1.3.3 · no pregunta «¿cuándo?»: hoy en 1 hora (o mañana 8:00 de noche) */
+      if (false) { pendiente = { tipo: 'cuando', texto: que }; responder('⏰ ¿Cuándo te recuerdo <b>' + esc(que.toLowerCase()) + '</b>? Por ejemplo: «mañana a las 8» o «el 15».', '¿Cuándo te lo recuerdo?', [['Hoy en 1 hora', 'rapido', null, 'en una hora'], ['Mañana 8:00', 'rapido', null, 'mañana a las 8'], ['Todos los días', 'rapido', null, 'todos los días a las 8']], true); return; }
       crearRecordatorio(que, o, texto); return;
     }
     if (/^(oye )?(anota|anotame|apunta|apuntame|guarda que|escribe que|nota)\b/.test(n)) { anotar(texto); return; }
@@ -360,6 +365,7 @@
     if (res && res.id) { ejecutar(res); return; }
     /* no entendí: por voz, 1.ª vez «te estoy escuchando» (y escucha); 2.ª vez no abre el micrófono */
     noEnt = noEntAntes + 1; var bNo = [['❓ Ayuda', 'rapido', null, 'que puedes hacer'], ['🗂️ Mis cosas', 'mod-abrir', null, '']];
+    if (porVoz && escuchaAuto && !(ENT && ENT.activa()) && noEnt === 1) { responder('🤔 Perdón, no te entendí. ¿Me lo dices de otra forma?', 'Perdón, no te entendí. ¿Me lo dices de otra forma?', null, true, 'piensa'); return; } /* 1.3.3 · 1.ª vez repregunta y sigue escuchando */
     if (porVoz && escuchaAuto && !(ENT && ENT.activa())) { escuchaAuto = false; pausar('No te entendí, así que me pongo en pausa para no molestarte'); return; } /* 1.3.1 · en conversación, una vez y pausa */
     if (porVoz && noEnt === 1) { responder('🤔 No te entendí… <b>te estoy escuchando</b>. Dime, por ejemplo: «recuérdame…», «anota…» o «¿qué tengo hoy?».', una('noent', ['No te entendí. Te escucho.', 'Perdón, no te entendí. ¿Me lo repites?', 'No te entendí bien. Dímelo otra vez.']), bNo, true, 'piensa'); return; }
     if (porVoz) proxApagado = 'No te entendí: escríbeme o toca 🎤 y habla cerca';
@@ -796,7 +802,7 @@
   API.servOk = function () { return MODO !== 'drive' || !S.verServ || N.servOk(S); };
   MC = window.AsisMisCosas(API); ENT = window.AsisEntrevista(API);
   /* 1.3.0 · lo nuevo, con su propia puerta para grabar (gastos, listas, personas) */
-  EXT = window.AsisExtra({ S: function () { return S; }, modo: function () { return MODO; }, setCfg: function (o) { Object.assign(S.cfg, o); guardar(); nube('cfg', 'guardar', o); pintarHoy(); }, esc: esc, nid: nid, decir: decir, guardar: guardar, queTexto: queTexto, delDia: delDia,
+  EXT = window.AsisExtra({ pedirQue: function () { pendiente = { tipo: 'que', o: {} }; }, S: function () { return S; }, modo: function () { return MODO; }, setCfg: function (o) { Object.assign(S.cfg, o); guardar(); nube('cfg', 'guardar', o); pintarHoy(); }, esc: esc, nid: nid, decir: decir, guardar: guardar, queTexto: queTexto, delDia: delDia,
     responder: function (h, v, b, seguir, g) { responder(h, v, b, seguir, g); }, procesar: function (t) { procesar(t, ultimoPorVoz, null, true); },
     crearRecordatorio: crearRecordatorio, guardarRec: function (r) { guardar(); nube('rec', 'guardar', r); pintarHoy(); },
     grabarX: function (t, op, o) { o = JSON.parse(JSON.stringify(o)); N.aplicarLocal(S, { t: t, op: op, o: o }); guardar(); nube(t, op, o); pintarHoy(); return o; } });

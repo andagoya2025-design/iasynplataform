@@ -278,6 +278,23 @@
       X.responder('🧠 La ' + (/^ultim/.test(m[1]) ? 'última' : m[1].replace(/^primer$/, 'primera').replace(/^segundo$/, 'segunda').replace(/^tercer$/, 'tercera')) + ' cosa que me enseñaste: <b>' + esc(e.pregunta) + '</b> → ' + esc(e.respuesta) + '.', e.pregunta + ': ' + e.respuesta + '.', null, false, 'asiente'); return true;
     }
 
+    /* ---------- 1.3.3 · «necesito que me digas…», «recuérdame unas cosas», «¿y la placa?» ---------- */
+    function peticiones(texto, n) {
+      var m;
+      /* «necesito que me digas qué placa tiene mi carro» = es una PREGUNTA, no un recordatorio */
+      if ((m = /^(oye )?(necesito|quiero|quisiera|me gustaria) (que me digas|saber|que me recuerdes cual|que me repitas|que me cuentes) (.{3,})$/.exec(n))) { X.procesar(texto.replace(/^.*?\b(?:digas|saber|cu[aá]l|repitas|cuentes)\s+/i, '').replace(/^(que|qu[eé])\s+/i, '¿qué ') ); return true; }
+      if ((m = /^(dime|me dices|puedes decirme|me puedes decir) (.{3,})$/.exec(n)) && !/\b(recuerdame|anota)\b/.test(n)) { X.procesar(texto.replace(/^\s*(dime|me dices|puedes decirme|me puedes decir)\s+/i, '')); return true; }
+      /* «necesito que me recuerdes unas cosas» → ¿qué cosas? (sin preguntar cuándo) */
+      if (/^(oye )?((necesito|quiero) (que )?)?(me )?(recuerdes|recuerdame|recordarme|anotes) (unas|varias|algunas|un par de|dos|tres)? ?(cosas|cosita|cositas|pendientes|algo)$/.test(n)) { X.pedirQue(); X.responder('¡Claro! 👍 Dime qué cosas y te las recuerdo. Puedes decirme varias seguidas.', '¡Claro! Dime qué cosas y te las recuerdo.', null, true, 'asiente'); return true; }
+      /* placa / matrícula del carro (la matrícula como número = la placa) */
+      if (/^(y )?(cual es |dime |que |cual )?(es )?(la |mi )?(placa|matricula|numero de placa)( de mi (carro|auto|moto|vehiculo)| del (carro|auto|vehiculo))?$|\b(que|cual) (placa|matricula) tiene\b|\b(cual|que) es la (placa|matricula) de\b/.test(n) && !/\b(vence|vencer|pagar|pague|cuando|renov|saque)\b/.test(n)) {
+        var v = (MOD.items(S(), 'vehiculo') || [])[0];
+        if (v && v.placa) { X.responder('🚗 La placa de ' + esc(String(v.alias || 'tu carro').replace(/^mi /i, 'tu ')) + ' es <b>' + esc(v.placa) + '</b>.', 'La placa es ' + v.placa.split('').join(' ') + '.', null, false, 'asiente'); return true; }
+        X.responder('🚗 Todavía no tengo la placa de ' + (v ? esc(String(v.alias || 'tu carro').replace(/^mi /i, 'tu ')) : 'tu carro') + '. Dímela así: «la placa es ABC-1234» y la guardo.', 'Todavía no tengo la placa. Dímela y la guardo.', null, true, 'piensa'); return true;
+      }
+      return false;
+    }
+
     /* ---------- 👍 frases cortas ---------- */
     var CORTAS = /^(ya|ok|okey|oki|okay|bueno|buena|dale|vale|listo|aja|aha|mmm|mm|ah|oh|eh|perfecto|bien|muy bien|chevere|de una|claro|entendido|si|sii|exacto|correcto|ajam)$/;
     var D_FR = ['👍 Dime.', '👍 Aquí estoy. Dime.', '🙂 ¿Qué más necesitas?', '👍 Te escucho.'], ult = '';
@@ -299,6 +316,7 @@
       asegurar();
       try {
         if (corta(n)) return true;
+        if (peticiones(texto, n)) return true;
         if (rutina(texto, n)) return true;
         if (ensenado(n)) return true;
         if (hilo(n, texto)) return true;
