@@ -116,8 +116,8 @@ window.IASYN_DATOS = {
    "opciones": [
     {
      "id": "anual",
-     "nombre": "Licencia 1 año (todo incluido)",
-     "precio": 29
+     "nombre": "Licencia 1 año (instalación incluida)",
+     "precio": 49
     }
    ]
   },

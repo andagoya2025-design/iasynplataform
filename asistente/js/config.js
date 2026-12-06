@@ -13,5 +13,5 @@ window.ASIS_CONFIG = {
   PLANTILLA_ID: '1j_yWLXqtlMzzPOk3Zn8heyulYP2Dp2MEvyBLmj9VphU',
   WHATSAPP: '593986535080',
   /* 1.2.4 · producto en la tienda (js/datos.js de la plataforma: «asistente-personal»). Si cambias el precio en la hoja, cámbialo aquí también. */
-  PRODUCTO: 'asistente-personal', NIVELES: { 'Licencia 1 año': ['anual', 29] } /* 1.4.1 · un solo precio, licencia de 1 año, sin mensualidad (precio referencial; se cambia en js/datos.js y aquí) */
+  PRODUCTO: 'asistente-personal', NIVELES: { 'Licencia 1 año': ['anual', 49] } /* 1.4.1 · un solo precio, licencia de 1 año, sin mensualidad (precio referencial; se cambia en js/datos.js y aquí) */
 };
