@@ -81,6 +81,7 @@
         acepta: function (t) { return L.lista(t).length > 0; },
         responder: function (t) {
           if (hay && L.sino(t) === false) { antes([pasoPendientes('academico')]); return; }
+          if (/\b(tarea|tareas|deber|deberes|proyecto|proyectos|entregar|prueba|examen)\b/.test(M.norm(t)) && !/\b(materia|clase)\b/.test(M.norm(t))) return 'Tus deberes los anotamos enseguida 👍. Primero dime el <b>nombre de tu materia</b>, por ejemplo: «Marketing digital».'; /* 1.3.2 */
           /* 1.2.6 · «ya tengo maestría los lunes a las 6» → materia Maestría, lunes, 18:00 (sin volver a preguntar) */
           var limpio = String(t).replace(/^\s*(ya\s+)?(tengo|estudio|curso|veo|llevo|mis materias son|son|es)\s+/i, '');
           var L0 = [];
@@ -179,6 +180,8 @@
         voz: otra ? '¿Algo más? Si no, di no.' : (ac ? '¿Tienes alguna prueba o deber pronto? Si no, di no.' : '¿Tienes alguna reunión o entrega pronto? Si no, di no.'), botones: [['No, nada más', 'ent-usar', null, 'no']],
         responder: function (t, n) {
           if (L.sino(t) === false) return;
+          /* 1.3.2 · «si no, tengo una clase asincrónica», «tengo una clase, no un deber», «ninguno» = no hay */
+          if (/^si no\b|\b(no tengo|ninguna|ninguno|nada pendiente|no hay|no es (un )?deber|no es (una )?prueba|solo (tengo )?(una )?clase|tengo (una )?clase|es (una )?clase|clase (asincronica|virtual|sincronica))\b/.test(n || M.norm(t))) { api.decir('👍 Entendido, no hay deberes por ahora.'); return; }
           if (m === 'trabajo' && !M.items(S(), 'trabajo').length) grabar('ficha', E.ctx.emp = M.nuevaFicha('trabajo', { empresa: 'Mi trabajo' }));
           var r = M.entender(t, n, S(), { entrevista: true });
           if (!r || !r.cambios || !r.cambios.length) return 'No entendí. Dime, por ejemplo: «' + (ac ? 'deber de inglés para el jueves' : 'entrega del informe el viernes') + '», o «no».';
@@ -210,8 +213,7 @@
       if (E.intentos === 1) {
         api.preguntar('🤔 ' + res, una('rep', ['¿Me lo repites?', 'Perdón, no te entendí. ¿Otra vez?', 'No te escuché bien. ¿Me lo dices otra vez?']) + ejemplo(res), botonesDe(p));
       } else if (E.intentos === 2) {
-        api.responder('🤔 Sigo sin entenderte. <b>Toca un botón o escríbemelo</b> abajo. ' + res, 'No te entendí. Toca un botón o escríbemelo.', botonesDe(p));
-        api.micApagado('No te entendí: toca un botón o escríbeme');
+        decir0('👍 No pasa nada, esta la dejamos para después. Sigamos.'); E.intentos = 0; siguiente(); return; /* 1.3.2 · no se apaga el micrófono: sigue con la próxima pregunta */
       } else {
         decir0('👍 Lo dejamos para después. Sigamos.'); siguiente();
       }

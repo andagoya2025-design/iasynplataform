@@ -250,6 +250,34 @@
       return true;
     }
 
+    /* ---------- 1.3.2 · tu rutina: «¿cómo sabes que me levanto a las 6?» · «me levanto a las 7» · «ya no me despiertes» ---------- */
+    var RUT = { levanta: ['levantarte', 'todos los días', /levant|despert|madrug/], entra: ['entrar al trabajo', 'de lunes a viernes', /\b(entr[oa]r?|entrada|llego)\b.*\btrabajo|\bentro\b/], sale: ['salir del trabajo', 'de lunes a viernes', /\b(sal(go|ir|ida))\b/] };
+    function cual(n) { for (var k in RUT) if (RUT[k][2].test(n)) return k; return null; }
+    function rutina(texto, n) {
+      var c = X.S().cfg, k;
+      if (/\b(como (asi )?|por que |porque |de donde )(sabes|recuerdas|te acuerdas|me recuerdas|tienes|sacaste|me avisas)\b|\bquien te (dijo|lo dijo)\b/.test(n)) {
+        k = cual(n);
+        if (k) { var h = c[k]; X.responder(h ? '🙂 Me lo dijiste al crearme: ' + RUT[k][0] + ' a las <b>' + esc(h) + '</b> ' + RUT[k][1] + '.<br><small>¿Cambió? Dime «' + (k === 'levanta' ? 'me levanto a las 7' : k === 'entra' ? 'entro al trabajo a las 9' : 'salgo del trabajo a las 6') + '» o «ya no me recuerdes ' + RUT[k][0].replace(/^levantarte$/, 'levantarme').replace(/^entrar/, 'entrar').replace(/^salir/, 'salir') + '».</small>' : 'No tengo esa hora anotada.', 'Me lo dijiste al crearme' + (h ? ': ' + RUT[k][0] + ' a las ' + h : '') + '. Si cambió, dímelo.', null, false, 'asiente'); tema('rutina'); return true; }
+        X.responder('🙂 Todo lo que sé me lo contaste tú: al crearme, en mis preguntas o cuando me enseñas. Se guarda solo en ' + (X.modo() === 'drive' ? 'tu Google Drive' : 'este teléfono') + '. Dime «qué te enseñé» para verlo.', 'Todo lo que sé me lo contaste tú.', null, false, 'asiente'); return true;
+      }
+      if ((k = cual(n)) && /\b(ya no|no) (me )?(recuerdes|avises|despiertes|levantes)\b/.test(n)) { var o0 = {}; o0[k] = ''; X.setCfg(o0); X.responder('👌 Listo, ya no te recuerdo ' + RUT[k][0] + '.', 'Listo, ya no te lo recuerdo.', null, false, 'asiente'); return true; }
+      if ((k = cual(n)) && /^(ahora |desde hoy |desde manana |mejor )?(me levanto|me despierto|levantarme|despertarme|entro|salgo|cambia|cambiame|mi hora de|pon|ponme|despiertame|levantame)\b/.test(n) && !/\b(recuerdame|avisame)\b/.test(n)) {
+        var hh = F.leer(n).hora; if (!hh) return false;
+        if (k === 'levanta' && +hh.slice(0, 2) >= 12 && !/\b(tarde|noche|pm)\b/.test(n)) hh = F.pad(+hh.slice(0, 2) - 12) + hh.slice(2);
+        var o1 = {}; o1[k] = hh; X.setCfg(o1);
+        X.responder('⏰ Perfecto, ahora te recuerdo ' + RUT[k][0] + ' a las <b>' + hh + '</b> ' + RUT[k][1] + '.', 'Perfecto, ' + RUT[k][0] + ' a las ' + hh + '.', null, false, 'celebra'); return true;
+      }
+      return false;
+    }
+    /* «¿cuál es la primera cosa que te enseñé?» */
+    function ensenado(n) {
+      var m = /\b(primera|primer|segunda|segundo|tercera|tercer|cuarta|quinta|ultima|ultimo)\b.*\b(te ensene|me ensenaste|aprendiste)\b/.exec(n); if (!m) return false;
+      var L = (X.S().ense || []).slice().sort(function (a, b) { return String(a.creado).localeCompare(String(b.creado)); }), pos = { primera: 0, primer: 0, segunda: 1, segundo: 1, tercera: 2, tercer: 2, cuarta: 3, quinta: 4 }[m[1]], e = /^ultim/.test(m[1]) ? L[L.length - 1] : L[pos];
+      if (!L.length) { X.responder('🧠 Todavía no me enseñas nada. Dime, por ejemplo: «enséñate: el wifi es Casa2025».', 'Todavía no me enseñas nada.'); return true; }
+      if (!e) { X.responder('🧠 Solo me has enseñado ' + L.length + (L.length === 1 ? ' cosa' : ' cosas') + '.', 'Solo me has enseñado ' + L.length + '.'); return true; }
+      X.responder('🧠 La ' + (/^ultim/.test(m[1]) ? 'última' : m[1].replace(/^primer$/, 'primera').replace(/^segundo$/, 'segunda').replace(/^tercer$/, 'tercera')) + ' cosa que me enseñaste: <b>' + esc(e.pregunta) + '</b> → ' + esc(e.respuesta) + '.', e.pregunta + ': ' + e.respuesta + '.', null, false, 'asiente'); return true;
+    }
+
     /* ---------- 👍 frases cortas ---------- */
     var CORTAS = /^(ya|ok|okey|oki|okay|bueno|buena|dale|vale|listo|aja|aha|mmm|mm|ah|oh|eh|perfecto|bien|muy bien|chevere|de una|claro|entendido|si|sii|exacto|correcto|ajam)$/;
     var D_FR = ['👍 Dime.', '👍 Aquí estoy. Dime.', '🙂 ¿Qué más necesitas?', '👍 Te escucho.'], ult = '';
@@ -271,6 +299,8 @@
       asegurar();
       try {
         if (corta(n)) return true;
+        if (rutina(texto, n)) return true;
+        if (ensenado(n)) return true;
         if (hilo(n, texto)) return true;
         if (intentarMover(n)) return true;
         if (personas(texto, n)) return true;

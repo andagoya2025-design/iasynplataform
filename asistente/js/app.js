@@ -231,7 +231,8 @@
 
   /* quitar del texto la orden y la fecha para quedarnos con «qué» */
   var RE_ORDEN = /^\s*(oye\s+)?(por\s*favor\s+)?(ahorita\s+|ahora\s+)?(recu[eé]rdame|recordarme|recordar|av[ií]same|no me dejes olvidar|ponme un recordatorio( para| de)?|pon un recordatorio( para| de)?|agenda(me)?|tengo que|debo|necesito)\s+(que\s+|de\s+|para\s+)?/i;
-  var RE_FECHA = [/\b(todos los d[ií]as|todas las (ma[nñ]anas|tardes|noches)|cada d[ií]a|a diario|diariamente|de lunes a viernes|entre semana|cada (lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados?|domingos?|semana|mes)|todos los (lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados|domingos|meses))\b/gi,
+  var RE_FECHA = [/\b(el\s+)?d[ií]a\s+(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\b/gi, /* 1.3.2 · «el día lunes» */
+    /\b(todos los d[ií]as|todas las (ma[nñ]anas|tardes|noches)|cada d[ií]a|a diario|diariamente|de lunes a viernes|entre semana|cada (lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados?|domingos?|semana|mes)|todos los (lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados|domingos|meses))\b/gi,
     /\b(en|dentro de)\s+(\d{1,3}|un|una|dos|tres|cuatro|cinco|diez|quince|veinte|treinta|cuarenta|media)\s+(minutos?|min|horas?)\b/gi,
     /\b(ahorita|ahoritita|ahora mismo|ahora|en este momento|en este instante|ya mismo|enseguida|en seguida|de inmediato|inmediatamente|de una|al tiro|al toque|en un ratito|en un rato|al ratito|al rato|dentro de un rato|m[aá]s tarde|luego|despu[eé]s|en un momento|en un momentito)\b/gi,
     /\b(pasado\s+)?ma[nñ]ana\b(?!\s+(temprano))/gi, /\b(hoy|esta (tarde|noche|ma[nñ]ana))\b/gi,
@@ -248,7 +249,7 @@
   function queTexto(orig) {
     var t = ' ' + String(orig).replace(RE_ORDEN, '').replace(/^\s*(ahorita|ahora mismo|ahora|ya mismo|en este momento)\s+/i, '').replace(/^\s*(lo\s+)?(que\s+)?(tengo\s+que|debo|hay\s+que|necesito)\s+/i, '') + ' ';
     RE_FECHA.forEach(function (re) { t = t.replace(re, ' '); });
-    t = t.replace(/\s+/g, ' ').replace(/^\s*(que|de|para)\s+/i, '').replace(/\s+(el|a|de|para|que|y|la)\s*$/i, '').replace(/[.,;:!¡¿?]+$/g, '').trim();
+    t = t.replace(/\s+/g, ' ').replace(/\s+([,.;])/g, '$1').replace(/^[\s,]+/, '').replace(/^\s*(que|de|para)\s+/i, '').replace(/\s+(el|a|de|para|que|y|la)\s*$/i, '').replace(/[.,;:!¡¿?]+$/g, '').trim();
     return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
   }
 
@@ -297,7 +298,7 @@
     if (pendiente && esOrden && pendiente.tipo !== 'nota') pendiente = null; /* una orden nueva cancela la pregunta pendiente */
     /* 1.2 · entrevista de bienvenida: la respuesta va a la pregunta de Max (una orden la pausa) */
     var legacy = RE_LEGACY.test(n);
-    if (ENT.activa()) { if (legacy || /^(que tengo|mis (notas|recordatorios|cosas)|ayuda|que puedes hacer)\b/.test(n)) { ENT.pausar(); decir('⏸️ Pauso las preguntas. Dime <b>«sigamos»</b> para continuar.'); } else if (ENT.manejar(texto, n)) return; }
+    if (ENT.activa()) { if ((legacy && /^(oye )?(por favor )?(recuerdame|recordarme|avisame|anota|anotame|apunta|apuntame|borra|borrar|elimina|quita|no me dejes olvidar|pon(me)? un recordatorio|agendame)\b/.test(n)) || /^(que tengo|mis (notas|recordatorios|cosas)|ayuda|que puedes hacer)\b/.test(n)) { ENT.pausar(); decir('⏸️ Pauso las preguntas. Dime <b>«sigamos»</b> para continuar.'); } else if (ENT.manejar(texto, n)) return; }
     if (pendiente) {
       var p = pendiente; pendiente = null;
       if (p.tipo === 'confirmar') { /* 1.2.1 · «¿Actualizo…?» */
@@ -340,7 +341,11 @@
     }
     /* órdenes directas */
     if (/^(oye )?(por favor )?(recuerdame|recordarme|recordar|avisame|no me dejes olvidar|pon(me)? un recordatorio|agendame|tengo que|debo|necesito)\b/.test(n) || /\b(recuerdame|avisame)\b/.test(n)) {
-      var o = F.leer(n), que = queTexto(texto); if (/^(necesito|debo|tengo que|recuerdame|recordarme|avisame|hay que|ponme un recordatorio)$/i.test(M.norm(que))) que = '';
+      var o = F.leer(n), que = queTexto(texto); if (/^(necesito|debo|tengo que|recuerdame|recordarme|avisame|hay que|ponme un recordatorio|tengo|algo|eso|esto|lo que tengo|que tengo|lo que tengo que hacer|las cosas|mis cosas|lo que hay)$/i.test(M.norm(que))) que = '';
+      /* 1.3.2 · «recuérdame (lo) que tengo el lunes»: te digo lo que ya tienes ese día */
+      if (!que && (o.fecha || o.dsem !== undefined || o.dmes)) { var dQ = new Date(F.proxima(o, '09:00')); dQ.setHours(0, 0, 0, 0); var LQ = delDia(dQ).filter(function (x) { return !x.r.rutina; }), nQ = diaNombre(dQ);
+        if (LQ.length) { responder('📅 ' + nQ.charAt(0).toUpperCase() + nQ.slice(1) + ' tienes:' + lista(LQ) + '⏰ Ya te aviso a su hora 👍', nQ + ' tienes: ' + vozLista(LQ) + '. Ya te aviso a su hora.', null, false, 'asiente'); return; }
+        pendiente = { tipo: 'que', o: o }; responder('📝 ¿Qué tienes ' + nQ + '? Dímelo y te lo recuerdo.', '¿Qué tienes ' + nQ + '?', null, true); return; }
       if (!que) { pendiente = { tipo: 'que', o: o }; responder('¿Qué quieres que te recuerde?', '¿Qué quieres que te recuerde?', null, true); return; }
       if (!F.tieneFecha(o) && !o.hora) { pendiente = { tipo: 'cuando', texto: que }; responder('⏰ ¿Cuándo te recuerdo <b>' + esc(que.toLowerCase()) + '</b>? Por ejemplo: «mañana a las 8» o «el 15».', '¿Cuándo te lo recuerdo?', [['Hoy en 1 hora', 'rapido', null, 'en una hora'], ['Mañana 8:00', 'rapido', null, 'mañana a las 8'], ['Todos los días', 'rapido', null, 'todos los días a las 8']], true); return; }
       crearRecordatorio(que, o, texto); return;
@@ -355,7 +360,7 @@
     if (res && res.id) { ejecutar(res); return; }
     /* no entendí: por voz, 1.ª vez «te estoy escuchando» (y escucha); 2.ª vez no abre el micrófono */
     noEnt = noEntAntes + 1; var bNo = [['❓ Ayuda', 'rapido', null, 'que puedes hacer'], ['🗂️ Mis cosas', 'mod-abrir', null, '']];
-    if (porVoz && escuchaAuto) { escuchaAuto = false; pausar('No te entendí, así que me pongo en pausa para no molestarte'); return; } /* 1.3.1 · en conversación, una vez y pausa */
+    if (porVoz && escuchaAuto && !(ENT && ENT.activa())) { escuchaAuto = false; pausar('No te entendí, así que me pongo en pausa para no molestarte'); return; } /* 1.3.1 · en conversación, una vez y pausa */
     if (porVoz && noEnt === 1) { responder('🤔 No te entendí… <b>te estoy escuchando</b>. Dime, por ejemplo: «recuérdame…», «anota…» o «¿qué tengo hoy?».', una('noent', ['No te entendí. Te escucho.', 'Perdón, no te entendí. ¿Me lo repites?', 'No te entendí bien. Dímelo otra vez.']), bNo, true, 'piensa'); return; }
     if (porVoz) proxApagado = 'No te entendí: escríbeme o toca 🎤 y habla cerca';
     responder('No te entendí 🤔. Prueba con «recuérdame…», «anota…», «¿qué tengo hoy?» o toca <b>🗂️ Mis cosas</b>. Si quieres enseñarme, dime «enséñate: …».', porVoz ? 'No te entendí. Escríbeme o toca un botón.' : 'No te entendí. Prueba con recuérdame, anota, o qué tengo hoy.', bNo, false, 'piensa');
@@ -791,7 +796,7 @@
   API.servOk = function () { return MODO !== 'drive' || !S.verServ || N.servOk(S); };
   MC = window.AsisMisCosas(API); ENT = window.AsisEntrevista(API);
   /* 1.3.0 · lo nuevo, con su propia puerta para grabar (gastos, listas, personas) */
-  EXT = window.AsisExtra({ S: function () { return S; }, esc: esc, nid: nid, decir: decir, guardar: guardar, queTexto: queTexto, delDia: delDia,
+  EXT = window.AsisExtra({ S: function () { return S; }, modo: function () { return MODO; }, setCfg: function (o) { Object.assign(S.cfg, o); guardar(); nube('cfg', 'guardar', o); pintarHoy(); }, esc: esc, nid: nid, decir: decir, guardar: guardar, queTexto: queTexto, delDia: delDia,
     responder: function (h, v, b, seguir, g) { responder(h, v, b, seguir, g); }, procesar: function (t) { procesar(t, ultimoPorVoz, null, true); },
     crearRecordatorio: crearRecordatorio, guardarRec: function (r) { guardar(); nube('rec', 'guardar', r); pintarHoy(); },
     grabarX: function (t, op, o) { o = JSON.parse(JSON.stringify(o)); N.aplicarLocal(S, { t: t, op: op, o: o }); guardar(); nube(t, op, o); pintarHoy(); return o; } });
