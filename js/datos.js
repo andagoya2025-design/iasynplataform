@@ -115,19 +115,9 @@ window.IASYN_DATOS = {
    "unico": true,
    "opciones": [
     {
-     "id": "basico",
-     "nombre": "Básico",
-     "precio": 15
-    },
-    {
-     "id": "pro",
-     "nombre": "Pro",
+     "id": "anual",
+     "nombre": "Licencia 1 año (todo incluido)",
      "precio": 29
-    },
-    {
-     "id": "elite",
-     "nombre": "Elite",
-     "precio": 49
     }
    ]
   },

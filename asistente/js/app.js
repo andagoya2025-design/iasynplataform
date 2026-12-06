@@ -638,7 +638,7 @@
   }
   $('#niveles').onclick = function (e) { var b = e.target.closest('[data-n]'); if (!b) return; document.querySelectorAll('#niveles [data-n]').forEach(function (x) { x.classList.toggle('on', x === b); }); $('#btnQuiero').textContent = 'Quiero a ' + A() + ' · ' + b.dataset.n + ' 🛒'; };
   /* 1.2.4 · «Quiero a Max» lleva al CARRITO de la tienda (pago con foto del comprobante); si no hay producto configurado, WhatsApp como antes */
-  $('#btnQuiero').onclick = function () { var nv = ($('#niveles .on') || {}).dataset ? $('#niveles .on').dataset.n : 'Pro', NV = CONF.NIVELES || {};
+  $('#btnQuiero').onclick = function () { var nv = ($('#niveles .on') || {}).dataset ? $('#niveles .on').dataset.n : 'Licencia 1 año', NV = CONF.NIVELES || {};
     if (CONF.PRODUCTO && NV[nv]) { location.href = '../comprar.html?s=' + encodeURIComponent(CONF.PRODUCTO) + '&o=' + NV[nv][0]; return; }
     var msg = 'Hola, probé el Asistente Personal IASYN («' + A() + '») y quiero el nivel ' + nv + '. Mi nombre: ' + S.cfg.nombre;
     window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg), '_blank'); };
