@@ -1,4 +1,4 @@
-/* IASYN · panel de administración · v1.10.1 (licencias desplegables, resumen por estado y lo urgente primero) · antes v1.1.0 (rápido: muestra lo último y actualiza por detrás) */
+/* IASYN · panel de administración · v1.10.4 (Configuración en grupos, hora sin 1899, 🏥 código en el paso 4, 🤖 Instalar asistente Max) · v1.10.1 (licencias desplegables, resumen por estado y lo urgente primero) · antes v1.1.0 (rápido: muestra lo último y actualiza por detrás) */
 (function () {
   "use strict";
   var CFG = window.IASYN_CONFIG || {};
@@ -8,7 +8,7 @@
 
   var SECCIONES = [
     ["resumen", "Resumen"], ["mipagina", "🌐 Mi página"], ["pagos", "💰 Pagos por revisar"], ["tarjetas", "Tarjetas"], ["ventas", "Ventas"], ["clientes", "Clientes"],
-    ["licencias", "🔑 Licencias"], ["instalar", "🏥 Instalar clínica nueva"], ["instalarrest", "🍔 Instalar restaurante nuevo"], ["citas", "Citas"], ["precios", "Precios"], ["contenido", "Textos de la página"],
+    ["licencias", "🔑 Licencias"], ["instalar", "🏥 Instalar clínica nueva"], ["instalarrest", "🍔 Instalar restaurante nuevo"], ["instalarmax", "🤖 Instalar asistente Max"], ["citas", "Citas"], ["precios", "Precios"], ["contenido", "Textos de la página"],
     ["cuentas", "Cuentas bancarias"], ["config", "Configuración"], ["usuarios", "Usuarios"], ["bitacora", "Bitácora"]
   ];
   var TEXTOS = [
@@ -19,6 +19,25 @@
     ["contacto_horario", "Contacto · horario", "Lunes a viernes de 09:00 a 18:00 · Sábados de 09:00 a 13:00"], ["contacto_ciudad", "Contacto · ciudad", "Quito, Ecuador · Atención en todo el país y en línea."],
     ["pie_texto", "Pie de página · texto", ""], ["terminos_fecha", "Términos · fecha de vigencia", "Vigente desde diciembre de 2026."]
   ];
+
+  /* 1.10.4 · Configuración en grupos (clave → grupo). Lo que no esté en ningún grupo va a «Seguridad y más»: nunca se pierde una clave. */
+  var CFG_GRUPOS = [
+    ["empresa", "🏢", "Tu empresa", "Así te encuentran tus clientes", ["empresa", "whatsapp", "correo"]],
+    ["pagos", "💳", "Cobros y pagos", "Cuentas, Payphone, PayPal, Deuna y precios de 3 años", ["payphone", "paypal", "deuna_qr", "descuento_pago_completo", "mult_3a", "mult_sv"]],
+    ["citas", "📅", "Agenda de citas", "Días y horas en que te pueden agendar", ["agenda_dias", "agenda_desde", "agenda_hasta", "agenda_minutos", "agenda_dias_adelante"]],
+    ["redes", "📣", "Redes sociales", "Salen en tu página", ["facebook", "instagram", "tiktok", "video_nosotros"]],
+    ["pruebas", "▶️", "Míralo funcionando", "La prueba de cada sistema antes de comprar", "ejemplo_"],
+    ["instal", "🛠️", "Instaladores", "Molde y dirección del instalador de clínicas", ["url_instalador_medico", "url_molde_medico"]],
+    ["avanzado", "🔒", "Seguridad y más", "Solo si sabes lo que cambias", ["intentos_max", "intentos_minutos", "dias_historial_cliente"]]
+  ];
+  var CFG_IMPORTANTES = ["empresa", "whatsapp", "correo"];
+  var CFG_NUM = ["descuento_pago_completo", "mult_3a", "mult_sv", "agenda_minutos", "agenda_dias_adelante", "intentos_max", "intentos_minutos", "dias_historial_cliente"];
+  var CFG_ETIQ = { empresa: "Nombre de tu empresa", whatsapp: "Tu WhatsApp", correo: "Tu correo", mult_3a: "Licencia de 3 años = precio de 1 año ×", mult_sv: "Licencia sin vencimiento = precio de 1 año ×",
+    descuento_pago_completo: "Descuento % por pagar completo", agenda_dias: "Días que atiendes", agenda_desde: "Desde", agenda_hasta: "Hasta", agenda_minutos: "Minutos por cita", agenda_dias_adelante: "Pueden agendar hasta (días)",
+    video_nosotros: "Video para «Nosotros» (YouTube o Drive)", url_instalador_medico: "Instalador de clínicas", url_molde_medico: "Molde de IASYN Médico (Drive)", intentos_max: "Intentos de ingreso antes de esperar",
+    intentos_minutos: "Minutos de espera", dias_historial_cliente: "Días que el cliente ve sus compras terminadas", deuna_qr: "Imagen de tu QR de Deuna (enlace)", paypal: "Tu PayPal.me (clientes del exterior)", payphone: "Enlace de Payphone", facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok" };
+  var CFG_AYUDA = { whatsapp: "Aquí te escriben los clientes desde la tienda.", correo: "Aquí te llegan los avisos de compras.", mult_3a: "Ej.: 2 → 3 años cuestan 2 veces el precio de 1 año.", mult_sv: "Ej.: 3 → sin vencimiento cuesta 3 veces el precio de 1 año.",
+    url_molde_medico: "Aparece como botón «Abrir el molde» en 🏥 Instalar clínica nueva.", descuento_pago_completo: "0 = sin descuento." };
 
   function conectado() { return /^https:\/\/script\.google(usercontent)?\.com\//.test(CFG.URL_SCRIPT || ""); }
   function api(accion, datos, get) {
@@ -305,7 +324,7 @@
           .sort(function (a, b) { var x = ORDEN_EST[estLic(a)] - ORDEN_EST[estLic(b)]; if (x) return x; var da = a.dias == null ? 1e6 : a.dias, db = b.dias == null ? 1e6 : b.dias; return da - db; });
         var prods = r.productos && r.productos.length ? r.productos : [{ id: "iasyn-medico", nombre: "IASYN Médico", tipo: "clinica" }];
         $("sec").innerHTML =
-          '<div class="lic-top"><button class="btn btn-oro" id="btnNuevaLic">+ Nueva licencia sin venta</button><button class="btn btn-gris" data-ir="instalar">🏥 Instalar clínica nueva</button><button class="btn btn-gris" data-ir="instalarrest">🍔 Instalar restaurante nuevo</button></div>' +
+          '<div class="lic-top"><button class="btn btn-oro" id="btnNuevaLic">+ Nueva licencia sin venta</button><button class="btn btn-gris" data-ir="instalar">🏥 Instalar clínica nueva</button><button class="btn btn-gris" data-ir="instalarrest">🍔 Instalar restaurante nuevo</button><button class="btn btn-gris" data-ir="instalarmax">🤖 Instalar asistente Max</button></div>' +
           '<div id="formLic" class="item lic-form oculto"><h3>Nueva licencia sin venta</h3><p class="meta" style="margin:2px 0 12px">Para ventas por WhatsApp, cortesías o clientes antiguos. Se crea activa y lista para usar.</p>' +
           '<div class="grid-2"><div class="campo"><label for="nlPro">Producto</label><select id="nlPro">' + prods.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.nombre) + "</option>"; }).join("") + '<option value="">Otro (escribir)…</option></select></div>' +
           '<div class="campo oculto" id="nlOtroC"><label for="nlOtro">Nombre del producto</label><input id="nlOtro" placeholder="Asistente Personal Max"></div>' +
@@ -356,10 +375,31 @@
       /* 1.10.0 · Instalar clínica nueva: 4 pasos. 1.10.2: también restaurantes (MiPedido). Por ahora abre el instalador de IASYN Médico con ?lic=IAS-… (luego se muda aquí completo). */
       leer("licencias").then(function (r) {
         /* 1.10.3 · dos entradas del menú: «🏥 Instalar clínica nueva» (instalar) y «🍔 Instalar restaurante nuevo» (instalarrest). Cada una abre SU instalador. */
-        var rest = S.sec === "instalarrest", tipoI = rest ? "pedidos" : "clinica";
-        var url = rest ? INST_PEDIDOS : r.instalador || "https://medico.iasyndigital.fyi/instalacion.html", molde = rest ? "" : r.molde || "";
+        /* 1.10.4 · 🏥 el código y «Abrir el instalador» van en el paso 4 (antes arriba, antes de hacer 1–3); paso 2 explica el aviso de Google;
+           nueva entrada «🤖 Instalar asistente Max» (asistente/instalar.html?lic=). 🍔 queda igual que 1.10.3. */
+        var rest = S.sec === "instalarrest", max = S.sec === "instalarmax", tipoI = rest ? "pedidos" : max ? "asistente" : "clinica";
+        var url = rest ? INST_PEDIDOS : max ? BASE + "asistente/instalar.html" : r.instalador || "https://medico.iasyndigital.fyi/instalacion.html", molde = rest || max ? "" : r.molde || "";
         var libres = (r.datos || []).filter(function (l) { return tipoLic(l) === tipoI && !l.instalada && l.calc !== "cerrada"; });
-        var caja = function (n, t, d, extra) { return '<div class="paso-caja"><b class="num-paso">' + n + "</b><h3>" + t + '</h3><p class="meta">' + d + "</p>" + (extra || "") + "</div>"; };
+        var caja = function (n, t, d, extra, cls) { return '<div class="paso-caja' + (cls ? " " + cls : "") + '"><b class="num-paso">' + n + "</b><h3>" + t + '</h3><p class="meta">' + d + "</p>" + (extra || "") + "</div>"; };
+        var codigoHtml = '<div class="campo"><label for="instLic">Código de licencia</label>' +
+          (libres.length ? '<select id="instLic">' + libres.map(function (l) { return '<option value="' + esc(l.codigo) + '">' + esc(l.codigo) + " · " + esc(l.negocio || l.cliente) + "</option>"; }).join("") + '<option value="">Escribir otro…</option></select>' : "") +
+          '<input id="instLicTxt" class="' + (libres.length ? "oculto" : "") + '" placeholder="IAS-261206-7K2PQ" autocapitalize="characters"></div>';
+        var sinCodigo = libres.length ? "" : '<p class="meta">¿No tienes código? Créalo en <a class="mas" data-ir="licencias">🔑 Licencias › + Nueva licencia sin venta</a>.</p>';
+        var proximo = '<p class="meta inst-prox">Próximamente aquí: AUROSANAX ERP · Toque Urbano · Agenda de citas · Página web. 💳 Las tarjetas no se instalan: se ven y se editan en 🔑 Licencias.</p>';
+        if (!rest) {
+          $("sec").innerHTML = max ?
+            '<div class="item inst-cab"><h3>🤖 Instalar un asistente Max</h3><p class="meta">Un código de licencia = un asistente. Elige el código y abre el instalador: te guía paso a paso y amarra la licencia al terminar.</p>' +
+            '<div class="grid-2" style="margin-top:12px">' + codigoHtml + '<div class="campo"><label>&nbsp;</label><button class="btn btn-oro" id="btnAbrirInst" style="width:100%">Abrir el instalador de Max →</button></div></div>' + sinCodigo + "</div>" + proximo :
+            '<div class="item inst-cab"><h3>🏥 Instalar una clínica nueva de IASYN Médico</h3><p class="meta">Un código de licencia = una clínica. Haz los pasos 1, 2 y 3 en la cuenta de Google de la clínica; en el paso 4 eliges el código y abres el instalador.</p></div>' +
+            '<div class="pasos-inst">' +
+            caja(1, "Copia del molde", "Con la cuenta de Google de la clínica: abrir el molde → Archivo → <b>Hacer una copia</b>.", molde ? '<a class="btn btn-gris btn-peq" href="' + esc(molde) + '" target="_blank" rel="noopener">Abrir el molde</a> <button type="button" class="btn btn-gris btn-peq" data-copiar="' + esc(molde) + '">Copiar enlace</button>' : '<p class="meta pista">Pon el enlace del molde en <a class="mas" data-ir="config">Configuración › 🛠️ Instaladores</a> y aparece aquí un botón.</p>') +
+            caja(2, "Implementar", "En la copia: Extensiones → Apps Script → <b>Implementar</b> → Aplicación web · Ejecutar como: Yo · Acceso: Cualquiera.",
+              '<div class="inst-google"><b>Si Google dice «Google no verificó esta app»:</b><ol><li>Toca <b>Configuración avanzada</b></li><li>Toca <b>Ir a IASYN (no seguro)</b></li><li>Toca <b>Permitir</b></li></ol><span>✔ Es normal: es la propia copia de la clínica.</span></div>') +
+            caja(3, "Código", "Copiar la dirección que termina en <b>/exec</b>. El instalador te la pide junto con el código de licencia.") +
+            caja(4, "Instalar", "Elige el código, abre el instalador, pega la /exec y la clave del administrador (con ojito 👁) → <b>Confirmar e instalar</b>. La licencia queda «🔗 instalada».",
+              codigoHtml + '<button class="btn btn-oro" id="btnAbrirInst" style="width:100%;align-self:stretch">Abrir el instalador →</button>' + sinCodigo, "paso-final") +
+            "</div>" + proximo;
+        } else {
         $("sec").innerHTML =
           (rest ? '<div class="item inst-cab"><h3>🍔 Instalar un restaurante nuevo de MiPedido</h3><p class="meta">Un código de licencia = un restaurante (hasta 5 locales). El instalador lo pide en el paso 1, lo amarra al terminar y entrega los 4 QR de sus apps.</p>'
             : '<div class="item inst-cab"><h3>🏥 Instalar una clínica nueva de IASYN Médico</h3><p class="meta">Un código de licencia = una clínica. El instalador lo pide en el paso 1 y lo amarra a la clínica al terminar.</p>') +
@@ -378,6 +418,7 @@
           caja(3, "Código", "Copiar la dirección <b>/exec</b>. En el instalador van juntos la /exec y el <b>código de licencia</b>.") +
           caja(4, "Instalar", "Clave del administrador de la clínica (con ojito 👁) → <b>Confirmar e instalar</b> → ¡Listo! La licencia queda «🔗 instalada».")) +
           "</div>";
+        }
         var sel = $("instLic"), txt = $("instLicTxt");
         if (sel) sel.onchange = function () { txt.classList.toggle("oculto", !!sel.value); if (!sel.value) txt.focus(); };
         $("btnAbrirInst").onclick = function () {
@@ -388,6 +429,7 @@
       }).catch(falla);
     },
     instalarrest: function () { VISTAS.instalar(); },
+    instalarmax: function () { VISTAS.instalar(); },
     citas: function () {
       leer("citas").then(function (r) {
         var est = r.estados || [];
@@ -483,15 +525,83 @@
       }).catch(falla);
     },
     config: function () {
+      /* 1.10.4 · Configuración ordenada en grupos que se abren al tocar; lo importante vacío en rojo; horas sin «1899»;
+         días con botones; «Míralo funcionando» con botón Probar; guardar siempre visible. Mismas claves y misma acción guardarConfig. */
       leer("config").then(function (r) {
         var VIEJAS = ["banco", "tipo_cuenta", "numero_cuenta", "titular", "cedula_titular"];
-        $("sec").innerHTML = '<div class="item" style="border-color:var(--oro)"><div class="cab"><div><h3>💳 Cuentas bancarias</h3><div class="meta">Registra hasta 6 cuentas. Tus clientes las ven al pagar, con botón «Copiar», y eligen a cuál pagaron.</div></div><button class="btn btn-oro btn-peq" data-ir="cuentas">Administrar cuentas →</button></div></div>' +
-          '<div class="rejilla-campos">' + (r.datos || []).filter(function (c) { return VIEJAS.indexOf(c.clave) < 0; }).map(function (c) {
-          return '<div class="campo"><label>' + esc(c.descripcion || c.clave) + '</label><input data-k="' + esc(c.clave) + '" value="' + esc(c.valor) + '"></div>';
-        }).join("") + '</div><div class="guardar"><button class="btn btn-oro" id="gConf">Guardar configuración</button></div>';
+        var todas = (r.datos || []).filter(function (c) { return c.clave && VIEJAS.indexOf(c.clave) < 0; }), usadas = {};
+        var tomar = function (fn) { return todas.filter(function (c) { if (usadas[c.clave] || !fn(c.clave)) return false; usadas[c.clave] = 1; return true; }); };
+        var en = function (lista) { return function (k) { return lista.indexOf(k) >= 0; }; };
+        var grupos = CFG_GRUPOS.map(function (g) { return { g: g, filas: tomar(g[4] === "ejemplo_" ? function (k) { return k.indexOf("ejemplo_") === 0; } : en(g[4])) }; });
+        var otras = tomar(function () { return true; });
+        grupos[grupos.length - 1].filas = grupos[grupos.length - 1].filas.concat(otras);
+        S.cfgAbiertos = S.cfgAbiertos || {};
+        var falta = function (c) { return CFG_IMPORTANTES.indexOf(c.clave) >= 0 && !String(c.valor || "").trim(); };
+        var campo = function (c) {
+          var k = c.clave, v = String(c.valor == null ? "" : c.valor), et = CFG_ETIQ[k] || c.descripcion || k, ay = CFG_AYUDA[k] || "", fa = falta(c);
+          if (k === "agenda_desde" || k === "agenda_hasta") {
+            var hm = /(\d{1,2}):(\d{2})/.exec(v); v = hm ? ("0" + hm[1]).slice(-2) + ":" + hm[2] : "";
+            return '<div class="campo"><label>' + esc(et) + '</label><input type="time" data-k="' + esc(k) + '" data-hora="1" value="' + esc(v) + '"></div>';
+          }
+          if (k === "agenda_dias") {
+            var sel = v.split(/[,\s]+/);
+            return '<div class="campo cfg-ancho"><label>' + esc(et) + '</label><div class="cfg-dias">' + ["L", "M", "M", "J", "V", "S", "D"].map(function (n, i) {
+              return '<button type="button" class="cfg-dia' + (sel.indexOf(String(i + 1)) >= 0 ? " si" : "") + '" data-dia="' + (i + 1) + '" title="' + ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"][i] + '">' + n + "</button>";
+            }).join("") + '</div><input type="hidden" data-k="agenda_dias" value="' + esc(v) + '"></div>';
+          }
+          if (k.indexOf("ejemplo_") === 0) {
+            var nom = String(c.descripcion || k).replace(/^.*»\s*/, "") || k.slice(8), ok = /^https:\/\//.test(v);
+            return '<div class="cfg-prueba"><div class="cfg-prueba-nom"><b>' + esc(nom) + '</b><span class="' + (ok ? "cfg-ok" : "cfg-sin") + '">' + (ok ? "✔ Botón visible en la tienda" : "Sin enlace: el botón no sale") + "</span></div>" +
+              '<div class="cfg-prueba-fila"><input data-k="' + esc(k) + '" value="' + esc(v) + '" placeholder="https://…" inputmode="url" autocapitalize="off" spellcheck="false">' +
+              '<a class="btn btn-gris btn-peq' + (ok ? "" : " cfg-off") + '" data-probar="' + esc(k) + '" href="' + (ok ? esc(v) : "#") + '" target="_blank" rel="noopener">Probar ↗</a></div></div>';
+          }
+          return '<div class="campo' + (fa ? " cfg-falta" : "") + '"><label>' + esc(et) + (fa ? ' <span class="cfg-chip-falta">Falta</span>' : "") + '</label><input data-k="' + esc(k) + '" value="' + esc(v) + '"' +
+            (CFG_NUM.indexOf(k) >= 0 ? ' inputmode="decimal"' : /^(facebook|instagram|tiktok|video_|payphone|paypal|deuna|url_)/.test(k) ? ' inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…"' : k === "whatsapp" ? ' inputmode="tel" placeholder="0991234567"' : k === "correo" ? ' inputmode="email" placeholder="tucorreo@gmail.com"' : "") + ">" +
+            (ay ? '<p class="meta cfg-ayuda">' + ay + "</p>" : "") + "</div>";
+        };
+        $("sec").innerHTML = '<p class="nota cfg-intro">Toca un grupo para abrirlo. Lo que dice <span class="cfg-chip-falta">Falta</span> es importante para vender.</p>' +
+          grupos.filter(function (x) { return x.filas.length || x.g[0] === "pagos"; }).map(function (x) {
+            var g = x.g, nF = x.filas.filter(falta).length, llenos = x.filas.filter(function (c) { return String(c.valor || "").trim(); }).length;
+            var est = nF ? '<span class="cfg-est cfg-est-falta">Falta ' + nF + "</span>" : g[0] === "pruebas" ? '<span class="cfg-est">' + llenos + " de " + x.filas.length + " con enlace</span>" : '<span class="cfg-est cfg-est-ok">✔ Listo</span>';
+            var abierto = S.cfgAbiertos[g[0]] != null ? S.cfgAbiertos[g[0]] : !!nF;
+            return '<details class="cfg-grupo' + (nF ? " cfg-grupo-falta" : "") + '" data-g="' + g[0] + '"' + (abierto ? " open" : "") + '><summary><span class="cfg-ico">' + g[1] + '</span><span class="cfg-tit"><b>' + g[2] + "</b><small>" + g[3] + "</small></span>" + est + '<span class="cfg-flecha">▾</span></summary><div class="cfg-cuerpo">' +
+              (g[0] === "pagos" ? '<div class="cfg-cuentas"><div><b>💳 Cuentas bancarias</b><div class="meta">Hasta 6 cuentas. Tus clientes las ven al pagar, con «Copiar».</div></div><button type="button" class="btn btn-oro btn-peq" data-ir="cuentas">Administrar cuentas →</button></div>' : "") +
+              (g[0] === "pruebas" ? '<p class="meta cfg-ayuda" style="margin-bottom:10px">Pega el enlace de la prueba de cada sistema. Si queda vacío, ese sistema no muestra el botón «▶️ Míralo funcionando». No necesita licencia.</p>' + x.filas.map(campo).join("") :
+              '<div class="rejilla-campos">' + x.filas.map(campo).join("") + "</div>") + "</div></details>";
+          }).join("") +
+          '<div class="guardar cfg-guardar"><span class="cfg-cambios oculto" id="cfgCambios">● Cambios sin guardar</span><button class="btn btn-oro" id="gConf">Guardar configuración</button></div>';
+        var cambio = function () { $("cfgCambios").classList.remove("oculto"); };
+        document.querySelectorAll(".cfg-grupo").forEach(function (d) { d.addEventListener("toggle", function () { S.cfgAbiertos[d.dataset.g] = d.open; }); });
+        document.querySelectorAll("#sec [data-k]").forEach(function (i) { i.addEventListener("input", cambio); });
+        document.querySelectorAll(".cfg-dia").forEach(function (b) {
+          b.onclick = function () {
+            b.classList.toggle("si");
+            document.querySelector('[data-k="agenda_dias"]').value = [].filter.call(document.querySelectorAll(".cfg-dia"), function (x) { return x.classList.contains("si"); }).map(function (x) { return x.dataset.dia; }).join(",");
+            cambio();
+          };
+        });
+        document.querySelectorAll("[data-probar]").forEach(function (a) {
+          var inp = document.querySelector('[data-k="' + a.dataset.probar + '"]');
+          var est = a.closest(".cfg-prueba").querySelector(".cfg-prueba-nom span");
+          var pinta = function () { var u = inp.value.trim(), ok = /^https:\/\//.test(u); a.href = ok ? u : "#"; a.classList.toggle("cfg-off", !ok); est.className = ok ? "cfg-ok" : "cfg-sin"; est.textContent = ok ? "✔ Al guardar, el botón sale en la tienda" : "Sin enlace: el botón no sale"; };
+          inp.addEventListener("input", pinta);
+          a.onclick = function (e) { if (a.classList.contains("cfg-off")) { e.preventDefault(); aviso("Primero pega un enlace que empiece con https://", "error"); } };
+        });
         $("gConf").onclick = function () {
-          var d = {}; document.querySelectorAll("[data-k]").forEach(function (i) { d[i.dataset.k] = i.value; });
-          api("guardarConfig", { datos: d }).then(function (x) { aviso(x.ok ? "Configuración guardada." : x.mensaje, x.ok ? "" : "error"); }).catch(falla);
+          var d = {}, mal = "";
+          document.querySelectorAll("#sec [data-k]").forEach(function (i) {
+            var k = i.dataset.k, v = i.value.trim();
+            if (k.indexOf("ejemplo_") === 0 && v && !/^https:\/\//.test(v)) mal = mal || "El enlace de prueba debe empezar con https://";
+            /* la hora se guarda como texto ("'09:00") para que Google no la convierta en fecha 1899 */
+            d[k] = i.dataset.hora && /^\d{2}:\d{2}$/.test(v) ? "'" + v : v;
+          });
+          if (mal) { aviso(mal, "error"); return; }
+          var b = $("gConf"); b.disabled = true; b.textContent = "Guardando…";
+          api("guardarConfig", { datos: d }).then(function (x) {
+            b.disabled = false; b.textContent = "Guardar configuración";
+            aviso(x.ok ? "✔ Configuración guardada. La tienda la muestra en unos minutos." : x.mensaje, x.ok ? "" : "error");
+            if (x.ok) $("cfgCambios").classList.add("oculto");
+          }).catch(function () { b.disabled = false; b.textContent = "Guardar configuración"; falla(); });
         };
       }).catch(falla);
     },
