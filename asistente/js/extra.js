@@ -1,0 +1,293 @@
+/* IASYN · Asistente Personal · EXTRA 1.3.0 (06/12/2026) · sin IA pagada
+   Lo nuevo de la 1.3.0, en un archivo aparte (lo que ya funcionaba no se reescribe):
+   · ✏️ mover y cambiar por voz: «cambia la reunión a las 5», «pásala al viernes», «cámbialo para mañana»
+   · 🧵 sigue el hilo: «¿qué tengo mañana?» → «¿y el sábado?» · «recuérdame pagar el agua el 20» → «también la luz»
+   · 👍 frases cortas («ya», «ok», «bueno») → «Dime» · pendientes de días pasados: «¿Ya lo hiciste?»
+   · 💵 Mis gastos: «gasté 5 dólares en almuerzo», «¿cuánto gasté esta semana?», «¿en qué gasto más?»
+   · 🛒 Listas: «agrega leche y pan a la lista», «¿qué me falta comprar?», «ya compré la leche», «borra la lista»
+   · 🎂 Personas: «el cumpleaños de mi mamá es el 3 de mayo», «el número de mi mamá es 0991234567», «¿quién cumple este mes?»
+   · 📊 Resumen: «resumen de la semana», «resumen del mes»
+   Datos nuevos: S.gastos, S.listas, S.personas (prueba: teléfono · Drive: cola → script 1.3.0; con script viejo esperan en el teléfono). */
+(function (g) {
+  'use strict';
+  g.AsisExtra = function (X) {
+    var F = g.AsisFechas, MOD = g.AsisMods, esc = X.esc;
+    var ctx = { tema: '', t: 0, rec: null, recT: 0 };
+    function S() { return X.S(); }
+    function asegurar(s) { s = s || S(); if (!s) return; s.gastos = s.gastos || []; s.listas = s.listas || []; s.personas = s.personas || []; s.preguntado = s.preguntado || {}; }
+    function hoy0() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+    function plata(v) { return '$' + (Math.round(+v * 100) / 100).toFixed(2); }
+    function cap(t) { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }
+    function sinEmoji(t) { return String(t || '').replace(/^[^\wÁÉÍÓÚÑáéíóúñ¿¡]+/, ''); }
+    function reciente(ms) { return Date.now() - ctx.t < (ms || 180000); }
+    function tema(t) { ctx.tema = t; ctx.t = Date.now(); }
+
+    /* ---------- ✏️ mover / cambiar un recordatorio ---------- */
+    var NO_PAL = /^(el|la|los|las|de|del|lo|al|a|para|que|recordatorio|un|una|mi|mis)$/;
+    function buscarRec(q) {
+      var pal = MOD.norm(q).split(' ').filter(function (w) { return w.length > 2 && !NO_PAL.test(w); }), mejor = null, pts = 0;
+      if (!pal.length) return null;
+      S().rec.forEach(function (r) { if (r.hecho) return; var t = ' ' + MOD.norm(r.texto) + ' ', s = pal.filter(function (w) { return t.indexOf(' ' + w) >= 0 || t.indexOf(' ' + w.slice(0, Math.max(4, w.length - 2))) >= 0; }).length; if (s > pts) { pts = s; mejor = r; } });
+      return mejor;
+    }
+    function mover(r, n0) {
+      var oh = F.leer(n0); if (!F.tieneFecha(oh) && !oh.hora) return false;
+      var d0 = new Date(r.cuando), antes = { cuando: r.cuando, rep: r.rep };
+      var nueva = oh.enMin ? F.proxima(oh) : F.proxima(Object.assign({ fecha: oh.fecha || (oh.dsem === undefined && !oh.dmes ? F.iso(d0) : undefined) }, oh), oh.hora || F.pad(d0.getHours()) + ':' + F.pad(d0.getMinutes()));
+      if (!oh.hora && !oh.enMin && !oh.fecha && oh.dsem === undefined && !oh.dmes && nueva < new Date()) nueva.setDate(nueva.getDate() + 1);
+      r.cuando = nueva.toISOString(); if (oh.rep) r.rep = oh.rep;
+      X.guardarRec(r); ctx.rec = r.id; ctx.recT = Date.now(); ctx.antes = { id: r.id, a: antes };
+      X.responder('👌 Listo, moví <b>' + esc(sinEmoji(r.texto)) + '</b>: ' + esc(F.bonito(nueva, r.rep)) + '.', 'Listo, lo moví: ' + F.bonito(nueva, r.rep) + '.', [['↩️ Deshacer', 'ext-desmover', null, r.id]], false, 'asiente');
+      return true;
+    }
+    var RE_MOVER = /^(oye )?(cambia|cambiame|mueve|mueveme|pasa|pasame|aplaza|posterga|pospon|adelanta|reprograma|corre|cambiar|mover) (el recordatorio de |el recordatorio |lo de |lo del |la hora de |la hora del |la fecha de |la fecha del )?(.+?) (para el |para la |para las |para |al |a las |a la |a el |a )(.+)$/;
+    var RE_MOVER_ESTO = /^(cambialo|cambiala|pasalo|pasala|muevelo|muevela|ponlo|ponla|aplazalo|aplazala|pospon(lo|la|elo|ela)|adelantalo|adelantala|mejor) (para el |para la |para las |para |al |a las |a la |a )?(.+)$/;
+    function intentarMover(n) {
+      var m = RE_MOVER_ESTO.exec(n);
+      if (m && ctx.rec && Date.now() - ctx.recT < 600000) { var r0 = S().rec.filter(function (x) { return x.id === ctx.rec && !x.hecho; })[0]; if (r0 && mover(r0, (m[3] || '') + m[4])) return true; }
+      m = RE_MOVER.exec(n); if (!m) return false;
+      var r = buscarRec(m[4]); if (!r) return false;
+      return mover(r, (m[5] || '') + m[6]);
+    }
+
+    /* ---------- 🧵 el hilo ---------- */
+    var RE_Y_DIA = /^y (para )?(el |la |en la |por la |pasado )?(manana|hoy|pasado manana|lunes|martes|miercoles|jueves|viernes|sabado|domingo|\d{1,2}|tarde|noche|semana|esta semana|la semana)( \d{1,2})?( en la (manana|tarde|noche))?$/;
+    var RE_Y_HORA = /^y (a las?|como a las?|tipo) (\d{1,2}|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)( (de la )?(manana|tarde|noche))?$/;
+    var RE_TAMBIEN = /^(y )?(tambien|y tambien|ademas|igual) (lo de |lo del |el |la |los |las |a |al |que )?(.{2,})$/;
+    function hilo(n, texto) {
+      if (ctx.tema === 'agenda' && reciente()) {
+        if (RE_Y_HORA.test(n)) { X.procesar('que tengo ' + n.replace(/^y /, '')); return true; }
+        if (RE_Y_DIA.test(n)) { var r = n.replace(/^y (para )?/, ''); X.procesar(/semana/.test(r) ? 'que tengo esta semana' : 'que tengo ' + r); return true; }
+      }
+      var mt = RE_TAMBIEN.exec(n);
+      if (mt && ctx.rec && Date.now() - ctx.recT < 300000) {
+        var base = S().rec.filter(function (x) { return x.id === ctx.rec; })[0]; if (!base) return false;
+        var verbo = /^(\S+(ar|er|ir))\b/i.exec(sinEmoji(base.texto)), resto = texto.replace(/^\s*(y\s+)?(tambi[eé]n|y tambi[eé]n|adem[aá]s|igual)\s+(que\s+)?/i, '').trim();
+        var oh = F.leer(MOD.norm(resto)), q = X.queTexto(resto) || resto;
+        if (verbo && !/^\S+(ar|er|ir)\b/i.test(q)) q = cap(verbo[1].toLowerCase()) + ' ' + q.charAt(0).toLowerCase() + q.slice(1);
+        var o = (F.tieneFecha(oh) || oh.hora) ? oh : { fecha: F.iso(new Date(base.cuando)), hora: F.pad(new Date(base.cuando).getHours()) + ':' + F.pad(new Date(base.cuando).getMinutes()), rep: base.rep || undefined };
+        if (!F.tieneFecha(oh) && !oh.hora && base.rep) { o = { rep: base.rep, hora: o.hora }; var b0 = new Date(base.cuando); if (base.rep === 'mensual') o.dmes = b0.getDate(); if (base.rep === 'semanal') o.dsem = b0.getDay(); }
+        X.crearRecordatorio(q, o, texto); return true;
+      }
+      return false;
+    }
+    function alCrear(r) { ctx.rec = r.id; ctx.recT = Date.now(); tema('rec'); }
+
+    /* ---------- 💵 gastos ---------- */
+    var CAT = [['comida', '🍽️ Comida', /\b(almuerzo|almorzar|desayuno|merienda|cena|comida|comer|restaurante|cafe|snack|hamburguesa|pizza|pollo|helado|bebida|cola|jugo|pan|panaderia)\b/],
+      ['transporte', '🚌 Transporte', /\b(taxi|bus|uber|didi|indriver|pasaje|gasolina|combustible|diesel|parqueadero|peaje|metro|transporte|carrera)\b/],
+      ['casa', '🏠 Casa', /\b(super|supermercado|mercado|compras|tienda|viveres|despensa|limpieza|arriendo|alquiler)\b/],
+      ['salud', '💊 Salud', /\b(farmacia|medicina|medicinas|pastillas|doctor|medico|consulta|dentista|laboratorio|examen de sangre)\b/],
+      ['diversion', '🎉 Diversión', /\b(cine|salida|fiesta|bar|discoteca|juego|netflix|spotify|paseo|viaje)\b/],
+      ['ropa', '👕 Ropa', /\b(ropa|zapatos|camisa|pantalon|vestido|zapatillas)\b/],
+      ['estudios', '🎓 Estudios', /\b(libro|libros|copias|universidad|colegio|curso|matricula de la u|utiles|pension)\b/]];
+    function catDe(t) { var n = MOD.norm(t); for (var i = 0; i < CAT.length; i++) if (CAT[i][2].test(n)) return CAT[i][0]; return 'otros'; }
+    function catNom(c) { for (var i = 0; i < CAT.length; i++) if (CAT[i][0] === c) return CAT[i][1]; return '📦 Otros'; }
+    var MOD_PAL = /\b(luz|agua|internet|telefono|celular|plan|cable|tv cable|gas|aceite|matricula|soat|seguro|carro|auto|moto|llantas|frenos|mantenimiento|taller|revision|deber|tarea|prueba|examen)\b/;
+    function leerValor(texto) {
+      var m = /\$\s*(\d{1,7}(?:[.,]\d{1,2})?)|(\d{1,7}(?:[.,]\d{1,2})?)\s*(?:d[oó]lares?|usd|\$|ctvs|centavos)?/i.exec(texto);
+      if (m) { var s = (m[1] || m[2]).replace(',', '.'); var v = +s; if (/centavos|ctvs/i.test(m[0]) && !/[.,]/.test(s)) v = v / 100; return isNaN(v) ? null : v; }
+      var v2 = MOD.L.dinero(texto); return v2 == null ? null : v2;
+    }
+    var RE_GASTO = /^(oye )?(anota que )?(hoy |ayer |antier |anteayer )?(gaste|me gaste|he gastado|pague|compre|invirti|invertí|di) (\$ ?)?(\d|un |una |uno |dos |tres |cuatro |cinco |seis |siete |ocho |nueve |diez |once |doce |quince |veinte |treinta |cuarenta |cincuenta |cien |mil )/;
+    function gastar(texto, n) {
+      if (!RE_GASTO.test(n) || MOD_PAL.test(n)) return false;
+      var v = /\d/.test(texto) ? leerValor(texto.replace(/^\D*?(?=\$|\d)/, '')) : null;
+      if (v == null) { var mw = /^(?:oye )?(?:anota que )?(?:hoy |ayer |antier |anteayer )?\S+(?: \S+)?? ((?:\S+ ){0,4}?)(dolares?|usd|en|de|por|para)\b/.exec(n.replace(/^(me gaste|he gastado)/, 'gaste')); if (mw) v = MOD.L.numero(mw[1]); }
+      if (v == null || v <= 0) return false;
+      var que = n.replace(RE_GASTO, '').replace(/^\S*\s*/, '').replace(/^(\d+\s*)?(dolares?|usd|centavos|ctvs)\s*/, '').replace(/^(con \S+ (centavos)?\s*)/, '').replace(/^((en|de|por|para|un|una|el|la|los|las)\s+)+/, '').replace(/\b(hoy|ayer|antier|anteayer)\b/g, '').replace(/\s+/g, ' ').trim();
+      if (/^(\d|dolar|usd)/.test(que)) que = que.replace(/^[\d\s]+(dolares?|usd)?\s*/, '').replace(/^((en|de|por|para|un|una|el|la|los|las)\s+)+/, '');
+      var qo = /(?:d[oó]lares?|usd|\$|\d|centavos)\s*(?:en|de|por|para)\s+(?:(?:un|una|unos|unas|el|la|los|las|mi|mis)\s+)*(.+?)\s*(?:\b(?:hoy|ayer|antier|anteayer)\b)?[.!¡]*$/i.exec(texto); if (qo && qo[1].length > 1) que = qo[1].trim();
+      var d = new Date(); if (/\b(ayer)\b/.test(n)) d.setDate(d.getDate() - 1); if (/\b(antier|anteayer)\b/.test(n)) d.setDate(d.getDate() - 2);
+      var o = { id: X.nid(), fecha: F.iso(d), valor: Math.round(v * 100) / 100, que: que.slice(0, 80), cat: catDe(que), creado: Date.now() };
+      X.grabarX('gasto', 'guardar', o);
+      var sem = sumar(desde(7)), html = '💵 Anoté <b>' + plata(o.valor) + '</b>' + (o.que ? ' en ' + esc(o.que) : '') + ' <small>(' + catNom(o.cat) + (/\b(ayer|antier|anteayer)\b/.test(n) ? ' · ' + (d.getDate()) + '/' + (d.getMonth() + 1) : '') + ')</small>.<br><small>Esta semana llevas ' + plata(sem.total) + '.</small>';
+      tema('gastos'); X.responder(html, 'Anoté ' + o.valor + ' dólares' + (o.que ? ' en ' + o.que : '') + '.', [['↩️ Deshacer', 'ext-borrar-gasto', null, o.id], ['💵 Mis gastos', 'rapido', null, 'mis gastos']], false, 'asiente');
+      return true;
+    }
+    function desde(dias, mesPasado) { var a = hoy0(), b = null; if (dias === 'mes') a.setDate(1); else if (dias === 'mesPasado') { a.setDate(1); b = new Date(a); a.setMonth(a.getMonth() - 1); } else if (dias === 'hoy') {} else if (dias === 'ayer') { a.setDate(a.getDate() - 1); b = hoy0(); } else if (dias === 'semana') { var dw = (a.getDay() + 6) % 7; a.setDate(a.getDate() - dw); } else a.setDate(a.getDate() - (dias - 1)); var A = F.iso(a), B = b ? F.iso(b) : '9999'; return (S().gastos || []).filter(function (x) { return x.fecha >= A && x.fecha < B; }); }
+    function sumar(L) { var t = 0, c = {}; L.forEach(function (x) { t += +x.valor || 0; c[x.cat] = (c[x.cat] || 0) + (+x.valor || 0); }); return { total: Math.round(t * 100) / 100, cat: c, n: L.length }; }
+    function periodo(n) { return /\bhoy\b/.test(n) ? ['hoy', 'Hoy'] : /\bayer\b/.test(n) ? ['ayer', 'Ayer'] : /\bmes pasado\b/.test(n) ? ['mesPasado', 'El mes pasado'] : /\b(semana|semanal)\b/.test(n) ? ['semana', 'Esta semana'] : ['mes', 'Este mes']; }
+    var RE_Q_GASTO = /\b(cuanto|que tanto|en que|en que se me va|donde) (he |llevo |e )?(gaste|gastado|gasto|gastos|llevo gastado|se me va la plata|se me va el dinero)\b|^(mis gastos|ver mis gastos|gastos|cuanto llevo gastado|resumen de gastos|mis gastos del mes)\b|\b(en que gasto mas|en que gaste mas)\b/;
+    function consultarGasto(n) {
+      if (!RE_Q_GASTO.test(n) || MOD_PAL.test(n)) return false;
+      var p = periodo(n), L = desde(p[0]), s = sumar(L); tema('gastos');
+      var catQ = null; CAT.forEach(function (c) { if (c[2].test(n) || new RegExp('\\b' + c[0]).test(n)) catQ = c[0]; });
+      if (!s.n) { X.responder('💵 ' + p[1] + ' no tienes gastos anotados. Dime, por ejemplo: «gasté 5 dólares en almuerzo».', p[1] + ' no tienes gastos anotados.', null, false, 'asiente'); return true; }
+      if (catQ) { var vq = Math.round((s.cat[catQ] || 0) * 100) / 100; X.responder('💵 ' + p[1] + ' en ' + catNom(catQ) + ': <b>' + plata(vq) + '</b> de ' + plata(s.total) + '.', p[1] + ' en ' + catNom(catQ).replace(/^\S+ /, '') + ' llevas ' + vq + ' dólares.', null, false, 'asiente'); return true; }
+      var cats = Object.keys(s.cat).sort(function (a, b) { return s.cat[b] - s.cat[a]; }), top = cats[0];
+      var html = '💵 ' + p[1] + ' llevas <b>' + plata(s.total) + '</b> (' + s.n + (s.n === 1 ? ' gasto' : ' gastos') + '):<ul class="lst">' + cats.map(function (c) { var pc = s.total ? Math.round(s.cat[c] / s.total * 100) : 0; return '<li>' + catNom(c) + ' · <b>' + plata(s.cat[c]) + '</b> <small>(' + pc + '%)</small></li>'; }).join('') + '</ul>';
+      var ult = L.slice().sort(function (a, b) { return b.creado - a.creado; }).slice(0, 5);
+      html += '<small>Últimos: ' + ult.map(function (x) { return plata(x.valor) + ' ' + esc(x.que || catNom(x.cat).replace(/^\S+ /, '').toLowerCase()) + ' <button type="button" class="mini" data-a="ext-borrar-gasto" data-x="' + x.id + '">🗑️</button>'; }).join(' · ') + '</small>';
+      X.responder(html, p[1] + ' llevas ' + s.total + ' dólares. En lo que más gastas es ' + catNom(top).replace(/^\S+ /, '').toLowerCase() + ', con ' + (Math.round(s.cat[top] * 100) / 100) + ' dólares.', null, false, 'asiente');
+      return true;
+    }
+
+    /* ---------- 🛒 listas ---------- */
+    function nomLista(n) { var m = /\blista (de |del |para (el |la )?)(compras?|super|supermercado|mercado|tareas|pendientes|la casa|casa|farmacia|viaje|[a-z]+)\b/.exec(n); if (!m) return 'compras'; var x = m[3]; return /^(compras?|super|supermercado|mercado)$/.test(x) ? 'compras' : x === 'la casa' ? 'casa' : x; }
+    function itemsDe(lista, todos) { return (S().listas || []).filter(function (x) { return x.lista === lista && (todos || !x.hecho); }); }
+    function partir(t) { return t.split(/\s*(?:,|;|\by\b|\btambien\b|\bademas\b)\s*/i).map(function (x) { return x.replace(/^(un|una|unos|unas|el|la|los|las|de|del)\s+/i, '').replace(/[.¡!¿?]+$/, '').trim(); }).filter(function (x) { return x && x.length > 1 && !/^(a la lista|la lista|lista)$/i.test(x); }); }
+    var RE_AGREGAR = /^(oye )?(agrega|agregame|anade|anademe|pon|ponme|mete|suma|apunta|anota|incluye) (en la lista( de \w+| del \w+)?:? )?(.+?)( (a|en) (la|mi) lista( de [a-z ]+| del [a-z]+| para [a-z ]+)?)?$/;
+    function lista(texto, n) {
+      var m;
+      if (/\blista\b/.test(n) && (m = RE_AGREGAR.exec(n)) && (m[3] || m[5])) {
+        var ln = nomLista(n), raw = texto.replace(/^\s*(oye\s+)?\S+\s+(en la lista( de \S+| del \S+)?:?\s*)?/i, '').replace(/\s+(a|en)\s+(la|mi)\s+lista.*$/i, ''), its = partir(raw);
+        if (!its.length) return false;
+        var ya = itemsDe(ln).map(function (x) { return MOD.norm(x.item); }), nuevos = [];
+        its.forEach(function (it) { if (ya.indexOf(MOD.norm(it)) >= 0) return; var o = { id: X.nid(), lista: ln, item: cap(it.slice(0, 60)), hecho: false, creado: Date.now() }; X.grabarX('lista', 'guardar', o); nuevos.push(o.item); });
+        var tot = itemsDe(ln).length; tema('lista'); ctx.lista = ln;
+        X.responder(nuevos.length ? '🛒 Agregué <b>' + nuevos.map(esc).join(', ') + '</b> a tu lista de ' + esc(ln) + '. Tienes ' + tot + (tot === 1 ? ' cosa.' : ' cosas.') : '🛒 Eso ya estaba en tu lista de ' + esc(ln) + '.', nuevos.length ? 'Agregué ' + nuevos.join(', ') + ' a tu lista.' : 'Ya estaba en tu lista.', [['🛒 Ver lista', 'rapido', null, 'mi lista de ' + ln]], false, 'asiente');
+        return true;
+      }
+      if (/^(que me falta (comprar|por comprar)|que tengo que comprar|que hay que comprar|que debo comprar|(ver |lee |dime |muestrame )?(mi |la )?lista( de [a-z ]+| del [a-z]+)?|mis listas|que hay en (mi |la )?lista( de [a-z ]+)?|que tengo en (mi |la )?lista( de [a-z ]+)?)$/.test(n)) {
+        var ln2 = /^mis listas$/.test(n) ? null : nomLista(n), L;
+        if (!ln2) { var nombres = {}; (S().listas || []).forEach(function (x) { if (!x.hecho) nombres[x.lista] = (nombres[x.lista] || 0) + 1; }); var ks = Object.keys(nombres);
+          X.responder(ks.length ? '🗒️ Tus listas:<ul class="lst">' + ks.map(function (k) { return '<li>' + esc(cap(k)) + ' · ' + nombres[k] + '</li>'; }).join('') + '</ul>' : '🗒️ No tienes listas. Dime «agrega leche a la lista».', ks.length ? 'Tienes ' + ks.length + ' listas.' : 'No tienes listas.'); tema('lista'); return true; }
+        L = itemsDe(ln2); tema('lista'); ctx.lista = ln2;
+        if (!L.length) { X.responder('🛒 Tu lista de ' + esc(ln2) + ' está vacía. Dime, por ejemplo: «agrega leche y pan a la lista».', 'Tu lista de ' + ln2 + ' está vacía.', null, false, 'asiente'); return true; }
+        X.responder('🛒 Tu lista de ' + esc(ln2) + ':<ul class="lst">' + L.map(function (x) { return '<li><button type="button" class="mini" data-a="ext-tachar" data-x="' + x.id + '">⬜</button> ' + esc(x.item) + '</li>'; }).join('') + '</ul><small>Toca ⬜ o dime «ya compré…».</small>',
+          'En tu lista de ' + ln2 + ' tienes: ' + L.map(function (x) { return x.item; }).join(', ') + '.', [['🗑️ Vaciar lista', 'ext-vaciar', null, ln2]], false, 'asiente');
+        return true;
+      }
+      if ((m = /^(ya )?(compre|tacha|tachame|quita|quitame|borra|saca|ya tengo|ya consegui)( de la lista)? (el |la |los |las |un |una |unos |unas )?(.{2,}?)( de la lista( de [a-z ]+)?)?$/.exec(n))) {
+        var q = m[5], ln3 = /\blista\b/.test(n) ? nomLista(n) : null, hechos = [];
+        var cand = (S().listas || []).filter(function (x) { return !x.hecho && (!ln3 || x.lista === ln3); });
+        if (!cand.length) return false;
+        partir(q).forEach(function (w) { var nw = MOD.norm(w); cand.forEach(function (x) { if (x.hecho) return; var ni = MOD.norm(x.item); if (ni === nw || ni.indexOf(nw) >= 0 || nw.indexOf(ni) >= 0 || (nw.length > 4 && ni.indexOf(nw.slice(0, -1)) >= 0)) { x.hecho = true; X.grabarX('lista', 'guardar', x); hechos.push(x.item); } }); });
+        if (!hechos.length) return false;
+        var quedan = itemsDe(cand[0].lista).length; tema('lista');
+        X.responder('✅ Taché <b>' + hechos.map(esc).join(', ') + '</b>. ' + (quedan ? 'Te faltan ' + quedan + '.' : '¡Lista completa! 🎉'), 'Listo. ' + (quedan ? 'Te faltan ' + quedan + '.' : 'Lista completa.'), null, false, quedan ? 'asiente' : 'celebra');
+        return true;
+      }
+      if ((m = /^(borra|vacia|limpia|elimina) (toda )?(la |mi )?lista( de [a-z ]+| del [a-z]+)?$/.exec(n))) { vaciar(nomLista(n)); return true; }
+      return false;
+    }
+    function vaciar(ln) { var L = (S().listas || []).filter(function (x) { return x.lista === ln; }); L.forEach(function (x) { X.grabarX('lista', 'borrar', { id: x.id }); }); X.responder('🧹 Vacié tu lista de ' + esc(ln) + (L.length ? ' (' + L.length + ')' : '') + '.', 'Listo, vacié la lista.', null, false, 'asiente'); }
+
+    /* ---------- 🎂 personas ---------- */
+    var MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    function persona(nom) { var q = MOD.norm(nom).replace(/^(mi|mis|el|la|a|de)\s+/, ''); return (S().personas || []).filter(function (p) { var x = MOD.norm(p.nombre).replace(/^(mi|mis|el|la)\s+/, ''); return x === q || (q.length > 3 && (x.indexOf(q) === 0 || q.indexOf(x) === 0)); })[0]; }
+    function nomBonito(nom) { var t = String(nom).trim().replace(/[.,;!?¡¿]+$/, ''); return /^(mi|mis)\s/i.test(t) ? t.toLowerCase() : t.replace(/\b\w/g, function (c) { return c.toUpperCase(); }); }
+    function deNom(nom) { return /^mi /i.test(nom) ? 'de ' + nom : 'de ' + nom; }
+    function leerCumple(n) { var m = /\b(\d{1,2}|primero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte|veinti\w+|treinta( y uno)?) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/.exec(n) || /\b(\d{1,2})[\/-](\d{1,2})\b/.exec(n);
+      if (!m) return null; var d, mes; if (m[3]) { d = /^\d/.test(m[1]) ? +m[1] : (MOD.L.numero(m[1]) || (m[1] === 'primero' ? 1 : null)); mes = MES.indexOf(m[3]) + 1; } else { d = +m[1]; mes = +m[2]; }
+      if (!(d >= 1 && d <= 31 && mes >= 1 && mes <= 12)) return null; return F.pad(mes) + '-' + F.pad(d); }
+    function proxCumple(p) { if (!p.cumple) return null; var h = hoy0(), mm = +p.cumple.slice(0, 2), dd = +p.cumple.slice(3), d = new Date(h.getFullYear(), mm - 1, dd); if (d < h) d.setFullYear(d.getFullYear() + 1); return d; }
+    function cuanto(d) { var k = Math.round((d - hoy0()) / 86400000); return k === 0 ? 'hoy' : k === 1 ? 'mañana' : 'en ' + k + ' días'; }
+    function waLink(p) { var tel = String(p.tel || '').replace(/\D/g, ''); if (/^0\d{9}$/.test(tel)) tel = '593' + tel.slice(1); var msg = '¡Feliz cumpleaños' + (/^mi /i.test(p.nombre) ? '' : ', ' + p.nombre.split(' ')[0]) + '! 🎂🎉 Que tengas un día lleno de bendiciones.'; return 'https://wa.me/' + (tel || '') + '?text=' + encodeURIComponent(msg); }
+    function guardarPersona(nom, campos) { var p = persona(nom), nuevo = !p; p = Object.assign({}, p || { id: X.nid(), nombre: nomBonito(nom), creado: Date.now() }, campos); X.grabarX('persona', 'guardar', p); return { p: p, nuevo: nuevo }; }
+    function personas(texto, n) {
+      var m;
+      /* «el cumpleaños de mi mamá es el 3 de mayo» · «mi mamá cumple (años) el 3 de mayo» */
+      var mA = /^\s*(?:el\s+)?(?:cumplea[ñn]os|cumple)\s+(?:de|del)\s+(.+?)\s+(?:es|ser[aá]|cae)\s+(.+)$/i.exec(texto), mB = !mA && /^\s*(?!qui[eé]n|cu[aá]ndo|qu[eé])(.{2,40}?)\s+(?:cumple(?:\s+a[ñn]os)?|naci[oó]|est[aá] de cumplea[ñn]os)\s+(.+)$/i.exec(texto);
+      var c = (mA || mB) ? leerCumple(' ' + MOD.norm((mA || mB)[2]) + ' ') : null;
+      if (c && !/[¿?]/.test(texto)) {
+        var nomTxt = (mA || mB)[1].replace(/^(el|la)\s+(?=mi\s)/i, '');
+        var r = guardarPersona(nomTxt, { cumple: c }), d = proxCumple(r.p); tema('personas');
+        X.responder('🎂 Guardé el cumpleaños ' + esc(deNom(r.p.nombre)) + ': <b>' + d.getDate() + ' de ' + MES[d.getMonth()] + '</b> (' + cuanto(d) + '). Ese día te aviso' + (r.p.tel ? ' y te dejo listo el mensaje de WhatsApp.' : '. Si me dices su número, te dejo listo el WhatsApp.'), 'Guardé el cumpleaños. Ese día te aviso.', [['↩️ Deshacer', 'ext-borrar-persona', null, r.nuevo ? r.p.id : '']].filter(function (b) { return b[3]; }), false, 'celebra');
+        return true;
+      }
+      /* «el número de mi mamá es 0991234567» */
+      if ((m = /^(el )?(numero|telefono|celular|whatsapp|cel) (de |del )(.+?) (es )?((\+?\d[\d ]{6,16}\d))$/.exec(n))) {
+        var nt = texto.replace(/^.*?\b(?:n[uú]mero|tel[eé]fono|celular|whatsapp|cel)\s+(?:de|del)\s+(.+?)\s+(?:es\s+)?\+?[\d ]{7,}\s*$/i, '$1'), tel = m[6].replace(/\D/g, '');
+        var r2 = guardarPersona(nt, { tel: tel }); tema('personas');
+        X.responder('📇 Guardé el número ' + esc(deNom(r2.p.nombre)) + ': <b>' + esc(tel) + '</b>.', 'Guardé el número.', [['💬 WhatsApp', 'wa', 'https://wa.me/' + (tel.length === 10 && tel.charAt(0) === '0' ? '593' + tel.slice(1) : tel)]], false, 'asiente');
+        return true;
+      }
+      /* «¿cuándo es el cumpleaños de mi mamá?» */
+      if ((m = /^(y )?(cuando|que dia) (es|cae|sera) (el )?(cumpleanos|cumple) (de |del )(.+)$/.exec(n)) || (m = /^(y )?(cuando|que dia) (cumple) (anos )?(.+)$/.exec(n))) {
+        var q = m[7] || m[5], p = persona(q); tema('personas');
+        if (!p || !p.cumple) { X.responder('🎂 No tengo el cumpleaños ' + esc(deNom(nomBonito(texto.replace(/^.*?\b(?:de|del|cumple(?:\s+a[ñn]os)?)\s+(.+?)[?¿.!]*$/i, '$1')))) + '. Dime, por ejemplo: «el cumpleaños de mi mamá es el 3 de mayo».', 'No lo tengo. Dímelo y lo guardo.', null, false, 'piensa'); return true; }
+        var d2 = proxCumple(p); X.responder('🎂 El cumpleaños ' + esc(deNom(p.nombre)) + ' es el <b>' + d2.getDate() + ' de ' + MES[d2.getMonth()] + '</b> (' + cuanto(d2) + ').', 'El cumpleaños ' + deNom(p.nombre) + ' es el ' + d2.getDate() + ' de ' + MES[d2.getMonth()] + ', ' + cuanto(d2) + '.', p.tel ? [['💬 WhatsApp', 'wa', waLink(p)]] : null, false, 'asiente'); return true;
+      }
+      /* «¿cuál es el número de mi mamá?» */
+      if ((m = /^(cual es |dame |dime )?(el )?(numero|telefono|celular|whatsapp) (de |del )(.+)$/.exec(n)) && !/\d{6}/.test(n)) {
+        var p2 = persona(m[5]); if (!p2 || !p2.tel) return false; tema('personas');
+        X.responder('📇 El número ' + esc(deNom(p2.nombre)) + ' es <b>' + esc(p2.tel) + '</b>.', 'El número es ' + p2.tel.split('').join(' '), [['📞 Llamar', 'tel', 'tel:' + p2.tel], ['💬 WhatsApp', 'wa', 'https://wa.me/' + (p2.tel.length === 10 && p2.tel.charAt(0) === '0' ? '593' + p2.tel.slice(1) : p2.tel)]], false, 'asiente'); return true;
+      }
+      /* «¿quién cumple (años) este mes / pronto?» · «próximos cumpleaños» · «mis personas» */
+      if (/^(quien|quienes) (cumple|cumplen)|^(proximos|siguientes) (cumpleanos|cumples)|^(mis )?(cumpleanos|cumples)$|^mis (personas|contactos)$|^(que )?cumpleanos (hay|vienen|tengo)/.test(n)) {
+        var mes = /\b(este mes|del mes)\b/.test(n), L = (S().personas || []).filter(function (p) { return p.cumple; }).map(function (p) { return { p: p, d: proxCumple(p) }; }).sort(function (a, b) { return a.d - b.d; });
+        if (mes) L = L.filter(function (x) { return x.d.getMonth() === new Date().getMonth() && x.d.getFullYear() === new Date().getFullYear(); }); else L = L.slice(0, 6);
+        tema('personas');
+        if (!L.length) { X.responder('🎂 ' + (mes ? 'Este mes nadie cumple años (de los que me dijiste).' : 'No tengo cumpleaños guardados.') + ' Dime, por ejemplo: «el cumpleaños de Ana es el 15 de junio».', mes ? 'Este mes nadie cumple años.' : 'No tengo cumpleaños guardados.', null, false, 'asiente'); return true; }
+        X.responder('🎂 ' + (mes ? 'Este mes cumplen:' : 'Próximos cumpleaños:') + '<ul class="lst">' + L.map(function (x) { return '<li><b>' + x.d.getDate() + ' de ' + MES[x.d.getMonth()] + '</b> · ' + esc(x.p.nombre) + ' <small>(' + cuanto(x.d) + ')</small></li>'; }).join('') + '</ul>',
+          (mes ? 'Este mes cumplen: ' : 'Los próximos cumpleaños son: ') + L.slice(0, 4).map(function (x) { return x.p.nombre + ', el ' + x.d.getDate() + ' de ' + MES[x.d.getMonth()]; }).join('; ') + '.', null, false, 'asiente');
+        return true;
+      }
+      return false;
+    }
+    /* cumpleaños dentro de la agenda del día (08:00) */
+    function delDia(dia) { var k = F.pad(dia.getMonth() + 1) + '-' + F.pad(dia.getDate()); return (S().personas || []).filter(function (p) { return p.cumple === k; }).map(function (p) { return { r: { id: 'cum-' + p.id, texto: '🎂 Cumpleaños ' + deNom(p.nombre), cumple: 1, persona: p.id }, hora: '08:00' }; }); }
+    function botonesAviso(r) { var p = (S().personas || []).filter(function (x) { return x.id === r.persona; })[0]; return p ? [['💬 Felicitar por WhatsApp', 'wa', waLink(p)]] : null; }
+    function proximosCumple(dias) { return (S().personas || []).filter(function (p) { return p.cumple; }).map(function (p) { return { p: p, d: proxCumple(p) }; }).filter(function (x) { var k = Math.round((x.d - hoy0()) / 86400000); return k >= 1 && k <= dias; }).sort(function (a, b) { return a.d - b.d; }); }
+
+    /* ---------- 📊 resumen ---------- */
+    function resumen(n) {
+      if (!/^(dame (un |el )?)?(resumen|balance|como me fue|como me va|como voy)( de| del| en| esta| este)?( la| el)? ?(semana|mes|semanal|mensual|dia|hoy)?$/.test(n) && !/^(resumen|balance) (semanal|mensual|de la semana|del mes)$/.test(n)) return false;
+      var mes = /\b(mes|mensual)\b/.test(n), p = mes ? ['mes', 'este mes'] : ['semana', 'esta semana'], g0 = sumar(desde(p[0])), parts = [], voz = [];
+      var proxDias = mes ? 30 : 7, nAg = 0; for (var i = 0; i < proxDias; i++) { var d = hoy0(); d.setDate(d.getDate() + i); nAg += X.delDia(d).filter(function (x) { return !x.r.rutina; }).length; }
+      if (g0.n) { var top = Object.keys(g0.cat).sort(function (a, b) { return g0.cat[b] - g0.cat[a]; })[0]; parts.push('💵 Gastaste <b>' + plata(g0.total) + '</b> ' + p[1] + '; lo que más: ' + catNom(top) + ' (' + plata(g0.cat[top]) + ').'); voz.push('Gastaste ' + g0.total + ' dólares ' + p[1]); }
+      else parts.push('💵 ' + cap(p[1]) + ' no anotaste gastos.');
+      parts.push('📅 En los próximos ' + proxDias + ' días tienes <b>' + nAg + '</b> ' + (nAg === 1 ? 'cosa' : 'cosas') + ' en tu agenda.'); voz.push('Tienes ' + nAg + ' cosas en los próximos ' + proxDias + ' días');
+      try { var at = MOD.atrasados(S()); if (at.length) { parts.push('⚠️ Pendiente: ' + at.slice(0, 2).map(function (x) { return esc(sinEmoji(x.texto)); }).join(' · ')); voz.push('Ojo con ' + sinEmoji(at[0].texto)); } } catch (e) {}
+      var vj = viejos(); if (vj.length) parts.push('⏳ Sin marcar de días pasados: ' + vj.length + '.');
+      var lc = itemsDe('compras').length; if (lc) parts.push('🛒 En tu lista de compras: ' + lc + '.');
+      var pc = proximosCumple(mes ? 30 : 7); if (pc.length) { parts.push('🎂 Cumpleaños: ' + pc.slice(0, 3).map(function (x) { return esc(x.p.nombre) + ' (' + cuanto(x.d) + ')'; }).join(' · ')); voz.push('Cumple años ' + pc[0].p.nombre + ' ' + cuanto(pc[0].d)); }
+      var nn = (S().notas || []).filter(function (x) { return x.fecha >= hoy0().getTime() - (mes ? 30 : 7) * 86400000; }).length; if (nn) parts.push('📝 Notas nuevas: ' + nn + '.');
+      tema('resumen'); X.responder('📊 <b>Resumen de ' + (mes ? 'tu mes' : 'tu semana') + '</b><ul class="lst">' + parts.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>', voz.join('. ') + '.', [['💵 Mis gastos', 'rapido', null, mes ? 'mis gastos' : 'cuanto gaste esta semana'], ['📅 Mi semana', 'rapido', null, 'que tengo esta semana']], false, 'asiente');
+      return true;
+    }
+
+    /* ---------- ⏳ pendientes de días pasados («¿Ya lo hiciste?») ---------- */
+    function viejos() { var h = hoy0().getTime(), lim = h - 14 * 86400000; return (S().rec || []).filter(function (r) { var t = new Date(r.cuando).getTime(); return !r.hecho && !r.rep && t < h && t >= lim; }).sort(function (a, b) { return new Date(b.cuando) - new Date(a.cuando); }); }
+    function preguntarViejo() {
+      var s = S(); asegurar(s); var k = F.iso(new Date()), L = viejos().filter(function (r) { return s.preguntado[r.id] !== k; }); if (!L.length) return false;
+      var r = L[0]; s.preguntado[r.id] = k; Object.keys(s.preguntado).forEach(function (id) { if (!s.rec.some(function (x) { return x.id === id; })) delete s.preguntado[id]; }); X.guardar();
+      var d = new Date(r.cuando), dn = Math.round((hoy0() - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+      X.decir('⏳ ' + (dn === 1 ? 'Ayer' : 'Hace ' + dn + ' días') + ' tenías <b>' + esc(sinEmoji(r.texto)) + '</b>. ¿Ya lo hiciste?' + (L.length > 1 ? '<br><small>Y ' + (L.length - 1) + ' más sin marcar.</small>' : ''), null,
+        [['✅ Ya lo hice', 'hecho', null, r.id], ['⏰ Pásalo a mañana', 'ext-manana', null, r.id], ['🗑️ Bórralo', 'borrar', null, r.id]]);
+      return true;
+    }
+
+    /* ---------- 👍 frases cortas ---------- */
+    var CORTAS = /^(ya|ok|okey|oki|okay|bueno|buena|dale|vale|listo|aja|aha|mmm|mm|ah|oh|eh|perfecto|bien|muy bien|chevere|de una|claro|entendido|si|sii|exacto|correcto|ajam)$/;
+    var D_FR = ['👍 Dime.', '👍 Aquí estoy. Dime.', '🙂 ¿Qué más necesitas?', '👍 Te escucho.'], ult = '';
+    function corta(n) { if (!CORTAS.test(n)) return false; var o = D_FR.filter(function (x) { return x !== ult; }), x = o[Math.floor(Math.random() * o.length)]; ult = x; X.responder(x, x.replace(/^\S+ /, ''), null, true, 'asiente'); return true; }
+
+    /* ---------- botones ---------- */
+    function accion(a, x) {
+      var s = S();
+      if (a === 'ext-borrar-gasto') { X.grabarX('gasto', 'borrar', { id: x }); X.decir('🗑️ Quité ese gasto.'); return; }
+      if (a === 'ext-borrar-persona') { X.grabarX('persona', 'borrar', { id: x }); X.decir('↩️ Listo, lo quité.'); return; }
+      if (a === 'ext-tachar') { var it = (s.listas || []).filter(function (z) { return z.id === x; })[0]; if (it && !it.hecho) { it.hecho = true; X.grabarX('lista', 'guardar', it); X.decir('✅ Taché <b>' + esc(it.item) + '</b>. Te faltan ' + itemsDe(it.lista).length + '.'); } return; }
+      if (a === 'ext-vaciar') { vaciar(x); return; }
+      if (a === 'ext-manana') { var r = s.rec.filter(function (z) { return z.id === x; })[0]; if (!r) return; mover(r, 'manana'); return; }
+      if (a === 'ext-desmover') { var r2 = s.rec.filter(function (z) { return z.id === x; })[0]; if (r2 && ctx.antes && ctx.antes.id === x) { r2.cuando = ctx.antes.a.cuando; r2.rep = ctx.antes.a.rep; X.guardarRec(r2); X.decir('↩️ Lo dejé como estaba: ' + esc(F.bonito(new Date(r2.cuando), r2.rep)) + '.'); ctx.antes = null; } return; }
+    }
+
+    /* ---------- puerta única: true = ya respondí ---------- */
+    function manejar(texto, n) {
+      asegurar();
+      try {
+        if (corta(n)) return true;
+        if (hilo(n, texto)) return true;
+        if (intentarMover(n)) return true;
+        if (personas(texto, n)) return true;
+        if (lista(texto, n)) return true;
+        if (gastar(texto, n)) return true;
+        if (consultarGasto(n)) return true;
+        if (resumen(n)) return true;
+      } catch (e) { try { console.error(e); } catch (e2) {} }
+      return false;
+    }
+    function texto(s) { s = s || S(); asegurar(s); var t = '';
+      if (s.gastos.length) t += '\n\nMIS GASTOS\n' + s.gastos.slice().sort(function (a, b) { return a.fecha < b.fecha ? 1 : -1; }).map(function (x) { return '- ' + x.fecha + ' · ' + plata(x.valor) + ' · ' + (x.que || '') + ' · ' + catNom(x.cat).replace(/^\S+ /, ''); }).join('\n');
+      var ls = {}; s.listas.forEach(function (x) { if (!x.hecho) (ls[x.lista] = ls[x.lista] || []).push(x.item); }); Object.keys(ls).forEach(function (k) { t += '\n\nLISTA DE ' + k.toUpperCase() + '\n' + ls[k].map(function (x) { return '- ' + x; }).join('\n'); });
+      if (s.personas.length) t += '\n\nPERSONAS\n' + s.personas.map(function (p) { return '- ' + p.nombre + (p.cumple ? ' · cumpleaños ' + (+p.cumple.slice(3)) + ' de ' + MES[+p.cumple.slice(0, 2) - 1] : '') + (p.tel ? ' · ' + p.tel : ''); }).join('\n');
+      return t; }
+    function cuantos(s) { asegurar(s); return s.gastos.length + s.listas.filter(function (x) { return !x.hecho; }).length + s.personas.length; }
+    return { manejar: manejar, accion: accion, delDia: delDia, botonesAviso: botonesAviso, proximosCumple: proximosCumple, preguntarViejo: preguntarViejo, alCrear: alCrear, tema: tema, asegurar: asegurar, texto: texto, cuantos: cuantos, cuanto: cuanto,
+      _ctx: ctx, catDe: catDe };
+  };
+})(window);

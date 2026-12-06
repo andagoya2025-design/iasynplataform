@@ -1,4 +1,4 @@
-/* IASYN · Asistente Personal · FECHAS 1.0 (04/12/2026)
+/* IASYN · Asistente Personal · FECHAS 1.3.0 (06/12/2026: + «en 3 días», «la próxima semana», «fin de mes», «el último viernes del mes», «cada 15») · base 1.0 (04/12/2026)
    Lector de día y hora basado en leerDiaHora() de Aura 1.3.2 («mañana a las 10», «el 15», «el lunes en la tarde»,
    «16 horas», «dieciséis horas», «y media») + repeticiones («todos los días», «cada lunes», «de lunes a viernes»,
    «cada mes») + «en 10 minutos», «en una hora». Recibe texto ya normalizado (minúsculas, sin tildes). */
@@ -26,11 +26,20 @@
     /* «en 10 minutos», «en una hora», «dentro de media hora» */
     var en = / (en|dentro de) (\d{1,3}|un|una|dos|tres|cuatro|cinco|diez|quince|veinte|treinta|cuarenta|media) (minutos?|min|horas?) /.exec(t);
     if (en) { var q = en[2] === 'media' ? 0.5 : (+en[2] || NUM[en[2]] || 1); o.enMin = /^h/.test(en[3]) ? q * 60 : q; return o; }
+    /* 1.3.0 · «en 3 días», «dentro de dos semanas», «en un mes» · «la próxima semana» · «a fin de mes» · «el último viernes del mes» · «cada 15» */
+    var NUMD = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, quince: 15, veinte: 20, treinta: 30 };
+    var ed = / (en|dentro de) (\d{1,3}|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince|veinte|treinta) (dias?|semanas?|mes|meses) /.exec(t);
+    if (ed) { var qd = +ed[2] || NUMD[ed[2]] || 1, dd = new Date(); if (/^d/.test(ed[3])) dd.setDate(dd.getDate() + qd); else if (/^s/.test(ed[3])) dd.setDate(dd.getDate() + 7 * qd); else dd.setMonth(dd.getMonth() + qd); o.fecha = iso(dd); }
+    else if (/ (la )?(proxima|otra|siguiente) semana | la semana que viene /.test(t)) { var ds = null; for (var k0 in DSEM) if (t.indexOf(' ' + k0 + ' ') >= 0) ds = DSEM[k0]; var dn = new Date(); dn.setDate(dn.getDate() + ((8 - dn.getDay()) % 7 || 7)); if (ds !== null) dn.setDate(dn.getDate() + (ds + 6) % 7); o.fecha = iso(dn); }
+    else if (/ (a |al |para )?(fin|final|finales) de(l)? mes /.test(t)) { var fm = new Date(); fm = new Date(fm.getFullYear(), fm.getMonth() + 1, 0); o.fecha = iso(fm); }
+    else { var ul = / (el )?ultimo (dia|lunes|martes|miercoles|jueves|viernes|sabado|domingo) del mes /.exec(t); if (ul) { var base = new Date(); base.setHours(0, 0, 0, 0); for (var z = 0; z < 2; z++) { var u = new Date(base.getFullYear(), base.getMonth() + 1 + z, 0); if (ul[2] !== 'dia') while (u.getDay() !== DSEM[ul[2]]) u.setDate(u.getDate() - 1); if (u >= base) { o.fecha = iso(u); break; } } } }
+    if (!o.rep) { var cn = / (cada|todos los) (\d{1,2}|primero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte|veinti\w+|treinta) (?!(minutos?|min|horas?|dias?|semanas?|meses|anos?) )/.exec(t); if (cn) { var nd = +cn[2] || DIAW[cn[2]]; if (nd >= 1 && nd <= 31) { o.rep = 'mensual'; o.dmes = nd; } } }
     t = t.replace(DIAW_RE, function (_, pre, w) { var p = pre.trim(); return ' ' + (/^(el|dia|el dia)$/.test(p) ? pre : pre + 'el ') + DIAW[w]; });
     var mm0 = / (en|de|para) (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) /.exec(t);
     var am = / (de|en|por) la (manana|madrugada) |(levantar|despertar|madrug)/.test(t), pm = / (de|en|por) la (tarde|noche) /.test(t);
     var t2 = t.replace(/ (de|en|por) la manana /g, ' ');
-    if (/ pasado manana /.test(t2)) { var d = new Date(); d.setDate(d.getDate() + 2); o.fecha = iso(d); }
+    if (o.fecha) { /* 1.3.0 · ya leída arriba */ }
+    else if (/ pasado manana /.test(t2)) { var d = new Date(); d.setDate(d.getDate() + 2); o.fecha = iso(d); }
     else if (/ manana /.test(t2)) { var d1 = new Date(); d1.setDate(d1.getDate() + 1); o.fecha = iso(d1); }
     else if (/ (hoy|esta tarde|esta noche|esta manana) /.test(t)) o.fecha = iso(hoy);
     else if (o.dsem === undefined) {
