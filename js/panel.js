@@ -1,4 +1,4 @@
-/* IASYN · panel de administración · v1.10.8 (🤖 Max siempre en «Nueva licencia sin venta», aunque sus precios no estén guardados; el nombre del producto viaja con la licencia) · v1.10.7 (se actualiza solo al subir una versión nueva) · v1.10.6 (🍔 instalador de MiPedido en pedidos.iasyndigital.fyi) · v1.10.5 (Configuración se guarda sola, progreso, – / +, «← Volver» y atrás del navegador) · v1.10.4 (Configuración en grupos, hora sin 1899, 🏥 código en el paso 4, 🤖 Instalar asistente Max) · v1.10.1 (licencias desplegables, resumen por estado y lo urgente primero) · antes v1.1.0 (rápido: muestra lo último y actualiza por detrás) */
+/* IASYN · panel de administración · v1.10.9 (🤖 Max en «▶️ Míralo funcionando»: sale con su prueba iasyndigital.fyi/asistente/ aunque la clave no exista; «Cambiar» la guarda como cualquier otra) · v1.10.8 (🤖 Max siempre en «Nueva licencia sin venta», aunque sus precios no estén guardados; el nombre del producto viaja con la licencia) · v1.10.7 (se actualiza solo al subir una versión nueva) · v1.10.6 (🍔 instalador de MiPedido en pedidos.iasyndigital.fyi) · v1.10.5 (Configuración se guarda sola, progreso, – / +, «← Volver» y atrás del navegador) · v1.10.4 (Configuración en grupos, hora sin 1899, 🏥 código en el paso 4, 🤖 Instalar asistente Max) · v1.10.1 (licencias desplegables, resumen por estado y lo urgente primero) · antes v1.1.0 (rápido: muestra lo último y actualiza por detrás) */
 (function () {
   "use strict";
   var CFG = window.IASYN_CONFIG || {};
@@ -559,6 +559,8 @@
         if (S.sec !== "config") return;
         var VIEJAS = ["banco", "tipo_cuenta", "numero_cuenta", "titular", "cedula_titular"];
         var filas = (r.datos || []).filter(function (c) { return c.clave && VIEJAS.indexOf(c.clave) < 0; });
+        /* 1.10.9 · Max en «Míralo funcionando»: si la clave aún no existe en la hoja, se muestra con su prueba (la misma que ya abre el botón de la tienda) */
+        if (!filas.some(function (c) { return c.clave === "ejemplo_asistente-personal"; })) filas.push({ clave: "ejemplo_asistente-personal", valor: "https://iasyndigital.fyi/asistente/", descripcion: "Enlace «Míralo funcionando» Asistente Personal (Max)" });
         var V = {}, D = {};
         filas.forEach(function (c) { V[c.clave] = String(c.valor == null ? "" : c.valor); D[c.clave] = c.descripcion || ""; });
         ["agenda_desde", "agenda_hasta"].forEach(function (k) { if (k in V) { var hm = /(\d{1,2}):(\d{2})/.exec(V[k]); V[k] = hm ? ("0" + hm[1]).slice(-2) + ":" + hm[2] : ""; } });
