@@ -232,3 +232,6 @@ section.columna-ven{padding:0}
 .cfg-pie{text-align:center;margin:18px 0 30px;opacity:.8}
 @media(max-width:560px){.cfg-pr-cab{flex-wrap:wrap}.cfg-pr-btn{width:100%}.cfg-pr-btn .btn{flex:1;justify-content:center}.cfg-frase{line-height:2.9}.cfg-faltan button{flex:1 1 auto}}
 @media(max-width:560px){.cfg-pr-txt small{white-space:normal}}
+/* 1.10.7 · aviso de versión nueva del panel (encima de la barra, no tapa «← Volver») */
+.panel-ver{top:auto;bottom:calc(16px + env(safe-area-inset-bottom));font-size:.92rem}
+.panel-ver:focus-visible{outline:3px solid #fff3c4;outline-offset:2px}

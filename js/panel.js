@@ -1,4 +1,4 @@
-/* IASYN · panel de administración · v1.10.6 (🍔 instalador de MiPedido en pedidos.iasyndigital.fyi) · v1.10.5 (Configuración se guarda sola, progreso, – / +, «← Volver» y atrás del navegador) · v1.10.4 (Configuración en grupos, hora sin 1899, 🏥 código en el paso 4, 🤖 Instalar asistente Max) · v1.10.1 (licencias desplegables, resumen por estado y lo urgente primero) · antes v1.1.0 (rápido: muestra lo último y actualiza por detrás) */
+/* IASYN · panel de administración · v1.10.7 (se actualiza solo al subir una versión nueva) · v1.10.6 (🍔 instalador de MiPedido en pedidos.iasyndigital.fyi) · v1.10.5 (Configuración se guarda sola, progreso, – / +, «← Volver» y atrás del navegador) · v1.10.4 (Configuración en grupos, hora sin 1899, 🏥 código en el paso 4, 🤖 Instalar asistente Max) · v1.10.1 (licencias desplegables, resumen por estado y lo urgente primero) · antes v1.1.0 (rápido: muestra lo último y actualiza por detrás) */
 (function () {
   "use strict";
   var CFG = window.IASYN_CONFIG || {};
@@ -1039,6 +1039,48 @@
       }).catch(function () {});
     }
     setTimeout(revisar, 4000); setInterval(revisar, 10 * 60000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) revisar(); });
+  })();
+  /* 1.10.7 · ACTUALIZACIÓN AUTOMÁTICA: al abrir, al volver a la pestaña y cada 15 min mira panel.html (sin caché).
+     Si panel.js?v= es más nuevo: si no estás escribiendo → «✨ Actualizando…» y recarga sola (una vez por versión);
+     si estás escribiendo → aviso «Actualizar ahora». REGLA: al subir el panel, cambiar panel.js?v= en panel.html. */
+  (function () {
+    if (!window.fetch) return;
+    function miVersion() {
+      var s = document.querySelector('script[src*="panel.js?v="]');
+      var m = s && /panel\.js\?v=([0-9.]+)/.exec(s.getAttribute("src") || ""); return m ? m[1] : "";
+    }
+    function mayor(a, b) {
+      var x = String(a).split("."), y = String(b).split(".");
+      for (var i = 0; i < Math.max(x.length, y.length); i++) { var d = (parseInt(x[i], 10) || 0) - (parseInt(y[i], 10) || 0); if (d) return d > 0; }
+      return false;
+    }
+    var actual = miVersion(); if (!actual) return;
+    var ultimaTecla = 0;
+    document.addEventListener("input", function () { ultimaTecla = Date.now(); }, true);
+    function escribiendo() {
+      var a = document.activeElement, t = a && a.tagName;
+      if (a && (t === "TEXTAREA" || t === "SELECT" || a.isContentEditable || (t === "INPUT" && !/^(button|submit|checkbox|radio|range|color|file)$/i.test(a.type || "")))) return true;
+      return Date.now() - ultimaTecla < 60000;
+    }
+    function irA(v) { try { var u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); } catch (e) { location.reload(); } }
+    function avisar(v) {
+      var b = document.getElementById("panelVerNueva");
+      if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "panelVerNueva"; b.className = "nueva-version panel-ver"; document.body.appendChild(b); }
+      b.textContent = "✨ Hay una versión nueva · Actualizar ahora"; b.onclick = function () { b.textContent = "✨ Actualizando…"; irA(v); };
+    }
+    function revisar() {
+      fetch("panel.html?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+        var m = /panel\.js\?v=([0-9.]+)/.exec(t || ""); if (!m || !mayor(m[1], actual)) return;
+        var v = m[1], clave = "iasyn_panel_recargado", ya = "";
+        try { ya = sessionStorage.getItem(clave) || ""; } catch (e) {}
+        if (ya === v || escribiendo()) { avisar(v); return; }
+        try { sessionStorage.setItem(clave, v); } catch (e) {}
+        var b = document.createElement("div"); b.className = "nueva-version panel-ver"; b.textContent = "✨ Actualizando…"; document.body.appendChild(b);
+        setTimeout(function () { irA(v); }, 700);
+      }).catch(function () {});
+    }
+    setTimeout(revisar, 3000); setInterval(revisar, 15 * 60000);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) revisar(); });
   })();
 })();
