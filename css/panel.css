@@ -152,3 +152,9 @@ section.columna-ven{padding:0}
 .lic-info small{color:var(--suave);font-size:.75rem;text-transform:uppercase;letter-spacing:.5px}
 .lic-info b{font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lic-info span{color:var(--suave);font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:620px){.lic-info{grid-template-columns:1fr}}
+/* 1.10.2 · Instalar sistema nuevo (🏥 Clínica / 🍔 Restaurante) y «📲 Ver QR de las apps» de MiPedido */
+.inst-tipos{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.lic-qrs{padding:0 16px 16px}.qrs-apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 12px}
+.qr-app{background:#fff;color:#111;border-radius:14px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.qr-app b{font-size:.9rem}.qr-app small{color:#666;font-size:.75rem}.qr-app .qr-img{width:100%;max-width:140px}.qr-app .btn{color:#111;background:#f3eee6}
+@media(max-width:700px){.qrs-apps{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -8,7 +8,7 @@
 
   var SECCIONES = [
     ["resumen", "Resumen"], ["mipagina", "🌐 Mi página"], ["pagos", "💰 Pagos por revisar"], ["tarjetas", "Tarjetas"], ["ventas", "Ventas"], ["clientes", "Clientes"],
-    ["licencias", "🔑 Licencias"], ["instalar", "🏥 Instalar clínica nueva"], ["citas", "Citas"], ["precios", "Precios"], ["contenido", "Textos de la página"],
+    ["licencias", "🔑 Licencias"], ["instalar", "➕ Instalar sistema nuevo"], ["citas", "Citas"], ["precios", "Precios"], ["contenido", "Textos de la página"],
     ["cuentas", "Cuentas bancarias"], ["config", "Configuración"], ["usuarios", "Usuarios"], ["bitacora", "Bitácora"]
   ];
   var TEXTOS = [
@@ -137,8 +137,19 @@
     if (t === "clinica") return BASE + (/aurosanax/i.test(s) ? "aurosanax-erp.html" : "iasyn-medico.html");
     return BASE + ({ pedidos: "mipedido.html", agenda: "agenda-de-citas.html", tienda: "toque-urbano.html", web: "paginas-web.html" }[t] || "sistemas.html");
   }
+  /* 1.10.2 · MiPedido (restaurantes): su instalador independiente vive en la casa de MiPedido (repo pedidos).
+     Cuando exista el dominio propio, cambiar SOLO esta línea a https://pedidos.iasyndigital.fyi/instalar.html */
+  var INST_PEDIDOS = "https://andagoya2025-design.github.io/pedidos/instalar.html";
+  function codigoCorto(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "").slice(0, 40); }
+  /* Las 4 apps de un restaurante instalado: ?n=<código corto>&x=<id de su /exec>. NUNCA el código de licencia. */
+  function appsPedidos(l) {
+    var m = /\/macros\/s\/([A-Za-z0-9_-]{20,120})\/exec/.exec(String(l.url_exec || "")); if (!m) return [];
+    var base = INST_PEDIDOS.replace(/instalar\.html$/, ""), q = "?n=" + encodeURIComponent(codigoCorto(l.negocio || l.cliente) || "negocio") + "&x=" + encodeURIComponent(m[1]);
+    return [["👑 Dueño", "Administrar", base + q], ["💵 Caja", "caja1 … caja5", base + "caja.html" + q], ["🛵 Motorizado", "Mis entregas", base + "driver.html" + q], ["🙋 Cliente", "Hacer pedido", base + "pedir.html" + q]];
+  }
   function enlaceInstalacion(l, r) {
     var t = tipoLic(l), u = r.instalador || "https://medico.iasyndigital.fyi/instalacion.html";
+    if (t === "pedidos") return INST_PEDIDOS + "?lic=" + encodeURIComponent(l.codigo);
     if (t === "clinica" && !/aurosanax/i.test(l.sistema || "")) return u + (u.indexOf("?") < 0 ? "?" : "&") + "lic=" + encodeURIComponent(l.codigo);
     if (t === "asistente") return BASE + "asistente/instalar.html?lic=" + encodeURIComponent(l.codigo);
     return "";
@@ -165,7 +176,7 @@
       '<div class="lic-info">' +
         "<div><small>Cliente</small><b>" + esc(l.cliente || l.negocio || "—") + "</b>" + (l.celular ? '<span>📱 ' + esc(l.celular) + "</span>" : "") + "</div>" +
         "<div><small>Compra</small><b>" + (l.venta ? esc(l.venta) : "Sin venta") + "</b><span>" + (l.total !== "" && l.total != null ? dinero(l.total) + " · " : "") + "desde " + esc(fechaBonita(l.inicio)) + "</span></div>" +
-        "<div><small>Instalación</small><b>" + (l.instalada ? "🔗 Instalada" : tipoLic(l) === "clinica" || tipoLic(l) === "asistente" ? "Sin instalar" : "No aplica") + "</b>" + (l.gmail ? "<span>" + esc(l.gmail) + "</span>" : "") + "</div>" +
+        "<div><small>Instalación</small><b>" + (l.instalada ? "🔗 Instalada" : tipoLic(l) === "clinica" || tipoLic(l) === "asistente" || tipoLic(l) === "pedidos" ? "Sin instalar" : "No aplica") + "</b>" + (l.gmail ? "<span>" + esc(l.gmail) + "</span>" : "") + "</div>" +
       "</div>" +
       '<div class="lic-datos"><span class="copiable" data-copiar="' + esc(l.codigo) + '" title="Copiar código">' + esc(l.codigo) + ' ⧉</span><span>' + vence + "</span>" +
       (l.usuarios !== "" && l.usuarios != null ? "<span>👥 " + esc(l.usuarios) + (String(l.usuarios) === "1" ? " usuario" : " usuarios") + "</span>" : "") + (l.tarjeta_estado ? "<span>Tarjeta " + esc(l.tarjeta_estado === "Suspendida" ? "pausada" : l.tarjeta_estado.toLowerCase()) + "</span>" : "") +
@@ -175,8 +186,10 @@
         (sv ? "" : b("mes", "+1 mes") + b("anio", "+1 año"))) +
       (l.celular ? '<a class="btn btn-verde btn-peq" target="_blank" rel="noopener" href="' + wa(l.celular, "Hola " + String(l.cliente || "").split(" ")[0] + ", te escribe IASYN sobre tu licencia de " + l.sistema + " (" + l.codigo + ")" + (sv ? "." : ", válida hasta el " + fechaLarga(l.vence) + ".")) + '">WhatsApp</a>' : "") + "</div>" +
       '<div class="fila-btn lic-mas">' + (anul ? "" : b("usuarios", "👥 Usuarios", ' data-val="' + esc(l.usuarios) + '"') + b("nivel", "⚙️ Nivel", ' data-val="' + esc(l.nivel || l.opcion) + '"') + b("nota", "📝 Nota", ' data-val="' + esc(l.nota) + '"') +
-        (l.instalada ? b("liberar", "♻ Liberar") : "") + (inst ? '<button type="button" class="btn btn-gris btn-peq" data-copiar="' + esc(inst) + '">🔗 Enlace de instalación</button>' : "")) +
+        (l.instalada ? b("liberar", "♻ Liberar") : "") + (inst ? '<button type="button" class="btn btn-gris btn-peq" data-copiar="' + esc(inst) + '">🔗 Enlace de instalación</button>' : "") +
+        (tipoLic(l) === "pedidos" && l.instalada ? '<button type="button" class="btn btn-oro btn-peq" data-qrapps="' + esc(l.codigo) + '">📲 Ver QR de las apps</button>' : "")) +
       '<a class="btn btn-gris btn-peq" href="' + esc(paginaProducto(l)) + '" target="_blank" rel="noopener">Ver producto</a></div>' +
+      (tipoLic(l) === "pedidos" && l.instalada ? '<div class="lic-qrs oculto" data-apps="' + esc(JSON.stringify(appsPedidos(l))) + '"></div>' : "") +
       "</div></div>";
   }
 
@@ -292,7 +305,7 @@
           .sort(function (a, b) { var x = ORDEN_EST[estLic(a)] - ORDEN_EST[estLic(b)]; if (x) return x; var da = a.dias == null ? 1e6 : a.dias, db = b.dias == null ? 1e6 : b.dias; return da - db; });
         var prods = r.productos && r.productos.length ? r.productos : [{ id: "iasyn-medico", nombre: "IASYN Médico", tipo: "clinica" }];
         $("sec").innerHTML =
-          '<div class="lic-top"><button class="btn btn-oro" id="btnNuevaLic">+ Nueva licencia sin venta</button><button class="btn btn-gris" data-ir="instalar">🏥 Instalar clínica nueva</button></div>' +
+          '<div class="lic-top"><button class="btn btn-oro" id="btnNuevaLic">+ Nueva licencia sin venta</button><button class="btn btn-gris" data-ir="instalar" data-inst="clinica">🏥 Instalar clínica nueva</button><button class="btn btn-gris" data-ir="instalar" data-inst="pedidos">🍔 Instalar restaurante nuevo</button></div>' +
           '<div id="formLic" class="item lic-form oculto"><h3>Nueva licencia sin venta</h3><p class="meta" style="margin:2px 0 12px">Para ventas por WhatsApp, cortesías o clientes antiguos. Se crea activa y lista para usar.</p>' +
           '<div class="grid-2"><div class="campo"><label for="nlPro">Producto</label><select id="nlPro">' + prods.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.nombre) + "</option>"; }).join("") + '<option value="">Otro (escribir)…</option></select></div>' +
           '<div class="campo oculto" id="nlOtroC"><label for="nlOtro">Nombre del producto</label><input id="nlOtro" placeholder="Asistente Personal Max"></div>' +
@@ -340,24 +353,33 @@
       }).catch(falla);
     },
     instalar: function () {
-      /* 1.10.0 · Instalar clínica nueva: 4 pasos. Por ahora abre el instalador de IASYN Médico con ?lic=IAS-… (luego se muda aquí completo). */
+      /* 1.10.0 · Instalar clínica nueva: 4 pasos. 1.10.2: también restaurantes (MiPedido). Por ahora abre el instalador de IASYN Médico con ?lic=IAS-… (luego se muda aquí completo). */
       leer("licencias").then(function (r) {
-        var url = r.instalador || "https://medico.iasyndigital.fyi/instalacion.html", molde = r.molde || "";
-        var libres = (r.datos || []).filter(function (l) { return tipoLic(l) === "clinica" && !l.instalada && l.calc !== "cerrada"; });
+        /* 1.10.2 · «➕ Instalar sistema nuevo»: 🏥 Clínica (IASYN Médico) o 🍔 Restaurante (MiPedido). Cada uno abre SU instalador. */
+        var tipoI = S.instTipo === "pedidos" ? "pedidos" : "clinica", rest = tipoI === "pedidos";
+        var url = rest ? INST_PEDIDOS : r.instalador || "https://medico.iasyndigital.fyi/instalacion.html", molde = rest ? "" : r.molde || "";
+        var libres = (r.datos || []).filter(function (l) { return tipoLic(l) === tipoI && !l.instalada && l.calc !== "cerrada"; });
         var caja = function (n, t, d, extra) { return '<div class="paso-caja"><b class="num-paso">' + n + "</b><h3>" + t + '</h3><p class="meta">' + d + "</p>" + (extra || "") + "</div>"; };
         $("sec").innerHTML =
-          '<div class="item inst-cab"><h3>🏥 Instalar una clínica nueva de IASYN Médico</h3><p class="meta">Un código de licencia = una clínica. El instalador lo pide en el paso 1 y lo amarra a la clínica al terminar.</p>' +
+          '<div class="inst-tipos" role="tablist"><button type="button" class="lic-chip' + (rest ? "" : " sel") + '" data-insttipo="clinica" aria-selected="' + !rest + '">🏥 Clínica</button><button type="button" class="lic-chip' + (rest ? " sel" : "") + '" data-insttipo="pedidos" aria-selected="' + rest + '">🍔 Restaurante · MiPedido</button></div>' +
+          (rest ? '<div class="item inst-cab"><h3>🍔 Instalar un restaurante nuevo de MiPedido</h3><p class="meta">Un código de licencia = un restaurante (hasta 5 locales). El instalador lo pide en el paso 1, lo amarra al terminar y entrega los 4 QR de sus apps.</p>'
+            : '<div class="item inst-cab"><h3>🏥 Instalar una clínica nueva de IASYN Médico</h3><p class="meta">Un código de licencia = una clínica. El instalador lo pide en el paso 1 y lo amarra a la clínica al terminar.</p>') +
           '<div class="grid-2" style="margin-top:12px"><div class="campo"><label for="instLic">Código de licencia</label>' +
           (libres.length ? '<select id="instLic">' + libres.map(function (l) { return '<option value="' + esc(l.codigo) + '">' + esc(l.codigo) + " · " + esc(l.negocio || l.cliente) + "</option>"; }).join("") + '<option value="">Escribir otro…</option></select>' : "") +
           '<input id="instLicTxt" class="' + (libres.length ? "oculto" : "") + '" placeholder="IAS-261206-7K2PQ" autocapitalize="characters"></div>' +
           '<div class="campo"><label>&nbsp;</label><button class="btn btn-oro" id="btnAbrirInst" style="width:100%">Abrir el instalador →</button></div></div>' +
           (libres.length ? "" : '<p class="meta">¿No tienes código? Créalo en <a class="mas" data-ir="licencias">🔑 Licencias › + Nueva licencia sin venta</a>.</p>') + "</div>" +
-          '<div class="pasos-inst">' +
+          '<div class="pasos-inst">' + (rest ?
+          caja(1, "Copia del molde", "Con la cuenta de Google del restaurante: en tu Drive abre la carpeta <b>MIPEDIDO-MAESTRO</b> → hoja MIPEDIDO-MAESTRO → Archivo → <b>Hacer una copia</b>.") +
+          caja(2, "Implementar", "En la copia: Extensiones → Apps Script → <b>Implementar</b> → Aplicación web · Ejecutar como: Yo · Acceso: Cualquiera.") +
+          caja(3, "Código", "Copiar la dirección <b>/exec</b>. En el instalador van juntos el <b>código de licencia</b> y la /exec.") +
+          caja(4, "Instalar", "Nombre del restaurante, dueño y clave (con ojito 👁) → <b>Instalar</b> → ¡Listo! con los 4 QR (dueño, caja, motorizado, cliente). La licencia queda «🔗 instalada».") : 
           caja(1, "Copia del molde", "Con la cuenta de Google de la clínica: abrir el molde → Archivo → <b>Hacer una copia</b>.", molde ? '<a class="btn btn-gris btn-peq" href="' + esc(molde) + '" target="_blank" rel="noopener">Abrir el molde</a> <button type="button" class="btn btn-gris btn-peq" data-copiar="' + esc(molde) + '">Copiar enlace</button>' : '<p class="meta pista">Pon el enlace del molde en Configuración › «url_molde_medico» y aparece aquí un botón.</p>') +
           caja(2, "Implementar", "En la copia: Extensiones → Apps Script → <b>Implementar</b> → Aplicación web · Ejecutar como: Yo · Acceso: Cualquiera.") +
           caja(3, "Código", "Copiar la dirección <b>/exec</b>. En el instalador van juntos la /exec y el <b>código de licencia</b>.") +
-          caja(4, "Instalar", "Clave del administrador de la clínica (con ojito 👁) → <b>Confirmar e instalar</b> → ¡Listo! La licencia queda «🔗 instalada».") +
+          caja(4, "Instalar", "Clave del administrador de la clínica (con ojito 👁) → <b>Confirmar e instalar</b> → ¡Listo! La licencia queda «🔗 instalada».")) +
           "</div>";
+        document.querySelectorAll("[data-insttipo]").forEach(function (b) { b.onclick = function () { S.instTipo = b.dataset.insttipo; VISTAS.instalar(); }; });
         var sel = $("instLic"), txt = $("instLicTxt");
         if (sel) sel.onchange = function () { txt.classList.toggle("oculto", !!sel.value); if (!sel.value) txt.focus(); };
         $("btnAbrirInst").onclick = function () {
@@ -695,7 +717,20 @@
       });
     }).catch(falla);
   }
-  document.addEventListener("click", function (e) { var t = e.target.closest("[data-ir]"); if (t) ir(t.dataset.ir); });
+  document.addEventListener("click", function (e) { var t = e.target.closest("[data-ir]"); if (t) { if (t.dataset.inst) S.instTipo = t.dataset.inst; ir(t.dataset.ir); } });
+  /* 1.10.2 · «📲 Ver QR de las apps» de un restaurante (MiPedido) instalado: 4 QR con copiar y WhatsApp. */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-qrapps]"); if (!b) return;
+    var caja = b.closest(".lic").querySelector(".lic-qrs"); if (!caja) return;
+    if (!caja.classList.contains("oculto")) { caja.classList.add("oculto"); return; }
+    var A = []; try { A = JSON.parse(caja.dataset.apps || "[]"); } catch (x) { A = []; }
+    if (!A.length) { caja.innerHTML = '<p class="nota">Este restaurante aún no tiene su dirección guardada. Vuelve a instalarlo con su licencia.</p>'; caja.classList.remove("oculto"); return; }
+    caja.innerHTML = '<div class="qrs-apps">' + A.map(function (a) {
+      var svg = ""; try { var qr = window.qrcode(0, "M"); qr.addData(a[2]); qr.make(); svg = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (x) { svg = '<p class="nota">Sin QR</p>'; }
+      return '<div class="qr-app"><b>' + esc(a[0]) + '</b><div class="qr-img">' + svg + '</div><small>' + esc(a[1]) + '</small><button type="button" class="btn btn-gris btn-peq" data-copiar="' + esc(a[2]) + '">🔗 Copiar</button></div>';
+    }).join("") + '</div><a class="btn btn-verde btn-peq" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(A.map(function (a) { return a[0] + " (" + a[1] + "):\n" + a[2]; }).join("\n\n")) + '">💬 Enviar los 4 por WhatsApp</a>';
+    caja.classList.remove("oculto");
+  });
   document.addEventListener("click", function (e) {
     var c = e.target.closest("[data-copiar]");
     if (c) { var v = c.dataset.copiar, ok = function () { var o = c.textContent; c.textContent = "✓ Copiado"; setTimeout(function () { c.textContent = o; }, 1500); }; try { navigator.clipboard.writeText(v).then(ok, function () { prompt("Copia el enlace:", v); }); } catch (x) { prompt("Copia el enlace:", v); } return; }
