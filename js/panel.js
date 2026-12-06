@@ -8,7 +8,7 @@
 
   var SECCIONES = [
     ["resumen", "Resumen"], ["mipagina", "🌐 Mi página"], ["pagos", "💰 Pagos por revisar"], ["tarjetas", "Tarjetas"], ["ventas", "Ventas"], ["clientes", "Clientes"],
-    ["licencias", "🔑 Licencias"], ["instalar", "➕ Instalar sistema nuevo"], ["citas", "Citas"], ["precios", "Precios"], ["contenido", "Textos de la página"],
+    ["licencias", "🔑 Licencias"], ["instalar", "🏥 Instalar clínica nueva"], ["instalarrest", "🍔 Instalar restaurante nuevo"], ["citas", "Citas"], ["precios", "Precios"], ["contenido", "Textos de la página"],
     ["cuentas", "Cuentas bancarias"], ["config", "Configuración"], ["usuarios", "Usuarios"], ["bitacora", "Bitácora"]
   ];
   var TEXTOS = [
@@ -305,7 +305,7 @@
           .sort(function (a, b) { var x = ORDEN_EST[estLic(a)] - ORDEN_EST[estLic(b)]; if (x) return x; var da = a.dias == null ? 1e6 : a.dias, db = b.dias == null ? 1e6 : b.dias; return da - db; });
         var prods = r.productos && r.productos.length ? r.productos : [{ id: "iasyn-medico", nombre: "IASYN Médico", tipo: "clinica" }];
         $("sec").innerHTML =
-          '<div class="lic-top"><button class="btn btn-oro" id="btnNuevaLic">+ Nueva licencia sin venta</button><button class="btn btn-gris" data-ir="instalar" data-inst="clinica">🏥 Instalar clínica nueva</button><button class="btn btn-gris" data-ir="instalar" data-inst="pedidos">🍔 Instalar restaurante nuevo</button></div>' +
+          '<div class="lic-top"><button class="btn btn-oro" id="btnNuevaLic">+ Nueva licencia sin venta</button><button class="btn btn-gris" data-ir="instalar">🏥 Instalar clínica nueva</button><button class="btn btn-gris" data-ir="instalarrest">🍔 Instalar restaurante nuevo</button></div>' +
           '<div id="formLic" class="item lic-form oculto"><h3>Nueva licencia sin venta</h3><p class="meta" style="margin:2px 0 12px">Para ventas por WhatsApp, cortesías o clientes antiguos. Se crea activa y lista para usar.</p>' +
           '<div class="grid-2"><div class="campo"><label for="nlPro">Producto</label><select id="nlPro">' + prods.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.nombre) + "</option>"; }).join("") + '<option value="">Otro (escribir)…</option></select></div>' +
           '<div class="campo oculto" id="nlOtroC"><label for="nlOtro">Nombre del producto</label><input id="nlOtro" placeholder="Asistente Personal Max"></div>' +
@@ -355,13 +355,12 @@
     instalar: function () {
       /* 1.10.0 · Instalar clínica nueva: 4 pasos. 1.10.2: también restaurantes (MiPedido). Por ahora abre el instalador de IASYN Médico con ?lic=IAS-… (luego se muda aquí completo). */
       leer("licencias").then(function (r) {
-        /* 1.10.2 · «➕ Instalar sistema nuevo»: 🏥 Clínica (IASYN Médico) o 🍔 Restaurante (MiPedido). Cada uno abre SU instalador. */
-        var tipoI = S.instTipo === "pedidos" ? "pedidos" : "clinica", rest = tipoI === "pedidos";
+        /* 1.10.3 · dos entradas del menú: «🏥 Instalar clínica nueva» (instalar) y «🍔 Instalar restaurante nuevo» (instalarrest). Cada una abre SU instalador. */
+        var rest = S.sec === "instalarrest", tipoI = rest ? "pedidos" : "clinica";
         var url = rest ? INST_PEDIDOS : r.instalador || "https://medico.iasyndigital.fyi/instalacion.html", molde = rest ? "" : r.molde || "";
         var libres = (r.datos || []).filter(function (l) { return tipoLic(l) === tipoI && !l.instalada && l.calc !== "cerrada"; });
         var caja = function (n, t, d, extra) { return '<div class="paso-caja"><b class="num-paso">' + n + "</b><h3>" + t + '</h3><p class="meta">' + d + "</p>" + (extra || "") + "</div>"; };
         $("sec").innerHTML =
-          '<div class="inst-tipos" role="tablist"><button type="button" class="lic-chip' + (rest ? "" : " sel") + '" data-insttipo="clinica" aria-selected="' + !rest + '">🏥 Clínica</button><button type="button" class="lic-chip' + (rest ? " sel" : "") + '" data-insttipo="pedidos" aria-selected="' + rest + '">🍔 Restaurante · MiPedido</button></div>' +
           (rest ? '<div class="item inst-cab"><h3>🍔 Instalar un restaurante nuevo de MiPedido</h3><p class="meta">Un código de licencia = un restaurante (hasta 5 locales). El instalador lo pide en el paso 1, lo amarra al terminar y entrega los 4 QR de sus apps.</p>'
             : '<div class="item inst-cab"><h3>🏥 Instalar una clínica nueva de IASYN Médico</h3><p class="meta">Un código de licencia = una clínica. El instalador lo pide en el paso 1 y lo amarra a la clínica al terminar.</p>') +
           '<div class="grid-2" style="margin-top:12px"><div class="campo"><label for="instLic">Código de licencia</label>' +
@@ -379,7 +378,6 @@
           caja(3, "Código", "Copiar la dirección <b>/exec</b>. En el instalador van juntos la /exec y el <b>código de licencia</b>.") +
           caja(4, "Instalar", "Clave del administrador de la clínica (con ojito 👁) → <b>Confirmar e instalar</b> → ¡Listo! La licencia queda «🔗 instalada».")) +
           "</div>";
-        document.querySelectorAll("[data-insttipo]").forEach(function (b) { b.onclick = function () { S.instTipo = b.dataset.insttipo; VISTAS.instalar(); }; });
         var sel = $("instLic"), txt = $("instLicTxt");
         if (sel) sel.onchange = function () { txt.classList.toggle("oculto", !!sel.value); if (!sel.value) txt.focus(); };
         $("btnAbrirInst").onclick = function () {
@@ -389,6 +387,7 @@
         };
       }).catch(falla);
     },
+    instalarrest: function () { VISTAS.instalar(); },
     citas: function () {
       leer("citas").then(function (r) {
         var est = r.estados || [];
@@ -717,7 +716,7 @@
       });
     }).catch(falla);
   }
-  document.addEventListener("click", function (e) { var t = e.target.closest("[data-ir]"); if (t) { if (t.dataset.inst) S.instTipo = t.dataset.inst; ir(t.dataset.ir); } });
+  document.addEventListener("click", function (e) { var t = e.target.closest("[data-ir]"); if (t) ir(t.dataset.ir); });
   /* 1.10.2 · «📲 Ver QR de las apps» de un restaurante (MiPedido) instalado: 4 QR con copiar y WhatsApp. */
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-qrapps]"); if (!b) return;
