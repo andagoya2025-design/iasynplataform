@@ -1,4 +1,4 @@
-/* IASYN · panel de administración · v1.10.4 (Configuración en grupos, hora sin 1899, 🏥 código en el paso 4, 🤖 Instalar asistente Max) · v1.10.1 (licencias desplegables, resumen por estado y lo urgente primero) · antes v1.1.0 (rápido: muestra lo último y actualiza por detrás) */
+/* IASYN · panel de administración · v1.10.5 (Configuración se guarda sola, progreso, – / +, «← Volver» y atrás del navegador) · v1.10.4 (Configuración en grupos, hora sin 1899, 🏥 código en el paso 4, 🤖 Instalar asistente Max) · v1.10.1 (licencias desplegables, resumen por estado y lo urgente primero) · antes v1.1.0 (rápido: muestra lo último y actualiza por detrás) */
 (function () {
   "use strict";
   var CFG = window.IASYN_CONFIG || {};
@@ -20,24 +20,35 @@
     ["pie_texto", "Pie de página · texto", ""], ["terminos_fecha", "Términos · fecha de vigencia", "Vigente desde diciembre de 2026."]
   ];
 
-  /* 1.10.4 · Configuración en grupos (clave → grupo). Lo que no esté en ningún grupo va a «Seguridad y más»: nunca se pierde una clave. */
+  /* 1.10.4 · Configuración en grupos (clave → grupo). Lo que no esté en ningún grupo va a «Seguridad y más»: nunca se pierde una clave.
+     1.10.5 · se guarda sola (cada caja al terminar de escribir), «Tu tienda está lista al N %», botones – / +, ejemplos reales,
+     vista previa de turnos, pruebas con ✔/○, seguridad en una frase, instalador con candado, cajas alineadas. */
   var CFG_GRUPOS = [
     ["empresa", "🏢", "Tu empresa", "Así te encuentran tus clientes", ["empresa", "whatsapp", "correo"]],
-    ["pagos", "💳", "Cobros y pagos", "Cuentas, Payphone, PayPal, Deuna y precios de 3 años", ["payphone", "paypal", "deuna_qr", "descuento_pago_completo", "mult_3a", "mult_sv"]],
+    ["pagos", "💳", "Cobros y pagos", "Cuentas, Payphone, PayPal, Deuna y precios de varios años", ["payphone", "paypal", "deuna_qr", "descuento_pago_completo", "mult_3a", "mult_sv", "dias_historial_cliente"]],
     ["citas", "📅", "Agenda de citas", "Días y horas en que te pueden agendar", ["agenda_dias", "agenda_desde", "agenda_hasta", "agenda_minutos", "agenda_dias_adelante"]],
-    ["redes", "📣", "Redes sociales", "Salen en tu página", ["facebook", "instagram", "tiktok", "video_nosotros"]],
+    ["redes", "📣", "Redes sociales", "Tus redes de IASYN · salen en el pie de la tienda", ["facebook", "instagram", "tiktok", "video_nosotros"]],
     ["pruebas", "▶️", "Míralo funcionando", "La prueba de cada sistema antes de comprar", "ejemplo_"],
-    ["instal", "🛠️", "Instaladores", "Molde y dirección del instalador de clínicas", ["url_instalador_medico", "url_molde_medico"]],
-    ["avanzado", "🔒", "Seguridad y más", "Solo si sabes lo que cambias", ["intentos_max", "intentos_minutos", "dias_historial_cliente"]]
+    ["instal", "🛠️", "Instaladores", "Para instalar clínicas nuevas", ["url_instalador_medico", "url_molde_medico"]],
+    ["avanzado", "🔒", "Seguridad", "Protege la entrada a tu panel", ["intentos_max", "intentos_minutos"]]
   ];
   var CFG_IMPORTANTES = ["empresa", "whatsapp", "correo"];
   var CFG_NUM = ["descuento_pago_completo", "mult_3a", "mult_sv", "agenda_minutos", "agenda_dias_adelante", "intentos_max", "intentos_minutos", "dias_historial_cliente"];
-  var CFG_ETIQ = { empresa: "Nombre de tu empresa", whatsapp: "Tu WhatsApp", correo: "Tu correo", mult_3a: "Licencia de 3 años = precio de 1 año ×", mult_sv: "Licencia sin vencimiento = precio de 1 año ×",
-    descuento_pago_completo: "Descuento % por pagar completo", agenda_dias: "Días que atiendes", agenda_desde: "Desde", agenda_hasta: "Hasta", agenda_minutos: "Minutos por cita", agenda_dias_adelante: "Pueden agendar hasta (días)",
-    video_nosotros: "Video para «Nosotros» (YouTube o Drive)", url_instalador_medico: "Instalador de clínicas", url_molde_medico: "Molde de IASYN Médico (Drive)", intentos_max: "Intentos de ingreso antes de esperar",
-    intentos_minutos: "Minutos de espera", dias_historial_cliente: "Días que el cliente ve sus compras terminadas", deuna_qr: "Imagen de tu QR de Deuna (enlace)", paypal: "Tu PayPal.me (clientes del exterior)", payphone: "Enlace de Payphone", facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok" };
-  var CFG_AYUDA = { whatsapp: "Aquí te escriben los clientes desde la tienda.", correo: "Aquí te llegan los avisos de compras.", mult_3a: "Ej.: 2 → 3 años cuestan 2 veces el precio de 1 año.", mult_sv: "Ej.: 3 → sin vencimiento cuesta 3 veces el precio de 1 año.",
-    url_molde_medico: "Aparece como botón «Abrir el molde» en 🏥 Instalar clínica nueva.", descuento_pago_completo: "0 = sin descuento." };
+  /* clave: [paso, mínimo, máximo, texto después] */
+  var CFG_PASO = { mult_3a: [0.5, 1, 10, "veces"], mult_sv: [0.5, 1, 20, "veces"], descuento_pago_completo: [1, 0, 90, "%"], agenda_minutos: [5, 10, 240, "min"], agenda_dias_adelante: [1, 1, 365, "días"],
+    dias_historial_cliente: [10, 10, 3650, "días"], intentos_max: [1, 3, 50, ""], intentos_minutos: [1, 1, 120, ""] };
+  var CFG_URL = ["facebook", "instagram", "tiktok", "video_nosotros", "payphone", "paypal", "deuna_qr", "url_molde_medico"];
+  var CFG_ETIQ = { empresa: "Nombre de tu empresa", whatsapp: "Tu WhatsApp", correo: "Tu correo", mult_3a: "Licencia de 3 años", mult_sv: "Licencia sin vencimiento",
+    descuento_pago_completo: "Descuento por pagar completo", agenda_dias: "Días que atiendes", agenda_desde: "Desde", agenda_hasta: "Hasta", agenda_minutos: "Cada cita dura", agenda_dias_adelante: "Pueden agendar con anticipación de hasta",
+    video_nosotros: "🎬 Video de «Nosotros»", url_instalador_medico: "Instalador de clínicas", url_molde_medico: "Molde de IASYN Médico (hoja MAESTRO en Drive)", intentos_max: "Intentos de ingreso antes de esperar",
+    intentos_minutos: "Minutos de espera", dias_historial_cliente: "Tus clientes ven sus compras terminadas durante", deuna_qr: "Imagen de tu QR de Deuna (enlace)", paypal: "Tu PayPal.me (clientes del exterior)", payphone: "Enlace de pago Payphone",
+    facebook: "📘 Facebook", instagram: "📸 Instagram", tiktok: "🎵 TikTok" };
+  var CFG_AYUDA = { whatsapp: "Aquí te escriben los clientes desde la tienda.", correo: "Aquí te llegan los avisos de compras.", descuento_pago_completo: "0 = sin descuento.",
+    url_molde_medico: "Opcional. Si lo pegas, en 🏥 Instalar clínica nueva aparece el botón «Abrir el molde» en el paso 1.",
+    url_instalador_medico: "Es la pantalla que instala una clínica nueva. Ya está puesta: cámbiala solo si soporte te lo pide.",
+    video_nosotros: "Enlace de YouTube o Drive. Sale en la página «Nosotros» de tu tienda.", deuna_qr: "Sube la imagen a Drive y pega aquí su enlace.", dias_historial_cliente: "En «Mis compras». Después se ocultan solas." };
+  /* lo que cuenta para «Tu tienda está lista al N %» */
+  var CFG_PROGRESO = [["empresa", "Nombre"], ["whatsapp", "WhatsApp"], ["correo", "Correo"], ["ejemplo_iasyn-medico", "Prueba IASYN Médico"], ["_redes", "Una red social"]];
 
   function conectado() { return /^https:\/\/script\.google(usercontent)?\.com\//.test(CFG.URL_SCRIPT || ""); }
   function api(accion, datos, get) {
@@ -113,13 +124,25 @@
   function abrirApp() {
     $("vAcceso").classList.add("oculto"); $("vApp").classList.remove("oculto"); $("quien").textContent = S.nombre;
     $("nav").innerHTML = SECCIONES.map(function (s) { return '<a data-s="' + s[0] + '">' + s[1] + (s[0] === "pagos" ? ' <span class="num oculto" id="numPagos"></span>' : s[0] === "tarjetas" ? ' <span class="num oculto" id="numTar"></span>' : "") + "</a>"; }).join("");
+    var h0 = (location.hash || "").slice(1); if (h0 && VISTAS[h0] && SECCIONES.some(function (x) { return x[0] === h0; })) S.sec = h0;
+    try { history.replaceState({ sec: S.sec }, "", "#" + S.sec); } catch (e) {}
     ir(S.sec);
     vigilar();
   }
   $("nav").addEventListener("click", function (e) { var a = e.target.closest("a[data-s]"); if (a) { ir(a.dataset.s); $("lateral").classList.remove("abierto"); } });
   $("btnLateral").onclick = function () { $("lateral").classList.toggle("abierto"); };
   $("btnRecargar").onclick = function () { ir(S.sec); };
-  function ir(sec) {
+  $("btnVolver").onclick = function () { if (S.pila.length) history.back(); else ir("resumen"); };
+  window.addEventListener("popstate", function (e) {
+    var s = e.state && e.state.sec; if (!s || !VISTAS[s] || $("vApp").classList.contains("oculto")) return;
+    S.pila.pop(); ir(s, true); $("lateral").classList.remove("abierto");
+  });
+  /* 1.10.5 · «← Volver» y el «atrás» del navegador se quedan dentro del panel (antes te sacaban del panel) */
+  S.pila = [];
+  function ir(sec, desdeAtras) {
+    if (sec !== S.sec && !desdeAtras && $("vApp") && !$("vApp").classList.contains("oculto")) { S.pila.push(S.sec); try { history.pushState({ sec: sec }, "", "#" + sec); } catch (e) {} }
+    var bv = $("btnVolver"); if (bv) bv.classList.toggle("oculto", !S.pila.length);
+    S.cfgPintado = false;
     S.sec = sec;
     document.querySelectorAll("#nav a").forEach(function (a) { a.classList.toggle("activo", a.dataset.s === sec); });
     $("tituloSec").textContent = (SECCIONES.filter(function (s) { return s[0] === sec; })[0] || ["", ""])[1];
@@ -525,84 +548,195 @@
       }).catch(falla);
     },
     config: function () {
-      /* 1.10.4 · Configuración ordenada en grupos que se abren al tocar; lo importante vacío en rojo; horas sin «1899»;
-         días con botones; «Míralo funcionando» con botón Probar; guardar siempre visible. Mismas claves y misma acción guardarConfig. */
+      /* 1.10.5 · Configuración fácil y premium: se guarda sola, progreso arriba, – / +, ejemplos reales y vista previa.
+         Usa la misma acción guardarConfig (una clave por vez) y las mismas claves: el script no cambia. */
       leer("config").then(function (r) {
+        if (S.sec !== "config") return;
         var VIEJAS = ["banco", "tipo_cuenta", "numero_cuenta", "titular", "cedula_titular"];
-        var todas = (r.datos || []).filter(function (c) { return c.clave && VIEJAS.indexOf(c.clave) < 0; }), usadas = {};
-        var tomar = function (fn) { return todas.filter(function (c) { if (usadas[c.clave] || !fn(c.clave)) return false; usadas[c.clave] = 1; return true; }); };
-        var en = function (lista) { return function (k) { return lista.indexOf(k) >= 0; }; };
-        var grupos = CFG_GRUPOS.map(function (g) { return { g: g, filas: tomar(g[4] === "ejemplo_" ? function (k) { return k.indexOf("ejemplo_") === 0; } : en(g[4])) }; });
+        var filas = (r.datos || []).filter(function (c) { return c.clave && VIEJAS.indexOf(c.clave) < 0; });
+        var V = {}, D = {};
+        filas.forEach(function (c) { V[c.clave] = String(c.valor == null ? "" : c.valor); D[c.clave] = c.descripcion || ""; });
+        ["agenda_desde", "agenda_hasta"].forEach(function (k) { if (k in V) { var hm = /(\d{1,2}):(\d{2})/.exec(V[k]); V[k] = hm ? ("0" + hm[1]).slice(-2) + ":" + hm[2] : ""; } });
+        /* si ya está en pantalla y el dueño está escribiendo, solo se actualizan los valores (no se borra lo que escribe) */
+        if (S.cfgPintado && $("cfgRaiz")) { S.cfgV = Object.assign(V, S.cfgV || {}); return; }
+        S.cfgV = V; S.cfgPintado = true; S.cfgAbiertos = S.cfgAbiertos || {};
+        var usadas = {}, tomar = function (fn) { return filas.filter(function (c) { if (usadas[c.clave] || !fn(c.clave)) return false; usadas[c.clave] = 1; return true; }).map(function (c) { return c.clave; }); };
+        var grupos = CFG_GRUPOS.map(function (g) { return { g: g, k: tomar(g[4] === "ejemplo_" ? function (k) { return k.indexOf("ejemplo_") === 0; } : function (k) { return g[4].indexOf(k) >= 0; }) }; });
         var otras = tomar(function () { return true; });
-        grupos[grupos.length - 1].filas = grupos[grupos.length - 1].filas.concat(otras);
-        S.cfgAbiertos = S.cfgAbiertos || {};
-        var falta = function (c) { return CFG_IMPORTANTES.indexOf(c.clave) >= 0 && !String(c.valor || "").trim(); };
-        var campo = function (c) {
-          var k = c.clave, v = String(c.valor == null ? "" : c.valor), et = CFG_ETIQ[k] || c.descripcion || k, ay = CFG_AYUDA[k] || "", fa = falta(c);
-          if (k === "agenda_desde" || k === "agenda_hasta") {
-            var hm = /(\d{1,2}):(\d{2})/.exec(v); v = hm ? ("0" + hm[1]).slice(-2) + ":" + hm[2] : "";
-            return '<div class="campo"><label>' + esc(et) + '</label><input type="time" data-k="' + esc(k) + '" data-hora="1" value="' + esc(v) + '"></div>';
-          }
+        grupos[grupos.length - 1].k = grupos[grupos.length - 1].k.concat(otras);
+        var nomPrueba = function (k) { return String(D[k] || k).replace(/^.*»\s*/, "") || k.slice(8); };
+        var et = function (k) { return CFG_ETIQ[k] || D[k] || k; };
+        var ay = function (k) { return CFG_AYUDA[k] ? '<p class="meta cfg-ayuda">' + CFG_AYUDA[k] + "</p>" : ""; };
+        var err = function (k) { return '<p class="cfg-err oculto" data-err="' + esc(k) + '"></p>'; };
+        var lab = function (k, extra) { return '<label for="cf_' + esc(k) + '">' + esc(et(k)) + (CFG_IMPORTANTES.indexOf(k) >= 0 ? '<span class="cfg-chip-falta" data-falta="' + esc(k) + '">Falta</span>' : "") + (extra || "") + "</label>"; };
+        var inp = function (k, attrs) { return '<input id="cf_' + esc(k) + '" data-k="' + esc(k) + '" value="' + esc(V[k]) + '"' + (attrs || "") + ">"; };
+        var campo = function (k) {
+          var v = V[k];
           if (k === "agenda_dias") {
             var sel = v.split(/[,\s]+/);
-            return '<div class="campo cfg-ancho"><label>' + esc(et) + '</label><div class="cfg-dias">' + ["L", "M", "M", "J", "V", "S", "D"].map(function (n, i) {
-              return '<button type="button" class="cfg-dia' + (sel.indexOf(String(i + 1)) >= 0 ? " si" : "") + '" data-dia="' + (i + 1) + '" title="' + ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"][i] + '">' + n + "</button>";
+            return '<div class="campo cfg-ancho"><label>' + esc(et(k)) + '</label><div class="cfg-dias">' + ["L", "M", "M", "J", "V", "S", "D"].map(function (n, i) {
+              return '<button type="button" class="cfg-dia' + (sel.indexOf(String(i + 1)) >= 0 ? " si" : "") + '" data-dia="' + (i + 1) + '" aria-label="' + ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"][i] + '">' + n + "</button>";
             }).join("") + '</div><input type="hidden" data-k="agenda_dias" value="' + esc(v) + '"></div>';
           }
-          if (k.indexOf("ejemplo_") === 0) {
-            var nom = String(c.descripcion || k).replace(/^.*»\s*/, "") || k.slice(8), ok = /^https:\/\//.test(v);
-            return '<div class="cfg-prueba"><div class="cfg-prueba-nom"><b>' + esc(nom) + '</b><span class="' + (ok ? "cfg-ok" : "cfg-sin") + '">' + (ok ? "✔ Botón visible en la tienda" : "Sin enlace: el botón no sale") + "</span></div>" +
-              '<div class="cfg-prueba-fila"><input data-k="' + esc(k) + '" value="' + esc(v) + '" placeholder="https://…" inputmode="url" autocapitalize="off" spellcheck="false">' +
-              '<a class="btn btn-gris btn-peq' + (ok ? "" : " cfg-off") + '" data-probar="' + esc(k) + '" href="' + (ok ? esc(v) : "#") + '" target="_blank" rel="noopener">Probar ↗</a></div></div>';
+          if (k === "agenda_desde" || k === "agenda_hasta") return '<div class="campo">' + lab(k) + inp(k, ' type="time" data-hora="1"') + "</div>";
+          if (CFG_PASO[k]) {
+            var p = CFG_PASO[k];
+            return '<div class="campo">' + lab(k) + '<div class="cfg-paso"><button type="button" class="cfg-menos" data-paso="' + esc(k) + '" data-d="-1" aria-label="Menos">–</button>' +
+              inp(k, ' inputmode="decimal" class="cfg-num"') + '<button type="button" class="cfg-mas" data-paso="' + esc(k) + '" data-d="1" aria-label="Más">+</button>' + (p[3] ? "<span>" + p[3] + "</span>" : "") + "</div>" +
+              (k === "mult_3a" || k === "mult_sv" ? '<p class="meta cfg-ejemplo" data-ej="' + k + '"></p>' : "") + ay(k) + err(k) + "</div>";
           }
-          return '<div class="campo' + (fa ? " cfg-falta" : "") + '"><label>' + esc(et) + (fa ? ' <span class="cfg-chip-falta">Falta</span>' : "") + '</label><input data-k="' + esc(k) + '" value="' + esc(v) + '"' +
-            (CFG_NUM.indexOf(k) >= 0 ? ' inputmode="decimal"' : /^(facebook|instagram|tiktok|video_|payphone|paypal|deuna|url_)/.test(k) ? ' inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…"' : k === "whatsapp" ? ' inputmode="tel" placeholder="0991234567"' : k === "correo" ? ' inputmode="email" placeholder="tucorreo@gmail.com"' : "") + ">" +
-            (ay ? '<p class="meta cfg-ayuda">' + ay + "</p>" : "") + "</div>";
+          if (k === "url_instalador_medico") return '<div class="campo cfg-ancho">' + lab(k) + '<div class="cfg-fila">' + inp(k, ' readonly class="cfg-bloq" inputmode="url" autocapitalize="off" spellcheck="false"') + '<button type="button" class="btn btn-gris btn-peq" id="cfgDesbloq">🔒 Cambiar</button></div>' + ay(k) + err(k) + "</div>";
+          if (CFG_URL.indexOf(k) >= 0) return '<div class="campo' + (k === "url_molde_medico" ? " cfg-ancho" : "") + '">' + lab(k) + '<div class="cfg-fila">' + inp(k, ' inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…"') + '<a class="btn btn-gris btn-peq cfg-abrir" data-abrir="' + esc(k) + '" target="_blank" rel="noopener" href="#">Abrir ↗</a></div>' + ay(k) + err(k) + "</div>";
+          if (k === "whatsapp") return '<div class="campo">' + lab(k) + '<div class="cfg-fila">' + inp(k, ' inputmode="tel" placeholder="0991234567"') + '<a class="btn btn-gris btn-peq cfg-abrir" data-abrir="whatsapp" target="_blank" rel="noopener" href="#">Probar</a></div>' + ay(k) + err(k) + "</div>";
+          return '<div class="campo">' + lab(k) + inp(k, k === "correo" ? ' inputmode="email" placeholder="tucorreo@gmail.com" autocapitalize="off"' : "") + ay(k) + err(k) + "</div>";
         };
-        $("sec").innerHTML = '<p class="nota cfg-intro">Toca un grupo para abrirlo. Lo que dice <span class="cfg-chip-falta">Falta</span> es importante para vender.</p>' +
-          grupos.filter(function (x) { return x.filas.length || x.g[0] === "pagos"; }).map(function (x) {
-            var g = x.g, nF = x.filas.filter(falta).length, llenos = x.filas.filter(function (c) { return String(c.valor || "").trim(); }).length;
-            var est = nF ? '<span class="cfg-est cfg-est-falta">Falta ' + nF + "</span>" : g[0] === "pruebas" ? '<span class="cfg-est">' + llenos + " de " + x.filas.length + " con enlace</span>" : '<span class="cfg-est cfg-est-ok">✔ Listo</span>';
-            var abierto = S.cfgAbiertos[g[0]] != null ? S.cfgAbiertos[g[0]] : !!nF;
-            return '<details class="cfg-grupo' + (nF ? " cfg-grupo-falta" : "") + '" data-g="' + g[0] + '"' + (abierto ? " open" : "") + '><summary><span class="cfg-ico">' + g[1] + '</span><span class="cfg-tit"><b>' + g[2] + "</b><small>" + g[3] + "</small></span>" + est + '<span class="cfg-flecha">▾</span></summary><div class="cfg-cuerpo">' +
-              (g[0] === "pagos" ? '<div class="cfg-cuentas"><div><b>💳 Cuentas bancarias</b><div class="meta">Hasta 6 cuentas. Tus clientes las ven al pagar, con «Copiar».</div></div><button type="button" class="btn btn-oro btn-peq" data-ir="cuentas">Administrar cuentas →</button></div>' : "") +
-              (g[0] === "pruebas" ? '<p class="meta cfg-ayuda" style="margin-bottom:10px">Pega el enlace de la prueba de cada sistema. Si queda vacío, ese sistema no muestra el botón «▶️ Míralo funcionando». No necesita licencia.</p>' + x.filas.map(campo).join("") :
-              '<div class="rejilla-campos">' + x.filas.map(campo).join("") + "</div>") + "</div></details>";
-          }).join("") +
-          '<div class="guardar cfg-guardar"><span class="cfg-cambios oculto" id="cfgCambios">● Cambios sin guardar</span><button class="btn btn-oro" id="gConf">Guardar configuración</button></div>';
-        var cambio = function () { $("cfgCambios").classList.remove("oculto"); };
+        var prueba = function (k) { return '<div class="cfg-prueba" data-pk="' + esc(k) + '"></div>'; };
+        var cuerpo = function (x) {
+          var g = x.g[0], ks = x.k;
+          if (g === "pruebas") return '<p class="meta cfg-ayuda" style="margin:0 0 12px">Pega el enlace de la prueba de cada sistema. Si queda vacío, ese sistema no muestra el botón «▶️ Míralo funcionando» en la tienda. No necesita licencia.</p>' + ks.map(prueba).join("");
+          if (g === "avanzado") {
+            var frase = ks.indexOf("intentos_max") >= 0 && ks.indexOf("intentos_minutos") >= 0;
+            return (frase ? '<div class="cfg-frase">Después de ' + '<span class="cfg-paso cfg-paso-mini"><button type="button" class="cfg-menos" data-paso="intentos_max" data-d="-1" aria-label="Menos">–</button>' + inp("intentos_max", ' inputmode="numeric" class="cfg-num" aria-label="Intentos"') + '<button type="button" class="cfg-mas" data-paso="intentos_max" data-d="1" aria-label="Más">+</button></span> intentos fallidos, esperar ' +
+              '<span class="cfg-paso cfg-paso-mini"><button type="button" class="cfg-menos" data-paso="intentos_minutos" data-d="-1" aria-label="Menos">–</button>' + inp("intentos_minutos", ' inputmode="numeric" class="cfg-num" aria-label="Minutos"') + '<button type="button" class="cfg-mas" data-paso="intentos_minutos" data-d="1" aria-label="Más">+</button></span> minutos.' + err("intentos_max") + err("intentos_minutos") + "</div>" : "") +
+              '<div class="cfg-rejilla">' + ks.filter(function (k) { return !frase || (k !== "intentos_max" && k !== "intentos_minutos"); }).map(campo).join("") + "</div>";
+          }
+          return (g === "pagos" ? '<div class="cfg-cuentas"><div><b>🏦 Cuentas bancarias</b><div class="meta">Hasta 6 cuentas. Tus clientes las ven al pagar, con «Copiar».</div></div><button type="button" class="btn btn-oro btn-peq" data-ir="cuentas">Administrar cuentas →</button></div>' : "") +
+            '<div class="cfg-rejilla">' + ks.map(campo).join("") + "</div>" + (g === "citas" ? '<div class="cfg-turnos" id="cfgTurnos"></div>' : "");
+        };
+        $("sec").innerHTML = '<div id="cfgRaiz"><div class="cfg-progreso" id="cfgProg"></div>' +
+          grupos.filter(function (x) { return x.k.length || x.g[0] === "pagos"; }).map(function (x) {
+            var g = x.g;
+            return '<details class="cfg-grupo" data-g="' + g[0] + '"' + (S.cfgAbiertos[g[0]] ? " open" : "") + '><summary><span class="cfg-ico">' + g[1] + '</span><span class="cfg-tit"><b>' + g[2] + "</b><small>" + g[3] + '</small></span><span class="cfg-est" data-est="' + g[0] + '"></span><span class="cfg-flecha">▾</span></summary><div class="cfg-cuerpo">' + cuerpo(x) + "</div></details>";
+          }).join("") + '<p class="meta cfg-pie">✔ Todo se guarda solo al terminar de escribir.</p></div>';
+        var grupoDe = {}; grupos.forEach(function (x) { x.k.forEach(function (k) { grupoDe[k] = x.g[0]; }); });
+        var valido = function (k, v) {
+          if (!v) return "";
+          if (k.indexOf("ejemplo_") === 0 || CFG_URL.indexOf(k) >= 0 || k === "url_instalador_medico") return /^https:\/\/\S+$/.test(v) ? "" : "El enlace debe empezar con https://";
+          if (k === "whatsapp") return /^\+?\d[\d\s]{8,14}$/.test(v) ? "" : "Escribe solo números, ej. 0991234567";
+          if (k === "correo") return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? "" : "Revisa el correo, ej. tucorreo@gmail.com";
+          if (CFG_PASO[k]) return /^\d+([.,]\d+)?$/.test(v) ? "" : "Escribe solo un número";
+          return "";
+        };
+        var waUrl = function (v) { var n = String(v || "").replace(/\D/g, ""); if (/^0\d{9}$/.test(n)) n = "593" + n.slice(1); return n.length >= 10 ? "https://wa.me/" + n : ""; };
+        var pintarAbrir = function (k) {
+          document.querySelectorAll('[data-abrir="' + k + '"]').forEach(function (a) {
+            var v = S.cfgV[k] || "", u = k === "whatsapp" ? waUrl(v) : /^https:\/\//.test(v) ? v : "";
+            a.href = u || "#"; a.classList.toggle("cfg-off", !u);
+          });
+        };
+        var pintarPrueba = function (k) {
+          var el = document.querySelector('[data-pk="' + k + '"]'); if (!el) return;
+          var v = S.cfgV[k] || "", ok = /^https:\/\//.test(v), edit = el.classList.contains("editando");
+          var corto = v.replace(/^https:\/\//, "").replace(/\/$/, "");
+          el.innerHTML = '<div class="cfg-pr-cab"><span class="cfg-pr-ico ' + (ok ? "si" : "no") + '">' + (ok ? "✔" : "○") + '</span><div class="cfg-pr-txt"><b>' + esc(nomPrueba(k)) + "</b><small>" + (ok ? esc(corto) : "Sin enlace: el botón no sale en la tienda") + '</small></div><div class="cfg-pr-btn">' +
+            (ok ? '<a class="btn btn-gris btn-peq" href="' + esc(v) + '" target="_blank" rel="noopener">Probar ↗</a><button type="button" class="btn btn-gris btn-peq" data-pedit="' + esc(k) + '">Cambiar</button>'
+              : '<button type="button" class="btn btn-oro btn-peq" data-pedit="' + esc(k) + '">+ Pegar enlace</button>') + "</div></div>" +
+            (edit ? '<div class="cfg-fila cfg-pr-edit">' + '<input id="cf_' + esc(k) + '" data-k="' + esc(k) + '" value="' + esc(v) + '" placeholder="https://…" inputmode="url" autocapitalize="off" spellcheck="false">' + '<button type="button" class="btn btn-oro btn-peq" data-plisto="' + esc(k) + '">Listo</button></div>' + err(k) : "");
+          var i = el.querySelector("input"); if (i) enganchar(i);
+        };
+        var turnos = function () {
+          var t = $("cfgTurnos"); if (!t) return;
+          var aM = function (h) { var m = /^(\d{2}):(\d{2})$/.exec(h || ""); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+          var d = aM(S.cfgV.agenda_desde), h = aM(S.cfgV.agenda_hasta), m = Number(String(S.cfgV.agenda_minutos || "").replace(",", ".")), dias = String(S.cfgV.agenda_dias || "").split(",").filter(Boolean);
+          if (d == null || h == null || !(m > 0) || h <= d) { t.innerHTML = '<p class="cfg-err">Revisa «Desde», «Hasta» y «Cada cita dura»: así nadie puede agendar.</p>'; return; }
+          var L = []; for (var x = d; x + m <= h; x += m) L.push(("0" + Math.floor(x / 60)).slice(-2) + ":" + ("0" + (x % 60)).slice(-2));
+          var ver = L.length > 7 ? L.slice(0, 5).concat(["…", L[L.length - 1]]) : L;
+          t.innerHTML = '<b>👀 Así lo ve tu cliente:</b> ' + L.length + " turno" + (L.length === 1 ? "" : "s") + " por día" + (dias.length ? " · " + dias.length + " día" + (dias.length === 1 ? "" : "s") + " a la semana" : " · ⚠️ ningún día marcado") +
+            '<div class="cfg-chips">' + ver.map(function (s) { return "<span>" + s + "</span>"; }).join("") + "</div>";
+        };
+        var precioBase = function () {
+          var s = ((window.IASYN_DATOS || {}).sistemas || []).filter(function (x) { return x.id === "iasyn-medico"; })[0] || ((window.IASYN_DATOS || {}).sistemas || [])[0];
+          var o = s && (s.opciones || [])[0]; return o && Number(o.precio) ? { n: s.nombre, p: Number(o.precio) } : null;
+        };
+        var ejemplos = function () {
+          var b = precioBase();
+          document.querySelectorAll("[data-ej]").forEach(function (e) {
+            var k = e.dataset.ej, x = Number(String(S.cfgV[k] || "").replace(",", "."));
+            e.textContent = b && x > 0 ? "Ejemplo: " + b.n + " 1 año $" + b.p + " → " + (k === "mult_3a" ? "3 años" : "sin vencimiento") + " $" + Math.round(b.p * x) : "";
+          });
+        };
+        var lleno = function (k) { return k === "_redes" ? ["facebook", "instagram", "tiktok"].some(function (r) { return String(S.cfgV[r] || "").trim(); }) : !!String(S.cfgV[k] || "").trim(); };
+        var progreso = function () {
+          var items = CFG_PROGRESO.filter(function (p) { return p[0] === "_redes" || p[0] in S.cfgV; }), hechos = items.filter(function (p) { return lleno(p[0]); }), pc = items.length ? Math.round(hechos.length * 100 / items.length) : 100;
+          var faltan = items.filter(function (p) { return !lleno(p[0]); });
+          if (!$("cfgProg")) return;
+          $("cfgProg").innerHTML = '<div class="cfg-prog-cab"><b>' + (pc === 100 ? "✨ Tu tienda está completa" : "Tu tienda está lista al " + pc + " %") + "</b><span>" + hechos.length + " de " + items.length + '</span></div><div class="cfg-barra"><i style="width:' + pc + '%"></i></div>' +
+            (faltan.length ? '<div class="cfg-faltan"><span>Falta:</span>' + faltan.map(function (p) { return '<button type="button" data-ira="' + p[0] + '">' + p[1] + " →</button>"; }).join("") + "</div>" : "");
+          document.querySelectorAll("[data-falta]").forEach(function (c) { var k = c.dataset.falta, f = !lleno(k); c.classList.toggle("oculto", !f); var i = $("cf_" + k); if (i) i.classList.toggle("cfg-rojo", f); });
+          CFG_GRUPOS.forEach(function (g) {
+            var e = document.querySelector('[data-est="' + g[0] + '"]'); if (!e || e.dataset.ocupado) return;
+            var ks = grupos.filter(function (x) { return x.g[0] === g[0]; })[0].k, nF = ks.filter(function (k) { return CFG_IMPORTANTES.indexOf(k) >= 0 && !lleno(k); }).length;
+            if (g[0] === "pruebas") { var n = ks.filter(lleno).length; e.className = "cfg-est" + (n ? " cfg-est-ok" : ""); e.textContent = n + " de " + ks.length + " con enlace"; }
+            else if (nF) { e.className = "cfg-est cfg-est-falta"; e.textContent = "Falta " + nF; }
+            else { e.className = "cfg-est cfg-est-ok"; e.textContent = "✔ Listo"; }
+            var d = e.closest(".cfg-grupo"); if (d) d.classList.toggle("cfg-grupo-falta", !!nF);
+          });
+        };
+        var estado = function (k, t, clase) {
+          var e = document.querySelector('[data-est="' + grupoDe[k] + '"]'); if (!e) return;
+          clearTimeout(e._t); e.dataset.ocupado = "1"; e.className = "cfg-est " + clase; e.textContent = t;
+          if (clase !== "cfg-est-guarda") e._t = setTimeout(function () { delete e.dataset.ocupado; progreso(); }, clase === "cfg-est-falta" ? 4000 : 1800);
+        };
+        var guardar = function (k, v) {
+          var msg = valido(k, v), ce = document.querySelector('[data-err="' + k + '"]'), i = $("cf_" + k);
+          if (ce) { ce.textContent = msg; ce.classList.toggle("oculto", !msg); }
+          if (i) i.classList.toggle("cfg-mal", !!msg);
+          if (msg) return;
+          if (CFG_PASO[k]) v = v.replace(",", ".");
+          if (v === (S.cfgV[k] || "")) return;
+          var d = {}; d[k] = (k === "agenda_desde" || k === "agenda_hasta") && /^\d{2}:\d{2}$/.test(v) ? "'" + v : v; /* hora como texto: Google no la vuelve «1899» */
+          estado(k, "Guardando…", "cfg-est-guarda");
+          api("guardarConfig", { datos: d }).then(function (x) {
+            if (x && x.ok) { S.cfgV[k] = v; if (!$("cfgRaiz")) return; estado(k, "✔ Guardado", "cfg-est-ok"); progreso(); pintarAbrir(k); turnos(); ejemplos(); if (k.indexOf("ejemplo_") === 0 && !document.querySelector('[data-pk="' + k + '"].editando')) pintarPrueba(k); }
+            else { estado(k, "No se guardó", "cfg-est-falta"); aviso((x && x.mensaje) || "No se guardó. Revisa tu internet e intenta otra vez.", "error"); }
+          }).catch(function () { estado(k, "No se guardó", "cfg-est-falta"); aviso("No se guardó. Revisa tu internet e intenta otra vez.", "error"); });
+        };
+        var tiempos = {};
+        var enganchar = function (i) {
+          var k = i.dataset.k;
+          var vivo = function () { if (k === "agenda_desde" || k === "agenda_hasta" || k === "agenda_minutos") { var o = S.cfgV[k]; S.cfgV[k] = i.value; turnos(); S.cfgV[k] = o; } };
+          i.addEventListener("input", function () { vivo(); clearTimeout(tiempos[k]); tiempos[k] = setTimeout(function () { guardar(k, i.value.trim()); }, 1100); });
+          i.addEventListener("change", function () { clearTimeout(tiempos[k]); guardar(k, i.value.trim()); });
+        };
+        document.querySelectorAll("#cfgRaiz input[data-k]").forEach(function (i) { if (i.type !== "hidden") enganchar(i); });
         document.querySelectorAll(".cfg-grupo").forEach(function (d) { d.addEventListener("toggle", function () { S.cfgAbiertos[d.dataset.g] = d.open; }); });
-        document.querySelectorAll("#sec [data-k]").forEach(function (i) { i.addEventListener("input", cambio); });
         document.querySelectorAll(".cfg-dia").forEach(function (b) {
           b.onclick = function () {
             b.classList.toggle("si");
-            document.querySelector('[data-k="agenda_dias"]').value = [].filter.call(document.querySelectorAll(".cfg-dia"), function (x) { return x.classList.contains("si"); }).map(function (x) { return x.dataset.dia; }).join(",");
-            cambio();
+            var h = document.querySelector('[data-k="agenda_dias"]');
+            h.value = [].filter.call(document.querySelectorAll(".cfg-dia"), function (x) { return x.classList.contains("si"); }).map(function (x) { return x.dataset.dia; }).join(",");
+            var o = S.cfgV.agenda_dias; S.cfgV.agenda_dias = h.value; turnos(); S.cfgV.agenda_dias = o;
+            clearTimeout(tiempos.agenda_dias); tiempos.agenda_dias = setTimeout(function () { guardar("agenda_dias", h.value); }, 700);
           };
         });
-        document.querySelectorAll("[data-probar]").forEach(function (a) {
-          var inp = document.querySelector('[data-k="' + a.dataset.probar + '"]');
-          var est = a.closest(".cfg-prueba").querySelector(".cfg-prueba-nom span");
-          var pinta = function () { var u = inp.value.trim(), ok = /^https:\/\//.test(u); a.href = ok ? u : "#"; a.classList.toggle("cfg-off", !ok); est.className = ok ? "cfg-ok" : "cfg-sin"; est.textContent = ok ? "✔ Al guardar, el botón sale en la tienda" : "Sin enlace: el botón no sale"; };
-          inp.addEventListener("input", pinta);
-          a.onclick = function (e) { if (a.classList.contains("cfg-off")) { e.preventDefault(); aviso("Primero pega un enlace que empiece con https://", "error"); } };
+        $("cfgRaiz").addEventListener("click", function (e) {
+          var b = e.target.closest("[data-paso]");
+          if (b) {
+            var k = b.dataset.paso, p = CFG_PASO[k], i = $("cf_" + k), n = Number(String(i.value).replace(",", ".")) || 0;
+            n = Math.min(p[2], Math.max(p[1], Math.round((n + p[0] * Number(b.dataset.d)) * 100) / 100)); i.value = String(n);
+            var o = S.cfgV[k]; S.cfgV[k] = i.value; ejemplos(); turnos(); S.cfgV[k] = o;
+            clearTimeout(tiempos[k]); tiempos[k] = setTimeout(function () { guardar(k, i.value); }, 700); return;
+          }
+          var pe = e.target.closest("[data-pedit]");
+          if (pe) { var el = document.querySelector('[data-pk="' + pe.dataset.pedit + '"]'); el.classList.add("editando"); pintarPrueba(pe.dataset.pedit); var ii = el.querySelector("input"); if (ii) { ii.focus(); ii.select(); } return; }
+          var pl = e.target.closest("[data-plisto]");
+          if (pl) { var k2 = pl.dataset.plisto, el2 = document.querySelector('[data-pk="' + k2 + '"]'), i2 = el2.querySelector("input"); clearTimeout(tiempos[k2]); var v2 = i2.value.trim();
+            if (valido(k2, v2)) { guardar(k2, v2); return; } el2.classList.remove("editando"); if (v2 !== (S.cfgV[k2] || "")) guardar(k2, v2); else pintarPrueba(k2); return; }
+          var ab = e.target.closest(".cfg-abrir.cfg-off"); if (ab) { e.preventDefault(); aviso(ab.dataset.abrir === "whatsapp" ? "Primero escribe tu WhatsApp." : "Primero pega un enlace que empiece con https://", "error"); return; }
+          var ira = e.target.closest("[data-ira]");
+          if (ira) {
+            var k3 = ira.dataset.ira === "_redes" ? "facebook" : ira.dataset.ira, d3 = document.querySelector('.cfg-grupo[data-g="' + grupoDe[k3] + '"]'); if (!d3) return;
+            d3.open = true; S.cfgAbiertos[d3.dataset.g] = true;
+            if (k3.indexOf("ejemplo_") === 0) { var el3 = document.querySelector('[data-pk="' + k3 + '"]'); el3.classList.add("editando"); pintarPrueba(k3); }
+            var i3 = $("cf_" + k3); setTimeout(function () { (i3 || d3).scrollIntoView({ behavior: "smooth", block: "center" }); if (i3) i3.focus({ preventScroll: true }); }, 60);
+          }
         });
-        $("gConf").onclick = function () {
-          var d = {}, mal = "";
-          document.querySelectorAll("#sec [data-k]").forEach(function (i) {
-            var k = i.dataset.k, v = i.value.trim();
-            if (k.indexOf("ejemplo_") === 0 && v && !/^https:\/\//.test(v)) mal = mal || "El enlace de prueba debe empezar con https://";
-            /* la hora se guarda como texto ("'09:00") para que Google no la convierta en fecha 1899 */
-            d[k] = i.dataset.hora && /^\d{2}:\d{2}$/.test(v) ? "'" + v : v;
-          });
-          if (mal) { aviso(mal, "error"); return; }
-          var b = $("gConf"); b.disabled = true; b.textContent = "Guardando…";
-          api("guardarConfig", { datos: d }).then(function (x) {
-            b.disabled = false; b.textContent = "Guardar configuración";
-            aviso(x.ok ? "✔ Configuración guardada. La tienda la muestra en unos minutos." : x.mensaje, x.ok ? "" : "error");
-            if (x.ok) $("cfgCambios").classList.add("oculto");
-          }).catch(function () { b.disabled = false; b.textContent = "Guardar configuración"; falla(); });
-        };
+        var db = $("cfgDesbloq");
+        if (db) db.onclick = function () { if (!confirm("Esta dirección ya está bien puesta.\n¿Seguro que quieres cambiarla? (solo si soporte te lo pidió)")) return; var i = $("cf_url_instalador_medico"); i.readOnly = false; i.classList.remove("cfg-bloq"); i.focus(); db.remove(); };
+        grupos.forEach(function (x) { x.k.forEach(function (k) { if (k.indexOf("ejemplo_") === 0) pintarPrueba(k); }); });
+        CFG_URL.concat(["whatsapp"]).forEach(pintarAbrir);
+        turnos(); ejemplos(); progreso();
+        if (!Object.keys(S.cfgAbiertos).length) { var pri = document.querySelector(".cfg-grupo.cfg-grupo-falta") || document.querySelector(".cfg-grupo"); if (pri) pri.open = true; }
       }).catch(falla);
     },
     usuarios: function () {
