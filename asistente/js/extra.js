@@ -132,8 +132,14 @@
     function itemsDe(lista, todos) { return (S().listas || []).filter(function (x) { return x.lista === lista && (todos || !x.hecho); }); }
     function partir(t) { return t.split(/\s*(?:,|;|\by\b|\btambien\b|\bademas\b)\s*/i).map(function (x) { return x.replace(/^(un|una|unos|unas|el|la|los|las|de|del)\s+/i, '').replace(/[.¡!¿?]+$/, '').trim(); }).filter(function (x) { return x && x.length > 1 && !/^(a la lista|la lista|lista)$/i.test(x); }); }
     var RE_AGREGAR = /^(oye )?(agrega|agregame|anade|anademe|pon|ponme|mete|suma|apunta|anota|incluye) (en la lista( de \w+| del \w+)?:? )?(.+?)( (a|en) (la|mi) lista( de [a-z ]+| del [a-z]+| para [a-z ]+)?)?$/;
+    /* 1.7.0 · 📲 mandar la lista por WhatsApp */
+    function textoLista(ln) { ln = ln || ctx.lista || 'compras'; var L = itemsDe(ln); return '🛒 Lista de ' + ln + ':\n' + (L.length ? L.map(function (x) { return '• ' + x.item; }).join('\n') : '(vacía)'); }
+    X.textoLista = textoLista;
     function lista(texto, n) {
       var m;
+      if (/^(manda|mandame|envia|enviame|comparte|compartir|pasa|pasame|reenvia)( mi| la)? lista( de [a-z ]+?)?( por| al| a)? (whatsapp|wasap|guasap|whats)$/.test(n)) { var lw = nomLista(n), Lw = itemsDe(lw); tema('lista');
+        if (!Lw.length) { X.responder('🛒 Tu lista de ' + esc(lw) + ' está vacía.', 'Tu lista está vacía.', null, false, 'asiente'); return true; }
+        X.responder('📲 Listo, toca el botón para mandar tu lista de ' + esc(lw) + ' (' + Lw.length + (Lw.length === 1 ? ' cosa' : ' cosas') + ') por WhatsApp.', 'Toca el botón para mandarla por WhatsApp.', [['📲 Enviar por WhatsApp', 'wa-lista', 'https://wa.me/?text=' + encodeURIComponent(textoLista(lw))]], false, 'asiente'); return true; }
       if (/\blista\b/.test(n) && (m = RE_AGREGAR.exec(n)) && (m[3] || m[5])) {
         var ln = nomLista(n), raw = texto.replace(/^\s*(oye\s+)?\S+\s+(en la lista( de \S+| del \S+)?:?\s*)?/i, '').replace(/\s+(a|en)\s+(la|mi)\s+lista.*$/i, ''), its = partir(raw);
         if (!its.length) return false;
@@ -150,7 +156,7 @@
         L = itemsDe(ln2); tema('lista'); ctx.lista = ln2;
         if (!L.length) { X.responder('🛒 Tu lista de ' + esc(ln2) + ' está vacía. Dime, por ejemplo: «agrega leche y pan a la lista».', 'Tu lista de ' + ln2 + ' está vacía.', null, false, 'asiente'); return true; }
         X.responder('🛒 Tu lista de ' + esc(ln2) + ':<ul class="lst">' + L.map(function (x) { return '<li><button type="button" class="mini" data-a="ext-tachar" data-x="' + x.id + '">⬜</button> ' + esc(x.item) + '</li>'; }).join('') + '</ul><small>Toca ⬜ o dime «ya compré…».</small>',
-          'En tu lista de ' + ln2 + ' tienes: ' + L.map(function (x) { return x.item; }).join(', ') + '.', [['🗑️ Vaciar lista', 'ext-vaciar', null, ln2]], false, 'asiente');
+          'En tu lista de ' + ln2 + ' tienes: ' + L.map(function (x) { return x.item; }).join(', ') + '.', [['📲 Enviar por WhatsApp', 'wa-lista', 'https://wa.me/?text=' + encodeURIComponent(textoLista(ln2))], ['🗑️ Vaciar lista', 'ext-vaciar', null, ln2]], false, 'asiente');
         return true;
       }
       if ((m = /^(ya )?(compre|tacha|tachame|quita|quitame|borra|saca|ya tengo|ya consegui)( de la lista)? (el |la |los |las |un |una |unos |unas )?(.{2,}?)( de la lista( de [a-z ]+)?)?$/.exec(n))) {
@@ -172,7 +178,7 @@
     var MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
     function persona(nom) { var q = MOD.norm(nom).replace(/^(mi|mis|el|la|a|de)\s+/, ''); return (S().personas || []).filter(function (p) { var x = MOD.norm(p.nombre).replace(/^(mi|mis|el|la)\s+/, ''); return x === q || (q.length > 3 && (x.indexOf(q) === 0 || q.indexOf(x) === 0)); })[0]; }
     function nomBonito(nom) { var t = String(nom).trim().replace(/[.,;!?¡¿]+$/, ''); return /^(mi|mis)\s/i.test(t) ? t.toLowerCase() : t.replace(/\b\w/g, function (c) { return c.toUpperCase(); }); }
-    function deNom(nom) { return /^mi /i.test(nom) ? 'de ' + nom : 'de ' + nom; }
+    function deNom(nom) { return 'de ' + String(nom).replace(/^mis /i, 'tus ').replace(/^mi /i, 'tu '); } /* 1.7.0 · «de tu mamá» */
     function leerCumple(n) { var m = /\b(\d{1,2}|primero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte|veinti\w+|treinta( y uno)?) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/.exec(n) || /\b(\d{1,2})[\/-](\d{1,2})\b/.exec(n);
       if (!m) return null; var d, mes; if (m[3]) { d = /^\d/.test(m[1]) ? +m[1] : (MOD.L.numero(m[1]) || (m[1] === 'primero' ? 1 : null)); mes = MES.indexOf(m[3]) + 1; } else { d = +m[1]; mes = +m[2]; }
       if (!(d >= 1 && d <= 31 && mes >= 1 && mes <= 12)) return null; return F.pad(mes) + '-' + F.pad(d); }

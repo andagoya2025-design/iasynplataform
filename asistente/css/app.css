@@ -233,3 +233,21 @@ body{background:linear-gradient(180deg,#f7f2e7 0%,#efe6d3 100%) fixed}
 .fp-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #qReset{padding:5px 10px;font-size:1rem;line-height:1}
 @media (max-width:360px){.fp-t{font-size:.8rem}.fp-oro{font-size:.82rem;padding:6px 10px}}
+/* 1.7.0 · lo que sé de ti por temas · frases no entendidas · 🔠 letra grande · 🌙 modo noche (de este teléfono) */
+.saber{margin-top:8px;padding:8px 10px;border-radius:12px;background:#fffaf0;border:1px solid #f0e3c2}.saber .lst{margin-top:4px}
+.noent{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #eadfc4}.noent span{min-width:0;overflow-wrap:anywhere;font-size:14px}.noent .acc{margin:0;flex:none}
+body.letra-grande .globo,body.letra-grande .yo{font-size:18px;line-height:1.5}body.letra-grande .hoy li{font-size:17px}body.letra-grande .esc input{font-size:18px}
+body.letra-grande .acc button,body.letra-grande .acc a,body.letra-grande .chips button{font-size:15px}body.letra-grande .estado{font-size:15px}body.letra-grande .top b{font-size:19px}
+body.tema-noche{background:#0b0a08;color:#ece4d2}
+body.tema-noche .pantalla{background:#13110d}
+body.tema-noche .hoy,body.tema-noche .globo,body.tema-noche .menu,body.tema-noche .cn,body.tema-noche .mcViene,body.tema-noche .niv,body.tema-noche .olvide{background:#1d1a14;border-color:#3a3226;color:#ece4d2}
+body.tema-noche .hoy li,body.tema-noche .noent{border-color:#3a3226}
+body.tema-noche .acc button,body.tema-noche .acc a,body.tema-noche .chips button,body.tema-noche .estado,body.tema-noche .saber,body.tema-noche .mcTabs button{background:#251f16;border-color:#4a3e2a;color:#f3d88f}
+body.tema-noche .menu button:hover{background:#2a2318}
+body.tema-noche .esc,body.tema-noche .tip,body.tema-noche .mcTabs{background:#13110d;color:#a99c80}
+body.tema-noche .esc input{background:#1d1a14;color:#ece4d2;border-color:#4a3e2a}
+body.tema-noche .estado.piensa{background:#2a2210;color:#f3d88f;border-color:#8a6a1c}
+body.tema-noche .estado.apagado{background:#1a1813;color:#b7ab92;border-color:#4a4436}
+body.tema-noche .yo{background:linear-gradient(135deg,#3a2f1b,#251e12)}
+body.tema-noche .dentro{background:#2a2210;color:#f3d88f}
+body.tema-noche small{color:#b7ab92}
