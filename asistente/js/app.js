@@ -1,4 +1,5 @@
-/* IASYN · Asistente Personal · 1.8.1 (07/12/2026) · sin IA pagada
+/* IASYN · Asistente Personal · 1.8.2 (07/12/2026) · sin IA pagada
+   1.8.2: agregar a la lista de un día; precio correcto; preguntar/borrar por día dicho de cualquier forma («el 31 viernes», «elimina 31»); todas las formas de fecha (31/12, «el 15 del próximo mes», «el primer lunes de enero», «dentro de 3 días»); «¿qué tengo en enero / este fin de semana?».
    1.8.1: borrar por número en cualquier día («borra la cuarta cosa del 30 de diciembre», «borra la segunda» de la lista que te mostré, «la última del 30»), listas numeradas; «¿qué nomás tengo para hoy día?», «agenda de hoy», «mi día de hoy», «qué tengo hoy en el día» = tu día (antes decía la fecha).
    1.8.0 (20 mejoras): borrar/cambiar/fijar notas y lo aprendido por voz; «busca…»/«¿qué anoté del…?»; «deshaz eso»; «repite»;
           «cada 8 horas»; «los lunes y miércoles…»; «en la quincena»; «hoy no me recuerdes…» (salta una vez); «ya»/«listo» tras un aviso;
