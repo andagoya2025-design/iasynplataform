@@ -592,6 +592,10 @@
     var cor = /^\s*(no|nop|no no|te corrijo|corrijo|mejor dicho|correcci[oó]n|perd[oó]n)\s*[,.:]?\s+(.+)$/i.exec(x); /* 1.7.0 · «no, mi hijo se llama Mateo José» */
     if (cor && RE_DATO.test(cor[2]) && S && (S.ense || []).length && buscarEnse(RE_DATO.exec(cor[2])[1], 0.7)) return 'enséñate ' + cor[2];
     if (/^\s*(mis?|el|la)\s+\S+(\s+\S+)?\s+se\s+llaman?\s+\S/i.test(x) && !/^\s*(el|la)\s+(lista|reunion|reunión)/i.test(x)) return 'enséñate ' + x; /* «mi esposa se llama Ana» */
+    /* 1.8.2 · «para mañana aumenta en la lista ir a matricular el carro» · «agrégale al viernes…» = un recordatorio más ese día */
+    var ag = /^\s*(?:(?:yo\s+)?quiero\s+que\s+|puedes\s+|podr[ií]as\s+)?(?:(?:para|en|a)\s+(?:la\s+lista\s+de\s+|lo\s+de\s+)?(.+?)\s+)?(?:(?:yo\s+)?quiero\s+que\s+)?(aument[ae]s?|aum[eé]ntale|agreg[ae]s?|agr[eé]gale|agr[eé]game|a[nñ]ad[ae]s?|a[nñ][aá]dele|sum[ae]s?|s[uú]male|mete(le)?|m[eé]tele|inclu(ye|yas)|incl[uú]yele|incorpora|pon(me|le)?\s+tambi[eé]n|pon\s+tambi[eé]n|tambi[eé]n\s+pon(me)?)\s+(?:tambi[eé]n\s+)?(?:en\s+(?:la|mi)\s+lista\s*(?:de\s+(.+?)\s+)?|a\s+(?:la\s+lista|lo)\s+de\s+(\S+(?:\s+\d{1,2}(?:\s+de\s+\S+)?)?)\s+|a\s+lo\s+de\s+|para\s+|al?\s+)?(.+)$/i.exec(x);
+    if (ag && !/\blista\s+de\s+(compras?|super|supermercado|mercado|farmacia)\b/i.test(x) && !/\b(a|en)\s+(la|mi)\s+lista\s*$/i.test(x)) { var diaTxt = [ag[1], ag[8], ag[9]].filter(Boolean).join(' '), resto = ag[10] || '';
+      var cand = (diaTxt + ' ' + resto).trim(); if (tieneCuando(cand)) return 'recuérdame ' + resto + (diaTxt ? ' ' + diaTxt : ''); }
     var m = RE_MEMO.exec(x);
     if (m && m[0].trim()) {
       var verbo = M.norm(m[1]), rest = x.slice(m[0].length).trim().replace(/[.]+$/, '');
