@@ -266,3 +266,4 @@ body.tema-noche small{color:#b7ab92}
 @media (prefers-reduced-motion:reduce){.chispa{animation:none;opacity:0}.hoyProg i{transition:none}}
 body.tema-noche .hoyTabs{background:#251f16}body.tema-noche .hoyTabs button{color:#f3d88f}body.tema-noche .hoyProg{background:#251f16}body.tema-noche .hoyProg span{color:#f3d88f}
 body.tema-noche .tarj{background:#1d1a14;border-color:#3a3226;color:#ece4d2;box-shadow:none}body.tema-noche .tarj small,body.tema-noche .tarj b{color:#ece4d2}
+.lst.num{padding-left:22px}.lst.num li::marker{color:#b58a2a;font-weight:800}
