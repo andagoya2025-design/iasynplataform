@@ -251,3 +251,18 @@ body.tema-noche .estado.apagado{background:#1a1813;color:#b7ab92;border-color:#4
 body.tema-noche .yo{background:linear-gradient(135deg,#3a2f1b,#251e12)}
 body.tema-noche .dentro{background:#2a2210;color:#f3d88f}
 body.tema-noche small{color:#b7ab92}
+/* 1.8.0 · pestañas Hoy/Mañana/Semana · progreso del día · ✨ al marcar hecho */
+.hoyCab{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hoyTabs{display:inline-flex;background:#f7f0de;border-radius:999px;padding:2px;gap:2px}
+.hoyTabs button{border:0;background:none;font-size:11.5px;font-weight:800;color:#8a6a1c;padding:4px 9px;border-radius:999px;cursor:pointer;min-height:28px}
+.hoyTabs button.on{background:linear-gradient(135deg,#d9b45a,#b58a2a);color:#fff;box-shadow:0 2px 6px rgba(181,138,42,.35)}
+.hoyProg{position:relative;height:18px;margin:6px 0 2px;background:#f4ecd8;border-radius:999px;overflow:hidden}
+.hoyProg i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#e8c871,#c99a35);border-radius:999px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.hoyProg span{position:relative;display:block;text-align:center;font-size:11px;font-weight:800;line-height:18px;color:#5a4300}
+.hoy li.rut{opacity:.65}.hoy li.semdia .hora{min-width:44px;font-weight:800}
+.hoy{position:relative}
+.chispa{position:absolute;right:16px;top:8px;font-size:26px;pointer-events:none;animation:chispa 1s ease-out forwards}
+@keyframes chispa{0%{transform:scale(.4) translateY(0);opacity:0}25%{transform:scale(1.25) translateY(-4px);opacity:1}100%{transform:scale(.9) translateY(-28px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.chispa{animation:none;opacity:0}.hoyProg i{transition:none}}
+body.tema-noche .hoyTabs{background:#251f16}body.tema-noche .hoyTabs button{color:#f3d88f}body.tema-noche .hoyProg{background:#251f16}body.tema-noche .hoyProg span{color:#f3d88f}
+body.tema-noche .tarj{background:#1d1a14;border-color:#3a3226;color:#ece4d2;box-shadow:none}body.tema-noche .tarj small,body.tema-noche .tarj b{color:#ece4d2}

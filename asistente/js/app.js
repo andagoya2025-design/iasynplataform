@@ -1,4 +1,8 @@
-/* IASYN · Asistente Personal · 1.7.1 (07/12/2026) · sin IA pagada
+/* IASYN · Asistente Personal · 1.8.0 (07/12/2026) · sin IA pagada
+   1.8.0 (20 mejoras): borrar/cambiar/fijar notas y lo aprendido por voz; «busca…»/«¿qué anoté del…?»; «deshaz eso»; «repite»;
+          «cada 8 horas»; «los lunes y miércoles…»; «en la quincena»; «hoy no me recuerdes…» (salta una vez); «ya»/«listo» tras un aviso;
+          «¿qué tengo pendiente?» con atrasados; «¿cuántos recordatorios tengo?»; cumpleaños también la víspera; 🤫 silencio de noche;
+          botón de abajo según la hora; 📊 Excel; pestañas Hoy/Mañana/Semana; barra de progreso; ✨ al marcar hecho.
    1.7.1 BORRAR Y CORREGIR como habla la gente (también entrecortado: «eh… borra… lo de… las 10», «lo de las 10 bórralo», «ya no llames… digo, borra…»):
           por hora, día, palabras o «eso» (lo último); si hay varios pregunta cuál con botones; «borra todo lo de mañana» pregunta antes;
           corrige hora/día/texto («no era a las 3, era a las 4», «el banco pásalo para las 11», «atrasa una hora», «cambia Juan por Pedro»)
@@ -175,7 +179,7 @@
   function hoyA(hm) { var d = new Date(S.cfg.creado); var p = String(hm).split(':'); d.setHours(+p[0], +p[1] || 0, 0, 0); return d.toISOString(); }
   function delDia(dia) {
     var L = [];
-    rutina().concat(S.rec.filter(function (r) { return !r.hecho; })).forEach(function (r) { var h = F.ocurreEl(r, dia); if (h) L.push({ r: r, hora: h }); });
+    var kD = F.iso(dia); rutina().concat(S.rec.filter(function (r) { return !r.hecho && r.saltar !== kD; })).forEach(function (r) { var h = F.ocurreEl(r, dia); if (h) L.push({ r: r, hora: h }); }); /* 1.8.0 · saltar una vez */
     try { L = L.concat(MOD.delDia(S, dia)); } catch (e) {}
     try { if (EXT) L = L.concat(EXT.delDia(dia)); } catch (e) {} /* 1.3.0 · cumpleaños */
     return L.sort(function (a, b) { return a.hora.localeCompare(b.hora); });
@@ -191,7 +195,10 @@
     if (pr.length) { html += '<br><small>Próximos días: ' + pr.slice(0, 3).map(function (x) { return esc(x.texto.replace(/^\S+ /, '')) + ' (' + MOD.cuanto(x.fecha) + ')'; }).join(' · ') + '</small>'; }
     return { html: html, voz: voz };
   }
+  var HOYV = 'hoy'; /* 1.8.0 · pestañas */
   function pintarHoy() {
+    try { pintarExtra180(); } catch (e) {}
+    if (HOYV !== 'hoy') { try { pintarTarjetas(); pintarCont(); } catch (e) {} return; }
     var L = delDia(new Date()), ahora = F.pad(new Date().getHours()) + ':' + F.pad(new Date().getMinutes());
     $('#hoyLista').innerHTML = L.length ? L.map(function (x) { var des = !x.r.rutina && !x.r.mod && !x.r.cumple && !x.r.clase && S.rec.some(function (z) { return z.id === x.r.id; }); return '<li class="' + (x.hora < ahora ? 'paso' : '') + (des ? ' desl' : '') + '"' + (des ? ' data-id="' + esc(x.r.id) + '"' : '') + '><span class="hora">' + x.hora + '</span><span>' + esc(x.r.texto) + (x.r.rep ? ' <small>🔁</small>' : '') + '</span></li>'; }).join('')
       : '<li class="vacio">Nada para hoy. Prueba: «recuérdame llamar a mamá a las 7 de la noche»</li>';
@@ -199,6 +206,18 @@
     pintarTarjetas(); pintarCont();
     var vo = $('#vozOff'); if (vo) vo.hidden = !(S && S.cfg && S.cfg.voz === 'no'); /* 1.2.2 · se ve cuando Max está en silencio */
   }
+  function pintarExtra180() {
+    var tb = $('#hoyTabs'); if (tb) [].forEach.call(tb.children, function (b) { b.classList.toggle('on', b.dataset.t === HOYV); b.setAttribute('aria-selected', b.dataset.t === HOYV); });
+    var h = new Date().getHours(), ch = $('#chipHora'); if (ch) ch.textContent = h >= 19 || h < 4 ? '📊 Resumen del día' : h >= 12 ? '¿Qué tengo pendiente?' : '¿Qué tengo hoy?';
+    var pg = $('#hoyProg'); if (pg && S) { var h0 = new Date(); h0.setHours(0, 0, 0, 0); var hechos = S.rec.filter(function (r) { return r.hecho && !r.rep && F.iso(new Date(r.cuando)) === F.iso(h0); }).length, pend = delDia(new Date()).filter(function (x) { return !x.r.rutina && !x.r.cumpleV; }).length, tot = hechos + pend;
+      pg.hidden = HOYV !== 'hoy' || !tot; if (tot) { pg.querySelector('i').style.width = Math.round(hechos * 100 / tot) + '%'; pg.querySelector('span').textContent = hechos === tot ? '¡Todo listo hoy! ✨' : hechos + ' de ' + tot + ' hechas'; } }
+    if (HOYV === 'hoy' || !S) return;
+    var ul = $('#hoyLista'), d = new Date();
+    if (HOYV === 'man') { d.setDate(d.getDate() + 1); var L = delDia(d); ul.innerHTML = L.length ? L.map(function (x) { return '<li class="' + (x.r.rutina ? 'rut' : '') + '"><span class="hora">' + x.hora + '</span><span class="t">' + esc(x.r.texto) + '</span></li>'; }).join('') : '<li class="vacio">Mañana no tienes nada anotado.</li>'; $('#hoyTit').textContent = 'Mañana · ' + F.NDIA[d.getDay()] + ' ' + d.getDate(); return; }
+    var html = ''; for (var i = 0; i < 7; i++) { var dd = new Date(); dd.setDate(dd.getDate() + i); var Ld = delDia(dd).filter(function (x) { return !x.r.rutina; }); html += '<li class="semdia"><span class="hora">' + (i === 0 ? 'Hoy' : i === 1 ? 'Mañ.' : F.NDIA[dd.getDay()].slice(0, 3) + ' ' + dd.getDate()) + '</span><span class="t">' + (Ld.length ? Ld.slice(0, 3).map(function (x) { return x.hora + ' ' + esc(sinEmoji(x.r.texto)); }).join(' · ') + (Ld.length > 3 ? ' · +' + (Ld.length - 3) : '') : '<small>libre</small>') + '</span></li>'; }
+    ul.innerHTML = html; $('#hoyTit').textContent = 'Tu semana';
+  }
+  (function () { var tb = $('#hoyTabs'); if (tb) tb.onclick = function (e) { var b = e.target.closest('[data-t]'); if (!b) return; vib(10); HOYV = b.dataset.t; pintarHoy(); }; })();
   /* 1.3.1 · contadores del día (tocables) */
   function pintarCont() {
     var el = $('#cont'); if (!el || !S || !EXT) return; var nu = EXT.numeros(), n = delDia(new Date()).filter(function (x) { return !x.r.rutina; }).length;
@@ -213,7 +232,7 @@
     ul.addEventListener('touchmove', function (e) { if (!li) return; dx = e.touches[0].clientX - x0; var dy = e.touches[0].clientY - y0; if (!mov && Math.abs(dy) > Math.abs(dx)) { li = null; return; } mov = true;
       li.style.transform = 'translateX(' + Math.max(-110, Math.min(110, dx)) + 'px)'; li.classList.toggle('a-hecho', dx > 60); li.classList.toggle('a-manana', dx < -60); }, { passive: true });
     ul.addEventListener('touchend', function () { if (!li) return; var el = li, id = el.dataset.id; li = null; el.style.transition = ''; el.style.transform = ''; el.classList.remove('a-hecho', 'a-manana');
-      if (dx > 60) { vib(20); var r = S.rec.filter(function (z) { return z.id === id; })[0]; if (r && !r.rep) { r.hecho = true; guardar(); nube('rec', 'guardar', r); pintarHoy(); decir('✅ ¡Bien hecho! Marqué <b>' + esc(sinEmoji(r.texto)) + '</b> como hecho.', null, [['↩️ Deshacer', 'deshecho', null, id]]); } else if (r) decir('🔁 <b>' + esc(sinEmoji(r.texto)) + '</b> se repite: lo dejo para la próxima vez.'); }
+      if (dx > 60) { vib(20); var r = S.rec.filter(function (z) { return z.id === id; })[0]; if (r && !r.rep) { r.hecho = true; guardar(); nube('rec', 'guardar', r); pintarHoy(); chispa(); decir('✅ ¡Bien hecho! Marqué <b>' + esc(sinEmoji(r.texto)) + '</b> como hecho.', null, [['↩️ Deshacer', 'deshecho', null, id]]); } else if (r) decir('🔁 <b>' + esc(sinEmoji(r.texto)) + '</b> se repite: lo dejo para la próxima vez.'); }
       else if (dx < -60) { vib(20); EXT.accion('ext-manana', id); } });
   })();
   /* 1.3.1 · hoja «Cómo hablarme» y tarjeta «Para pararme di…» */
@@ -259,6 +278,7 @@
      No repite: si no te oye 2 veces seguidas, o no te entiende 2 veces, se apaga y lo dice en letras. «gracias», «chao», «eso es todo» lo apagan. */
   var turnoVoz = 0, detener = false;
   function responder(html, voz, botones, seguirEscuchando, g) {
+    ULT.html = html; ULT.voz = voz || html.replace(/<[^>]+>/g, ''); /* 1.8.0 · «repite» */
     decir(html, voz, botones); if (g) gesto(g);
     var porVoz = ultimoPorVoz && VOZ.puedeOir, mio = ++turnoVoz;
     var conversa = porVoz && !detener && !proxApagado && Date.now() - ultimoMsg < 20000;
@@ -325,7 +345,8 @@
     var evento = null; if (antes) { evento = F.pad(cuando.getHours()) + ':' + F.pad(cuando.getMinutes()); cuando = new Date(cuando.getTime() - antes * 60000); texto = texto + ' (a las ' + evento + ')'; }
     var dup = S.rec.find(function (z) { return !z.hecho && M.norm(sinEmoji(z.texto)) === M.norm(sinEmoji(texto.slice(0, 120))) && Math.abs(new Date(z.cuando) - cuando) < 60000 && (z.rep || null) === (o.rep || null); }); /* 1.7.1 · sin repetidos */
     if (dup) { ED.ult = { id: dup.id, t: Date.now() }; responder('👍 Ya lo tienes: <b>' + esc(tuyo(sinEmoji(dup.texto))) + '</b> ' + esc(F.bonito(new Date(dup.cuando), dup.rep)) + '. No lo repito.', 'Ya lo tienes ' + F.bonito(new Date(dup.cuando), dup.rep) + '.', null, false, 'asiente'); return; }
-    var r = { id: nid(), texto: texto.slice(0, 120), cuando: cuando.toISOString(), rep: o.rep || null, hecho: false, creado: Date.now() }; ED.ult = { id: r.id, t: Date.now() };
+    var r = { id: nid(), texto: texto.slice(0, 120), cuando: cuando.toISOString(), rep: o.rep || null, hecho: false, creado: Date.now() }; ED.ult = { id: r.id, t: Date.now() }; ED.ultCreado = { k: 'r', id: r.id };
+    ponerDeshacer(function () { S.rec = S.rec.filter(function (z) { return z !== r; }); nube('rec', 'borrar', { id: r.id }); guardar(); });
     if (antes) o = Object.assign({}, o, { hora: o.hora || '09:00' });
     S.rec.push(r); S.stats.creados++; guardar(); nube('rec', 'guardar', r); pintarHoy(); if (EXT) EXT.alCrear(r);
     var sinHora = !o.hora && !o.enMin;
@@ -340,7 +361,7 @@
   function anotar(texto) {
     var t = texto.replace(/^\s*(oye\s+)?(anota|an[oó]tame|apunta|ap[uú]ntame|guarda|escribe|nota)(\s+(que|una nota|en mis notas|esto))?[:,]?\s*/i, '').trim();
     if (!t) { pendiente = { tipo: 'nota' }; responder('📝 ¿Qué quieres que anote?', '¿Qué quieres que anote?', null, true); return; }
-    S.notas.unshift({ id: nid(), texto: t.slice(0, 400), fecha: Date.now() }); guardar(); nube('nota', 'guardar', S.notas[0]);
+    var nN = { id: nid(), texto: t.slice(0, 400), fecha: Date.now() }; S.notas.unshift(nN); ED.ultCreado = { k: 'n', id: nN.id }; guardar(); nube('nota', 'guardar', nN); ponerDeshacer(function () { S.notas = S.notas.filter(function (z) { return z !== nN; }); guardar(); nube('nota', 'borrar', { id: nN.id }); });
     responder('📝 Anotado: «' + esc(t) + '». Dime «mis notas» para verlas.', 'Anotado.');
   }
   function listar(dia, titulo) {
@@ -366,11 +387,91 @@
     x = x.replace(/\b(por\s*favor|porfa|porfis|porfavor|xfa|plis|please)\b\s*,?\s*/gi, '').replace(/\s+,/g, ',').replace(/^[\s,]+|[\s,]+$/g, '');
     x = x.replace(/^(ac[uú][eé]rdame|acordame|h[aá]zme acuerdo|h[aá]zme acordar|ay[uú]dame a acordarme|ay[uú]dame a recordar|no me dejes olvidar|que no se me olvide)\s+(de\s+|que\s+)?/i, 'recuérdame ');
     x = x.replace(/^(pon|ponme|apunta|ap[uú]ntame|anota|an[oó]tame)\s+que\s+((ma[nñ]ana|hoy|pasado|el|la|esta|este)\b.*\b(tengo|hay|toca|voy)\b.*)$/i, 'recuérdame que $2');
+    x = x.replace(/\b(en|para)\s+la\s+(pr[oó]xima\s+)?quincena\b/i, function () { var h = new Date(), u = new Date(h.getFullYear(), h.getMonth() + 1, 0).getDate(); return h.getDate() < 15 ? 'el 15' : h.getDate() < u ? 'el ' + u : 'el 15'; }); /* 1.8.0 */
     x = memo(x); /* 1.6.0 · «quiero que registres que…», «aprende esto: …», «no te olvides que…», «el viernes tengo que…» */
     var av = /^av[ií]same\s+cuando\s+sean\s+las\s+(\S+(?:\s+y\s+media)?)\s+(?:para\s+)?(.+)$/i.exec(x); if (av) x = 'recuérdame ' + av[2] + ' a las ' + av[1];
     return x || t;
   }
 
+  /* ---------- 1.8.0 · 20 MEJORAS: notas por voz, buscar, deshacer, repetir, cada N horas, varios días, saltar una vez,
+     pendientes, cuántos, silencio de noche, notas fijadas, Excel, Hoy/Mañana/Semana, progreso y ✨ ---------- */
+  var ULT = { html: '', voz: '' };
+  function ponerDeshacer(f) { ED.undo = { f: f, t: Date.now() }; }
+  function chispa() { try { var h = document.querySelector('.hoy'); if (!h) return; var c = document.createElement('div'); c.className = 'chispa'; c.textContent = '✨'; h.appendChild(c); setTimeout(function () { c.remove(); }, 1100); } catch (e) {} }
+  function enDias(n) { var DS = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'], L = []; (n.match(/\b(lunes|martes|miercoles|jueves|viernes|sabados?|domingos?)\b/g) || []).forEach(function (w) { var k = DS.indexOf(w.replace(/^(sabado|domingo)s$/, '$1')); if (k >= 0 && L.indexOf(k) < 0) L.push(k); }); return L; }
+  function palQ(q) { return M.norm(q).split(' ').filter(function (w) { return w.length > 2 && !NO_W.test(w); }); }
+  function coincide(t, pal) { t = ' ' + M.norm(t) + ' '; return pal.filter(function (w) { return t.indexOf(' ' + w) >= 0 || t.indexOf(' ' + w.slice(0, Math.max(4, w.length - 2))) >= 0; }).length; }
+  function mejorDe(lista, campo, pal) { var m = null, p = 0, emp = false; lista.forEach(function (x) { var c = coincide(campo(x), pal); if (c > p) { p = c; m = x; emp = false; } else if (c && c === p) emp = true; }); return p ? { x: m, p: p, empate: emp } : null; }
+  function borrarNota(nt) { var i = S.notas.indexOf(nt); if (i < 0) return; S.notas.splice(i, 1); guardar(); nube('nota', 'borrar', { id: nt.id }); ponerDeshacer(function () { S.notas.splice(Math.min(i, S.notas.length), 0, nt); guardar(); nube('nota', 'guardar', nt); });
+    responder('🗑️ Listo, borré la nota <b>«' + esc(nt.texto) + '»</b>.', 'Listo, borré la nota.', [['↩️ Deshacer', 'deshacer-ult']], false, 'asiente'); }
+  function borrarEnse(e) { grabar('ense', 'anular', { id: e.id }); ponerDeshacer(function () { grabar('ense', 'guardar', e); }); responder('🧹 Listo, olvidé <b>«' + esc(tuyo(e.respuesta)) + '»</b>.', 'Listo, lo olvidé.', [['↩️ Deshacer', 'deshacer-ult']], false, 'asiente'); }
+  function mas(texto, n) {
+    var nl = limpiarHabla(n), m, V;
+    /* 5 · repite */
+    if (/^(repite|repitelo|repiteme|que dijiste|que me dijiste|otra vez|no te escuche|dimelo otra vez|como dijiste|perdon que dijiste|repite eso)$/.test(nl)) { if (!ULT.html) return false; decir('🔁 ' + ULT.html); VOZ.hablar(ULT.voz); gesto('asiente'); return true; }
+    /* 4 · deshaz */
+    if (/^(deshaz|deshazlo|deshaz eso|deshacer|deshace|deshaslo|desase|desaz|deshaz lo ultimo|regresa como estaba|vuelve como estaba|dejalo como estaba|anula eso|cancela eso|no deshaz|deshaz lo que hiciste)$/.test(nl)) {
+      if (ED.undo && Date.now() - ED.undo.t < 30 * 60000) { var u = ED.undo; ED.undo = null; u.f(); pintarHoy(); responder('↩️ Listo, lo dejé como estaba.', 'Listo, lo dejé como estaba.', null, false, 'asiente'); return true; }
+      responder('🤔 No tengo nada reciente para deshacer.', 'No tengo nada para deshacer.', null, false, 'piensa'); return true; }
+    /* 10 · «ya» / «listo» justo después de un aviso = hecho */
+    if (ultimoAviso && Date.now() - ultimoAviso.t < 20 * 60000 && /^(ya|listo|hecho|ya esta|ya lo hice|ya lo tome|ya me la tome|ya fui|ya lo pague|ya pague|ya llame|ok ya|si ya|ya lo hice gracias|listo gracias|hecho gracias)$/.test(nl)) {
+      var ra = S.rec.find(function (z) { return z.id === ultimoAviso.id; }); ultimoAviso = null; if (!ra) return false;
+      if (!ra.rep) { ra.hecho = true; guardar(); nube('rec', 'guardar', ra); ponerDeshacer(function () { ra.hecho = false; guardar(); nube('rec', 'guardar', ra); }); }
+      pintarHoy(); chispa(); responder('✅ ¡Bien hecho! <b>' + esc(sinEmoji(ra.texto)) + '</b> listo' + (ra.rep ? ' por hoy' : '') + '.', '¡Bien hecho!', null, false, 'celebra'); return true; }
+    /* 12 · ¿cuántos? */
+    if (/^(cuantos|cuantas) (recordatorios|cosas|notas|pendientes|datos)( tengo| hay| me quedan| tienes)?( anotad[oa]s| guardad[oa]s)?$/.test(nl)) {
+      var act = S.rec.filter(function (r) { return !r.hecho; }), hoyN = delDia(new Date()).filter(function (x) { return !x.r.rutina; }).length, sem = 0; for (var i = 0; i < 7; i++) { var dd = new Date(); dd.setDate(dd.getDate() + i); sem += delDia(dd).filter(function (x) { return !x.r.rutina; }).length; }
+      responder('🔢 Tienes <b>' + act.length + '</b> recordatorios activos (' + act.filter(function (r) { return r.rep; }).length + ' se repiten).<ul class="lst"><li>📅 Hoy: <b>' + hoyN + '</b></li><li>🗓️ Próximos 7 días: <b>' + sem + '</b></li><li>📝 Notas: <b>' + S.notas.length + '</b></li><li>🧠 Cosas que me enseñaste: <b>' + (S.ense || []).length + '</b></li></ul>',
+        'Tienes ' + act.length + ' recordatorios. Hoy ' + hoyN + '. ' + S.notas.length + ' notas.', [['📋 Verlos', 'rapido', null, 'mis recordatorios']], false, 'asiente'); return true; }
+    /* 11 · ¿qué tengo pendiente? (atrasados + lo que falta hoy) */
+    if (/^(que tengo pendiente|que (cosas )?tengo pendientes|mis pendientes|que me falta hacer|que me falta hoy|que tengo atrasado|que no he hecho|que me quedo pendiente|que pendientes tengo|tengo algo pendiente|lo pendiente)$/.test(nl)) {
+      var ah = new Date(), hm0 = F.pad(ah.getHours()) + ':' + F.pad(ah.getMinutes()), atr = S.rec.filter(function (r) { return !r.hecho && !r.rep && new Date(r.cuando) < ah && F.iso(new Date(r.cuando)) !== F.iso(ah); }), fal = delDia(ah).filter(function (x) { return !x.r.rutina && x.hora >= hm0; });
+      var hh = (atr.length ? '<b>⏳ Atrasados</b><ul class="lst">' + atr.map(function (r) { return '<li>' + descRec(r) + ' <button type="button" class="mini" data-a="hecho" data-x="' + r.id + '">✅</button></li>'; }).join('') + '</ul>' : '') + (fal.length ? '<b>📅 Te falta hoy</b><ul class="lst">' + fal.map(function (x) { return '<li><b>' + x.hora + '</b> ' + esc(x.r.texto) + '</li>'; }).join('') + '</ul>' : '');
+      responder(hh || '🎉 No tienes nada pendiente. ¡Vas al día!', hh ? (atr.length ? 'Tienes ' + atr.length + ' atrasados. ' : '') + (fal.length ? 'Hoy te falta ' + fal.length + ': ' + fal.slice(0, 3).map(function (x) { return sinEmoji(x.r.texto); }).join(', ') + '.' : '') : 'No tienes nada pendiente.', [['💡 Pagos y vencimientos', 'rapido', null, 'que viene']], false, 'asiente'); return true; }
+    /* 3 · buscar en todo */
+    if ((m = /^(busca|buscame|encuentra|encuentrame)( en (mis cosas|todo))? (lo de |lo del |algo de |algo del )?(.{3,})$/.exec(nl)) || (m = /^(que|lo que) (anote|apunte|guarde|te dije|te ensene|tengo anotado) (de|del|sobre|de la|acerca de|con) (.{3,})$/.exec(nl)) || (m = /^(tengo algo|hay algo|tienes algo) (anotado |guardado )?(de|del|sobre|con|de la) (.{3,})$/.exec(nl))) {
+      var q = m[m.length - 1], pal = palQ(q); if (!pal.length) return false;
+      var Rr = S.rec.filter(function (r) { return !r.hecho && coincide(r.texto, pal); }), Rn = S.notas.filter(function (x) { return coincide(x.texto, pal); }), Re = (S.ense || []).filter(function (e) { return coincide(e.pregunta + ' ' + e.respuesta, pal); }), Rl = (S.listas || []).filter(function (x) { return !x.hecho && coincide(x.item, pal); });
+      var tot = Rr.length + Rn.length + Re.length + Rl.length;
+      if (!tot) { responder('🔎 No encontré nada sobre «' + esc(q) + '».', 'No encontré nada sobre ' + q + '.', null, false, 'piensa'); return true; }
+      responder('🔎 <b>Sobre «' + esc(q) + '»</b>' + (Rr.length ? '<div class="saber"><b>⏰ Recordatorios</b><ul class="lst">' + Rr.slice(0, 6).map(function (r) { return '<li>' + descRec(r) + '</li>'; }).join('') + '</ul></div>' : '') + (Rn.length ? '<div class="saber"><b>📝 Notas</b><ul class="lst">' + Rn.slice(0, 6).map(function (x) { return '<li>' + esc(x.texto) + '</li>'; }).join('') + '</ul></div>' : '') + (Re.length ? '<div class="saber"><b>🧠 Lo que sé</b><ul class="lst">' + Re.slice(0, 6).map(function (e) { return '<li>' + esc(tuyo(e.respuesta)) + '</li>'; }).join('') + '</ul></div>' : '') + (Rl.length ? '<div class="saber"><b>🛒 Listas</b><ul class="lst">' + Rl.slice(0, 6).map(function (x) { return '<li>' + esc(x.item) + '</li>'; }).join('') + '</ul></div>' : ''),
+        'Sobre ' + q + ' encontré ' + tot + (tot === 1 ? ' cosa: ' : ' cosas: ') + Rr.map(function (r) { return sinEmoji(r.texto); }).concat(Rn.map(function (x) { return x.texto; }), Re.map(function (e) { return tuyo(e.respuesta); })).slice(0, 3).join('. ') + '.', null, false, 'asiente'); return true; }
+    /* 2 · cambiar una nota */
+    if ((m = /^\s*(?:cambia|corrige|edita|actualiza|modifica)\w*\s+(?:la\s+)?nota\s+(?:de\s+la|del|de|sobre)\s+(.+?)\s*(?::|,|\s+por\s+|\s+que\s+diga\s+|\s+a\s+)\s*(.+)$/i.exec(texto))) {
+      var bn = mejorDe(S.notas, function (x) { return x.texto; }, palQ(m[1])); if (!bn) { responder('🤔 No encontré una nota sobre «' + esc(m[1]) + '».', 'No encontré esa nota.', [['📝 Mis notas', 'rapido', null, 'mis notas']], false, 'piensa'); return true; }
+      var viejo = bn.x.texto; bn.x.texto = m[2].trim().slice(0, 400); guardar(); nube('nota', 'guardar', bn.x); ponerDeshacer(function () { bn.x.texto = viejo; guardar(); nube('nota', 'guardar', bn.x); });
+      responder('✏️ Listo, la nota ahora dice: <b>«' + esc(bn.x.texto) + '»</b>.', 'Listo, cambié la nota.', [['↩️ Como estaba', 'deshacer-ult']], false, 'asiente'); return true; }
+    /* 16 · fijar / soltar una nota */
+    if ((m = /^(fija|fijame|ancla|deja arriba|pon arriba|desfija|suelta|quita de arriba)( la)? nota (de la |del |de |sobre )?(.{2,})$/.exec(nl))) {
+      var bf = mejorDe(S.notas, function (x) { return x.texto; }, palQ(m[4])); if (!bf) { responder('🤔 No encontré esa nota.', 'No encontré esa nota.', null, false, 'piensa'); return true; }
+      var fija = !/^(desfija|suelta|quita)/.test(m[1]); bf.x.fija = fija; S.notas.sort(function (a, b) { return (b.fija ? 1 : 0) - (a.fija ? 1 : 0); }); guardar(); nube('nota', 'guardar', bf.x);
+      responder(fija ? '📌 Listo, la nota <b>«' + esc(bf.x.texto) + '»</b> queda siempre arriba.' : '👍 Listo, solté la nota.', fija ? 'Listo, la fijé arriba.' : 'Listo, la solté.', null, false, 'asiente'); return true; }
+    /* 9 · saltar una sola vez: «hoy no me recuerdes el agua» */
+    if ((m = /^(hoy|manana) no (me recuerdes|me avises|me lo recuerdes|quiero|tomo|voy a|voy al|voy a la|voy|toca|hay|hago|me toca)?\s*(lo de |lo del |el |la |los |las |que )?(.{3,})$/.exec(nl))) {
+      var pr = palQ(m[4]), br = mejorDe(S.rec.filter(function (r) { return r.rep && !r.hecho; }), function (r) { return r.texto; }, pr); if (!br) return false;
+      var dS = new Date(); if (m[1] === 'manana') dS.setDate(dS.getDate() + 1); var kS = F.iso(dS), antS = br.x.saltar; br.x.saltar = kS; guardar(); nube('rec', 'guardar', br.x); ponerDeshacer(function () { br.x.saltar = antS; guardar(); nube('rec', 'guardar', br.x); }); pintarHoy();
+      responder('⏭️ Listo, ' + (m[1] === 'hoy' ? 'hoy' : 'mañana') + ' no te recuerdo <b>' + esc(sinEmoji(br.x.texto)) + '</b>. Después sigue normal.', 'Listo, ' + (m[1] === 'hoy' ? 'hoy' : 'mañana') + ' no te lo recuerdo.', [['↩️ Deshacer', 'deshacer-ult']], false, 'asiente'); return true; }
+    /* 14 · silencio de noche (22:00–06:00: avisa en pantalla sin hablar) */
+    if (/^(no me hables de noche|silencio de noche|activa el silencio de noche|pon el silencio de noche|modo silencio de noche|horario de silencio|no hables de noche|de noche no hables)$/.test(nl)) { V = vista(); V.silencio = true; vista(V); pintarMenuVista(); responder('🤫 Listo: de <b>10 pm a 6 am</b> te aviso en la pantalla, sin hablar.', 'Listo, de noche no hablo.', null, false, 'asiente'); return true; }
+    if (/^(quita el silencio de noche|desactiva el silencio de noche|hablame de noche|puedes hablar de noche|sin silencio de noche)$/.test(nl)) { V = vista(); V.silencio = false; vista(V); pintarMenuVista(); responder('🔊 Listo, también hablo de noche.', 'Listo.', null, false, 'asiente'); return true; }
+    /* 6 · cada N horas */
+    if ((m = /\bcada (\d{1,2}|dos|tres|cuatro|seis|ocho|doce) horas\b/.exec(nl)) && !/[¿?]/.test(texto)) {
+      var NN = { dos: 2, tres: 3, cuatro: 4, seis: 6, ocho: 8, doce: 12 }, cada = /^\d+$/.test(m[1]) ? +m[1] : NN[m[1]]; if (!cada || cada < 2 || cada > 12 || 24 % cada) return false;
+      var qx = queTexto(texto.replace(/\bcada\s+\S+\s+horas\b/i, '').replace(/\b(a partir de|desde)\s+(las?\s+)?\S+(\s+de la (ma[nñ]ana|tarde|noche))?/i, '')); if (!qx) return false;
+      var hs0 = horasDe(nl), ini = new Date(); if (hs0.length) { ini.setHours(Math.floor(hs0[0].min / 60), hs0[0].min % 60, 0, 0); } else { ini = new Date(Date.now() + cada * 3600000); ini.setMinutes(Math.round(ini.getMinutes() / 5) * 5, 0, 0); }
+      var creados = []; for (var k = 0; k < 24 / cada; k++) { var dk = new Date(ini.getTime() + k * cada * 3600000), rk = { id: nid(), texto: (qx + ' (cada ' + cada + ' h)').slice(0, 120), cuando: dk.toISOString(), rep: 'diario', hecho: false, creado: Date.now() }; S.rec.push(rk); nube('rec', 'guardar', rk); creados.push(rk); }
+      S.stats.creados += creados.length; guardar(); pintarHoy(); ponerDeshacer(function () { var ids = creados.map(function (r) { return r.id; }); S.rec = S.rec.filter(function (r) { return ids.indexOf(r.id) < 0; }); ids.forEach(function (id) { nube('rec', 'borrar', { id: id }); }); guardar(); });
+      var horas = creados.map(function (r) { return hhmm(horaRec(r)); }).sort(); responder('💊 Listo, te recuerdo <b>' + esc(tuyo(qx.toLowerCase())) + '</b> cada ' + cada + ' horas, todos los días: <b>' + horas.join(' · ') + '</b>.', 'Listo, cada ' + cada + ' horas: a las ' + horas.join(', ') + '.', [['↩️ Deshacer', 'deshacer-ult']], false, 'celebra'); return true; }
+    /* 7 · varios días: «los lunes y miércoles a las 7 ir al gimnasio» */
+    var dias = enDias(nl);
+    if (dias.length >= 2 && /\b(los|cada|todos los)\s+(lunes|martes|miercoles|jueves|viernes|sabados?|domingos?)\b/.test(nl) && /\s(y|,)\s/.test(' ' + nl.replace(/,/g, ' , ') + ' ') && !/[¿?]/.test(texto) && !/^(que|cuando|cual)\b/.test(nl)) {
+      var q7 = queTexto(texto.replace(/\b(todos\s+)?(los|cada)\s+((lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados?|domingos?)(\s*(,|y)\s*(los\s+)?)?)+/i, ' ')); if (!q7) return false;
+      var h7 = horasDe(nl)[0], hm7 = h7 ? h7.min : 540; if (h7 && h7.amb && hm7 < 7 * 60) hm7 += 720; var c7 = [];
+      dias.forEach(function (ds) { var d7 = new Date(); d7.setHours(Math.floor(hm7 / 60), hm7 % 60, 0, 0); while (d7.getDay() !== ds || d7 < new Date()) d7.setDate(d7.getDate() + 1); var r7 = { id: nid(), texto: q7.slice(0, 120), cuando: d7.toISOString(), rep: 'semanal', hecho: false, creado: Date.now() }; S.rec.push(r7); nube('rec', 'guardar', r7); c7.push(r7); });
+      S.stats.creados += c7.length; guardar(); pintarHoy(); ponerDeshacer(function () { var ids = c7.map(function (r) { return r.id; }); S.rec = S.rec.filter(function (r) { return ids.indexOf(r.id) < 0; }); ids.forEach(function (id) { nube('rec', 'borrar', { id: id }); }); guardar(); });
+      var nd = dias.map(function (d) { return F.NDIA[d]; }); responder('🔁 Listo, te recuerdo <b>' + esc(tuyo(q7.toLowerCase())) + '</b> cada ' + nd.slice(0, -1).join(', ') + ' y ' + nd[nd.length - 1] + ' a las <b>' + hhmm(hm7) + '</b>.', 'Listo, cada ' + nd.join(' y ') + ' a las ' + hhmm(hm7) + '.', [['↩️ Deshacer', 'deshacer-ult']], false, 'celebra'); return true; }
+    return false;
+  }
   /* ---------- 1.7.1 · BORRAR y CORREGIR como habla la gente (también entrecortado) ---------- */
   var ED = { ult: null, borr: {} };
   var NUMH = { una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12 };
@@ -403,18 +504,27 @@
     S.rec = S.rec.filter(function (r) { return ids.indexOf(r.id) < 0; }); guardar(); pintarHoy(); ED.ult = null; return ids.join(','); }
   function revivir(ids) { String(ids || '').split(',').forEach(function (id) { var r = ED.borr[id]; if (r && !S.rec.some(function (z) { return z.id === id; })) { S.rec.push(r); nube('rec', 'guardar', r); } }); guardar(); pintarHoy(); decir('↩️ Listo, lo volví a poner.'); }
   function descRec(r) { var d = new Date(r.cuando); return esc(sinEmoji(r.texto)) + ' · <small>' + esc(r.rep ? F.bonito(d, r.rep) : diaNombre(d) + ' a las ' + hhmm(horaRec(r))) + '</small>'; }
-  function decirBorrado(L) { var ids = quitar(L.map(function (x) { return x.r || x; })), R = L.map(function (x) { return x.r || x; });
+  function decirBorrado(L) { var ids = quitar(L.map(function (x) { return x.r || x; })), R = L.map(function (x) { return x.r || x; }); ponerDeshacer(function () { revivir(ids); });
     responder('🗑️ Listo, borré ' + (R.length === 1 ? '<b>' + descRec(R[0]) + '</b>' : '<b>' + R.length + '</b> recordatorios:<ul class="lst">' + R.map(function (r) { return '<li>' + descRec(r) + '</li>'; }).join('') + '</ul>'), R.length === 1 ? 'Listo, borré ' + sinEmoji(R[0].texto) + '.' : 'Listo, borré ' + R.length + ' recordatorios.', [['↩️ Deshacer', 'revivir', null, ids]], false, 'asiente'); }
   function refDe(n) { var hs = horasDe(n); return { pal: palabrasDe(n), hora: hs[0] || null, dia: diaDe(n), hs: hs }; }
+  function borrarNotaOEnse(n, ref, hablaNota) {
+    if (hablaNota && /\b(ultim[oa])\b/.test(n)) { var uc = ED.ultCreado, ru = uc && uc.k === 'r' && S.rec.find(function (r) { return r.id === uc.id; }); if (ru) { decirBorrado([ru]); return true; } if (S.notas.length) { borrarNota(S.notas[0]); return true; } }
+    var pal = ref.pal.filter(function (w) { return !/^(nota|notas|anote|apunte|anotado|apuntado|escribi|guarde|ensene|aprendiste|sabes|ultimo|ultima)$/.test(w); }); if (!pal.length) return false;
+    var C = []; S.notas.forEach(function (x) { var c = coincide(x.texto, pal); if (c) C.push({ k: 'n', x: x, p: c }); }); (S.ense || []).forEach(function (e) { var c = coincide(e.pregunta + ' ' + e.respuesta, pal); if (c) C.push({ k: 'e', x: e, p: c }); });
+    if (!C.length) return false; C.sort(function (a, b) { return b.p - a.p; }); var top = C.filter(function (c) { return c.p === C[0].p; });
+    if (top.length === 1) { if (top[0].k === 'n') borrarNota(top[0].x); else borrarEnse(top[0].x); return true; }
+    responder('🤔 ¿Cuál borro?', '¿Cuál borro?', top.slice(0, 5).map(function (c) { return ['🗑️ ' + (c.k === 'n' ? '📝 ' + c.x.texto : '🧠 ' + tuyo(c.x.respuesta)).slice(0, 40), 'borrar-n', null, c.k + ':' + c.x.id]; }), true, 'piensa'); return true; }
   function editar(texto, n0) {
     var n = limpiarHabla(n0); if (!n) return false;
-    if (/\b(lista|nota|notas|gasto|gastos|mis datos|todos mis datos|la voz|cumpleanos|historial|numero|telefono)\b/.test(n)) return false;
+    if (/\b(lista|gasto|gastos|mis datos|todos mis datos|la voz|cumpleanos|historial|numero|telefono)\b/.test(n)) return false;
+    var hablaNota = /\b(nota|notas|anote|apunte|anotado|apuntado|escribi|guarde|te ensene|me aprendiste|aprendiste|sabes)\b/.test(n);
     var reciente = ED.ult && Date.now() - ED.ult.t < 15 * 60000 ? S.rec.find(function (r) { return r.id === ED.ult.id; }) : null;
     var crea = /^(recuerdame|recordarme|avisame|hay que|tengo que|debo|necesito|me toca|no me dejes olvidar|acuerdame|anota|apunta|el \w+ tengo que|manana tengo que)\b/.test(n) && !/\b(ya no|no me recuerdes|no me lo recuerdes)\b/.test(n); /* «hay que sacar la basura» es una tarea */
     var esDel = !crea && RE_DEL.test(n) && !/\bya no es\b|\bno es a\b/.test(n) || /^(no|me equivoque|perdon)?\s*,?\s*(borra|quita|elimina|borralo|quitalo|eliminalo)( eso| esto)?$/.test(n);
     if (esDel) {
       if (/\b(olvidate de lo|olvida lo de)\b/.test(n) && (S.ense || []).length && buscarEnse(n.replace(/^.*\b(de|del)\s+/, ''), 0.6)) return false;
       var ref = refDe(n), todo = /\btodo(s)?\b/.test(n) && ref.dia;
+      if (hablaNota || (!buscarRecs(ref).length && /\b(borra\w*|elimina\w*|quita\w*|olvida\w*|suprime\w*)\b/.test(n))) { if (borrarNotaOEnse(n, ref, hablaNota)) return true; if (hablaNota) return false; } /* 1.8.0 · notas y lo aprendido */
       if (!ref.pal.length && !ref.hora && !ref.dia) { if (/\b(ultimo|ultima)\b/.test(n)) return false; if (reciente) { decirBorrado([reciente]); return true; } return false; }
       var L = buscarRecs(ref);
       if (todo) { L = L.filter(function (x) { return !x.r.rep; }); if (!L.length) { responder('📅 ' + diaNombre(ref.dia).replace(/^./, function (c) { return c.toUpperCase(); }) + ' no tienes recordatorios para borrar.', 'No tienes nada ese día.', null, false, 'asiente'); return true; }
@@ -456,7 +566,7 @@
     if (nueva && nueva.delta !== undefined) d1 = new Date(d0.getTime() + nueva.delta * 60000);
     else { if (nuevoDia) d1 = new Date(nuevoDia.getFullYear(), nuevoDia.getMonth(), nuevoDia.getDate(), d0.getHours(), d0.getMinutes());
       if (nueva) { var mn = nueva.min; if (nueva.amb && mn < 720 && (d0.getHours() >= 12 || mn < 7 * 60)) mn += 720; /* «a las 5» = 17:00 */ d1.setHours(Math.floor(mn / 60), mn % 60, 0, 0); } }
-    obj.cuando = d1.toISOString(); obj.hecho = false; guardar(); nube('rec', 'guardar', obj); pintarHoy(); ED.ult = { id: obj.id, t: Date.now() }; if (pendiente && pendiente.tipo === 'hora') pendiente = null;
+    obj.cuando = d1.toISOString(); obj.hecho = false; ponerDeshacer(function () { obj.cuando = d0.toISOString(); guardar(); nube('rec', 'guardar', obj); }); guardar(); nube('rec', 'guardar', obj); pintarHoy(); ED.ult = { id: obj.id, t: Date.now() }; if (pendiente && pendiente.tipo === 'hora') pendiente = null;
     responder('✏️ Listo, lo moví: <b>' + esc(sinEmoji(obj.texto)) + '</b> ' + esc(F.bonito(d1, obj.rep)) + '.', 'Listo, lo moví para ' + F.bonito(d1, obj.rep) + '.', [['↩️ Como estaba', 'volver-hora', null, obj.id + '|' + d0.toISOString()]], false, 'asiente'); return true;
   }
   /* ---------- 1.6.0 · MÁS INTELIGENTE: decide solo dónde guardar ---------- */
@@ -555,6 +665,7 @@
       if (p.tipo === 'nota' && !/^(no|nada|cancela)\b/.test(n)) { anotar('anota ' + texto); return; }
       if (p.tipo === 'borrar') { if (/^(si|claro|dale|ok|borra|borralo|de una)\b/.test(n)) { if (MODO === 'drive') panelBorrar(); else borrarTodo(); return; } responder('Perfecto, no borré nada.', 'No borré nada.'); return; }
     }
+    try { if (mas(texto, n)) return; } catch (e) { try { console.warn('mas', e); } catch (e2) {} } /* 1.8.0 */
     if (!legacy || RE_DEL.test(n)) { try { if (editar(texto, n)) return; } catch (e) { try { console.warn('editar', e); } catch (e2) {} } } /* 1.7.1 · borrar / corregir */
     if (/^(registra|aprende|guarda|anota|apunta|memoriza|toma nota de) (esto|algo|lo siguiente)$/.test(n) || /^(toma nota|tomame nota)$/.test(n)) { /* 1.6.0 */
       pendiente = { tipo: 'memo', aprende: /^(aprende|memoriza)/.test(n) };
@@ -687,7 +798,7 @@
       if (!q || !a) { if (rest.length > 2) { anotar('anota ' + rest); return true; } pendiente = { tipo: 'memo', aprende: true }; responder('🧠 ¿Qué quieres que aprenda? Dime, por ejemplo: «el wifi es Casa2025» o «cuando te pregunten por el doctor responde Dr. Pérez, 0991234567».', '¿Qué quieres que aprenda?', null, true); return true; }
       q = q.trim().replace(/^[¿]/, ''); a = a.trim(); a = a.charAt(0).toUpperCase() + a.slice(1);
       var prev = buscarEnse(q, 0.95) || buscarEnse(q, 0.85), o = prev ? Object.assign({}, prev, { respuesta: a }) : { id: nid(), pregunta: q, respuesta: a, creado: Date.now() };
-      grabar('ense', 'guardar', o);
+      grabar('ense', 'guardar', o); ponerDeshacer(prev ? function () { grabar('ense', 'guardar', prev); } : function () { grabar('ense', 'anular', { id: o.id }); });
       if (prev) { responder('✏️ Corregido. Ahora sé: «' + esc(tuyo(a)) + '».', 'Corregido.', [['↩️ Deshacer', 'ense-anular', null, o.id]], false, 'celebra'); return true; } /* 1.7.0 */
       responder('🧠 ¡Aprendido! Cuando me preguntes por <b>' + esc(q) + '</b> te diré: «' + esc(a) + '».', 'Aprendido.', [['↩️ Deshacer', 'ense-anular', null, o.id]], false, 'celebra'); return true;
     }
@@ -708,7 +819,7 @@
       case 'cmd-semana': if (EXT) EXT.tema('agenda'); var html = '', vz = []; for (var i = 0; i < 7; i++) { var d = new Date(); d.setDate(d.getDate() + i); var L = delDia(d).filter(function (x) { return !x.r.rutina; }); if (L.length) { var nom = i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : F.NDIA[d.getDay()].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + d.getDate(); html += '<li><b>' + nom + ':</b> ' + L.map(function (x) { return x.hora + ' ' + esc(x.r.texto); }).join(' · ') + '</li>'; vz.push(nom + ': ' + L.map(function (x) { return x.r.texto; }).join(', ')); } }
         responder(html ? 'Esta semana:<ul class="lst">' + html + '</ul>' : 'Esta semana no tienes recordatorios (aparte de tu rutina).', vz.length ? 'Esta semana: ' + vz.join('. ') : 'Esta semana no tienes recordatorios.'); return;
       case 'cmd-recs': var R = S.rec.filter(function (x) { return !x.hecho; }); responder(R.length ? 'Tus recordatorios:<ul class="lst">' + R.map(function (x) { return '<li>' + esc(x.texto) + ' · <small>' + esc(F.bonito(new Date(x.cuando), x.rep)) + '</small> <button type="button" class="mini" data-a="borrar" data-x="' + x.id + '">🗑️</button></li>'; }).join('') + '</ul>' : 'Todavía no tienes recordatorios.', R.length ? 'Tienes ' + R.length + ' recordatorios.' : 'Todavía no tienes recordatorios.'); return;
-      case 'cmd-notas': responder(S.notas.length ? 'Tus notas:<ul class="lst">' + S.notas.slice(0, 20).map(function (x) { return '<li>' + esc(x.texto) + ' <button type="button" class="mini" data-a="borrar-nota" data-x="' + x.id + '">🗑️</button></li>'; }).join('') + '</ul>' : 'Todavía no tienes notas. Dime «anota…».', S.notas.length ? 'Tienes ' + S.notas.length + ' notas. La última dice: ' + S.notas[0].texto : 'Todavía no tienes notas.'); return;
+      case 'cmd-notas': responder(S.notas.length ? 'Tus notas:<ul class="lst">' + S.notas.slice(0, 20).map(function (x) { return '<li>' + (x.fija ? '📌 ' : '') + esc(x.texto) + ' <button type="button" class="mini" data-a="borrar-nota" data-x="' + x.id + '">🗑️</button></li>'; }).join('') + '</ul>' : 'Todavía no tienes notas. Dime «anota…».', S.notas.length ? 'Tienes ' + S.notas.length + ' notas. La última dice: ' + S.notas[0].texto : 'Todavía no tienes notas.'); return;
       case 'cmd-hora': var h = F.pad(hoy.getHours()) + ':' + F.pad(hoy.getMinutes()); responder('🕒 Son las ' + h + '.', 'Son las ' + h); return;
       case 'cmd-fecha': var f = 'Hoy es ' + F.NDIA[hoy.getDay()] + ' ' + hoy.getDate() + ' de ' + F.MESES[hoy.getMonth()] + ' de ' + hoy.getFullYear(); responder('📅 ' + f + '.', f); return;
       case 'cmd-borrar-ultimo': borrarUltimo(); return;
@@ -762,7 +873,7 @@
   /* 1.7.0 · resumen del día */
   function resumenDia() { var h0 = new Date(); h0.setHours(0, 0, 0, 0); var man = new Date(h0.getTime() + 86400000);
     var hechos = S.rec.filter(function (r) { return r.hecho && new Date(r.cuando) >= h0 && new Date(r.cuando) < man; }).length, Lh = delDia(new Date()).filter(function (x) { return !x.r.rutina; }), ya = F.pad(new Date().getHours()) + ':' + F.pad(new Date().getMinutes());
-    var faltan = Lh.filter(function (x) { return x.hora > ya; }), Lm = delDia(man).filter(function (x) { return !x.r.rutina; }), gas = (S.gastos || []).filter(function (g) { return new Date(g.fecha || g.creado || 0) >= h0; }).reduce(function (a, g) { return a + (+g.valor || 0); }, 0);
+    var faltan = Lh.filter(function (x) { return x.hora > ya; }), Lm = delDia(man).filter(function (x) { return !x.r.rutina; }), gas = (S.gastos || []).filter(function (g) { return g.fecha === F.iso(h0); }).reduce(function (a, g) { return a + (+g.valor || 0); }, 0);
     var li = ['✅ Hiciste <b>' + hechos + '</b> ' + (hechos === 1 ? 'cosa' : 'cosas'), faltan.length ? '⏳ Te ' + (faltan.length === 1 ? 'queda' : 'quedan') + ' <b>' + faltan.length + '</b> hoy: ' + faltan.slice(0, 3).map(function (x) { return x.hora + ' ' + esc(x.r.texto); }).join(' · ') : '🎉 Hoy ya no te queda nada', gas ? '💵 Gastaste <b>$' + gas.toFixed(2) + '</b>' : '', '📅 Mañana: ' + (Lm.length ? '<b>' + Lm.length + '</b> ' + (Lm.length === 1 ? 'cosa' : 'cosas') + ' (' + Lm.slice(0, 2).map(function (x) { return x.hora + ' ' + esc(x.r.texto); }).join(' · ') + ')' : 'nada anotado')].filter(Boolean);
     responder('📊 <b>Tu día</b><ul class="lst">' + li.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>', 'Hoy hiciste ' + hechos + (hechos === 1 ? ' cosa' : ' cosas') + '. ' + (faltan.length ? 'Te quedan ' + faltan.length + '.' : 'Ya no te queda nada.') + ' Mañana tienes ' + (Lm.length || 'nada') + (Lm.length ? (Lm.length === 1 ? ' cosa.' : ' cosas.') : ' anotado.'), [['📅 Mañana', 'rapido', null, 'que tengo mañana']], false, 'asiente'); }
   /* ---------- avisos mientras está abierto ---------- */
@@ -771,9 +882,10 @@
     delDia(ahora).forEach(function (x) { var k = hoyK + '|' + x.r.id; if (S.avisados[k]) return;
       var dif = (+hm.slice(0, 2) * 60 + +hm.slice(3)) - (+x.hora.slice(0, 2) * 60 + +x.hora.slice(3));
       if (dif >= 0 && dif <= 10) { S.avisados[k] = 1; S.stats.avisos++; guardar();
-        decir(x.r.cumple ? '🎂 <b>' + esc(S.cfg.nombre) + ', hoy es el ' + esc(sinEmoji(x.r.texto).replace(/^Cumpleaños/, 'cumpleaños')) + '.</b>' : '⏰ <b>' + esc(S.cfg.nombre) + ', es hora de:</b> ' + esc(x.r.texto), null, x.r.cumple ? EXT.botonesAviso(x.r) : x.r.rutina || x.r.clase ? null : x.r.mod ? (x.r.accion === 'pagado' ? [['✅ Ya pagué', 'mod-pagado', null, x.r.item]] : x.r.accion === 'hecho' ? [['✅ Hecho', 'mod-hecho', null, x.r.modulo + '|' + x.r.hist]] : [['🗂️ Ver', 'mod-abrir', null, x.r.modulo]]) : [['✅ Listo', 'hecho', null, x.r.id], ['⏰ En 10 min', 'posponer', null, x.r.id]]); if (!x.r.cumple && !x.r.rutina && !x.r.mod) ultimoAviso = { id: x.r.id, t: Date.now() };
-        VOZ.hablar(S.cfg.nombre + ', ' + (x.r.cumple ? 'hoy es el ' : x.r.mod ? '' : 'es hora de: ') + x.r.texto.replace(/^[^\wÁÉÍÓÚÑáéíóúñ¿¡]+/, '')); saludar();
-        try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate([300, 150, 300]); } catch (e) {}
+        decir(x.r.cumple ? '🎂 <b>' + esc(S.cfg.nombre) + ', hoy es el ' + esc(sinEmoji(x.r.texto).replace(/^Cumpleaños/, 'cumpleaños')) + '.</b>' : '⏰ <b>' + esc(S.cfg.nombre) + ', es hora de:</b> ' + esc(x.r.texto), null, x.r.cumple ? EXT.botonesAviso(x.r) : x.r.rutina || x.r.clase || x.r.cumpleV ? null : x.r.mod ? (x.r.accion === 'pagado' ? [['✅ Ya pagué', 'mod-pagado', null, x.r.item]] : x.r.accion === 'hecho' ? [['✅ Hecho', 'mod-hecho', null, x.r.modulo + '|' + x.r.hist]] : [['🗂️ Ver', 'mod-abrir', null, x.r.modulo]]) : [['✅ Listo', 'hecho', null, x.r.id], ['⏰ En 10 min', 'posponer', null, x.r.id]]); if (!x.r.cumple && !x.r.rutina && !x.r.mod && !x.r.cumpleV) ultimoAviso = { id: x.r.id, t: Date.now() };
+        var silN = vista().silencio && (ahora.getHours() >= 22 || ahora.getHours() < 6); /* 1.8.0 · silencio de noche */
+        if (!silN) VOZ.hablar(S.cfg.nombre + ', ' + (x.r.cumple ? 'hoy es el ' : x.r.mod ? '' : 'es hora de: ') + x.r.texto.replace(/^[^\wÁÉÍÓÚÑáéíóúñ¿¡]+/, '')); saludar();
+        try { if (!silN && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate([300, 150, 300]); } catch (e) {}
         try { if (window.Notification && Notification.permission === 'granted') new Notification(A() + ' · ' + x.r.texto, { body: 'Es hora 🙂', icon: 'icono-192.png' }); } catch (e) {} } });
     Object.keys(S.avisados).forEach(function (k) { if (k.slice(0, 10) < hoyK) delete S.avisados[k]; });
     pintarHoy(); pintarDias();
@@ -823,6 +935,8 @@
     if (a === 'escuchar-saludo') { VOZ.hablar(saludoHoy().voz); saludar(); }
     else if (a === 'rapido') procesar(x, false);
     else if (a === 'como') comoElegido(x);
+    else if (a === 'deshacer-ult') procesar('deshaz', false, null, true);
+    else if (a === 'borrar-n') { pendiente = null; var kx = String(x).split(':'); if (kx[0] === 'n') { var nb2 = S.notas.find(function (z) { return z.id === kx[1]; }); if (nb2) borrarNota(nb2); } else { var eb2 = (S.ense || []).find(function (z) { return z.id === kx[1]; }); if (eb2) borrarEnse(eb2); } }
     else if (a === 'revivir') revivir(x);
     else if (a === 'borrar-uno') { pendiente = null; decirBorrado(S.rec.filter(function (r) { return String(x).split(',').indexOf(r.id) >= 0; })); }
     else if (a === 'volver-hora') { var pv2 = String(x).split('|'), rv = S.rec.find(function (z) { return z.id === pv2[0]; }); if (rv) { rv.cuando = pv2[1]; guardar(); nube('rec', 'guardar', rv); pintarHoy(); decir('↩️ Listo, quedó como estaba.'); } }
@@ -830,7 +944,7 @@
     else if (a === 'ics') { var r = S.rec.find(function (z) { return z.id === x; }); if (r) ics(r); }
     else if (a === 'deshacer' || a === 'borrar') { S.rec = S.rec.filter(function (z) { return z.id !== x; }); guardar(); nube('rec', 'borrar', { id: x }); pintarHoy(); decir('🗑️ Borrado.'); }
     else if (a === 'borrar-nota') { S.notas = S.notas.filter(function (z) { return z.id !== x; }); guardar(); nube('nota', 'borrar', { id: x }); decir('🗑️ Nota borrada.'); }
-    else if (a === 'hecho') { var r2 = S.rec.find(function (z) { return z.id === x; }); if (r2 && !r2.rep) { r2.hecho = true; guardar(); nube('rec', 'guardar', r2); pintarHoy(); } decir('👏 ¡Bien hecho!'); }
+    else if (a === 'hecho') { var r2 = S.rec.find(function (z) { return z.id === x; }); if (r2 && !r2.rep) { r2.hecho = true; guardar(); nube('rec', 'guardar', r2); ponerDeshacer(function () { r2.hecho = false; guardar(); nube('rec', 'guardar', r2); }); pintarHoy(); } chispa(); decir('👏 ¡Bien hecho!'); }
     else if (a === 'pasar-prueba') pasarPrueba(true);
     else if (a === 'no-pasar') pasarPrueba(false);
     else if (a === 'copiar-enlace') copiar(enlacePersonal(), 'Enlace copiado. Ábrelo en tu otro teléfono');
@@ -860,12 +974,22 @@
     else if (a === 'miscosas') MC.abrir();
     else if (a === 'pregunta') ENT.empezar(null, false);
     else if (a === 'ensenado') procesar('que te enseñé', false);
+    else if (a === 'excel') descargarExcel();
+    else if (a === 'silencio') { var VS = vista(); VS.silencio = !VS.silencio; vista(VS); pintarMenuVista(); aviso(VS.silencio ? '🤫 De 10 pm a 6 am te aviso sin hablar' : '🔊 También hablo de noche'); }
     else if (a === 'letra' || a === 'noche') { var V = vista(); V[a] = !V[a]; vista(V); aviso(a === 'letra' ? (V.letra ? '🔠 Letra grande' : '🔡 Letra normal') : (V.noche ? '🌙 Modo noche' : '☀️ Modo día')); pintarMenuVista(); }
     else if (a === 'noent') { var NE = (S.noent || []).slice(0, 10); if (!NE.length) { decir('🤔 No hay frases sin entender. ¡Vamos bien!'); return; }
       decir('🤔 <b>Frases que no entendí</b>. Toca una opción para enseñarme qué era:' + NE.map(function (z) { return '<div class="noent"><span>«' + esc(z.f) + '»</span><div class="acc"><button type="button" data-a="como" data-x="r|' + esc(z.f) + '">⏰</button><button type="button" data-a="como" data-x="n|' + esc(z.f) + '">📝</button><button type="button" data-a="como" data-x="e|' + esc(z.f) + '">🧠</button></div></div>'; }).join('')); }
     else if (a === 'ayuda') ayuda(); };
-  function pintarMenuVista() { var V = vista(), bl = document.querySelector('#menu [data-m=letra]'), bn = document.querySelector('#menu [data-m=noche]'); if (bl) bl.textContent = V.letra ? '🔡 Letra normal' : '🔠 Letra grande'; if (bn) bn.textContent = V.noche ? '☀️ Modo día' : '🌙 Modo noche'; }
+  function pintarMenuVista() { var V = vista(), bl = document.querySelector('#menu [data-m=letra]'), bn = document.querySelector('#menu [data-m=noche]'), bs = document.querySelector('#menu [data-m=silencio]'); if (bs) bs.textContent = V.silencio ? '🔊 Hablar también de noche' : '🤫 Silencio de noche (10 pm–6 am)'; if (bl) bl.textContent = V.letra ? '🔡 Letra normal' : '🔠 Letra grande'; if (bn) bn.textContent = V.noche ? '☀️ Modo día' : '🌙 Modo noche'; }
   try { pintarMenuVista(); } catch (e) {}
+  /* 1.8.0 · 📊 tus datos en Excel (CSV que abre Excel, con tildes) */
+  function descargarExcel() { var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }, f = [['Tipo', 'Qué', 'Cuándo', 'Se repite', 'Hecho']];
+    S.rec.forEach(function (r) { f.push(['Recordatorio', r.texto, F.bonito(new Date(r.cuando)), r.rep || '', r.hecho ? 'Sí' : '']); });
+    S.notas.forEach(function (x) { f.push(['Nota', x.texto, x.fecha ? new Date(x.fecha).toLocaleDateString() : '', '', '']); });
+    (S.ense || []).forEach(function (e) { f.push(['Dato', e.respuesta, '', '', '']); });
+    (S.gastos || []).forEach(function (g) { f.push(['Gasto', (g.que || g.texto || g.cat || '') + ' $' + (+g.valor || 0).toFixed(2), g.fecha || '', '', '']); });
+    (S.listas || []).forEach(function (x) { f.push(['Lista ' + x.lista, x.item, '', '', x.hecho ? 'Sí' : '']); });
+    var a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\ufeff' + f.map(function (r) { return r.map(q).join(';'); }).join('\r\n')); a.download = 'mis-datos-' + A().toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.csv'; document.body.appendChild(a); a.click(); a.remove(); aviso('📊 Listo: ábrelo con Excel'); }
   function descargarNotas() { var t = 'Mis datos ' + (MODO === 'drive' ? 'de ' : 'de la prueba de ') + A() + '\n\nRECORDATORIOS\n' + S.rec.map(function (r) { return '- ' + r.texto + ' · ' + F.bonito(new Date(r.cuando), r.rep); }).join('\n') + '\n\nNOTAS\n' + S.notas.map(function (n) { return '- ' + n.texto; }).join('\n') + textoModulos() + (EXT ? EXT.texto(S) : '');
     var a = document.createElement('a'); a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(t); a.download = 'mis-datos-asistente.txt'; document.body.appendChild(a); a.click(); a.remove(); }
 

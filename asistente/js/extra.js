@@ -228,7 +228,9 @@
       return false;
     }
     /* cumpleaños dentro de la agenda del día (08:00) */
-    function delDia(dia) { var k = F.pad(dia.getMonth() + 1) + '-' + F.pad(dia.getDate()); return (S().personas || []).filter(function (p) { return p.cumple === k; }).map(function (p) { return { r: { id: 'cum-' + p.id, texto: '🎂 Cumpleaños ' + deNom(p.nombre), cumple: 1, persona: p.id }, hora: '08:00' }; }); }
+    function delDia(dia) { var k = F.pad(dia.getMonth() + 1) + '-' + F.pad(dia.getDate()), m1 = new Date(dia); m1.setDate(m1.getDate() + 1); var k1 = F.pad(m1.getMonth() + 1) + '-' + F.pad(m1.getDate());
+      return (S().personas || []).filter(function (p) { return p.cumple === k; }).map(function (p) { return { r: { id: 'cum-' + p.id, texto: '🎂 Cumpleaños ' + deNom(p.nombre), cumple: 1, persona: p.id }, hora: '08:00' }; })
+        .concat((S().personas || []).filter(function (p) { return p.cumple === k1; }).map(function (p) { return { r: { id: 'cumv-' + p.id, texto: '🎁 Mañana es el cumpleaños ' + deNom(p.nombre), cumpleV: 1, persona: p.id }, hora: '19:00' }; })); } /* 1.8.0 · también la víspera */
     function botonesAviso(r) { var p = (S().personas || []).filter(function (x) { return x.id === r.persona; })[0]; return p ? [['💬 Felicitar por WhatsApp', 'wa', waLink(p)]] : null; }
     function proximosCumple(dias) { return (S().personas || []).filter(function (p) { return p.cumple; }).map(function (p) { return { p: p, d: proxCumple(p) }; }).filter(function (x) { var k = Math.round((x.d - hoy0()) / 86400000); return k >= 1 && k <= dias; }).sort(function (a, b) { return a.d - b.d; }); }
 
