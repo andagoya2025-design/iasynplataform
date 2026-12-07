@@ -603,7 +603,7 @@
         if (!filas.some(function (c) { return c.clave === "ejemplo_boutique"; })) filas.push({ clave: "ejemplo_boutique", valor: PRUEBA_TIENDA, descripcion: "Enlace «Míralo funcionando» Boutique (tienda de ropa)" });
         /* 1.10.12 · PLATAFORMA (orden del dueño): AUROSANAX ERP sale de la tienda y Toque Urbano ahora es Boutique (fila ejemplo_boutique) → sus filas vacías no se muestran; «Página Odontología» es la prueba del sistema Odontología (página odontologia.html) */
         filas = filas.filter(function (c) { return !((c.clave === "ejemplo_aurosanax-erp" || c.clave === "ejemplo_toque-urbano") && !String(c.valor == null ? "" : c.valor).trim()); });
-        filas.forEach(function (c) { if (c.clave === "ejemplo_pagina-odontologia") c.descripcion = "Enlace «Míralo funcionando» Odontología (consultorio)"; });
+        filas.forEach(function (c) { if (c.clave === "ejemplo_pagina-odontologia") c.descripcion = "Enlace «Míralo funcionando» Odontología (consultorio)"; if (c.clave === "ejemplo_boutique" && !c.descripcion) c.descripcion = "Enlace «Míralo funcionando» Boutique (tienda de ropa)"; /* 1.10.14 */ });
         var V = {}, D = {};
         filas.forEach(function (c) { V[c.clave] = String(c.valor == null ? "" : c.valor); D[c.clave] = c.descripcion || ""; });
         ["agenda_desde", "agenda_hasta"].forEach(function (k) { if (k in V) { var hm = /(\d{1,2}):(\d{2})/.exec(V[k]); V[k] = hm ? ("0" + hm[1]).slice(-2) + ":" + hm[2] : ""; } });

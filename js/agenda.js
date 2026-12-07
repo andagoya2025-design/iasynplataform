@@ -10,11 +10,13 @@
 
   function conf() {
     var c = I.config;
-    return { dias: String(c.agenda_dias || "1,2,3,4,5").split(",").map(Number), desde: c.agenda_desde || "09:00",
-      hasta: c.agenda_hasta || "17:00", min: Number(c.agenda_minutos || 30), adelante: Number(c.agenda_dias_adelante || 30) };
+    return { dias: String(c.agenda_dias || "1,2,3,4,5").split(",").map(Number), desde: hhmm(c.agenda_desde, "09:00"),
+      hasta: hhmm(c.agenda_hasta, "17:00"), min: Number(c.agenda_minutos || 30), adelante: Number(c.agenda_dias_adelante || 30) };
   }
   function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
-  function aMin(h) { var p = h.split(":"); return Number(p[0]) * 60 + Number(p[1]); }
+  /* 1.1.3 · la hoja puede devolver la hora como «1899-12-30 09:00» o como fecha larga: se toma solo HH:MM */
+  function hhmm(h, def) { var m = /(\d{1,2}):(\d{2})/.exec(String(h == null ? "" : h)); return m ? ("0" + m[1]).slice(-2) + ":" + m[2] : def; }
+  function aMin(h) { var p = hhmm(h, "00:00").split(":"); return Number(p[0]) * 60 + Number(p[1]); }
   function aHora(m) { return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
   function horasDe(fecha) {
     var c = conf(), out = [], ahora = new Date();

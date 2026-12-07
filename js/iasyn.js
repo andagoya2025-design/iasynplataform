@@ -124,12 +124,12 @@
     /* 1.7.0 · si la hoja convirtió «2-3» en fecha (2026-03-02), se lee como «2-3» */
     if (I.precios) Object.keys(I.precios).forEach(function (k) { var m = k.match(/^(.+)\|\d{4}-(\d{2})-(\d{2})$/); if (m) { var n = m[1] + "|" + Number(m[3]) + "-" + Number(m[2]); if (I.precios[n] == null) I.precios[n] = I.precios[k]; delete I.precios[k]; } }); aplicar();
   }
-  /* Rápido: usa al instante lo último guardado y actualiza por detrás (máx. cada 2 minutos) */
+  /* Rápido: usa al instante lo último guardado y actualiza por detrás (1.9.6: máx. cada 30 segundos) */
   I.listo = new Promise(function (res) {
     var cache = leer(CLAVE);
     if (cache && cache.d) { cargar(cache.d); res(); }
     if (!I.conectado()) { if (!cache) aplicar(); return res(); }
-    if (cache && cache.t > Date.now() - 120000) return;
+    if (cache && cache.t > Date.now() - 30000) return;
     I.api("publico", {}, "GET").then(function (r) {
       if (r && r.ok) {
         var nuevo = JSON.stringify(r.datos) !== JSON.stringify(cache && cache.d);
@@ -216,22 +216,35 @@
   if (bm && m) bm.addEventListener("click", function () { m.classList.toggle("abierto"); bm.textContent = m.classList.contains("abierto") ? "✕" : "☰"; });
   var an = document.getElementById("anio"); if (an) an.textContent = new Date().getFullYear();
 
-  /* 1.9.0 (74) · si subimos una versión nueva, se avisa: «Hay una versión nueva · Toca para actualizar» (no se queda con pantallas viejas) */
+  /* 1.9.6 · ACTUALIZACIÓN AUTOMÁTICA de la tienda (como el panel 1.10.7): al abrir, al volver a la pestaña y cada 15 min
+     lee version.json sin caché; si hay una versión nueva y la persona NO está escribiendo → «✨ Actualizando…» y recarga sola
+     (una vez por versión); si está escribiendo (carrito, agenda, formularios) → botón «Hay una versión nueva · Actualizar ahora». */
   (function () {
-    var actual = String((window.IASYN_CONFIG || {}).VERSION || "");
-    if (!actual || !window.fetch) return;
-    function mostrar(v) {
+    var ACTUAL = "1.9.6", MEMO = "iasyn_tienda_recargado", ultimaTecla = 0;
+    if (!window.fetch) return;
+    document.addEventListener("input", function () { ultimaTecla = Date.now(); }, true);
+    function escribiendo() {
+      var a = document.activeElement;
+      return Date.now() - ultimaTecla < 60000 || !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+    }
+    function ir(v) { try { var u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); } catch (e) { location.reload(); } }
+    function boton(v) {
       if (document.getElementById("nuevaVersion")) return;
-      var b = document.createElement("button"); b.type = "button"; b.id = "nuevaVersion"; b.className = "nueva-version"; b.textContent = "🔄 Hay una versión nueva · Toca para actualizar";
-      b.onclick = function () { try { var u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); } catch (e) { location.reload(); } };
-      document.body.appendChild(b);
+      var b = document.createElement("button"); b.type = "button"; b.id = "nuevaVersion"; b.className = "nueva-version"; b.textContent = "✨ Hay una versión nueva · Actualizar ahora";
+      b.onclick = function () { ir(v); }; document.body.appendChild(b);
     }
     function revisar() {
-      fetch("js/config.js?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
-        var m = /VERSION:\s*"([0-9.]+)"/.exec(t || ""); if (m && m[1] !== actual) mostrar(m[1]);
+      fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var v = j && String(j.tienda || ""); if (!v || v === ACTUAL) return;
+        var ya = ""; try { ya = sessionStorage.getItem(MEMO) || ""; } catch (e) {}
+        if (ya === v || escribiendo()) return boton(v);
+        try { sessionStorage.setItem(MEMO, v); } catch (e) {}
+        if (I.aviso) I.aviso("✨ Actualizando…", "ok");
+        setTimeout(function () { ir(v); }, 900);
       }).catch(function () {});
     }
-    setTimeout(revisar, 4000); setInterval(revisar, 10 * 60000);
+    setTimeout(revisar, 4000); setInterval(revisar, 15 * 60000);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) revisar(); });
   })();
+
 })();
