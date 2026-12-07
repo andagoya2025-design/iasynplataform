@@ -291,3 +291,8 @@ body.sencillo .globo{font-size:17px}
 .resp .respC{font-size:20px;font-weight:800;margin:8px 0;color:#1f2a44}
 .resp .respB{height:10px;border-radius:99px;background:#f1e8d3;overflow:hidden}
 .resp .respB i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9cc6ff,#1f2a44);border-radius:99px}
+/* 2.0 · menú que se desliza, aviso de versión arriba, versión en el menú */
+.menu{max-height:calc(100dvh - 80px);max-height:calc(100vh - 80px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+@supports (height:100dvh){.menu{max-height:calc(100dvh - 80px)}}
+.menu .menuVer{display:block;width:100%;margin-top:4px;border-top:1px solid #eadfc4!important;border-radius:0 0 10px 10px;font-size:13px;color:#8a6a1c;text-align:center}
+.nueva-ver{top:calc(10px + env(safe-area-inset-top));bottom:auto;background:linear-gradient(135deg,#f3d88f,#c9a24a);color:#1d1a14;font-size:15px;padding:12px 18px;animation:toqueLatir 2.2s ease-in-out infinite}
