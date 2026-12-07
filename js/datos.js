@@ -27,6 +27,7 @@ window.IASYN_DATOS = {
   {
    "id": "aurosanax-erp",
    "nombre": "AUROSANAX ERP",
+   "oculto": true,
    "unidad": "médico",
    "opciones": [
     {
@@ -70,7 +71,7 @@ window.IASYN_DATOS = {
   },
   {
    "id": "toque-urbano",
-   "nombre": "Toque Urbano",
+   "nombre": "Boutique",
    "unidad": "tienda",
    "opciones": [
     {

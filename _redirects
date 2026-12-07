@@ -5,3 +5,6 @@
 # OJO: Cloudflare ya sirve /panel y /cliente solos (quita el .html). Mandar /panel → /panel.html
 # hacía un círculo sin fin (panel.html → /panel → panel.html…) y el panel no abría.
 /carrito  /comprar        301
+# 06/12: AUROSANAX ERP sale de la tienda (es el mismo ERP médico que IASYN Médico)
+/aurosanax-erp.html  /iasyn-medico  301
+/aurosanax-erp       /iasyn-medico  301

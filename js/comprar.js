@@ -93,7 +93,7 @@
 
   /* Agregar otro producto desde aquí */
   function pintarAgregar() {
-    if (!$("selSistema").options.length) $("selSistema").innerHTML = D.sistemas.map(function (s) { return '<option value="' + s.id + '">' + s.nombre + "</option>"; }).join("");
+    if (!$("selSistema").options.length) $("selSistema").innerHTML = D.sistemas.filter(function (s) { return !s.oculto || s.id === estado.s; }).map(function (s) { return '<option value="' + s.id + '">' + s.nombre + "</option>"; }).join("");
     var s = sistemaDe(estado.s) || D.sistemas[0]; estado.s = s.id; $("selSistema").value = s.id;
     var opD = s.opciones.filter(function (o) { return I.disponible(s.id, o.id); });
     if (!opD.some(function (o) { return o.id === estado.o; })) estado.o = (opD[0] || s.opciones[0]).id;

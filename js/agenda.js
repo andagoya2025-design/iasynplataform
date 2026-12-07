@@ -55,7 +55,7 @@
   $("horas").addEventListener("click", function (e) { var b = e.target.closest("button[data-h]"); if (!b) return; sel.hora = b.dataset.h; pintarHoras(); });
   $("mesAnt").onclick = function () { vista.setMonth(vista.getMonth() - 1); pintarMes(); };
   $("mesSig").onclick = function () { vista.setMonth(vista.getMonth() + 1); pintarMes(); };
-  $("cInteres").innerHTML = D.sistemas.map(function (s) { return "<option>" + s.nombre + "</option>"; }).join("") + D.servicios.map(function (s) { return "<option>" + s.nombre + "</option>"; }).join("") + "<option>Asesoría general</option>";
+  $("cInteres").innerHTML = D.sistemas.filter(function (s) { return !s.oculto; }).map(function (s) { return "<option>" + s.nombre + "</option>"; }).join("") + "<option>Odontología</option>" + D.servicios.map(function (s) { return "<option>" + s.nombre + "</option>"; }).join("") + "<option>Asesoría general</option>";
   var pre = new URLSearchParams(location.search).get("i"); if (pre) $("cInteres").value = pre;
 
   $("formCita").addEventListener("submit", function (e) {
