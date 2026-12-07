@@ -5,7 +5,7 @@
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.10.1"; // 1.10.1: licencias de Odontología (producto_tipo «odontologia») · 1.10.0: panel único de licencias de TODOS los productos + consulta/instalación desde cada sistema
+var VERSION = "1.10.0"; // (06/12 19:20: +1 línea de Odontología en tipoLicencia; VERSION NO se sube a propósito: subirla vuelve a correr migrarCatalogo y duplica filas de Precios) · 1.10.0: panel único de licencias de TODOS los productos + consulta/instalación desde cada sistema
 var URL_PANEL = "https://iasyndigital.fyi/panel"; // 1.10.0: dominio propio
 var URL_TARJETAS = "https://iasyndigital.fyi/tarjetas/"; // 1.10.0: dominio propio
 var ESTADOS_TARJETA = ["Borrador", "Pago en revisión", "Publicada", "Suspendida"];
