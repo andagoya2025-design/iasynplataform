@@ -1,4 +1,8 @@
-/* IASYN · Asistente Personal · 1.8.2 (07/12/2026) · sin IA pagada
+/* IASYN · Asistente Personal · 1.9.0 (07/12/2026) · sin IA pagada
+   1.9.0 (10 cambios): tipos automáticos 🩺💊🎓💼💳🏠 con íconos; avisos anticipados (🩺 día antes y 1 h antes · 🎓 2 días y 1 día antes · 💼 15 min antes);
+          «¿mis citas médicas?», «¿qué tengo de la maestría?», «¿cuándo es mi próxima cita?»; «¿ya tomé mi pastilla hoy?»; semana con contadores por tipo;
+          «¿para qué me usas?» (Trabajo/Estudios/Salud/Casa) con botón propio; 🔑 licencia al usar (el código llega en el enlace &l=; aviso amarillo / pausada en rojo);
+          ✨ se actualiza solo; 📲 «manda mi día por WhatsApp»; mensajes del micrófono paso a paso. voz.js sin cambios.
    1.8.2: agregar a la lista de un día; precio correcto; preguntar/borrar por día dicho de cualquier forma («el 31 viernes», «elimina 31»); todas las formas de fecha (31/12, «el 15 del próximo mes», «el primer lunes de enero», «dentro de 3 días»); «¿qué tengo en enero / este fin de semana?».
    1.8.1: borrar por número en cualquier día («borra la cuarta cosa del 30 de diciembre», «borra la segunda» de la lista que te mostré, «la última del 30»), listas numeradas; «¿qué nomás tengo para hoy día?», «agenda de hoy», «mi día de hoy», «qué tengo hoy en el día» = tu día (antes decía la fecha).
    1.8.0 (20 mejoras): borrar/cambiar/fijar notas y lo aprendido por voz; «busca…»/«¿qué anoté del…?»; «deshaz eso»; «repite»;
@@ -145,10 +149,11 @@
     if (!abrirApp.reloj) { revisarAvisos(); abrirApp.reloj = setInterval(revisarAvisos, 15000); }
     if (!recienCreado) setTimeout(function () { if (!(ENT && ENT.activa()) && !pendiente) { resumenManana(); EXT.preguntarViejo(); } }, 1600); /* 1.3.0 · «¿Ya lo hiciste?» · 1.3.1 · resumen de la mañana */
     var vistoH = '1'; try { vistoH = localStorage.getItem('asis_hablar_v1'); } catch (e) {} if (!vistoH && !MUESTRA) setTimeout(abrirHablar, recienCreado ? 3200 : 1200); /* 1.3.1 · la 1.ª vez: cómo hablarme */
-    if (MODO === 'drive') { pintarMenu(); sincronizar(); if (!abrirApp.nubeReloj) abrirApp.nubeReloj = setInterval(function () { if (!document.hidden) sincronizar(); }, 90000); setTimeout(function () { if (!ofrecerPrueba()) setTimeout(ofrecerQuieto, 1500); }, recienCreado ? 2500 : 1200); return; }
+    if (MODO === 'drive') { pintarMenu(); setTimeout(function () { revisarLicencia(false); }, 2500); sincronizar(); if (!abrirApp.nubeReloj) abrirApp.nubeReloj = setInterval(function () { if (!document.hidden) sincronizar(); }, 90000); setTimeout(function () { if (!ofrecerPrueba()) setTimeout(ofrecerQuieto, 1500); }, recienCreado ? 2500 : 1200); return; }
     if (MUESTRA) { pintarMuestra(); return; }
     if (diasRestantes() <= 0 || Q.get('dia') === '3') setTimeout(abrirDia3, recienCreado ? 1500 : 600);
     else setTimeout(ofrecerQuieto, recienCreado ? 2600 : 1400);
+    setTimeout(function () { if (S && !(ENT && ENT.activa()) && !pendiente && (!ultimoMsg || Date.now() - ultimoMsg > 15000) && $('#dia3').hidden !== false) preguntarUso(); }, recienCreado ? 9000 : 6000); /* 1.9.0 */
   }
   /* la entrevista se ofrece cuando la persona no está escribiendo (no interrumpe) */
   var ultimoMsg = 0;
@@ -202,7 +207,7 @@
     try { pintarExtra180(); } catch (e) {}
     if (HOYV !== 'hoy') { try { pintarTarjetas(); pintarCont(); } catch (e) {} return; }
     var L = delDia(new Date()), ahora = F.pad(new Date().getHours()) + ':' + F.pad(new Date().getMinutes());
-    $('#hoyLista').innerHTML = L.length ? L.map(function (x) { var des = !x.r.rutina && !x.r.mod && !x.r.cumple && !x.r.clase && S.rec.some(function (z) { return z.id === x.r.id; }); return '<li class="' + (x.hora < ahora ? 'paso' : '') + (des ? ' desl' : '') + '"' + (des ? ' data-id="' + esc(x.r.id) + '"' : '') + '><span class="hora">' + x.hora + '</span><span>' + esc(x.r.texto) + (x.r.rep ? ' <small>🔁</small>' : '') + '</span></li>'; }).join('')
+    $('#hoyLista').innerHTML = L.length ? L.map(function (x) { var des = !x.r.rutina && !x.r.mod && !x.r.cumple && !x.r.clase && S.rec.some(function (z) { return z.id === x.r.id; }); return '<li class="' + (x.hora < ahora ? 'paso' : '') + (des ? ' desl' : '') + '"' + (des ? ' data-id="' + esc(x.r.id) + '"' : '') + '><span class="hora">' + x.hora + '</span><span>' + ico(x.r) + esc(x.r.texto) + (x.r.rep ? ' <small>🔁</small>' : '') + '</span></li>'; }).join('')
       : '<li class="vacio">Nada para hoy. Prueba: «recuérdame llamar a mamá a las 7 de la noche»</li>';
     $('#hoyTit').textContent = 'Hoy · ' + F.NDIA[new Date().getDay()] + ' ' + new Date().getDate();
     pintarTarjetas(); pintarCont();
@@ -210,13 +215,14 @@
   }
   function pintarExtra180() {
     var tb = $('#hoyTabs'); if (tb) [].forEach.call(tb.children, function (b) { b.classList.toggle('on', b.dataset.t === HOYV); b.setAttribute('aria-selected', b.dataset.t === HOYV); });
+    try { pintarUso(); } catch (e) {}
     var h = new Date().getHours(), ch = $('#chipHora'); if (ch) ch.textContent = h >= 19 || h < 4 ? '📊 Resumen del día' : h >= 12 ? '¿Qué tengo pendiente?' : '¿Qué tengo hoy?';
     var pg = $('#hoyProg'); if (pg && S) { var h0 = new Date(); h0.setHours(0, 0, 0, 0); var hechos = S.rec.filter(function (r) { return r.hecho && !r.rep && F.iso(new Date(r.cuando)) === F.iso(h0); }).length, pend = delDia(new Date()).filter(function (x) { return !x.r.rutina && !x.r.cumpleV; }).length, tot = hechos + pend;
       pg.hidden = HOYV !== 'hoy' || !tot; if (tot) { pg.querySelector('i').style.width = Math.round(hechos * 100 / tot) + '%'; pg.querySelector('span').textContent = hechos === tot ? '¡Todo listo hoy! ✨' : hechos + ' de ' + tot + ' hechas'; } }
     if (HOYV === 'hoy' || !S) return;
     var ul = $('#hoyLista'), d = new Date();
-    if (HOYV === 'man') { d.setDate(d.getDate() + 1); var L = delDia(d); ul.innerHTML = L.length ? L.map(function (x) { return '<li class="' + (x.r.rutina ? 'rut' : '') + '"><span class="hora">' + x.hora + '</span><span class="t">' + esc(x.r.texto) + '</span></li>'; }).join('') : '<li class="vacio">Mañana no tienes nada anotado.</li>'; $('#hoyTit').textContent = 'Mañana · ' + F.NDIA[d.getDay()] + ' ' + d.getDate(); return; }
-    var html = ''; for (var i = 0; i < 7; i++) { var dd = new Date(); dd.setDate(dd.getDate() + i); var Ld = delDia(dd).filter(function (x) { return !x.r.rutina; }); html += '<li class="semdia"><span class="hora">' + (i === 0 ? 'Hoy' : i === 1 ? 'Mañ.' : F.NDIA[dd.getDay()].slice(0, 3) + ' ' + dd.getDate()) + '</span><span class="t">' + (Ld.length ? Ld.slice(0, 3).map(function (x) { return x.hora + ' ' + esc(sinEmoji(x.r.texto)); }).join(' · ') + (Ld.length > 3 ? ' · +' + (Ld.length - 3) : '') : '<small>libre</small>') + '</span></li>'; }
+    if (HOYV === 'man') { d.setDate(d.getDate() + 1); var L = delDia(d); ul.innerHTML = L.length ? L.map(function (x) { return '<li class="' + (x.r.rutina ? 'rut' : '') + '"><span class="hora">' + x.hora + '</span><span class="t">' + ico(x.r) + esc(x.r.texto) + '</span></li>'; }).join('') : '<li class="vacio">Mañana no tienes nada anotado.</li>'; $('#hoyTit').textContent = 'Mañana · ' + F.NDIA[d.getDay()] + ' ' + d.getDate(); return; }
+    var html = ''; for (var i = 0; i < 7; i++) { var dd = new Date(); dd.setDate(dd.getDate() + i); var Ld = delDia(dd).filter(function (x) { return !x.r.rutina; }); html += '<li class="semdia"><span class="hora">' + (i === 0 ? 'Hoy' : i === 1 ? 'Mañ.' : F.NDIA[dd.getDay()].slice(0, 3) + ' ' + dd.getDate()) + '</span><span class="t">' + (Ld.length ? (function () { var c = {}; Ld.forEach(function (x) { var t = tipoDe(x.r.texto); if (t) c[t[1]] = (c[t[1]] || 0) + 1; }); var b = Object.keys(c).map(function (k) { return '<span class="tbadge">' + k + c[k] + '</span>'; }).join(''); return (b ? b + ' ' : '') + Ld.slice(0, 2).map(function (x) { return x.hora + ' ' + esc(sinEmoji(x.r.texto)); }).join(' · ') + (Ld.length > 2 ? ' · +' + (Ld.length - 2) : ''); })() : '<small>libre</small>') + '</span></li>'; }
     ul.innerHTML = html; $('#hoyTit').textContent = 'Tu semana';
   }
   (function () { var tb = $('#hoyTabs'); if (tb) tb.onclick = function (e) { var b = e.target.closest('[data-t]'); if (!b) return; vib(10); HOYV = b.dataset.t; pintarHoy(); }; })();
@@ -322,7 +328,7 @@
     t = t.replace(/^\s*(tengo|tendr[eé]|hay)\s+(una?\s+|mi\s+)?(?=(reuni[oó]n|cita|junta|examen|prueba|clase|turno|entrevista|partido|vuelo|viaje|consulta|evento|fiesta|misa|almuerzo|cena|control|terapia)\b)/i, '');
     t = t.replace(/\s+/g, ' ').replace(/\s+([,.;])/g, '$1').replace(/^[\s,]+/, '').replace(/^\s*(que|de|para)\s+/i, '').replace(/\s+(el|a|de|para|que|y|la)\s*$/i, '').replace(/[.,;:!¡¿?]+$/g, '').trim();
     /* 1.6.0 · «voy al dentista» → «Ir al dentista» · «pago el arriendo» → «Pagar el arriendo» · «es la cena familiar» → «Cena familiar» */
-    t = t.replace(/\s+de(l)?\s+(cada\s+)?mes$/i, '').replace(/^(a|al)\s+(?=\S)/i, function (m0) { return 'ir ' + m0; }); /* 1.7.0 */
+    t = t.replace(/\s+(de|en)\s+la\s+(ma[nñ]ana|tarde|noche)$/i, '').replace(/\s+de(\s+la)?$/i, '').replace(/\s+de(l)?\s+(cada\s+)?mes$/i, '').replace(/^(a|al)\s+(?=\S)/i, function (m0) { return 'ir ' + m0; }); /* 1.7.0 */
     var INF = { voy: 'ir', vamos: 'ir', pago: 'pagar', llevo: 'llevar', llamo: 'llamar', recojo: 'recoger', compro: 'comprar', viajo: 'viajar', salgo: 'salir', entrego: 'entregar', visito: 'visitar', paso: 'pasar', retiro: 'retirar', deposito: 'depositar', cobro: 'cobrar', renuevo: 'renovar', saco: 'sacar', mando: 'mandar', envio: 'enviar', 'envío': 'enviar' };
     t = t.replace(/^(es|son|ser[aá])\s+(el|la|los|las|mi|mis)\s+/i, function (m0, v, a) { return /^(mi|mis)$/i.test(a) ? a + ' ' : ''; });
     t = t.replace(/^(\S+)(?=\s)/, function (w) { var k = INF[w.toLowerCase()]; return k || w; });
@@ -357,6 +363,7 @@
     if (o.ahora) { r.cuando = new Date(Date.now() - 1000).toISOString(); guardar(); nube('rec', 'guardar', r); pintarHoy(); setTimeout(revisarAvisos, 900); responder('⏰ ¡Claro! Ahora mismo: <b>' + esc(tuyo(r.texto.charAt(0).toLowerCase() + r.texto.slice(1))) + '</b>. Te aviso enseguida 👍', 'Claro. Ahora mismo: ' + tuyo(r.texto) + '.', [['↩️ Deshacer', 'deshacer', null, r.id]], false, 'asiente'); return; }
     var html = una('rec', ['✅ Listo. ', '✅ Hecho. ', '✅ Anotado. ']) + esc(F.bonito(cuando, r.rep)).replace(/^./, function (c) { return c.toUpperCase(); }) + ' te recuerdo <b>' + esc(tuyo(r.texto.charAt(0).toLowerCase() + r.texto.slice(1))) + '</b>.' + (sinHora ? '<br><small>Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7».</small>' : '');
     if (sinHora) pendiente = { tipo: 'hora', id: r.id };
+    html += textoPrevios(r); /* 1.9.0 */
     var calAuto = MODO === 'drive' && S.cfg.cal;
     if (calAuto) html += '<br><small>📅 Se pone solo en tu Google Calendar: te avisa aunque me cierres.</small>';
     responder(html, 'Listo. ' + F.bonito(cuando, r.rep) + ' te recuerdo ' + tuyo(r.texto) + '.', (calAuto ? [] : [['📅 Google Calendar', 'gcal', gcal(r)]]).concat([['📲 Calendario del teléfono', 'ics', null, r.id], ['↩️ Deshacer', 'deshacer', null, r.id]]));
@@ -415,6 +422,83 @@
     return x || t;
   }
 
+  /* ---------- 1.9.0 · 🔑 LICENCIA AL USAR (como IASYN Médico): el código llega en el enlace personal (&l=IAS-…), se pregunta a la TIENDA al abrir
+     y 1 vez cada 12 h. Verde: nada · amarillo/naranja: aviso «vence en N días» · rojo/apagada: «pausada» = puedes VER todo, no agregar.
+     Sin internet: el último estado conocido. Sin código (instalaciones viejas): no se muestra nada. Nunca se borran datos. ---------- */
+  var LICK = 'asis_lic_v1', LICE = 'asis_licest_v1', LICP = false;
+  (function () { var l = String(Q.get('l') || '').trim().toUpperCase(); if (/^IAS-\d{6}-[A-Z0-9]{4,8}$/.test(l)) { try { localStorage.setItem(LICK, l); } catch (e) {} } })();
+  function licCodigo() { try { return localStorage.getItem(LICK) || ''; } catch (e) { return ''; } }
+  function licGuardado() { try { return JSON.parse(localStorage.getItem(LICE) || 'null'); } catch (e) { return null; } }
+  function licPintar(e) { var b = $('#licAviso'); if (!b) return; LICP = false; document.body.classList.remove('conLic');
+    if (!e || !e.estado || e.estado === 'vigente' || e.estado === 'no_existe' || e.color === 'verde') { b.hidden = true; return; }
+    var wa = 'https://wa.me/' + String(e.whatsapp || WHATSAPP).replace(/\D/g, '') + '?text=' + encodeURIComponent('Hola, quiero renovar la licencia de mi asistente ' + A() + ' (' + licCodigo() + ')');
+    LICP = e.estado === 'cerrada' || e.color === 'rojo';
+    b.className = 'franja-prueba lic-aviso ' + (LICP ? 'lic-rojo' : 'lic-amarillo');
+    b.innerHTML = '<span class="fp-t">' + (LICP ? '⏸️ <b>Licencia pausada</b><span class="lic-sub"> · puedes ver tus cosas</span>' : '⏳ <b>Tu licencia vence' + (e.dias > 0 ? ' en ' + e.dias + (e.dias === 1 ? ' día' : ' días') : ' pronto') + '</b>') + '</span><span class="fp-b"><a class="fp-oro" target="_blank" rel="noopener" href="' + esc(wa) + '">Renovar</a></span>';
+    b.hidden = false; document.body.classList.add('conLic'); }
+  function revisarLicencia(forzar) { if (MODO !== 'drive' || MUESTRA) return; var cod = licCodigo(); if (!cod || !CONF.TIENDA_ID) return; var g = licGuardado();
+    licPintar(g); if (!forzar && g && Date.now() - g.t < 12 * 3600000) return;
+    N.get(CONF.TIENDA_ID, { accion: 'licencia', codigo: cod, version: VERSION }, 20000).then(function (r) { if (!r || !r.estado) return; var e = { estado: r.estado, color: r.color, dias: r.dias, mensaje: r.mensaje, whatsapp: r.whatsapp, t: Date.now() }; try { localStorage.setItem(LICE, JSON.stringify(e)); } catch (x) {} licPintar(e); }, function () { /* sin internet: queda el último estado */ }); }
+  function licBloquea(texto, n) { if (!LICP) return false; if (/[¿?]/.test(texto) || /^(y )?(que|q|cual|cuales|cuando|donde|cuanto|cuantos|como|quien|mis|mi |busca|resumen|ayuda|repite|hola|buen|buenas|gracias|lee|dime|muestrame|ver|abre|para|pausa|activa la voz|callate|silencio)\b/.test(n)) return false;
+    responder('⏸️ <b>Tu licencia está pausada.</b> Puedes ver y descargar todas tus cosas, pero por ahora no puedo guardar nuevas. Renuévala y seguimos 🙂', 'Tu licencia está pausada. Puedes ver tus cosas, pero no guardar nuevas.', [['💬 Renovar por WhatsApp', 'wa', 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola, quiero renovar la licencia de mi asistente ' + A() + ' (' + licCodigo() + ')')]], false, 'piensa'); return true; }
+  /* ---------- 1.9.0 · ✨ SE ACTUALIZA SOLO (como la tienda y el panel): al abrir, al volver y cada 15 min mira js/config.js;
+     si hay versión nueva y no estás escribiendo, recarga una vez («✨ Actualizando…»); si estás escribiendo, botón «Actualizar ahora». ---------- */
+  function verNueva() { if (MUESTRA && Q.has('sinActualizar')) return; fetch('js/config.js?_=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      var m = /VERSION\s*:\s*'([\d.]+)'/.exec(t || ''); if (!m || !mayor(m[1], VERSION)) return; var k = 'asis_recargado_' + m[1];
+      var escribiendo = ($('#entrada') && $('#entrada').value.trim()) || (ultimoMsg && Date.now() - ultimoMsg < 60000) || (VOZ && (VOZ.oyendo || VOZ.hablando));
+      var yaRec = false; try { yaRec = sessionStorage.getItem(k); } catch (e) {}
+      if (!escribiendo && !yaRec) { try { sessionStorage.setItem(k, '1'); } catch (e) {} aviso('✨ Actualizando ' + A() + '…'); try { navigator.serviceWorker && navigator.serviceWorker.getRegistration().then(function (g) { g && g.update(); }); } catch (e) {} setTimeout(function () { var u = new URL(location.href); u.searchParams.set('v', m[1]); location.replace(u.toString()); }, 1200); return; }
+      var b = $('#nuevaVer'); if (b) { b.hidden = false; b.onclick = function () { var u = new URL(location.href); u.searchParams.set('v', m[1]); location.replace(u.toString()); }; } }).catch(function () {}); }
+  function mayor(a, b) { var x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
+  (function () { setTimeout(verNueva, 8000); setInterval(function () { if (!document.hidden) verNueva(); }, 15 * 60000); document.addEventListener('visibilitychange', function () { if (!document.hidden) { verNueva(); revisarLicencia(false); } }); })();
+  /* ---------- 1.9.0 · 📲 comparte tu día por WhatsApp ---------- */
+  function compartirDia(d) { var L = delDia(d).filter(function (x) { return !x.r.rutina; }), nom = diaNombre(d); var t = '📅 ' + nom.charAt(0).toUpperCase() + nom.slice(1) + ':\n' + (L.length ? L.map(function (x) { return '• ' + x.hora + ' ' + sinEmoji(x.r.texto); }).join('\n') : '(nada anotado)');
+    responder('📲 Toca el botón para mandar ' + esc(nom) + ' por WhatsApp (' + L.length + (L.length === 1 ? ' cosa' : ' cosas') + ').', 'Toca el botón para mandarlo por WhatsApp.', [['📲 Enviar por WhatsApp', 'wa', 'https://wa.me/?text=' + encodeURIComponent(t)]], false, 'asiente'); }
+  /* ---------- 1.9.0 · TIPOS (🩺 💊 🎓 💼 💳 🏠), avisos anticipados, preguntas por tipo, «¿ya tomé mi pastilla?», uso de cada persona ---------- */
+  var TIPOS = [
+    ['med', '💊', 'medicinas', /\b(pastillas?|medicinas?|medicamentos?|jarabe|inyecci\w*|insulina|gotas|capsulas?|vitaminas?|antibiotico|dosis|losartan|metformina|paracetamol|ibuprofeno)\b/],
+    ['cita', '🩺', 'citas médicas', /\b(cita|doctor[a]?|dr|dra|medic[oa]|dentista|odontolog\w*|cardiolog\w*|ginecolog\w*|pediatra|dermatolog\w*|oftalmolog\w*|traumatolog\w*|psicolog\w*|control medico|consulta medica|examen de sangre|examenes de sangre|laboratorio|terapia|vacuna\w*|hospital|clinica|ecografia|chequeo)\b/],
+    ['est', '🎓', 'estudios', /\b(tareas?|deber(es)?|examen(es)?|pruebas?|entregas?|entregar|maestria|clases?|tesis|universidad|colegio|curso|exposicion|leccion|estudiar|foro|ensayo|investigacion|modulo|matricula de la u|seminario|taller|profesor[a]?|docente|grupo \d+)\b/],
+    ['trab', '💼', 'trabajo', /\b(reunion(es)?|junta|jefe|oficina|trabajo|cliente|informe|reporte|presentacion|zoom|meet|teams|proyecto|capacitacion|entrevista de trabajo|turno)\b/],
+    ['pago', '💳', 'pagos', /\b(pagar|pago|pagos|cobrar|cobro|deposit\w*|transfer\w*|factura|cuota|arriendo|alquiler|tarjeta|prestamo|impuesto|sri|iess|matricular el carro|matricula del carro)\b/],
+    ['casa', '🏠', 'casa', /\b(limpiar|lavar|cocinar|basura|plantas|regar|ropa|mercado|supermercado|perro|gato|mascota|casa|planchar|jardin)\b/]];
+  function tipoDe(t) { var n = M.norm(sinEmoji(t || '')); for (var i = 0; i < TIPOS.length; i++) if (TIPOS[i][3].test(n)) return TIPOS[i]; return null; }
+  function ico(r) { if (!r || r.rutina || r.cumple || r.cumpleV || r.mod || /^[^\wÁÉÍÓÚÑáéíóúñ¿¡]/.test(r.texto || '')) return ''; var t = tipoDe(r.texto); return t ? t[1] + ' ' : ''; }
+  /* avisos anticipados: 🩺 el día antes (19:00) y 1 h antes · 🎓 2 días y 1 día antes (19:00) · 💼 15 min antes */
+  function previosDe(r) { if (r.rep || r.hecho || r.rutina) return []; var t = tipoDe(r.texto); if (!t) return []; var c = new Date(r.cuando), L = [], tarde = function (k) { var d = new Date(c); d.setDate(d.getDate() - k); d.setHours(19, 0, 0, 0); return d; };
+    if (t[0] === 'cita') { L.push([tarde(1), '🩺 Mañana tienes: ' + sinEmoji(r.texto) + ' a las ' + hhmm(horaRec(r))]); if (c.getHours() * 60 + c.getMinutes() >= 60) L.push([new Date(c.getTime() - 3600000), '🩺 En 1 hora: ' + sinEmoji(r.texto)]); }
+    else if (t[0] === 'est') { L.push([tarde(2), '🎓 En 2 días: ' + sinEmoji(r.texto)]); L.push([tarde(1), '🎓 Mañana: ' + sinEmoji(r.texto) + ' a las ' + hhmm(horaRec(r))]); }
+    else if (t[0] === 'trab' && /\b(reunion|junta|zoom|meet|teams|presentacion|entrevista|capacitacion)\b/.test(M.norm(r.texto))) L.push([new Date(c.getTime() - 15 * 60000), '💼 En 15 minutos: ' + sinEmoji(r.texto)]);
+    return L.filter(function (x) { return x[0] < c && x[0] > new Date(r.creado || 0); }); }
+  function revisarPrevios() { var ahora = Date.now(), silN = vista().silencio && (new Date().getHours() >= 22 || new Date().getHours() < 6);
+    S.rec.forEach(function (r) { previosDe(r).forEach(function (p, i) { var k = 'pre|' + r.id + '|' + i + '|' + F.iso(p[0]); if (S.avisados[k]) return; var dif = (ahora - p[0]) / 60000;
+      if (dif >= 0 && dif <= 10) { S.avisados[k] = 1; guardar(); decir('🔔 <b>' + esc(S.cfg.nombre) + ',</b> ' + esc(p[1]) + '.'); if (!silN) VOZ.hablar(S.cfg.nombre + ', ' + p[1].replace(/^[^\wÁÉÍÓÚÑáéíóúñ]+/, '')); try { if (window.Notification && Notification.permission === 'granted') new Notification(A() + ' · ' + p[1], { icon: 'icono-192.png' }); } catch (e) {} } }); });
+    Object.keys(S.avisados).forEach(function (k) { if (/^pre\|/.test(k) && k.slice(-10) < F.iso(new Date(Date.now() - 3 * 86400000))) delete S.avisados[k]; }); }
+  function textoPrevios(r) { var t = tipoDe(r.texto); if (!t || r.rep) return ''; return t[0] === 'cita' ? '<br><small>🩺 Es una cita: también te aviso el día anterior y 1 hora antes.</small>' : t[0] === 'est' ? '<br><small>🎓 Te aviso también 2 días antes y el día anterior.</small>' : previosDe(r).length ? '<br><small>💼 Te aviso 15 minutos antes.</small>' : ''; }
+  function porTipo(n) {
+    var Q = [['cita', /\b(citas?( medicas?)?|doctor|medic[oa]s?|consultas?)\b/], ['med', /\b(medicinas?|pastillas?|medicamentos?)\b/], ['est', /\b(maestria|estudios?|universidad|tareas?|deberes|entregas?|examen(es)?|clases?)\b/], ['trab', /\b(trabajo|reuniones?|juntas?)\b/], ['pago', /\b(pagos?|cuentas por pagar|cobros?)\b/], ['casa', /\b(casa|hogar)\b/]], k = null;
+    if (!/^(y )?(que|q|cuales|cual|cuando|mis|dime|muestrame|tengo|hay)\b|[?]/.test(n)) return false;
+    for (var i = 0; i < Q.length; i++) if (Q[i][1].test(n)) { k = Q[i][0]; break; } if (!k) return false;
+    var T = TIPOS.filter(function (t) { return t[0] === k; })[0], prox = /\b(proxima|siguiente)\b/.test(n), ahora = new Date(), lim = /\bhoy\b/.test(n) ? 1 : /\bmanana\b/.test(n) ? 2 : /\bsemana\b/.test(n) ? 7 : /\bmes\b/.test(n) ? 31 : 45;
+    var L = S.rec.filter(function (r) { return !r.hecho && tipoDe(r.texto) === T && (r.rep || new Date(r.cuando) >= new Date(ahora.getTime() - 3600000)); }).filter(function (r) { if (r.rep) return true; var d = (new Date(r.cuando) - new Date(new Date().setHours(0, 0, 0, 0))) / 86400000; return d < lim && !(lim === 2 && d < 1); }).sort(function (a, b) { return new Date(a.cuando) - new Date(b.cuando); });
+    if (!L.length) { if (k === 'est' || k === 'trab' || k === 'pago') return false; responder(T[1] + ' No tienes ' + T[2] + ' anotadas' + (lim < 45 ? ' para ese tiempo' : '') + '.', 'No tienes ' + T[2] + ' anotadas.', null, false, 'asiente'); return true; }
+    if (prox || /^(y )?cuando\b/.test(n)) { var r0 = L.filter(function (r) { return !r.rep; })[0] || L[0]; responder(T[1] + ' Tu próxima: <b>' + esc(sinEmoji(r0.texto)) + '</b> · ' + esc(F.bonito(new Date(r0.cuando), r0.rep)) + '.', 'Tu próxima: ' + sinEmoji(r0.texto) + ', ' + F.bonito(new Date(r0.cuando), r0.rep) + '.', null, false, 'asiente'); return true; }
+    responder(T[1] + ' <b>Tus ' + T[2] + '</b><ul class="lst">' + L.slice(0, 12).map(function (r) { return '<li>' + descRec(r) + '</li>'; }).join('') + '</ul>', 'Tus ' + T[2] + ': ' + L.slice(0, 4).map(function (r) { return sinEmoji(r.texto) + ', ' + F.bonito(new Date(r.cuando), r.rep); }).join('. ') + '.', null, false, 'asiente'); return true; }
+  function yaTome(texto, n) { if (!/\b(tome|he tomado|me tome|tomaste|me he tomado)\b/.test(n)) return false; var preg = /[¿?]/.test(texto) || /^(ya )?(tome|me tome|he tomado)\b.*\bhoy\b/.test(n) && /^(ya )?/.test(n) && /\bhoy\b/.test(n);
+    if (!/(pastilla|medicina|medicamento|remedio|jarabe|vitamina|dosis)/.test(n)) return false;
+    var hoy = new Date(), meds = delDia(hoy).filter(function (x) { return tipoDe(x.r.texto) && tipoDe(x.r.texto)[0] === 'med'; }), tom = S.tomado || {}, k0 = F.iso(hoy), ya = F.pad(hoy.getHours()) + ':' + F.pad(hoy.getMinutes());
+    if (!preg) { var due = meds.filter(function (x) { return !tom[k0 + '|' + x.r.id] && x.hora <= ya; }); if (!due.length) return false; if (due.length) { due.forEach(function (x) { marcarTomada(x.r.id); }); chispa(); responder('✅ ¡Bien! Anoté que tomaste <b>' + due.map(function (x) { return esc(sinEmoji(x.r.texto)) + ' (' + x.hora + ')'; }).join(', ') + '</b>.', '¡Bien! Lo anoté.', null, false, 'celebra'); return true; } }
+    if (!meds.length) { responder('💊 Hoy no tengo medicinas anotadas. Dime, por ejemplo: «recuérdame tomar la pastilla todos los días a las 8».', 'Hoy no tengo medicinas anotadas.', null, false, 'piensa'); return true; }
+    var li = meds.map(function (x) { var t = tom[k0 + '|' + x.r.id]; return '<li>' + (t ? '✅' : x.hora <= ya ? '⚠️' : '⏳') + ' <b>' + x.hora + '</b> ' + esc(sinEmoji(x.r.texto)) + (t ? ' · <small>tomada a las ' + t + '</small>' : x.hora <= ya ? ' · <small>no me marcaste que la tomaste</small>' : ' · <small>todavía no es hora</small>') + '</li>'; });
+    var falt = meds.filter(function (x) { return !tom[k0 + '|' + x.r.id] && x.hora <= ya; });
+    responder('💊 <b>Tus medicinas de hoy</b><ul class="lst">' + li.join('') + '</ul>' + (falt.length ? '<small>Si ya la tomaste, toca ✅.</small>' : ''), falt.length ? 'No me marcaste ' + falt.map(function (x) { return sinEmoji(x.r.texto) + ' de las ' + x.hora; }).join(' ni ') + '.' : 'Sí, vas al día con tus medicinas.', falt.map(function (x) { return ['✅ Ya tomé · ' + x.hora, 'tomada', null, x.r.id]; }), false, 'asiente'); return true; }
+  function marcarTomada(id) { S.tomado = S.tomado || {}; var h = new Date(); S.tomado[F.iso(h) + '|' + id] = F.pad(h.getHours()) + ':' + F.pad(h.getMinutes()); Object.keys(S.tomado).forEach(function (k) { if (k.slice(0, 10) < F.iso(new Date(Date.now() - 14 * 86400000))) delete S.tomado[k]; }); guardar(); }
+  /* 🧭 uso de cada persona: Trabajo / Estudios / Salud / Casa / De todo */
+  var USOS = { trab: ['💼 Trabajo', '💼 Mis reuniones', 'que reuniones tengo esta semana', 'reunión con el jefe el lunes a las 10'], est: ['🎓 Estudios', '🎓 Mis entregas', 'que entregas tengo esta semana', 'entrega del ensayo el viernes a las 8 de la noche'], salud: ['🩺 Salud', '🩺 Mis citas', 'mis citas medicas', 'cita con el doctor el 15 a las 10'], casa: ['🏠 Casa', '🛒 Mi lista', 'mi lista', 'recuérdame pagar la luz el 15'], todo: ['✨ De todo', '💵 Mis gastos', 'cuanto gaste esta semana', 'recuérdame llamar a mamá a las 7 de la noche'] };
+  function pintarUso() { var u = USOS[(S && S.cfg && S.cfg.uso) || 'todo'] || USOS.todo, ch = $('#chipUso'); if (ch) { ch.textContent = u[1]; ch.dataset.q = u[2]; } }
+  function preguntarUso() { if (!S || MUESTRA || MODO === 'muestra' || S.cfg.uso || S.cfg.usoPreg) return; S.cfg.usoPreg = 1; guardar();
+    decir('🧭 Para ayudarte mejor: <b>¿para qué me vas a usar más?</b>', null, [['💼 Trabajo', 'uso', null, 'trab'], ['🎓 Estudios', 'uso', null, 'est'], ['🩺 Salud', 'uso', null, 'salud'], ['🏠 Casa', 'uso', null, 'casa'], ['✨ De todo', 'uso', null, 'todo']]); }
+  function ponerUso(u) { if (!USOS[u]) return; S.cfg.uso = u; S.cfg.usoPreg = 1; guardar(); pintarUso(); responder('👍 Listo: <b>' + USOS[u][0] + '</b>. Te dejé un botón abajo: <b>' + USOS[u][1] + '</b>. Prueba decirme: «' + esc(USOS[u][3]) + '».', 'Listo. Prueba decirme: ' + USOS[u][3] + '.', null, false, 'celebra'); }
   /* ---------- 1.8.0 · 20 MEJORAS: notas por voz, buscar, deshacer, repetir, cada N horas, varios días, saltar una vez,
      pendientes, cuántos, silencio de noche, notas fijadas, Excel, Hoy/Mañana/Semana, progreso y ✨ ---------- */
   var ULT = { html: '', voz: '' };
@@ -446,6 +530,9 @@
   function mas(texto, n) {
     var nl = limpiarHabla(n), m, V;
     if (preguntaDia(texto, nl)) return true; /* 1.8.2 */
+    if (yaTome(texto, nl)) return true; /* 1.9.0 */
+    if (porTipo(nl + (/[¿?]/.test(texto) ? ' ?' : ''))) return true; /* 1.9.0 */
+    if (/^(cambia|cambiar|elige|elegir|configura) (mi |el )?(uso|para que te uso|perfil)$|^para que te voy a usar$/.test(nl)) { S.cfg.usoPreg = 0; S.cfg.uso = ''; preguntarUso(); return true; }
     /* 1.8.2 · «¿qué tengo este fin de semana?» · «¿qué tengo en enero?» · «¿qué hay este mes / el próximo mes?» */
     var esQ = /^(y )?(que|q|como|dime|muestrame|ensename)\b|^(mi|la) agenda\b|[¿?]/.test(nl + (/[¿?]/.test(texto) ? '?' : ''));
     if (esQ && /\b(fin de semana|finde)\b/.test(nl) && !/\b(proximo|siguiente)\b/.test(nl)) { var dd0 = new Date(); dd0.setHours(0, 0, 0, 0); while (dd0.getDay() !== 6 && dd0.getDay() !== 0) dd0.setDate(dd0.getDate() + 1);
@@ -466,6 +553,7 @@
     /* 10 · «ya» / «listo» justo después de un aviso = hecho */
     if (ultimoAviso && Date.now() - ultimoAviso.t < 20 * 60000 && /^(ya|listo|hecho|ya esta|ya lo hice|ya lo tome|ya me la tome|ya fui|ya lo pague|ya pague|ya llame|ok ya|si ya|ya lo hice gracias|listo gracias|hecho gracias)$/.test(nl)) {
       var ra = S.rec.find(function (z) { return z.id === ultimoAviso.id; }); ultimoAviso = null; if (!ra) return false;
+      if (ra.rep && tipoDe(ra.texto) && tipoDe(ra.texto)[0] === 'med') marcarTomada(ra.id);
       if (!ra.rep) { ra.hecho = true; guardar(); nube('rec', 'guardar', ra); ponerDeshacer(function () { ra.hecho = false; guardar(); nube('rec', 'guardar', ra); }); }
       pintarHoy(); chispa(); responder('✅ ¡Bien hecho! <b>' + esc(sinEmoji(ra.texto)) + '</b> listo' + (ra.rep ? ' por hoy' : '') + '.', '¡Bien hecho!', null, false, 'celebra'); return true; }
     /* 12 · ¿cuántos? */
@@ -553,7 +641,7 @@
   function quitar(lista) { var ids = lista.map(function (r) { return r.id; }); lista.forEach(function (r) { ED.borr[r.id] = JSON.parse(JSON.stringify(r)); nube('rec', 'borrar', { id: r.id }); });
     S.rec = S.rec.filter(function (r) { return ids.indexOf(r.id) < 0; }); guardar(); pintarHoy(); ED.ult = null; return ids.join(','); }
   function revivir(ids) { String(ids || '').split(',').forEach(function (id) { var r = ED.borr[id]; if (r && !S.rec.some(function (z) { return z.id === id; })) { S.rec.push(r); nube('rec', 'guardar', r); } }); guardar(); pintarHoy(); decir('↩️ Listo, lo volví a poner.'); }
-  function descRec(r) { var d = new Date(r.cuando); return esc(sinEmoji(r.texto)) + ' · <small>' + esc(r.rep ? F.bonito(d, r.rep) : diaNombre(d) + ' a las ' + hhmm(horaRec(r))) + '</small>'; }
+  function descRec(r) { var d = new Date(r.cuando); return ico(r) + esc(sinEmoji(r.texto)) + ' · <small>' + esc(r.rep ? F.bonito(d, r.rep) : diaNombre(d) + ' a las ' + hhmm(horaRec(r))) + '</small>'; }
   function decirBorrado(L) { var ids = quitar(L.map(function (x) { return x.r || x; })), R = L.map(function (x) { return x.r || x; }); ponerDeshacer(function () { revivir(ids); });
     responder('🗑️ Listo, borré ' + (R.length === 1 ? '<b>' + descRec(R[0]) + '</b>' : '<b>' + R.length + '</b> recordatorios:<ul class="lst">' + R.map(function (r) { return '<li>' + descRec(r) + '</li>'; }).join('') + '</ul>'), R.length === 1 ? 'Listo, borré ' + sinEmoji(R[0].texto) + '.' : 'Listo, borré ' + R.length + ' recordatorios.', [['↩️ Deshacer', 'revivir', null, ids]], false, 'asiente'); }
   function refDe(n) { var hs = horasDe(n); return { pal: palabrasDe(n), hora: hs[0] || null, dia: diaDe(n), hs: hs }; }
@@ -653,6 +741,8 @@
     }
     /* «el viernes tengo que ir al mercado» · «el viernes 11 voy al dentista a las 3» = recordatorio */
     var nx = M.norm(x);
+    /* 1.9.0 · «cita con el cardiólogo el 15 a las 10», «reunión con el jefe mañana a las 10», «entrega del ensayo el viernes a las 8»: cosa + cuándo = recordatorio */
+    if (!/^(y )?(que|q|cual|cuales|cuando|donde|a donde|como|quien|cuanto|cuantos|busca|borra|elimina|quita|cambia|mueve|pasa|corrige|cancela|ya|hoy no|manana no|mis|dime|muestrame|lee)\b/.test(nx) && !/\b(que (hay|tengo|tenemos|toca)|como esta|que tal)\b/.test(nx) && tieneCuando(x) && (tipoDe(x) || horasDe(nx).length) && palQ(nx.replace(RE_H, ' ')).filter(function (w) { return !/^\d+$/.test(w) && !/^(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)$/.test(w); }).length && !/^(recuerdame|anota|apunta|ensenate|aprende)\b/.test(nx) && !RE_EDIT.test(nx) && !RE_DEL.test(nx) && !/\b(ayer|anoche|antier|anteayer)\b|\bpasad[oa]\b(?! manana)|\b(tuve|tuvimos|fui|fuimos|lleve|llevamos|hice|hicimos|pague|compre|llame|termine|estuve|fue|hubo|vino|vinieron|me tome|tome|sali|regrese|almorce|cene|visite|entregue|di)\b/.test(nx)) return 'recuérdame ' + x;
     if (RE_DIA_INI.test(nx) && !/\b(que|qu[eé]) (hay|tengo|tenemos|tienes|toca|tocan)\b|\bcomo esta\b|\bque tal\b/.test(nx) && horasDe(nx).length && palQ(nx.replace(RE_H, ' ').replace(/\b(el|de|del|la|las|a)\b/g, ' ')).filter(function (w) { return !/^\d+$/.test(w); }).length && tieneCuando(x)) return 'recuérdame ' + x; /* 1.8.2 · día + hora + qué */
     if (RE_DIA_INI.test(nx) && (RE_FUT.test(nx) || RE_INF.test(nx)) && tieneCuando(x) && !/^(hoy|ayer)\s+(ya\s+)?(fui|pague|hice|compre|llame)\b/.test(nx)) return 'recuérdame ' + x;
     return x;
@@ -729,6 +819,9 @@
       if (p.tipo === 'nota' && !/^(no|nada|cancela)\b/.test(n)) { anotar('anota ' + texto); return; }
       if (p.tipo === 'borrar') { if (/^(si|claro|dale|ok|borra|borralo|de una)\b/.test(n)) { if (MODO === 'drive') panelBorrar(); else borrarTodo(); return; } responder('Perfecto, no borré nada.', 'No borré nada.'); return; }
     }
+    if (licBloquea(texto, n)) return; /* 1.9.0 */
+    var cmp = /^(manda|mandame|envia|enviame|comparte|compartir|pasa|pasame)( mi| el| lo de| lo del)? (dia|agenda|dia de hoy|hoy|manana|lo de manana|lo de hoy)( de hoy| de manana)?( por| al| a)? (whatsapp|wasap|guasap|whats)$/.exec(limpiarHabla(n));
+    if (cmp) { var dC = new Date(); if (/manana/.test(n)) dC.setDate(dC.getDate() + 1); compartirDia(dC); return; }
     try { if (mas(texto, n)) return; } catch (e) { try { console.warn('mas', e); } catch (e2) {} } /* 1.8.0 */
     if (!legacy || RE_DEL.test(n)) { try { if (editar(texto, n)) return; } catch (e) { try { console.warn('editar', e); } catch (e2) {} } } /* 1.7.1 · borrar / corregir */
     if (/^(registra|aprende|guarda|anota|apunta|memoriza|toma nota de) (esto|algo|lo siguiente)$/.test(n) || /^(toma nota|tomame nota)$/.test(n)) { /* 1.6.0 */
@@ -791,7 +884,7 @@
     return k === 0 ? 'hoy' : k === 1 ? 'mañana' : k === 2 ? 'pasado mañana' : k === -1 ? 'ayer' : 'el ' + F.NDIA[x.getDay()] + ' ' + x.getDate() + (x.getMonth() !== h.getMonth() || Math.abs(k) > 31 ? ' de ' + F.MESES[x.getMonth()] : ''); }
   function sinEmoji(t) { return String(t || '').replace(/^[^\wÁÉÍÓÚÑáéíóúñ¿¡]+/, ''); }
   function minutos(hm) { var p = String(hm).split(':'); return +p[0] * 60 + (+p[1] || 0); }
-  function lista(L) { return '<ol class="lst num">' + L.map(function (x) { return '<li><b>' + x.hora + '</b> ' + esc(x.r.texto) + '</li>'; }).join('') + '</ol>'; } /* 1.8.1 · numerada: «borra la cuarta» */
+  function lista(L) { return '<ol class="lst num">' + L.map(function (x) { return '<li><b>' + x.hora + '</b> ' + ico(x.r) + esc(x.r.texto) + '</li>'; }).join('') + '</ol>'; } /* 1.8.1 · numerada: «borra la cuarta» */
   function vozLista(L) { return L.slice(0, 4).map(function (x) { return sinEmoji(x.r.texto) + ' a las ' + x.hora; }).join(', '); }
   function consulta(texto, n) {
     var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
@@ -952,14 +1045,15 @@
         if (!silN) VOZ.hablar(S.cfg.nombre + ', ' + (x.r.cumple ? 'hoy es el ' : x.r.mod ? '' : 'es hora de: ') + x.r.texto.replace(/^[^\wÁÉÍÓÚÑáéíóúñ¿¡]+/, '')); saludar();
         try { if (!silN && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate([300, 150, 300]); } catch (e) {}
         try { if (window.Notification && Notification.permission === 'granted') new Notification(A() + ' · ' + x.r.texto, { body: 'Es hora 🙂', icon: 'icono-192.png' }); } catch (e) {} } });
-    Object.keys(S.avisados).forEach(function (k) { if (k.slice(0, 10) < hoyK) delete S.avisados[k]; });
+    try { revisarPrevios(); } catch (e) {} /* 1.9.0 */
+    Object.keys(S.avisados).forEach(function (k) { if (!/^pre\|/.test(k) && k.slice(0, 10) < hoyK) delete S.avisados[k]; });
     pintarHoy(); pintarDias();
   }
 
   /* ---------- micrófono ---------- */
   /* 1.2.1 · el estado del micrófono SIEMPRE en letras: te escucho / pensando / apagado (con botón) / sin permiso (cómo activarlo) */
-  var PERMISO = { ios: '🔒 Sin permiso del micrófono. En tu iPhone: Ajustes › Safari › Micrófono › Permitir, y activa Siri (Ajustes › Siri). O escríbeme.',
-    and: '🔒 Sin permiso del micrófono. Toca el candado 🔒 junto a la dirección › Permisos › Micrófono › Permitir. O escríbeme.' };
+  var PERMISO = { ios: '🔒 No tengo permiso del micrófono. En tu iPhone: 1) Ajustes › Safari › Micrófono › Permitir · 2) Ajustes › Siri › activa «Escuchar» · 3) vuelve aquí y toca 🎤. Mientras, escríbeme abajo.',
+    and: /Android/i.test(navigator.userAgent) ? '🔒 No tengo permiso del micrófono. 1) Toca el candado 🔒 junto a la dirección · 2) Permisos › Micrófono › Permitir · 3) toca 🎤 otra vez. Mientras, escríbeme abajo.' : '🔒 No tengo permiso del micrófono. 1) Haz clic en el candado 🔒 a la izquierda de la dirección · 2) Micrófono › Permitir · 3) recarga la página y toca 🎤. Mientras, escríbeme abajo.' }; /* 1.9.0 · paso a paso */
   var proxApagado = null;
   function estadoMic(tipo, txt) { var e = $('#estado');
     if (tipo === 'permiso') { tipo = 'error'; txt = VOZ.IOS ? PERMISO.ios : PERMISO.and; }
@@ -994,12 +1088,14 @@
     escuchar(false); };
   $('#estado').onclick = function (e) { if (e.target.closest('[data-parar]')) { vib(20); pausar(); return; } if (e.target.closest('[data-mic]')) escuchar(false); };
   $('#fEsc').onsubmit = function (e) { e.preventDefault(); var i = $('#entrada'), t = i.value; i.value = ''; procesar(t, false); };
-  $('#chips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.id === 'vozOff') { procesar('activa la voz', false); pintarHoy(); return; } if (b.dataset.poner) { var i = $('#entrada'); i.value = b.dataset.poner; i.focus(); return; } procesar(b.textContent.replace(/[…]/g, ''), false); };
+  $('#chips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.id === 'vozOff') { procesar('activa la voz', false); pintarHoy(); return; } if (b.dataset.poner) { var i = $('#entrada'); i.value = b.dataset.poner; i.focus(); return; } procesar(b.dataset.q || b.textContent.replace(/[…]/g, ''), false); };
   $('#chat').onclick = function (e) {
     var b = e.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a, x = b.dataset.x;
     if (a === 'escuchar-saludo') { VOZ.hablar(saludoHoy().voz); saludar(); }
     else if (a === 'rapido') procesar(x, false);
     else if (a === 'como') comoElegido(x);
+    else if (a === 'uso') ponerUso(x);
+    else if (a === 'tomada') { marcarTomada(x); chispa(); decir('✅ ¡Bien! Anoté que la tomaste.'); }
     else if (a === 'deshacer-ult') procesar('deshaz', false, null, true);
     else if (a === 'borrar-n') { pendiente = null; var kx = String(x).split(':'); if (kx[0] === 'n') { var nb2 = S.notas.find(function (z) { return z.id === kx[1]; }); if (nb2) borrarNota(nb2); } else { var eb2 = (S.ense || []).find(function (z) { return z.id === kx[1]; }); if (eb2) borrarEnse(eb2); } }
     else if (a === 'revivir') revivir(x);
@@ -1009,7 +1105,7 @@
     else if (a === 'ics') { var r = S.rec.find(function (z) { return z.id === x; }); if (r) ics(r); }
     else if (a === 'deshacer' || a === 'borrar') { S.rec = S.rec.filter(function (z) { return z.id !== x; }); guardar(); nube('rec', 'borrar', { id: x }); pintarHoy(); decir('🗑️ Borrado.'); }
     else if (a === 'borrar-nota') { S.notas = S.notas.filter(function (z) { return z.id !== x; }); guardar(); nube('nota', 'borrar', { id: x }); decir('🗑️ Nota borrada.'); }
-    else if (a === 'hecho') { var r2 = S.rec.find(function (z) { return z.id === x; }); if (r2 && !r2.rep) { r2.hecho = true; guardar(); nube('rec', 'guardar', r2); ponerDeshacer(function () { r2.hecho = false; guardar(); nube('rec', 'guardar', r2); }); pintarHoy(); } chispa(); decir('👏 ¡Bien hecho!'); }
+    else if (a === 'hecho') { var r2 = S.rec.find(function (z) { return z.id === x; }); if (r2 && r2.rep && tipoDe(r2.texto) && tipoDe(r2.texto)[0] === 'med') marcarTomada(r2.id); if (r2 && !r2.rep) { r2.hecho = true; guardar(); nube('rec', 'guardar', r2); ponerDeshacer(function () { r2.hecho = false; guardar(); nube('rec', 'guardar', r2); }); pintarHoy(); } chispa(); decir('👏 ¡Bien hecho!'); }
     else if (a === 'pasar-prueba') pasarPrueba(true);
     else if (a === 'no-pasar') pasarPrueba(false);
     else if (a === 'copiar-enlace') copiar(enlacePersonal(), 'Enlace copiado. Ábrelo en tu otro teléfono');
@@ -1040,6 +1136,7 @@
     else if (a === 'pregunta') ENT.empezar(null, false);
     else if (a === 'ensenado') procesar('que te enseñé', false);
     else if (a === 'excel') descargarExcel();
+    else if (a === 'uso') { S.cfg.usoPreg = 0; S.cfg.uso = ''; preguntarUso(); }
     else if (a === 'silencio') { var VS = vista(); VS.silencio = !VS.silencio; vista(VS); pintarMenuVista(); aviso(VS.silencio ? '🤫 De 10 pm a 6 am te aviso sin hablar' : '🔊 También hablo de noche'); }
     else if (a === 'letra' || a === 'noche') { var V = vista(); V[a] = !V[a]; vista(V); aviso(a === 'letra' ? (V.letra ? '🔠 Letra grande' : '🔡 Letra normal') : (V.noche ? '🌙 Modo noche' : '☀️ Modo día')); pintarMenuVista(); }
     else if (a === 'noent') { var NE = (S.noent || []).slice(0, 10); if (!NE.length) { decir('🤔 No hay frases sin entender. ¡Vamos bien!'); return; }
@@ -1280,5 +1377,5 @@
   else if (S && S.cfg) abrirApp(false); else { $('#crear').hidden = false; pintarCreador(); }
   window.addEventListener('online', function () { sincronizar(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) sincronizar(); });
-  window.__asis = { EXT: EXT, estadoMic: estadoMic, pausar: pausar, consulta: consulta, arreglar: arreglar, procesar: procesar, estado: function () { return S; }, queTexto: queTexto, modo: function () { return MODO; }, sincronizar: sincronizar, grabar: grabar, MOD: MOD, ENT: ENT, MC: MC, delDia: delDia };
+  window.__asis = { lic: { pintar: licPintar, bloquea: licBloquea }, revisarAvisos: revisarAvisos, EXT: EXT, estadoMic: estadoMic, pausar: pausar, consulta: consulta, arreglar: arreglar, procesar: procesar, estado: function () { return S; }, queTexto: queTexto, modo: function () { return MODO; }, sincronizar: sincronizar, grabar: grabar, MOD: MOD, ENT: ENT, MC: MC, delDia: delDia };
 })();

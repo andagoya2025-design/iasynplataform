@@ -267,3 +267,14 @@ body.tema-noche small{color:#b7ab92}
 body.tema-noche .hoyTabs{background:#251f16}body.tema-noche .hoyTabs button{color:#f3d88f}body.tema-noche .hoyProg{background:#251f16}body.tema-noche .hoyProg span{color:#f3d88f}
 body.tema-noche .tarj{background:#1d1a14;border-color:#3a3226;color:#ece4d2;box-shadow:none}body.tema-noche .tarj small,body.tema-noche .tarj b{color:#ece4d2}
 .lst.num{padding-left:22px}.lst.num li::marker{color:#b58a2a;font-weight:800}
+.tbadge{display:inline-block;font-size:11px;font-weight:800;background:#f7f0de;color:#5a4300;border-radius:999px;padding:0 6px;margin-right:3px}body.tema-noche .tbadge{background:#251f16;color:#f3d88f}
+/* 1.9.0 · aviso de licencia (en la cabecera) y «Actualizar ahora» */
+.conLic .top{flex-wrap:wrap}
+.lic-aviso{flex-basis:calc(100% + 32px);margin:8px -16px -14px;padding:7px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px}
+.lic-aviso.lic-amarillo{background:linear-gradient(90deg,#fff3cd,#ffe8a3);color:#5a4300}
+.lic-aviso.lic-rojo{background:linear-gradient(90deg,#fde2e1,#f9cfcd);color:#7a1d17}
+.lic-aviso .fp-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nueva-ver{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;border:0;border-radius:999px;padding:10px 16px;background:linear-gradient(135deg,#2c2416,#17140f);color:#f3d88f;font-weight:700;box-shadow:0 10px 26px rgba(0,0,0,.25);cursor:pointer;max-width:calc(100% - 24px)}
+.lic-aviso .fp-t{display:block;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lic-aviso .fp-t b,.lic-aviso b{color:inherit}.lic-aviso.lic-rojo .fp-t b{color:#7a1d17}.lic-aviso.lic-amarillo .fp-t b{color:#5a4300}
+.top .lic-aviso b{display:inline;font-size:inherit}
+.lic-aviso .fp-b{flex:none}@media (max-width:360px){.lic-sub{display:none}}

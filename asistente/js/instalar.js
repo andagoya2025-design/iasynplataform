@@ -195,7 +195,7 @@
   }
 
   /* ---------- ¡Listo! + resumen para guardar ---------- */
-  function enlace() { return location.origin + location.pathname.replace(/[^\/]*$/, '') + 'index.html?s=' + ID; }
+  function enlace() { return location.origin + location.pathname.replace(/[^\/]*$/, '') + 'index.html?s=' + ID + (LIC.ok && LIC.codigo ? '&l=' + encodeURIComponent(LIC.codigo) : ''); } /* 1.9.0 · la licencia viaja en el enlace: la app la revisa al usarse */
   function mostrarListo(r, nuevo) {
     var c = r.cfg || {}, f = new Date();
     $('#resumen').innerHTML = '<div><span>Asistente</span><b>' + esc(c.asistente || '') + '</b></div><div><span>Para</span><b>' + esc(c.nombre || '') + '</b></div>' +
@@ -203,7 +203,7 @@
       (nuevo ? '<div><span>Instalado</span><b>' + f.toLocaleDateString('es-EC') + ' ' + f.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }) + '</b></div><div><span>Google Calendar</span><b>' + (/^s/i.test(c.calendario_google || '') ? 'Sí' : 'No') + '</b></div>' : '') +
       (LIC.ok ? '<div id="resLic"></div>' : '') +
       '<div><span>Versión</span><b>' + esc(C.VERSION) + '</b></div><div><span>Tu enlace</span><b>' + esc(enlace()) + '</b></div>';
-    $('#btnAbrir').href = 'index.html?s=' + encodeURIComponent(ID);
+    $('#btnAbrir').href = 'index.html?s=' + encodeURIComponent(ID) + (LIC.ok && LIC.codigo ? '&l=' + encodeURIComponent(LIC.codigo) : '');
     $('#btnAbrir').textContent = nuevo ? 'Abrir mi asistente ➜' : 'Entrar a mi asistente ➜';
     $('#listo').classList.remove('oculto'); pintarLicListo();
     if (nuevo) setTimeout(function () { $('#listo').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
