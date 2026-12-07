@@ -278,3 +278,16 @@ body.tema-noche .tarj{background:#1d1a14;border-color:#3a3226;color:#ece4d2;box-
 .lic-aviso .fp-t{display:block;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lic-aviso .fp-t b,.lic-aviso b{color:inherit}.lic-aviso.lic-rojo .fp-t b{color:#7a1d17}.lic-aviso.lic-amarillo .fp-t b{color:#5a4300}
 .top .lic-aviso b{display:inline;font-size:inherit}
 .lic-aviso .fp-b{flex:none}@media (max-width:360px){.lic-sub{display:none}}
+/* 1.10.0 · un toque, modo sencillo, respiración */
+.un-toque{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));z-index:6;width:calc(100% - 24px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 8px;margin:0 12px 8px;padding:10px 14px;border:0;border-radius:999px;background:linear-gradient(135deg,#f3d88f,#c9a24a);color:#1d1a14;font-size:16px;box-shadow:0 6px 18px rgba(201,162,74,.35);cursor:pointer;animation:toqueLatir 2.2s ease-in-out infinite}
+.un-toque small{font-size:12px;font-weight:600;opacity:.8}
+@keyframes toqueLatir{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+@media (prefers-reduced-motion:reduce){.un-toque{animation:none}}
+.barra-sencilla{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 12px 8px}
+.barra-sencilla button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:76px;border:1px solid #e3d6b8;border-radius:16px;background:#fffaf0;font-size:28px;cursor:pointer;color:#1d1a14}
+.barra-sencilla span{font-size:15px;font-weight:800}
+body.sencillo #chips{display:none}
+body.sencillo .globo{font-size:17px}
+.resp .respC{font-size:20px;font-weight:800;margin:8px 0;color:#1f2a44}
+.resp .respB{height:10px;border-radius:99px;background:#f1e8d3;overflow:hidden}
+.resp .respB i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9cc6ff,#1f2a44);border-radius:99px}
