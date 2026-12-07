@@ -70,7 +70,7 @@
   var colorSel = '#1f2a44', voz = 'hombre', T = leer('iasyn_asistente_prueba_v1');
   if (T && T.cfg) {
     var c = T.cfg; $('#iAsis').value = c.asis || 'Max'; $('#iNom').value = c.nombre || ''; $('#iLev').value = c.levanta || ''; $('#iEnt').value = c.entra || ''; $('#iSal').value = c.sale || ''; $('#iWa').value = c.whatsapp || '';
-    colorSel = c.color || colorSel; voz = c.voz || voz;
+    colorSel = c.color || colorSel; voz = c.voz === 'no' ? 'no' : 'hombre'; /* 1.5.0 · una sola voz */
     var nr = (T.rec || []).filter(function (x) { return !x.hecho; }).length, nn = (T.notas || []).length, nm = 0;
     if (T.mod) Object.keys(T.mod).forEach(function (m) { nm += ((T.mod[m] || {}).items || []).length + ((T.mod[m] || {}).hist || []).length; }); nm += (T.ense || []).length;
     $('#dePrueba').textContent = '📦 Usé los datos de tu prueba de este teléfono.' + (nr || nn || nm ? ' Al abrir tu asistente te pregunto si paso tus ' + nr + ' recordatorio' + (nr === 1 ? '' : 's') + ' y ' + nn + ' nota' + (nn === 1 ? '' : 's') + (nm ? ' y ' + nm + ' dato' + (nm === 1 ? '' : 's') + ' de tus cosas' : '') + '.' : '');

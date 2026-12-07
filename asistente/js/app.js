@@ -31,20 +31,37 @@
   var M = window.AsisMotor(window.ASIS_BASE, [], window.ASIS_SINONIMOS);
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var Q = new URLSearchParams(location.search);
+  /* 1.5.0 · «HÁBLALE AHORA»: ?ahora = el MISMO Max con un día de ejemplo, sin instalar, sin Google ni Drive; vive solo en esta pestaña (sessionStorage) y se borra al cerrar */
+  var MUESTRA = Q.has('ahora'), ALM = MUESTRA ? window.sessionStorage : window.localStorage;
+  if (MUESTRA) CLAVE = 'iasyn_asistente_muestra_v1';
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   /* ---------- datos (solo en el teléfono) ---------- */
   var S = null, MODO = 'prueba';
-  function leerDatos() { try { return JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch (e) { return null; } }
-  function guardar() { try { localStorage.setItem(MODO === 'drive' ? N.CLAVE : CLAVE, JSON.stringify(S)); } catch (e) { aviso('No pude guardar en este teléfono (¿modo incógnito?)'); } }
+  function leerDatos() { try { return JSON.parse(ALM.getItem(CLAVE) || 'null'); } catch (e) { return null; } }
+  function guardar() { try { (MODO === 'drive' ? localStorage : ALM).setItem(MODO === 'drive' ? N.CLAVE : CLAVE, JSON.stringify(S)); } catch (e) { aviso('No pude guardar en este teléfono (¿modo incógnito?)'); } }
   if (Q.get('reiniciar') === '1') { try { localStorage.removeItem(CLAVE); } catch (e) {} history.replaceState(null, '', location.pathname); }
   S = leerDatos();
   /* modo DRIVE: enlace personal ?s=… o un teléfono que ya entró */
   (function () {
+    if (MUESTRA) return; /* la muestra nunca entra al modo Drive */
     var sp = Q.get('s'), D = N.cargar();
     if (sp && N.RE_ID.test(sp) && (!D || D.s !== sp)) D = { v: 1, modo: 'drive', s: sp, token: '', cfg: null, rec: [], notas: [], cola: [], avisados: {}, stats: { avisos: 0, creados: 0 } };
     if (D && D.s) { MODO = 'drive'; S = D; S.avisados = S.avisados || {}; S.stats = S.stats || { avisos: 0, creados: 0 }; S.rec = S.rec || []; S.notas = S.notas || []; S.cola = S.cola || []; N.guardar(S); }
   })();
+  /* 1.5.0 · el día de ejemplo (horas de HOY a partir de ahora, para que Max diga «Hoy tienes…») */
+  function diaEjemplo() {
+    var ah = Date.now(), h = function (min) { var d = new Date(ah + min * 60000); d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0); return d.toISOString(); };
+    var man = new Date(); man.setDate(man.getDate() + 1); man.setHours(9, 0, 0, 0);
+    var r = function (t, c, rep) { return { id: nid(), texto: t, cuando: c, rep: rep || null, hecho: false, creado: ah, ejemplo: true }; };
+    return { v: 1, muestra: true, entrevista: 'muestra', cfg: { asis: 'Max', nombre: 'amigo', levanta: '06:30', entra: '08:00', sale: '17:00', color: '#1f2a44', voz: 'hombre', creado: ah, whatsapp: '' },
+      rec: [r('Reunión con el contador', h(45)), r('Llamar a mamá', h(150)), r('Recoger a los niños', h(300)), r('Pagar la luz', man.toISOString())],
+      notas: [{ id: nid(), texto: 'La placa de mi carro es GBC-1234', fecha: ah }],
+      gastos: [{ id: nid(), fecha: new Date().toISOString().slice(0, 10), valor: 4.5, que: 'Almuerzo', cat: 'Comida', creado: ah }],
+      listas: [{ id: nid(), lista: 'compras', item: 'Leche', hecho: false, creado: ah }, { id: nid(), lista: 'compras', item: 'Pan', hecho: false, creado: ah }],
+      personas: [], avisados: {}, stats: { avisos: 0, creados: 0 } };
+  }
+  if (MUESTRA && (!S || !S.muestra)) { S = diaEjemplo(); try { ALM.setItem(CLAVE, JSON.stringify(S)); } catch (e) {} }
   if (S) MOD.asegurar(S);
   /* cada cambio va también a la nube (solo en modo Drive; en la prueba no hace nada) */
   var tSync = null;
@@ -75,7 +92,7 @@
   }
   $('#colores').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; colorSel = b.dataset.c; pintarCreador(); };
   $('#voces').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; generoVoz = b.dataset.v; pintarCreador();
-    if (generoVoz !== 'no') { VOZ.genero(generoVoz === 'mujer' ? 'mujer' : 'hombre'); VOZ.silencio = false; VOZ.hablar('Hola, así suena mi voz'); } };
+    if (generoVoz !== 'no') { VOZ.genero('hombre'); VOZ.silencio = false; VOZ.hablar('Hola, así suena mi voz'); } };
   $('#fCrear').onsubmit = function (e) {
     e.preventDefault();
     var asis = $('#cAsis').value.trim() || 'Max', nom = $('#cNom').value.trim(), lev = $('#cLev').value || '06:00', ent = $('#cEnt').value, sal = $('#cSal').value;
@@ -84,7 +101,7 @@
     if (!$('#cAcepto').checked) { aviso('Para crear tu asistente acepta el aviso de privacidad'); return; }
     S = { v: 1, cfg: { asis: asis.slice(0, 20), nombre: nom.split(' ')[0].slice(0, 24), levanta: lev, entra: ent, sale: sal, color: colorSel, voz: generoVoz, creado: Date.now(), whatsapp: ($('#cWa').value || '').replace(/\D/g, '').slice(0, 13) }, rec: [], notas: [], avisados: {}, stats: { avisos: 0, creados: 0 } };
     MOD.asegurar(S); guardar();
-    VOZ.genero(generoVoz === 'mujer' ? 'mujer' : 'hombre'); VOZ.silencio = generoVoz === 'no';
+    VOZ.genero('hombre'); VOZ.silencio = generoVoz === 'no';
     abrirApp(true);
   };
 
@@ -94,7 +111,8 @@
   function abrirApp(recienCreado) {
     $('#crear').hidden = true; $('#entrar').hidden = true; $('#app').hidden = false; abierta = true;
     document.body.classList.toggle('drive', MODO === 'drive');
-    VOZ.genero(S.cfg.voz === 'mujer' ? 'mujer' : 'hombre'); VOZ.silencio = S.cfg.voz === 'no';
+    if (S.cfg.voz === 'mujer') { S.cfg.voz = 'hombre'; guardar(); } /* 1.5.0 · una sola voz: Max es hombre */
+    VOZ.genero('hombre'); VOZ.silencio = S.cfg.voz === 'no';
     $('#pjApp').innerHTML = P.svg({ saco: S.cfg.color });
     $('#tNombre').textContent = A();
     $('#entrada').placeholder = 'Escríbele a ' + A() + '…';
@@ -106,16 +124,26 @@
     if (!recienCreado && !VOZ.puedeOir) decir('🎙️ Para hablarme usa el micrófono de tu teclado: toca la cajita de abajo y luego el 🎙️ del teclado.');
     if (!abrirApp.reloj) { revisarAvisos(); abrirApp.reloj = setInterval(revisarAvisos, 15000); }
     if (!recienCreado) setTimeout(function () { if (!(ENT && ENT.activa()) && !pendiente) { resumenManana(); EXT.preguntarViejo(); } }, 1600); /* 1.3.0 · «¿Ya lo hiciste?» · 1.3.1 · resumen de la mañana */
-    var vistoH = '1'; try { vistoH = localStorage.getItem('asis_hablar_v1'); } catch (e) {} if (!vistoH) setTimeout(abrirHablar, recienCreado ? 3200 : 1200); /* 1.3.1 · la 1.ª vez: cómo hablarme */
+    var vistoH = '1'; try { vistoH = localStorage.getItem('asis_hablar_v1'); } catch (e) {} if (!vistoH && !MUESTRA) setTimeout(abrirHablar, recienCreado ? 3200 : 1200); /* 1.3.1 · la 1.ª vez: cómo hablarme */
     if (MODO === 'drive') { pintarMenu(); sincronizar(); if (!abrirApp.nubeReloj) abrirApp.nubeReloj = setInterval(function () { if (!document.hidden) sincronizar(); }, 90000); setTimeout(function () { if (!ofrecerPrueba()) setTimeout(ofrecerQuieto, 1500); }, recienCreado ? 2500 : 1200); return; }
+    if (MUESTRA) { pintarMuestra(); return; }
     if (diasRestantes() <= 0 || Q.get('dia') === '3') setTimeout(abrirDia3, recienCreado ? 1500 : 600);
     else setTimeout(ofrecerQuieto, recienCreado ? 2600 : 1400);
   }
   /* la entrevista se ofrece cuando la persona no está escribiendo (no interrumpe) */
   var ultimoMsg = 0;
   function ofrecerQuieto() { if (!S || S.entrevista || ENT.activa()) return; if (ultimoMsg && (Date.now() - ultimoMsg < 20000 || pendiente)) { setTimeout(ofrecerQuieto, 10000); return; } ENT.ofrecer(); }
+  /* 1.5.0 · franja «Modo prueba · nada se guarda» + 3 frases para probar con un toque */
+  function pintarMuestra() {
+    document.body.classList.add('muestra'); $('#franjaPrueba').hidden = false;
+    $('#qMax').href = CONF.COMPRAR || '../comprar.html?s=asistente-personal&o=anual';
+    $('#qReset').onclick = function () { try { ALM.removeItem(CLAVE); } catch (e) {} VOZ.callar(); location.reload(); };
+    var ch = $('#chips'); if (!ch.querySelector('.chipPrueba')) ['¿Qué tengo hoy?', 'Recuérdame tomar agua a las 4', 'Anota que el wifi es Casa2025'].reverse().forEach(function (t) { var b = document.createElement('button'); b.type = 'button'; b.className = 'chipPrueba'; b.textContent = t; ch.insertBefore(b, ch.children[1] || null); });
+    setTimeout(function () { decir('✨ <b>Así trabajo contigo.</b> Toca una frase dorada de abajo o háblame con el 🎙️ (también puedes escribir). Nada de esto se guarda.'); }, 900);
+  }
   function diasRestantes() { return Math.max(0, DIAS_PRUEBA - Math.floor((Date.now() - S.cfg.creado) / 86400000)); }
   function pintarDias() {
+    if (MUESTRA) { $('#tSub').textContent = 'Tu asistente · Modo prueba'; return; }
     if (MODO === 'drive') { var pend = (S.cola || []).length; $('#tSub').textContent = estadoNube === 'guardando' ? 'Tu asistente · ⏳ Guardando en tu Drive…' : estadoNube === 'sin-internet' ? 'Tu asistente · 📴 Sin internet' + (pend ? ' · se guarda al volver' : '') : estadoNube === 'error' ? 'Tu asistente · ⚠️ No pude guardar' + (pend ? ' (' + pend + ' pendiente' + (pend > 1 ? 's' : '') + ')' : '') + ' · reintento solo' : estadoNube === 'clave' ? 'Tu asistente · 🔑 Escribe tu clave' : (S.cola || []).some(function (x) { return !N.enviable(S, x); }) ? 'Tu asistente · ⚠️ Actualiza tu asistente (lo nuevo espera en este teléfono)' : 'Tu asistente · ☁️ En tu Google Drive'; return; }
     var d = diasRestantes(); $('#tSub').textContent = d > 1 ? 'Tu asistente · Prueba: quedan ' + d + ' días' : d === 1 ? 'Tu asistente · Prueba: último día' : 'Tu prueba terminó'; }
   function saludar() { var s = $('#pjApp svg'); if (!s) return; s.classList.add('saluda'); setTimeout(function () { s.classList.remove('saluda'); }, 2600); }
@@ -727,7 +755,7 @@
   function abrirAjustes() {
     var c = S.cfg; enAjustes = true;
     $('#cAsis').value = c.asis || 'Max'; $('#cNom').value = c.nombre || ''; $('#cLev').value = c.levanta || ''; $('#cEnt').value = c.entra || ''; $('#cSal').value = c.sale || ''; $('#cWa').value = c.whatsapp || '';
-    colorSel = c.color || '#1f2a44'; generoVoz = c.voz || 'hombre'; pintarCreador();
+    colorSel = c.color || '#1f2a44'; generoVoz = c.voz === 'no' ? 'no' : 'hombre'; pintarCreador();
     $('#cAcepto').closest('label').hidden = true; $('#cGuardar').textContent = 'Guardar cambios ✔'; $('#cCancelar').hidden = false;
     $('#crearTit').textContent = 'Tus datos y tu rutina'; $('#crearSub').textContent = MODO === 'drive' ? 'Se guarda en tu Google Drive' : 'Se guarda en este teléfono';
     $('#app').hidden = true; $('#crear').hidden = false; window.scrollTo(0, 0);
