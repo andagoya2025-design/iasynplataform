@@ -1,5 +1,5 @@
 /* IASYN Tarjetas 1.10.0 - 5 disenos. El diseno se elige con html[data-d]. 1.10.0: Guardar contacto grande, Escuchar la tarjeta, 🎙️ por servicio. */
-@import url("https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;600&family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;700&family=Poppins:wght@500;700;800&family=Nunito:wght@500;700;900&family=Oswald:wght@500;700&family=Lora:wght@500;700&display=swap");
+/* 1.10.2 · las letras ya no se importan aquí: tarjeta.js baja SOLO las del diseño y la letra elegidos (antes 8 familias) */
 *{box-sizing:border-box;min-width:0}
 html{--bg:#f1f3f8;--card:#fff;--ink:#151a2d;--soft:#5b6378;--line:#e1e5ef;--ff:"Red Hat Text",system-ui,sans-serif;--fh:"Red Hat Display",system-ui,sans-serif;--rad:22px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--ff)}

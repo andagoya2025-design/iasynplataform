@@ -6,7 +6,7 @@
 <title>Tarjeta digital</title>
 <meta name="theme-color" content="#0b1f4b">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="../assets/tarjeta.css?v=1.10.1">
+<link rel="stylesheet" href="../assets/tarjeta.css?v=1.10.2">
 <style>
 .esp{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px;color:#5b6378;font:17px/1.5 system-ui,sans-serif}
 .esp b{display:block;color:#151a2d;font-size:20px;margin-bottom:6px}
@@ -44,7 +44,7 @@
     window.DATOS = Object.assign({}, r.datos || {}, r.plan ? { plan: r.plan } : {});
     instalable(window.DATOS);
     if (window.DATOS.diseno === 'voz') return dibujarVoz(); // Tarjeta con voz 1.0.1 (las demás siguen igual)
-    const s = document.createElement('script'); s.src = '../assets/tarjeta.js?v=1.10.1';
+    const s = document.createElement('script'); s.src = '../assets/tarjeta.js?v=1.10.2';
     s.onload = () => setTimeout(() => escritorio(window.DATOS), 50); // después de que el motor dibuje la tarjeta
     document.body.appendChild(s);
   }

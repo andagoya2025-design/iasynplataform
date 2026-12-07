@@ -22,7 +22,8 @@ const CONFIG = {
   ]
 };
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;600&family=Inter:wght@600&family=Playfair+Display:wght@700&family=Nunito:wght@800&family=Oswald:wght@600&family=Lora:wght@600&display=swap" rel="stylesheet">
+<!-- 1.10.2 · solo Red Hat al abrir; las 5 letras de muestra se bajan al abrir «Personaliza más» (o si ya hay una elegida) -->
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800;900&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: cálido y simple, como un vendedor que te deja probar antes de pagar.
    IDEA: un probador: a un lado la tela y los botones, al otro el espejo con tu tarjeta puesta.
@@ -193,7 +194,14 @@ details.mas[open]>summary{margin-bottom:14px}
     <label class="w">Así sale en tu tarjeta <small>puedes escribir o borrar aquí</small><textarea name="horario" aria-label="Horario" placeholder="Lunes a sábado 7:00 a 19:00"></textarea></label>
   </section>
 
-  <details class="paso mas" id="secMas"><summary><h2><i>7</i>Personaliza más <small>letra, botones, fondo · opcional</small></h2></summary>
+  <section class="paso" id="secGal"><h2><i>7</i>Galería de fotos <span class="pro">Premium Elite</span></h2>
+    <p class="nt">Hasta 6 fotos de tus productos, tu local o tus trabajos. Salen en tu tarjeta para deslizar con el dedo. Las achicamos solas para que carguen rápido.</p>
+    <p class="nota-plan" id="galNota" hidden>La galería sale solo con <b>Premium Elite</b>. <button type="button" class="ghost" id="galElite" style="margin-top:8px;width:100%">⭐ Usar Premium Elite</button></p>
+    <div class="gal" id="galLista"></div>
+    <div class="up" style="margin-top:10px"><label class="subir-logo" for="fGal">📸 <span id="tGal">Agregar fotos</span></label><input type="file" id="fGal" class="in-oculto" accept="image/png,image/jpeg,image/webp" multiple><span class="gal-cuenta" id="galCuenta"></span></div>
+  </section>
+
+  <details class="paso mas" id="secMas"><summary><h2><i>8</i>Personaliza más <small>letra, botones, fondo · opcional</small></h2></summary>
     <div class="op"><b>Tipo de letra</b><div class="chips" data-g="fuente"></div></div>
     <div class="op"><b>Forma de botones</b><div class="chips" data-g="botones"></div></div>
     <div class="op"><b>Estilo de botones</b><div class="chips" data-g="estiloBoton"></div></div>
@@ -466,12 +474,14 @@ const FRASES = ['Atención rápida y de confianza', 'Calidad que se nota', 'Te a
 const EJ = { nombre:'Tu negocio aquí', rubro:'Lo que haces, en una línea', frase:'', whatsapp:'0991234567' };
 const VACIO = { diseno:'ejecutiva', nombre:'', rubro:'', frase:'', logo:'', portada:'', colorPrincipal:'#0f4c81', colorAcento:'#14b8a6',
   whatsapp:'', instagram:'', tiktok:'', facebook:'', correo:'', web:'', direccion:'', horario:'', servicios:[['','']],
-  pais:'593', mapa:'', mapaUrl:'', fuente:'', botones:'', estiloBoton:'', fondo:'', fondoColor:'#f1f3f8', fondoFoto:'', redesIconos:'', voz:'mujer', asistente:'' };
+  pais:'593', mapa:'', mapaUrl:'', fuente:'', botones:'', estiloBoton:'', fondo:'', fondoColor:'#f1f3f8', fondoFoto:'', redesIconos:'', voz:'mujer', asistente:'', galeria:[] };
+const GAL_MAX = 6;
 let D;
 try { D = Object.assign({}, VACIO, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { D = Object.assign({}, VACIO); }
 const q = new URLSearchParams(location.search);
 if (DIS.some(x => x[0] === q.get('d'))) D.diseno = q.get('d');
 let plan = ['basica', 'pro', 'elite'].includes(new URLSearchParams(location.search).get('plan')) ? new URLSearchParams(location.search).get('plan') : 'pro';
+if (!Array.isArray(D.galeria)) D.galeria = [];
 if (D.diseno === 'voz') plan = 'elite'; // la tarjeta con voz es Premium Elite
 const GK = 'iasyn-crear-id';
 let G = {}; try { G = JSON.parse(localStorage.getItem(GK)) || {}; } catch (e) {}
@@ -546,7 +556,7 @@ function datosTarjeta() {
   const s = (D.servicios || []).filter(x => x[0] && x[0].trim()).map(x => [limpiaNum(x[0]).trim(), x[1] || '']);
   return Object.assign({}, D, { plan,
     nombre: D.nombre || EJ.nombre, rubro: D.rubro || EJ.rubro, whatsapp: D.whatsapp ? bonito(intl(D.whatsapp, D.pais), D.pais) : EJ.whatsapp,
-    iniciales: '', mensaje: 'Hola, vi tu tarjeta digital', servicios: s, galeria: [], firma: 'Hecha por IASYN',
+    iniciales: '', mensaje: 'Hola, vi tu tarjeta digital', servicios: s, galeria: plan === 'elite' ? (D.galeria || []).slice(0, GAL_MAX) : [], firma: 'Hecha por IASYN',
     redesIconos: D.redesIconos === 'si', mapa: D.mapa || coordsDe(D.mapaUrl), mapaUrl: mapaValido(D.mapaUrl)
   });
 }
@@ -561,7 +571,7 @@ function render() {
       if ($('full').classList.contains('on')) $('frameFull').srcdoc = dv;
       guardarAvance(); return;
     }
-    const doc = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta.css?v=1.10.1"><style>.tc{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/tarjeta.js?v=1.10.1"><\/script></body></html>`;
+    const doc = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta.css?v=1.10.2"><style>.tc{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/tarjeta.js?v=1.10.2"><\/script></body></html>`;
     $('frame').srcdoc = doc; ultimo = doc;
     if ($('full').classList.contains('on')) $('frameFull').srcdoc = doc;
     guardarAvance();
@@ -594,7 +604,7 @@ function pintar() {
   $('rub').innerHTML = RUB.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${RUBSEL === i && D.rubro === x[3]}">${x[0]}</button>`).join('');
   $('boxFc').hidden = D.fondo !== 'color'; $('boxFf').hidden = D.fondo !== 'foto';
   $('pFondo').hidden = !D.fondoFoto; if (D.fondoFoto) $('pFondo').src = D.fondoFoto;
-  pintarServ(); pintarSugServ();
+  pintarServ(); pintarSugServ(); pintarGal();
 }
 function pintarServ() {
   if (!D.servicios || !D.servicios.length) D.servicios = [['', '']];
@@ -631,7 +641,7 @@ function ayudaGps(code) {
 /* 62 · si el navegador no deja guardar el avance, se intenta sin fotos y se avisa una sola vez */
 function guardarAvance() {
   try { localStorage.setItem(KEY, JSON.stringify(D)); return; } catch (e) {}
-  try { const L = Object.assign({}, D, { logo: '', portada: '', fondoFoto: '' }); localStorage.setItem(KEY, JSON.stringify(L)); if (!guardarAvance.f) { guardarAvance.f = 1; say('Guardamos tu avance sin las fotos (son muy pesadas)'); } return; } catch (e) {}
+  try { const L = Object.assign({}, D, { logo: '', portada: '', fondoFoto: '', galeria: (D.galeria || []).filter(x => !String(x).startsWith('data:')) }); localStorage.setItem(KEY, JSON.stringify(L)); if (!guardarAvance.f) { guardarAvance.f = 1; say('Guardamos tu avance sin las fotos (son muy pesadas)'); } return; } catch (e) {}
   if (!guardarAvance.a) { guardarAvance.a = 1; say('⚠ Este navegador no guarda tu avance. Termina tu diseño sin salir, o ábrelo en Chrome / Safari.'); }
 }
 fm.addEventListener('submit', e => e.preventDefault());
@@ -763,6 +773,64 @@ imagen($('fFondo'), 720, 1280, 'fondoFoto');
 $('xLogo').addEventListener('click', () => { D.logo = ''; pend.logo = 1; $('fLogo').value = ''; LOGO = null; pintar(); render(); });
 $('xPort').addEventListener('click', () => { D.portada = ''; pend.portada = 1; $('fPort').value = ''; pintar(); render(); });
 
+/* 1.10.2 · GALERÍA (Premium Elite): hasta 6 fotos, 1200×900 máx. en JPEG (~150 KB c/u); se muestran en la vista previa solo con Elite.
+   Al guardar viajan en el campo «galeria»: [{tipo, b64}] para fotos nuevas y {url} para las que ya estaban guardadas. */
+function pintarGal() {
+  const L = D.galeria || [], el = $('galLista'); if (!el) return;
+  el.innerHTML = L.map((g, i) => `<figure><img src="${esc(g)}" alt="Foto ${i + 1} de la galería" loading="lazy"><button type="button" data-x="${i}" aria-label="Quitar la foto ${i + 1}">×</button>${i ? `<button type="button" class="mover" data-m="${i}" aria-label="Pasar la foto ${i + 1} antes">‹</button>` : ''}</figure>`).join('');
+  $('galCuenta').textContent = L.length ? `${L.length} de ${GAL_MAX}` : '';
+  $('tGal').textContent = L.length >= GAL_MAX ? 'Ya tienes 6 · quita una para cambiarla' : L.length ? 'Agregar más fotos' : 'Agregar fotos';
+  $('fGal').disabled = L.length >= GAL_MAX; $('fGal').previousElementSibling.style.opacity = L.length >= GAL_MAX ? '.5' : '';
+  $('galNota').hidden = plan === 'elite';
+}
+function achicar(f) {
+  return new Promise((ok, mal) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const k = Math.min(1, 1200 / img.width, 900 / img.height), W = Math.round(img.width * k), H = Math.round(img.height * k);
+        const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(img, 0, 0, W, H);
+        let q = .82, u = c.toDataURL('image/jpeg', q); while (u.length > 400000 && q > .5) { q -= .08; u = c.toDataURL('image/jpeg', q); }
+        URL.revokeObjectURL(img.src); ok(u);
+      } catch (e) { mal(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(img.src); mal(new Error('imagen')); };
+    img.src = URL.createObjectURL(f);
+  });
+}
+$('fGal').addEventListener('change', async () => {
+  const libres = GAL_MAX - (D.galeria || []).length, F = [...$('fGal').files].slice(0, Math.max(0, libres));
+  if (!F.length) { if (libres <= 0) say(`Ya tienes ${GAL_MAX} fotos. Quita una para agregar otra.`); return; }
+  say(F.length > 1 ? `Preparando ${F.length} fotos…` : 'Preparando tu foto…');
+  const nuevas = []; let fallas = 0;
+  for (const f of F) { try { nuevas.push(await achicar(f)); } catch (e) { fallas++; } }
+  D.galeria = (D.galeria || []).concat(nuevas).slice(0, GAL_MAX); $('fGal').value = '';
+  if (nuevas.length) pend.galeria = 1;
+  pintarGal(); render();
+  const sobra = $('fGal').files.length > F.length;
+  say(fallas ? 'Una foto no se pudo leer. Prueba con otra.' : sobra ? `Agregamos ${nuevas.length}: el máximo es ${GAL_MAX}.` : plan === 'elite' ? '📸 Fotos listas en tu galería' : '📸 Fotos guardadas · salen con Premium Elite');
+});
+$('galLista').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const L = (D.galeria || []).slice();
+  if (b.dataset.x != null) L.splice(+b.dataset.x, 1);
+  else if (b.dataset.m != null) { const i = +b.dataset.m; [L[i - 1], L[i]] = [L[i], L[i - 1]]; }
+  D.galeria = L; pend.galeria = 1; pintarGal(); render();
+});
+$('galElite').addEventListener('click', () => { plan = 'elite'; pintar(); render(); say('⭐ Premium Elite: tu galería ya se ve'); });
+function galEnvio() {
+  if (!pend.galeria) return undefined;
+  return (D.galeria || []).slice(0, GAL_MAX).map(v => { v = String(v); if (!v.startsWith('data:')) return { url: v }; const [h, b64] = v.split(','); return { tipo: h.slice(5, h.indexOf(';')), b64 }; });
+}
+/* 1.10.2 · las 5 letras de muestra se bajan solo cuando hacen falta (antes se bajaban siempre al abrir el diseñador) */
+function letrasMuestra() {
+  if (letrasMuestra.ok) return; letrasMuestra.ok = 1;
+  const l = document.createElement('link'); l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@600&family=Playfair+Display:wght@700&family=Nunito:wght@800&family=Oswald:wght@600&family=Lora:wght@600&display=swap';
+  document.head.appendChild(l);
+}
+$('secMas').addEventListener('toggle', () => { if ($('secMas').open) letrasMuestra(); });
+if (D.fuente) letrasMuestra();
+
 const vista = v => { $('grid').dataset.v = v; $('tE').setAttribute('aria-pressed', v === 'E'); $('tV').setAttribute('aria-pressed', v === 'V'); window.scrollTo({ top: 0 }); };
 $('tE').addEventListener('click', () => vista('E'));
 function abrirFull() {
@@ -786,7 +854,7 @@ $('vFull').addEventListener('click', abrirFull);
 $('fEdit').addEventListener('click', () => cerrarFull());
 $('fBuy').addEventListener('click', () => { cerrarFull(true); try { history.replaceState(null, ''); } catch (e) {} $('buy').click(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !CUADROS.length && $('full').classList.contains('on')) cerrarFull(); });
-$('reset').addEventListener('click', () => { if (EDITAR) { location.reload(); return; } G = {}; try { localStorage.removeItem(GK); } catch (e) {} D = Object.assign({}, VACIO, { servicios: [['', '']] }); LOGO = null; RUBSEL = -1; $('fLogo').value = $('fPort').value = ''; pintar(); render(); });
+$('reset').addEventListener('click', () => { if (EDITAR) { location.reload(); return; } G = {}; try { localStorage.removeItem(GK); } catch (e) {} D = Object.assign({}, VACIO, { servicios: [['', '']] }); LOGO = null; RUBSEL = -1; $('fLogo').value = $('fPort').value = $('fGal').value = ''; pintar(); render(); });
 
 /* Número internacional (solo dígitos, con código de país). Ecuador: 0991234567 → 593991234567 */
 function intl(num, pais) {
@@ -805,13 +873,15 @@ function resumenWa() {
   const S = (D.servicios || []).filter(x => x[0] && x[0].trim()).map(x => '• ' + x[0] + (x[1] ? ' – ' + x[1] : '')).join('\n');
   return [`Hola IASYN, quiero la tarjeta digital *${pl[1]} (${pl[2]})*.`, '', `Diseño: ${dis[1]}`, `Nombre: ${D.nombre}`, D.rubro && `Rubro: ${D.rubro}`,
     `WhatsApp: ${bonito(intl(D.whatsapp, D.pais), D.pais)}`, D.instagram && `Instagram: @${String(D.instagram).replace(/^@/, '')}`, D.direccion && `Dirección: ${D.direccion}`,
-    D.horario && `Horario: ${D.horario}`, S && `Servicios:\n${S}`, (D.logo || D.portada) && '\nTe envío mi logo aquí en el chat.'].filter(x => typeof x === 'string').join('\n');
+    D.horario && `Horario: ${D.horario}`, S && `Servicios:\n${S}`, (D.logo || D.portada) && '\nTe envío mi logo aquí en el chat.', plan === 'elite' && (D.galeria || []).length && `Galería: ${(D.galeria || []).length} foto(s), te las envío aquí en el chat.`].filter(x => typeof x === 'string').join('\n');
 }
 function waNum(s) { let n = String(s).replace(/\D/g, ''); if (n.startsWith('0') && n.length === 10) n = '593' + n.slice(1); return n; }
 function paraGuardar() {
   const t = datosTarjeta();
   Object.assign(t, { nombre: D.nombre.trim(), rubro: D.rubro, whatsapp: bonito(intl(D.whatsapp, D.pais), D.pais) });
   ['logo', 'portada', 'fondoFoto'].forEach(k => { if (String(t[k] || '').startsWith('data:')) t[k] = ''; });
+  /* 1.10.2 · las fotos nuevas de la galería viajan aparte (campo «galeria»), nunca dentro de «datos» (límite 20 000) */
+  t.galeria = (t.galeria || []).filter(x => /^https:\/\//.test(String(x)));
   return t;
 }
 function imgEnvio(k) {
@@ -821,10 +891,13 @@ function imgEnvio(k) {
   const [h, b64] = v.split(','); return { tipo: h.slice(5, h.indexOf(';')), b64 };
 }
 function guardar(extra) {
-  const body = Object.assign({ datos: JSON.stringify(paraGuardar()), plan, logo: imgEnvio('logo'), portada: imgEnvio('portada'), fondo: imgEnvio('fondoFoto') }, extra || {});
+  const body = Object.assign({ datos: JSON.stringify(paraGuardar()), plan, logo: imgEnvio('logo'), portada: imgEnvio('portada'), fondo: imgEnvio('fondoFoto'), galeria: galEnvio() }, extra || {});
+  const conGal = body.galeria !== undefined;
   if (G.id) Object.assign(body, { id: G.id, clave: G.clave });
   return api('guardarTarjeta', body).then(r => {
-    if (r && r.ok) { G = { id: r.id, clave: r.clave }; Object.keys(pend).forEach(k => delete pend[k]); try { localStorage.setItem(GK, JSON.stringify(G)); } catch (e) {} }
+    if (r && r.ok) { G = { id: r.id, clave: r.clave }; const galPend = conGal && r.galeria === undefined; Object.keys(pend).forEach(k => delete pend[k]); try { localStorage.setItem(GK, JSON.stringify(G)); } catch (e) {}
+      /* 1.10.2 · si la tienda todavía no guarda galería (script sin «galeria»), las fotos se quedan aquí y se vuelven a enviar en el próximo guardado */
+      if (galPend) { pend.galeria = 1; r.galeriaPendiente = true; } else if (conGal && Array.isArray(r.galeria)) { D.galeria = r.galeria.slice(0, GAL_MAX); guardarAvance(); pintarGal(); } }
     return r;
   });
 }
@@ -838,7 +911,7 @@ function pintarPlanes() {
   if (G.id) $('aPay').href = CONFIG.comprar + plan + '&t=' + encodeURIComponent(G.id);
 }
 $('plans').addEventListener('click', e => { const b = e.target.closest('.plan'); if (!b) return; plan = b.dataset.k;
-  if (D.diseno === 'voz' && plan !== 'elite') { plan = 'elite'; pintarPlanes(); $('notaPlan').hidden = false; $('notaPlan').textContent = '🎙️ La tarjeta con voz viene en Premium Elite. Si prefieres Básica o Pro, elige otro diseño.'; return; } pintarPlanes(); document.querySelectorAll('.nota-pro').forEach(n => { n.hidden = plan !== 'basica'; }); render(); });
+  if (D.diseno === 'voz' && plan !== 'elite') { plan = 'elite'; pintarPlanes(); $('notaPlan').hidden = false; $('notaPlan').textContent = '🎙️ La tarjeta con voz viene en Premium Elite. Si prefieres Básica o Pro, elige otro diseño.'; return; } pintarPlanes(); document.querySelectorAll('.nota-pro').forEach(n => { n.hidden = plan !== 'basica'; }); pintarGal(); render(); });
 function errorEn(id, m) { const e = $(id); e.textContent = m; e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 /* 25 · Varias tarjetas en una compra: cada diseño guardado se agrega al carrito de la plataforma */
 const CARRO = 'iasyn_carrito';
@@ -869,6 +942,12 @@ function irAPagar(conDiseno) {
   if (conDiseno && G.id) { $('frameRev').srcdoc = ultimo; $('aProbar').href = '../t/?id=' + encodeURIComponent(G.id) + '&k=' + encodeURIComponent(G.clave || ''); }
   $('paso2').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
+/* 1.10.2 · la tienda aún no guarda la galería: se pide enviar las fotos por WhatsApp (no se pierde nada) */
+function avisoGaleria() {
+  const ok = document.querySelector('#paso2 .okbox'); if (!ok || ok.querySelector('.gal-wa')) return;
+  const p = document.createElement('small'); p.className = 'gal-wa'; p.style.display = 'block'; p.style.marginTop = '6px';
+  p.textContent = '📸 Envíanos también las fotos de tu galería por WhatsApp: las ponemos en tu tarjeta.'; ok.appendChild(p);
+}
 function sinSistema() {
   /* No se pudo guardar en el sistema: no se pierde la venta. Envía su diseño por WhatsApp y paga igual. */
   document.querySelector('#paso2 .okbox').innerHTML = '<b>¡Casi listo!</b><br><small>1) Envíanos tu diseño por WhatsApp con el botón verde. 2) Paga y sube tu comprobante.</small>';
@@ -888,7 +967,7 @@ $('bGuardar').addEventListener('click', () => {
   const fin = () => { b.disabled = false; b.textContent = 'Guardar mi diseño y pagar'; };
   guardar({ pin }).then(r => {
     fin();
-    if (r && r.ok) { irAPagar(true); return; }
+    if (r && r.ok) { irAPagar(true); if (r.galeriaPendiente) avisoGaleria(); return; }
     const m = (r && r.mensaje) || '';
     if (r && r.sesion === false || /no reconocida|no pudimos guardar|sesión/i.test(m) || !m) { sinSistema(); return; }
     if (/no encontramos tu dise/i.test(m) && G.id && !EDITAR) { disenoPerdido(); return; }
@@ -900,6 +979,7 @@ $('bGuardar').addEventListener('click', () => {
 function disenoPerdido() {
   G = {}; try { localStorage.removeItem(GK); } catch (e) {}
   ['logo', 'portada', 'fondoFoto'].forEach(k => { if (String(D[k] || '').startsWith('data:')) pend[k] = true; });
+  if ((D.galeria || []).length) pend.galeria = true;
   $('boxPin').hidden = false;
   if (/^\d{4}$/.test(ultimoPin)) { $('pin').value = ultimoPin; $('bGuardar').click(); return; }
   $('err1').textContent = '';
@@ -910,6 +990,7 @@ function disenoPerdido() {
 $('bOtra').addEventListener('click', () => {
   G = {}; try { localStorage.removeItem(GK); } catch (e) {}
   ['logo', 'portada', 'fondoFoto'].forEach(k => { if (String(D[k] || '').startsWith('data:')) pend[k] = true; });
+  if ((D.galeria || []).length) pend.galeria = true;
   D.nombre = ''; D.whatsapp = ''; D.frase = D.frase || '';
   cerrarCuadro($('dlg')); pintar(); render(); vista('E');
   const el = fm.elements.nombre; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus();
@@ -941,7 +1022,7 @@ $('buy').addEventListener('click', () => {
   }
   if (EDITAR) {
     const b = $('buy'); b.disabled = true; b.textContent = 'Guardando…';
-    guardar().then(r => { b.disabled = false; b.textContent = 'Guardar cambios'; say(r.ok ? '✓ Cambios guardados' : (r.mensaje || 'No se pudo guardar')); if (!r.ok) alertar(r.mensaje); })
+    guardar().then(r => { b.disabled = false; b.textContent = 'Guardar cambios'; say(r.ok ? (r.galeriaPendiente ? '✓ Cambios guardados. Tus fotos de galería se quedan en este teléfono y se suben al activarse la galería.' : '✓ Cambios guardados') : (r.mensaje || 'No se pudo guardar')); if (!r.ok) alertar(r.mensaje); })
       .catch(() => { b.disabled = false; b.textContent = 'Guardar cambios'; say('Sin conexión'); });
     return;
   }
@@ -954,6 +1035,7 @@ function cargar(r) {
   D = Object.assign({}, VACIO, d, { redesIconos: d.redesIconos ? 'si' : '', servicios: (d.servicios && d.servicios.length) ? d.servicios : [['', '']] });
   { const m = String(d.whatsapp || '').match(/^\+(\d+)\s+(\d+)$/); if (m) { D.pais = m[1] === '1' ? '1' : m[1]; D.whatsapp = m[2]; } }
   ['logo', 'portada', 'fondoFoto'].forEach(k => { D[k] = d[k] || ''; });
+  D.galeria = Array.isArray(d.galeria) ? d.galeria.filter(Boolean).slice(0, 6) : [];
   G = { id: r.id, clave: r.clave || q.get('k') }; try { localStorage.setItem(GK, JSON.stringify(G)); } catch (e) {}
   if (r.plan) plan = r.plan;
   pintar(); render();
@@ -1051,6 +1133,15 @@ dialog{background:#181c25;color:var(--ink);border:1px solid var(--line)}
 .acepto input{width:22px;height:22px;min-height:0;flex:0 0 auto;margin:0;accent-color:#d4af37}
 .acepto span{display:block}
 .acepto a{display:inline!important;min-height:0!important;padding:0!important;color:var(--acc);font-weight:700;text-decoration:underline}
+/* 1.10.2 · galería (Premium Elite) */
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gal:empty{display:none}
+.gal figure{position:relative;margin:0;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#12151c;border:1px solid var(--line)}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.gal button{position:absolute;top:4px;right:4px;width:34px;height:34px;min-height:0;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;font-size:18px;line-height:34px}
+.gal .mover{left:4px;right:auto}
+.gal-cuenta{color:var(--soft);font-size:14px}
+#galNota .ghost{border-color:var(--acc);color:var(--acc)}
+@media(max-width:360px){.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </body>
 </html>

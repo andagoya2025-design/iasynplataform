@@ -1,4 +1,4 @@
-/* IASYN Tarjetas 1.10.0 - motor de dibujo comun. 1.10.0: «Guardar contacto» grande arriba, «▶ Escuchar la tarjeta» visible y 🎙️ en cada servicio (Pro/Elite). Lee window.DATOS y dibuja la tarjeta.
+/* IASYN Tarjetas 1.10.2 - motor de dibujo comun. 1.10.2: baja solo las letras que usa la tarjeta. 1.10.0: «Guardar contacto» grande arriba, «▶ Escuchar la tarjeta» visible y 🎙️ en cada servicio (Pro/Elite). Lee window.DATOS y dibuja la tarjeta.
    Disenos: ejecutiva, elegante, minimal, portada, vibrante.
    Vista previa de otro diseno: agregar ?d=elegante al link. */
 (function () {
@@ -23,6 +23,18 @@
   /* Estilos extra (todos opcionales; sin ellos la tarjeta se ve como siempre) */
   const OP = { fuente: ['moderna','elegante','redonda','fuerte','clasica'], botones: ['redondo','cuadrado','pildora'], estiloBoton: ['relleno','borde','sombra'], fondo: ['color','degradado','foto'] };
   if (OP.fuente.includes(d.fuente)) r.dataset.f = d.fuente;
+  /* 1.10.2 · baja SOLO las letras que esta tarjeta usa (antes tarjeta.css importaba 8 familias en cada visita) */
+  (function letras() {
+    const F = { rh: 'Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;600', inter: 'Inter:wght@400;500;700', pf: 'Playfair+Display:wght@600;700',
+      pop: 'Poppins:wght@500;700;800', nun: 'Nunito:wght@500;700;900', osw: 'Oswald:wght@500;700', lora: 'Lora:wght@500;700' };
+    const porLetra = { moderna: ['inter'], elegante: ['inter', 'pf'], redonda: ['nun'], fuerte: ['inter', 'osw'], clasica: ['lora'] };
+    const porDiseno = { elegante: ['pf', 'inter'], minimal: ['inter'], vibrante: ['pop'] };
+    const usa = porLetra[r.dataset.f] || porDiseno[dis] || ['rh'];
+    if (document.querySelector('link[data-letras]')) return;
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.letras = usa.join(',');
+    l.href = 'https://fonts.googleapis.com/css2?family=' + usa.map(k => F[k]).join('&family=') + '&display=swap';
+    document.head.appendChild(l);
+  })();
   if (OP.botones.includes(d.botones)) r.dataset.bt = d.botones;
   if (OP.estiloBoton.includes(d.estiloBoton)) r.dataset.be = d.estiloBoton;
   if (OP.fondo.includes(d.fondo)) {
