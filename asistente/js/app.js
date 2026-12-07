@@ -408,8 +408,25 @@
   function borrarNota(nt) { var i = S.notas.indexOf(nt); if (i < 0) return; S.notas.splice(i, 1); guardar(); nube('nota', 'borrar', { id: nt.id }); ponerDeshacer(function () { S.notas.splice(Math.min(i, S.notas.length), 0, nt); guardar(); nube('nota', 'guardar', nt); });
     responder('🗑️ Listo, borré la nota <b>«' + esc(nt.texto) + '»</b>.', 'Listo, borré la nota.', [['↩️ Deshacer', 'deshacer-ult']], false, 'asiente'); }
   function borrarEnse(e) { grabar('ense', 'anular', { id: e.id }); ponerDeshacer(function () { grabar('ense', 'guardar', e); }); responder('🧹 Listo, olvidé <b>«' + esc(tuyo(e.respuesta)) + '»</b>.', 'Listo, lo olvidé.', [['↩️ Deshacer', 'deshacer-ult']], false, 'asiente'); }
+  /* 1.8.2 · «¿qué tenemos el 31?», «el 31 viernes», «y para el 31», «¿cómo está el 31?», «mañana qué hay»: si solo hay un día y palabras de pregunta, te muestro ese día */
+  var RE_PREG_DIA = /^(y|que|q|hay|tengo|tenemos|tienes|tiene|toca|tocan|me|nos|para|pa|el|la|los|las|lo|de|del|como|esta|estoy|estamos|tal|agenda|planes|plan|pendientes?|cosas|a|ver|dime|muestrame|ensename|dia|en|ese|este|y|hoy|manana|pasado|lunes|martes|miercoles|jueves|viernes|sabado|domingo|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|proximo|siguiente|\d{1,2})$/;
+  function mostrarDia(d0) { var L2 = delDia(d0), imp = L2.filter(function (x) { return !x.r.rutina; }), rut = L2.filter(function (x) { return x.r.rutina; }), tit = diaNombre(d0); tit = tit.charAt(0).toUpperCase() + tit.slice(1);
+    var rutH = rut.length ? '<small>Tu rutina: ' + rut.map(function (x) { return x.hora + ' ' + esc(sinEmoji(x.r.texto).toLowerCase()); }).join(' · ') + '</small>' : ''; if (EXT) EXT.tema('agenda');
+    if (!imp.length) { responder('📅 ' + tit + ' no tienes nada especial anotado.' + (rutH ? '<br>' + rutH : ''), tit + ' no tienes nada especial anotado.', null, false, 'asiente'); return; }
+    ED.lista = { ids: imp.map(function (x) { return x.r.id; }), dia: new Date(d0), t: Date.now() };
+    responder('📅 ' + tit + ' tienes:' + lista(imp) + rutH, tit + ' tienes: ' + vozLista(imp) + '.', null, false, 'asiente'); }
+  function preguntaDia(texto, n) { if (/\b(semana|mes|ano|cumple|cumpleanos|gast|pago|pagos|lista|compras|notas?)\b/.test(n)) return false;
+    var w = n.replace(/[¿?¡!.,]/g, ' ').split(/\s+/).filter(Boolean); if (!w.length || w.length > 9) return false;
+    if (!w.every(function (x) { return RE_PREG_DIA.test(x); })) return false;
+    var esPreg = /[¿?]/.test(texto) || /\b(que|q|hay|tengo|tenemos|toca|tocan|como|tal|agenda|planes|pendientes?)\b/.test(n) || /^(y )?(para |pa )?(el |la )?(\d{1,2}|hoy|manana|pasado manana|lunes|martes|miercoles|jueves|viernes|sabado|domingo)( \d{1,2}| (lunes|martes|miercoles|jueves|viernes|sabado|domingo))?$/.test(n);
+    if (!esPreg) return false; var d = diaDe(n.replace(/^(y |para |pa )+/, '').replace(/^(\d{1,2})\b/, 'el $1')); if (!d) return false;
+    var h00 = new Date(); h00.setHours(0, 0, 0, 0); if (+d === +h00 && !/\bhoy\b/.test(n) && !/\b\d{1,2}\b/.test(n) && /\b(lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/.test(n)) d = new Date(d.getTime() + 7 * 86400000); /* «el lunes» dicho un lunes = el próximo */
+    var ds = /\b(lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/.exec(n), dn = /\b(\d{1,2})\b/.exec(n), DS = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+    if (ds && dn && DS.indexOf(ds[1]) !== d.getDay()) decir('ℹ️ Ojo: el ' + d.getDate() + ' de ' + F.MESES[d.getMonth()] + ' es <b>' + F.NDIA[d.getDay()] + '</b>.');
+    mostrarDia(d); return true; }
   function mas(texto, n) {
     var nl = limpiarHabla(n), m, V;
+    if (preguntaDia(texto, nl)) return true; /* 1.8.2 */
     /* 5 · repite */
     if (/^(repite|repitelo|repiteme|que dijiste|que me dijiste|otra vez|no te escuche|dimelo otra vez|como dijiste|perdon que dijiste|repite eso)$/.test(nl)) { if (!ULT.html) return false; decir('🔁 ' + ULT.html); VOZ.hablar(ULT.voz); gesto('asiente'); return true; }
     /* 4 · deshaz */
@@ -488,9 +505,9 @@
       if (m[6]) { h = 12; fr = 'tarde'; } else if (m[4]) { h = +m[4]; mi = +m[5]; } else { h = /^\d+$/.test(m[1]) ? +m[1] : NUMH[m[1]]; mi = m[2] === 'media' ? 30 : m[2] === 'cuarto' ? 15 : m[2] ? +m[2] : 0; }
       if (h > 23 || mi > 59) continue; var amb = !fr && !m[4] && h >= 1 && h <= 11; if (fr === 'tarde' || fr === 'noche') { if (h < 12) h += 12; } if (fr === 'manana' && h === 12) h = 0;
       L.push({ min: h * 60 + mi, amb: amb, i: m.index, txt: m[0] }); } return L; }
-  function diaDe(n) { var t = n.replace(RE_H, ' ').replace(/\bdel (\d{1,2})\b/g, 'el $1'); if (/\btodos los dias|cada dia|diario\b/.test(t)) return null; var o = F.leer(t), d = null, h0 = new Date(); h0.setHours(0, 0, 0, 0);
+  function diaDe(n) { var t = n.replace(RE_H, ' ').replace(/\bdel (\d{1,2})\b/g, 'el $1').replace(/\b(lunes|martes|miercoles|jueves|viernes|sabado|domingo) (\d{1,2})\b/g, 'el $2').replace(/\b(el )?(\d{1,2}) (lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/g, 'el $2').replace(/^(\D*\b(?:elimina|borra|quita|para|y|de)\s+)(\d{1,2})$/, '$1el $2'); if (/\btodos los dias|cada dia|diario\b/.test(t)) return null; var o = F.leer(t), d = null, h0 = new Date(); h0.setHours(0, 0, 0, 0);
     if (/\bpasado manana\b/.test(t)) { d = new Date(h0.getTime() + 2 * 86400000); } else if (/\bmanana\b/.test(t) && !/\bde la manana\b|\ben la manana\b/.test(t)) d = new Date(h0.getTime() + 86400000); else if (/\bhoy\b/.test(t)) d = new Date(h0);
-    else if (o.fecha) d = new Date(F.proxima({ fecha: o.fecha }, '09:00')); else if (o.dsem !== undefined && !o.rep) { d = new Date(h0); while (d.getDay() !== o.dsem) d.setDate(d.getDate() + 1); } else if (o.dmes && !o.rep) d = new Date(F.proxima({ dmes: o.dmes, mes: o.mes }, '09:00'));
+    else if (o.fecha) d = new Date(F.proxima({ fecha: o.fecha }, '09:00')); else if (o.dmes && !o.rep) d = new Date(F.proxima({ dmes: o.dmes, mes: o.mes }, '09:00')); else if (o.dsem !== undefined && !o.rep) { d = new Date(h0); while (d.getDay() !== o.dsem) d.setDate(d.getDate() + 1); }
     if (d) d.setHours(0, 0, 0, 0); return d; }
   var NO_W = /^(el|la|lo|los|las|de|del|que|tengo|tenia|recordatorio|recordatorios|pendiente|pendientes|eso|esto|ese|esa|aquel|un|una|y|ya|no|me|mi|mis|por|para|a|al|con|en|se|te|le|lo|todo|todos|todas|cosa|cosas|hora|dia|manana|hoy|pasado|tarde|noche|ahora|era|es|sera|fue|mejor|perdon|equivoque|recuerdame|recuerdes|avises|favor|nada|otro|otra|aviso|alarma|lunes|martes|miercoles|jueves|viernes|sabado|domingo|semana|proximo|siguiente|cada|dias|diario|veces|vez|digo|bien|asi|solo|si|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|cosa|numero|primera|primero|segunda|segundo|tercera|tercero|cuarta|cuarto|quinta|quinto|sexta|sexto|ultima)$/;
   function palabrasDe(n) { return n.replace(RE_H, ' ').replace(RE_DEL, ' ').replace(RE_EDIT, ' ').replace(/\b\d{1,2}\b/g, ' ').split(' ').filter(function (w) { return w.length > 2 && !NO_W.test(w) && !/^(borr|elimin|quit|sac|cancel|anul|supri|descart|tach|suspend|cambi|pas|muev|corrig|atras|retras|posterg|aplaz|adelant|anticip|pon|quier|necesit)/.test(w); }); }
@@ -527,6 +544,7 @@
     if (esDel) {
       if (/\b(olvidate de lo|olvida lo de)\b/.test(n) && (S.ense || []).length && buscarEnse(n.replace(/^.*\b(de|del)\s+/, ''), 0.6)) return false;
       var ref = refDe(n), todo = /\btodo(s)?\b/.test(n) && ref.dia;
+      if (!ref.dia && !ref.hora && /^(borra|borrar|elimina|eliminar|quita|quitar|cancela)( lo| todo lo)?( del| de| el)? (\d{1,2})$/.test(n)) { ref.dia = diaDe('el ' + /(\d{1,2})$/.exec(n)[1]); } /* 1.8.2 · «elimina 31» */
       var ORDN = { primer: 1, primero: 1, primera: 1, segundo: 2, segunda: 2, tercer: 3, tercero: 3, tercera: 3, cuarto: 4, cuarta: 4, quinto: 5, quinta: 5, sexto: 6, sexta: 6, septimo: 7, septima: 7, octavo: 8, octava: 8 },
         mo = /\b(primer|primero|primera|segundo|segunda|tercer|tercero|tercera|cuarto|cuarta|quinto|quinta|sexto|sexta|septimo|septima|octavo|octava)\b/.exec(n) || /\b(?:numero|la|el|nro)\s+(\d{1,2})\b(?!\s*(de|:|y)\b)/.exec(n.replace(RE_H, ' ')),
         ult = /\b(ultim[oa])\s+(cosa|de la lista|del dia|que tengo|recordatorio del)\b/.test(n) || (/\b(ultim[oa])\b/.test(n) && ref.dia);
@@ -540,7 +558,7 @@
       var L = buscarRecs(ref);
       if (todo) { L = L.filter(function (x) { return !x.r.rep; }); if (!L.length) { responder('📅 ' + diaNombre(ref.dia).replace(/^./, function (c) { return c.toUpperCase(); }) + ' no tienes recordatorios para borrar.', 'No tienes nada ese día.', null, false, 'asiente'); return true; }
         pendiente = { tipo: 'borrar-varios', ids: L.map(function (x) { return x.r.id; }) };
-        responder('⚠️ ¿Borro estos <b>' + L.length + '</b> de ' + esc(diaNombre(ref.dia)) + '?<ul class="lst">' + L.map(function (x) { return '<li>' + descRec(x.r) + '</li>'; }).join('') + '</ul>', '¿Borro los ' + L.length + ' recordatorios de ' + diaNombre(ref.dia) + '?', [['🗑️ Sí, borrar', 'rapido', null, 'si'], ['No', 'rapido', null, 'no']], true, 'piensa'); return true; }
+        responder('⚠️ ¿Borro estos <b>' + L.length + '</b> ' + esc(('de ' + diaNombre(ref.dia)).replace(/^de el /, 'del ')) + '?<ul class="lst">' + L.map(function (x) { return '<li>' + descRec(x.r) + '</li>'; }).join('') + '</ul>', '¿Borro los ' + L.length + ' recordatorios de ' + diaNombre(ref.dia) + '?', [['🗑️ Sí, borrar', 'rapido', null, 'si'], ['No', 'rapido', null, 'no']], true, 'piensa'); return true; }
       if (!L.length) { var q = (ref.hora ? 'a las ' + hhmm(ref.hora.min).replace(/^0/, '') : '') + (ref.dia ? ' ' + diaNombre(ref.dia) : '') + (ref.pal.length ? ' con «' + ref.pal.join(' ') + '»' : '');
         if (!ref.hora && !ref.dia && /\b(no me recuerdes|ya no)\b/.test(n)) return false; /* lo maneja «ya no me recuerdes…» */
         responder('🤔 No tengo nada ' + esc(q.trim()) + '. Dime «mis recordatorios» para verlos.', 'No tengo nada ' + q.trim() + '.', [['📋 Mis recordatorios', 'rapido', null, 'mis recordatorios']], false, 'piensa'); return true; }
@@ -605,6 +623,7 @@
     }
     /* «el viernes tengo que ir al mercado» · «el viernes 11 voy al dentista a las 3» = recordatorio */
     var nx = M.norm(x);
+    if (RE_DIA_INI.test(nx) && !/\b(que|qu[eé]) (hay|tengo|tenemos|tienes|toca|tocan)\b|\bcomo esta\b|\bque tal\b/.test(nx) && horasDe(nx).length && palQ(nx.replace(RE_H, ' ').replace(/\b(el|de|del|la|las|a)\b/g, ' ')).filter(function (w) { return !/^\d+$/.test(w); }).length && tieneCuando(x)) return 'recuérdame ' + x; /* 1.8.2 · día + hora + qué */
     if (RE_DIA_INI.test(nx) && (RE_FUT.test(nx) || RE_INF.test(nx)) && tieneCuando(x) && !/^(hoy|ayer)\s+(ya\s+)?(fui|pague|hice|compre|llame)\b/.test(nx)) return 'recuérdame ' + x;
     return x;
   }
