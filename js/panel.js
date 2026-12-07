@@ -168,11 +168,11 @@
   var TIPOS_LIC = [["todo", "Todo"], ["clinica", "🏥 Clínicas"], ["asistente", "🤖 Asistentes"], ["tarjeta", "💳 Tarjetas"], ["tienda", "🛍️ Tiendas"], ["pedidos", "🛵 Pedidos"], ["agenda", "📅 Agenda"], ["web", "🌐 Páginas web"], ["odontologia", "🦷 Odontología"]];
   var BASE = location.href.split("?")[0].split("#")[0].replace(/[^/]*$/, "");
   /* 1.10.10 · Odontología: su instalador vive en su propia casa (repo aurosanax/Odontologia-Pamela). Con dominio propio, cambiar SOLO estas líneas. */
-  var INST_ODONTO = "https://aurosanax.github.io/Odontologia-Pamela/instalar.html", WEB_ODONTO = "https://aurosanax.github.io/Odontologia-Pamela/";
+  var INST_ODONTO = "https://odontologia.iasyndigital.fyi/instalar.html", WEB_ODONTO = "https://odontologia.iasyndigital.fyi/"; /* 1.10.13 · dominio propio (antes aurosanax.github.io/Odontologia-Pamela, sigue funcionando) */
   /* 1.10.11 · Boutique (tiendas de ropa, antes Toque Urbano): su instalador vive en su propia casa (repo andagoya2025-design/boutique). Con dominio propio, cambiar SOLO estas líneas. */
-  var INST_TIENDA = "https://andagoya2025-design.github.io/boutique/instalar.html", WEB_TIENDA = "https://andagoya2025-design.github.io/boutique/",
+  var INST_TIENDA = "https://boutique.iasyndigital.fyi/instalar.html", WEB_TIENDA = "https://boutique.iasyndigital.fyi/", /* 1.10.13 · dominio propio (antes andagoya2025-design.github.io/boutique, sigue funcionando) */
     MOLDE_TIENDA = "https://docs.google.com/spreadsheets/d/1NwY_Ew82tddrrFFTiMwjKpfehmzpE02w2uo039WC3Ok/copy",
-    PRUEBA_TIENDA = "https://andagoya2025-design.github.io/boutique/?x=AKfycbwyhh_nQbgQ4BsRDI83PvzfQL5XuqXuJQSB3iVEzcaWfbbH7L7-sOzWrSwbq7RLTKdL";
+    PRUEBA_TIENDA = "https://boutique.iasyndigital.fyi/?x=AKfycbwyhh_nQbgQ4BsRDI83PvzfQL5XuqXuJQSB3iVEzcaWfbbH7L7-sOzWrSwbq7RLTKdL";
   function tipoLic(l) {
     if (/odonto/i.test(String(l.sistema || "") + " " + String(l.producto_tipo || ""))) return "odontologia"; /* 1.10.10 · antes del script 1.10.1 quedaban como «clinica» */
     if (l.producto_tipo) return l.producto_tipo;
