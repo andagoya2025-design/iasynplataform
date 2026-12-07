@@ -363,7 +363,7 @@
     /* «ya no me recuerdes lo del banco» · «cancela lo del dentista» · «olvídate de lo de la farmacia» · «la reunión ya no es a las 4, es a las 6» */
     function cancelar(texto, n) {
       var m = /^(ya no me recuerdes|no me recuerdes|ya no me avises|cancela|cancelalo|cancelame|olvidate de|olvida|anula|quita|elimina|borra|ya no va|ya no hay) (lo de |lo del |lo que |el recordatorio de |la |el |los |las )?(.{3,})$/.exec(n);
-      if (m) { var r = buscarRec(m[3]); if (!r) { if (/^(ya no me recuerdes|no me recuerdes|ya no me avises|cancela|olvidate de)/.test(m[1]) && !(S().ense || []).length) { X.responder('👍 No tienes nada pendiente sobre «' + esc(m[3]) + '». Todo en orden.', 'No tienes nada pendiente sobre eso.', null, false, 'asiente'); return true; } return false; } X.borrarRec(r); tema('rec');
+      if (m) { var r = buscarRec(m[3]); if (!r) { if (/^(ya no me recuerdes|no me recuerdes|ya no me avises)/.test(m[1]) || (/^(cancela|olvidate de)/.test(m[1]) && !(S().ense || []).length)) { X.responder('👍 No tienes nada pendiente sobre «' + esc(m[3]) + '». Todo en orden.', 'No tienes nada pendiente sobre eso.', null, false, 'asiente'); return true; } return false; } X.borrarRec(r); tema('rec');
         X.responder('🗑️ Listo, quité <b>' + esc(sinEmoji(r.texto)) + '</b>. Ya no te lo recuerdo.', 'Listo, ya no te lo recuerdo.', [['↩️ Deshacer', 'ext-revivir', null, r.id]], false, 'asiente'); ctx.borrado = r; return true; }
       if ((m = /^(la |el |lo de |lo del )?(.+?) ya no es (.+?),? (sino |es |sera |ahora es |mejor )(.+)$/.exec(n))) { var r2 = buscarRec(m[2]); if (r2) return mover(r2, m[5]); }
       return false;

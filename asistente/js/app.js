@@ -1,4 +1,9 @@
-/* IASYN · Asistente Personal · 1.3.4 (06/12/2026) · sin IA pagada
+/* IASYN · Asistente Personal · 1.6.0 (07/12/2026) · sin IA pagada
+   1.6.0 MÁS INTELIGENTE: «aprende esto / registra esto» ya no se traba (espera UNA frase y decide solo: con día u hora → recordatorio,
+          dato → lo aprende, lo demás → nota); entiende «quiero que registres que…», «no te olvides que…», «acuérdate que…»,
+          «ten en cuenta que…», «quiero que sepas que…», «el viernes tengo que…», «mañana a las 8 llamar a Juan»; guarda la frase limpia
+          («voy al dentista» → «Ir al dentista»); «¿dónde tengo que ir / qué me toca / qué hay el viernes?» con lo importante primero
+          y la rutina al final; «¿qué sabes de mí?».
    1.3.4 LENGUAJE NATURAL (simulación de 227 frases naturales): presente/futuro = recordatorio sin preguntar «¿cuándo?» (hoy en 1 h);
           pasado = marca hecho o lo anota en tu historial; «¿qué hice ayer?»; muletillas («oye Max, porfa…», «acuérdame de…»);
           «cancela lo del…», «ya no es a las 4, es a las 6», «me falta comprar…», «compré … de 45 dólares», elogios y buenas noches.
@@ -283,6 +288,10 @@
     RE_FECHA.forEach(function (re) { t = t.replace(re, ' '); });
     t = t.replace(/^\s*(tengo|tendr[eé]|hay)\s+(una?\s+|mi\s+)?(?=(reuni[oó]n|cita|junta|examen|prueba|clase|turno|entrevista|partido|vuelo|viaje|consulta|evento|fiesta|misa|almuerzo|cena|control|terapia)\b)/i, '');
     t = t.replace(/\s+/g, ' ').replace(/\s+([,.;])/g, '$1').replace(/^[\s,]+/, '').replace(/^\s*(que|de|para)\s+/i, '').replace(/\s+(el|a|de|para|que|y|la)\s*$/i, '').replace(/[.,;:!¡¿?]+$/g, '').trim();
+    /* 1.6.0 · «voy al dentista» → «Ir al dentista» · «pago el arriendo» → «Pagar el arriendo» · «es la cena familiar» → «Cena familiar» */
+    var INF = { voy: 'ir', vamos: 'ir', pago: 'pagar', llevo: 'llevar', llamo: 'llamar', recojo: 'recoger', compro: 'comprar', viajo: 'viajar', salgo: 'salir', entrego: 'entregar', visito: 'visitar', paso: 'pasar', retiro: 'retirar', deposito: 'depositar', cobro: 'cobrar', renuevo: 'renovar', saco: 'sacar', mando: 'mandar', envio: 'enviar', 'envío': 'enviar' };
+    t = t.replace(/^(es|son|ser[aá])\s+(el|la|los|las|mi|mis)\s+/i, function (m0, v, a) { return /^(mi|mis)$/i.test(a) ? a + ' ' : ''; });
+    t = t.replace(/^(\S+)(?=\s)/, function (w) { var k = INF[w.toLowerCase()]; return k || w; });
     return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
   }
 
@@ -326,8 +335,35 @@
     x = x.replace(/\b(por\s*favor|porfa|porfis|porfavor|xfa|plis|please)\b\s*,?\s*/gi, '').replace(/\s+,/g, ',').replace(/^[\s,]+|[\s,]+$/g, '');
     x = x.replace(/^(ac[uú][eé]rdame|acordame|h[aá]zme acuerdo|h[aá]zme acordar|ay[uú]dame a acordarme|ay[uú]dame a recordar|no me dejes olvidar|que no se me olvide)\s+(de\s+|que\s+)?/i, 'recuérdame ');
     x = x.replace(/^(pon|ponme|apunta|ap[uú]ntame|anota|an[oó]tame)\s+que\s+((ma[nñ]ana|hoy|pasado|el|la|esta|este)\b.*\b(tengo|hay|toca|voy)\b.*)$/i, 'recuérdame que $2');
+    x = memo(x); /* 1.6.0 · «quiero que registres que…», «aprende esto: …», «no te olvides que…», «el viernes tengo que…» */
     var av = /^av[ií]same\s+cuando\s+sean\s+las\s+(\S+(?:\s+y\s+media)?)\s+(?:para\s+)?(.+)$/i.exec(x); if (av) x = 'recuérdame ' + av[2] + ' a las ' + av[1];
     return x || t;
+  }
+  /* ---------- 1.6.0 · MÁS INTELIGENTE: decide solo dónde guardar ---------- */
+  var RE_MEMO = /^\s*(?:(?:yo\s+)?(?:quiero|necesito|me gustar[ií]a)\s+que\s+|(?:puedes|podr[ií]as)\s+)?(registr[ae]s?|reg[ií]str[ao]me|guard[ae]s?|gu[aá]rdame|anot[ae]s?|an[oó]tame|apunt[ae]s?|ap[uú]ntame|toma(?:s)?\s+nota(?:\s+de)?|ten(?:gas)?\s+en\s+cuenta|no\s+te\s+olvides(?:\s+de)?|no\s+olvides(?:\s+de)?|ac[uú][eé]rdate(?:\s+de)?|recuerdes?|aprend[ae]s?|apr[eé]ndete|memoriz[ae]s?|me\s+recuerdes|sepas|te\s+cuento|para\s+que\s+(?:lo\s+)?sepas)(?:\s+(?:esto|lo\s+siguiente|este\s+dato|algo))?(?:\s+(?:para\s+que\s+me\s+(?:lo\s+)?recuerdes(?:\s+(?:m[aá]s\s+tarde|luego|despu[eé]s))?))?\s*(?:que\s+|de\s+que\s+)?[:,.]?\s*/i;
+  var RE_DATO = /^(.+?)\s+(es|son|est[aá]|queda|quedan|vive|cuesta|vence|se\s+llaman?|tiene|termina\s+en|empieza\s+en)\s+(.+)$/i;
+  var RE_DIA_INI = /^(hoy|ma[nñ]ana|pasado\s+ma[nñ]ana|este|esta|el\s+(pr[oó]ximo\s+)?(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|\d{1,2})|el\s+d[ií]a|la\s+(pr[oó]xima\s+)?semana|el\s+fin\s+de\s+semana|(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\b|(?:el\s+)?\d{1,2}\s+de\s+[a-z]+)/i;
+  var RE_FUT = /\b(tengo|tendr[eé]|voy|vamos|debo|hay\s+que|me\s+toca|necesito|pago|paso|llevo|llamo|recojo|compro|viajo|salgo|entrego|veo|visito|cumple|es\s+el|es\s+la)\b/i;
+  var RE_INF = /\b(llamar|pagar|comprar|ir|llevar|recoger|visitar|enviar|mandar|sacar|lavar|limpiar|estudiar|entregar|hacer|tomar|cocinar|buscar|cobrar|depositar|renovar|revisar|preparar|terminar|empezar|salir|viajar|regar|vacunar|dejar|pasar|llegar|almorzar|cenar|desayunar|trabajar|leer|escribir|firmar|reservar|cancelar|confirmar|felicitar|saludar|devolver|retirar|recordar|avisar|ver)\b/;
+  function tieneCuando(t) { var o = F.leer(M.norm(t)); return !!(F.tieneFecha(o) || o.hora); }
+  function memo(x) {
+    if (/[¿?]/.test(x) || /^\s*(que|cual|cuales|cuando|donde|a donde|a que hora|como|quien|cuanto)\b/i.test(M.norm(x))) return x; /* una pregunta no se guarda */
+    var m = RE_MEMO.exec(x);
+    if (m && m[0].trim()) {
+      var verbo = M.norm(m[1]), rest = x.slice(m[0].length).trim().replace(/[.]+$/, '');
+      if (/^recuerdes?$/.test(verbo) && !/^\s*(?:yo\s+)?(?:quiero|necesito)/i.test(x)) return x; /* «recuerda…» suelto lo maneja el resto */
+      if (!rest) return /^(aprend|apr|memoriz|sepas|para que)/.test(verbo) ? 'aprende esto' : 'registra esto';
+      return clasificar(rest, /^(aprend|apr|memoriz|sepas|para que|te cuento)/.test(verbo));
+    }
+    /* «el viernes tengo que ir al mercado» · «el viernes 11 voy al dentista a las 3» = recordatorio */
+    var nx = M.norm(x);
+    if (RE_DIA_INI.test(nx) && (RE_FUT.test(nx) || RE_INF.test(nx)) && tieneCuando(x) && !/^(hoy|ayer)\s+(ya\s+)?(fui|pague|hice|compre|llame)\b/.test(nx)) return 'recuérdame ' + x;
+    return x;
+  }
+  function clasificar(rest, aprende) {
+    if (tieneCuando(rest)) return 'recuérdame ' + rest;          /* con día u hora → recordatorio */
+    if (RE_DATO.test(rest)) return 'enséñate ' + rest;            /* un dato («mi hijo se llama Mateo») → lo aprendo */
+    return aprende ? 'enséñate ' + rest : 'anota ' + rest;        /* lo demás → nota */
   }
   function procesar(texto, porVoz, alts, interno) {
     texto = arreglar(String(texto || '').trim()); if (!texto) return; var original = texto; texto = natural(texto);
@@ -355,7 +391,12 @@
       }
       if (p.tipo === 'mod-valor') { var vv = MOD.L.dinero(texto); if (vv != null && vv >= 0 && !legacy) { var hv = (S.mod[p.mod].hist || []).filter(function (x) { return x.id === p.id; })[0]; if (hv) { grabar('hist', 'guardar', Object.assign({}, hv, { valor: vv })); responder('👌 Corregido: ' + MOD.plata(vv) + '.', 'Corregido.', null, false, 'asiente'); return; } } }
       if (p.tipo === 'mod-km') { var kv = MOD.L.numero(texto); if (kv && !legacy) { var hk = (S.mod[p.mod].hist || []).filter(function (x) { return x.id === p.id; })[0]; if (hk) { grabar('hist', 'guardar', Object.assign({}, hk, { km: kv })); var vk = MOD.items(S, 'vehiculo').filter(function (x) { return x.id === hk.item; })[0]; if (vk && (!vk.km || kv > +vk.km)) grabar('ficha', 'guardar', Object.assign({}, vk, { km: kv })); responder('📟 Anotado: ' + MOD.miles(kv) + ' km.', 'Anotado.', null, false, 'asiente'); return; } } }
-      if (p.tipo === 'ense' && !/^(no|nada|cancela)\b/.test(n) && !/[¿?]/.test(texto) && !/^(pero |y )?(no sabes |sabes )?(que|cual|cuales|cuanto|cuando|donde|quien|como|a que)\b/.test(n)) { /* 1.2.6 · una pregunta no es una lección */ if (ensenar('enséñate ' + texto, n)) return; }
+      if (p.tipo === 'memo' || p.tipo === 'ense') { /* 1.6.0 · espera UNA sola frase y decide solo; una pregunta u orden nueva sale del modo espera */
+        var esPreg = /[¿?]/.test(texto) || /^(y )?(que|cual|cuales|cuando|donde|a donde|a que hora|como|quien|cuanto|mis |ayuda)\b/.test(n);
+        if (/^(no|nada|cancela|olvidalo|dejalo|nada nada)$/.test(n)) { responder('👍 Está bien, no guardo nada.', 'Está bien.', null, false, 'asiente'); return; }
+        if (!esPreg && !esOrden && !/^(ensenate|anota|recuerdame)\b/.test(n)) { procesar(clasificar(texto, p.tipo === 'ense' || p.aprende), porVoz, alts, true); return; }
+      }
+      if (p.tipo === 'ense' && false && !/^(no|nada|cancela)\b/.test(n) && !/[¿?]/.test(texto) && !/^(pero |y )?(no sabes |sabes )?(que|cual|cuales|cuanto|cuando|donde|quien|como|a que)\b/.test(n)) { /* 1.2.6 · una pregunta no es una lección */ if (ensenar('enséñate ' + texto, n)) return; }
       if (p.tipo === 'hora' && queTexto(texto.replace(/^\s*(para|mejor|que sea|ponlo|p[aá]salo|c[aá]mbialo)\s+/i, '')).split(' ').filter(function (w) { return w.length > 2; }).length) p = { tipo: 'nada' }; /* 1.3.4 · si dice algo nuevo, no es la hora del anterior */
       if (p.tipo === 'hora') { var oh = F.leer(n); if (oh.hora || F.tieneFecha(oh)) { var r0 = S.rec.find(function (x) { return x.id === p.id; }); if (r0) { var d0 = new Date(r0.cuando); var nueva = F.proxima(Object.assign({ fecha: oh.fecha || (oh.dsem === undefined && !oh.dmes ? F.iso(d0) : undefined) }, oh), oh.hora || F.pad(d0.getHours()) + ':' + F.pad(d0.getMinutes())); r0.cuando = nueva.toISOString(); if (oh.rep) r0.rep = oh.rep; guardar(); nube('rec', 'guardar', r0); pintarHoy(); responder('👌 Cambiado: ' + esc(F.bonito(nueva, r0.rep)) + '.', 'Cambiado: ' + F.bonito(nueva, r0.rep) + '.'); return; } } }
       if (p.tipo === 'cuando' && /\b(tengo que|debo|necesito|recuerdame|avisame|hay que)\b/.test(n) && queTexto(texto)) { /* 1.2.6 · «mañana tengo que levantarme a las 6» */
@@ -375,6 +416,14 @@
       if (p.tipo === 'nota' && !/^(no|nada|cancela)\b/.test(n)) { anotar('anota ' + texto); return; }
       if (p.tipo === 'borrar') { if (/^(si|claro|dale|ok|borra|borralo|de una)\b/.test(n)) { if (MODO === 'drive') panelBorrar(); else borrarTodo(); return; } responder('Perfecto, no borré nada.', 'No borré nada.'); return; }
     }
+    if (/^(registra|aprende|guarda|anota|apunta|memoriza|toma nota de) (esto|algo|lo siguiente)$/.test(n) || /^(toma nota|tomame nota)$/.test(n)) { /* 1.6.0 */
+      pendiente = { tipo: 'memo', aprende: /^(aprende|memoriza)/.test(n) };
+      responder('🧠 Dale, te escucho. Dímelo y yo veo dónde va: si tiene <b>día u hora</b> te lo recuerdo; si es un <b>dato</b> lo aprendo.', 'Dale, te escucho. Dímelo.', null, true, 'asiente'); return; }
+    if (/^(y )?(que (mas )?sabes de mi|que (has aprendido|aprendiste|te he ensenado|te ensene)|lo que sabes de mi|que recuerdas de mi|que te acuerdas de mi|que cosas sabes de mi)\b/.test(n)) { /* 1.6.0 · tu memoria personal */
+      var EN = (S.ense || []).slice(-12), NT = (S.notas || []).slice(0, 5);
+      if (!EN.length && !NT.length) { responder('🧠 Todavía no me has enseñado nada. Dime, por ejemplo: «aprende que mi hijo se llama Mateo».', 'Todavía no me has enseñado nada.', null, false, 'piensa'); return; }
+      responder('🧠 <b>Lo que sé de ti</b>:<ul class="lst">' + EN.map(function (e) { return '<li>' + esc(tuyo(e.respuesta)) + '</li>'; }).join('') + NT.map(function (x) { return '<li>📝 ' + esc(tuyo(x.texto)) + '</li>'; }).join('') + '</ul><small>Para borrar algo dime «olvida lo de…».</small>',
+        'Sé ' + (EN.length + NT.length) + ' cosas de ti. ' + EN.concat(NT).slice(0, 3).map(function (e) { return tuyo(e.respuesta || e.texto); }).join('. ') + '.', null, false, 'asiente'); return; }
     /* 1.3.0 · lo nuevo (js/extra.js): mover, hilo, frases cortas, gastos, listas, personas, resumen */
     if (EXT && EXT.manejar(texto, n)) return;
     /* 1.2 · enséñate / olvida */
@@ -425,7 +474,8 @@
   function vozLista(L) { return L.slice(0, 4).map(function (x) { return sinEmoji(x.r.texto) + ' a las ' + x.hora; }).join(', '); }
   function consulta(texto, n) {
     var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-    var que = /^(y )?(que|q) (tengo|tenia|hay|habia|me toca|me tocaba|debo|debia|tengo que hacer|tenia que hacer|hago|hacia)\b/.test(n) || /^(tengo|tenia) (algo|que hacer)\b/.test(n);
+    var que = /^(y )?(que|q) (tengo|tenia|hay|habia|me toca|me tocaba|debo|debia|tengo que hacer|tenia que hacer|hago|hacia|planes tengo|pendientes tengo|cosas tengo|toca|tocaba)\b/.test(n) || /^(tengo|tenia) (algo|que hacer|pendientes?|planes)\b/.test(n)
+      || /^(y )?(a )?(donde|adonde) (tengo que ir|tengo que estar|debo ir|voy|vamos|me toca ir|tenia que ir|hay que ir)\b/.test(n) || /^(y )?(cual|cuales) (es|son) (mi|mis) (agenda|pendientes|planes|cosas)\b/.test(n) || /^(dime |muestrame |lee(me)? )?(mi agenda|mis pendientes|mis planes)\b/.test(n); /* 1.6.0 */
     var o = F.leer(n), dia = null;
     if (o.fecha) dia = new Date(F.proxima({ fecha: o.fecha }, '09:00')); else if (o.dsem !== undefined && !o.rep) { dia = new Date(hoy); do { dia.setDate(dia.getDate() + 1); } while (dia.getDay() !== o.dsem); } /* «el viernes» dicho un viernes = el próximo (igual que al crear recordatorios) */
     else if (o.dmes && !o.rep) dia = new Date(F.proxima({ dmes: o.dmes, mes: o.mes }, '09:00'));
@@ -449,7 +499,10 @@
       if (rango) L2 = L2.filter(function (x) { var m = minutos(x.hora); return m >= rango[0] && m < rango[1]; });
       var tit = (diaNombre(d0) + (fr ? (fr === 'manana' ? ' en la mañana' : ' en la ' + fr) : '')); tit = tit.charAt(0).toUpperCase() + tit.slice(1);
       if (!L2.length) { responder('📅 ' + tit + ' no tienes nada anotado.', tit + ' no tienes nada anotado.', null, false, 'asiente'); return true; }
-      responder('📅 ' + tit + ' tienes:' + lista(L2), tit + ' tienes: ' + vozLista(L2) + '.', null, false, 'asiente'); return true;
+      var imp = L2.filter(function (x) { return !x.r.rutina; }), rut = L2.filter(function (x) { return x.r.rutina; }); /* 1.6.0 · lo importante primero; la rutina al final */
+      var rutH = rut.length ? '<small>Tu rutina: ' + rut.map(function (x) { return x.hora + ' ' + esc(sinEmoji(x.r.texto).toLowerCase()); }).join(' · ') + '</small>' : '';
+      if (!imp.length) { responder('📅 ' + tit + ' no tienes nada especial anotado.' + (rutH ? '<br>' + rutH : ''), tit + ' no tienes nada especial anotado.', null, false, 'asiente'); return true; }
+      responder('📅 ' + tit + ' tienes:' + lista(imp) + rutH, tit + ' tienes: ' + vozLista(imp) + '.', null, false, 'asiente'); return true;
     }
     /* C · «¿a qué hora es la reunión?» · «¿cuándo tengo que llamar a mamá?» · «¿cuándo es la prueba?» */
     var mc = /^(y )?(a que hora|cuando|que dia) (es|era|son|tengo|tenia|toca|tocaba|hay|habia|debo|tengo que|tenia que|voy|vamos|me toca|voy a|tengo cita|tengo la)( que| a| al| con)? (.{3,})$/.exec(n);
@@ -485,7 +538,7 @@
       var rest = texto.slice(m[0].length).trim().replace(/[.]+$/, ''), q = '', a = '', x;
       if ((x = /^cuando te pregunte[n]?\s+(.+?),?\s+(responde|resp[oó]ndeme|resp[oó]ndele|di|dile|dime|contesta)(\s+que)?\s+(.+)$/i.exec(rest))) { q = x[1].replace(/[¿?]/g, ''); a = x[4]; }
       else if ((x = /^(.+?)\s+(es|son|está|esta|queda|quedan|vive|cuesta|vence|se llama|tiene)\s+(.+)$/i.exec(rest))) { q = x[1]; a = rest; }
-      if (!q || !a) { pendiente = { tipo: 'ense' }; responder('🧠 ¿Qué quieres que aprenda? Dime, por ejemplo: «el wifi es Casa2025» o «cuando te pregunten por el doctor responde Dr. Pérez, 0991234567».', '¿Qué quieres que aprenda?', null, true); return true; }
+      if (!q || !a) { if (rest.length > 2) { anotar('anota ' + rest); return true; } pendiente = { tipo: 'memo', aprende: true }; responder('🧠 ¿Qué quieres que aprenda? Dime, por ejemplo: «el wifi es Casa2025» o «cuando te pregunten por el doctor responde Dr. Pérez, 0991234567».', '¿Qué quieres que aprenda?', null, true); return true; }
       q = q.trim().replace(/^[¿]/, ''); a = a.trim(); a = a.charAt(0).toUpperCase() + a.slice(1);
       var prev = buscarEnse(q, 0.95), o = prev ? Object.assign({}, prev, { respuesta: a }) : { id: nid(), pregunta: q, respuesta: a, creado: Date.now() };
       grabar('ense', 'guardar', o);
