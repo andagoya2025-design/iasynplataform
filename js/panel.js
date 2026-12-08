@@ -128,13 +128,13 @@
   $("btnSalir").onclick = function () { salir(false); };
   /* 1.10.23 · VERSIONES siempre a la vista (pedido del dueño 08/12): panel + script que está corriendo en Google.
      Si el script es más viejo que el que este panel espera, avisa «Pega el script X». Subir SCRIPT_ESPERADO cada vez que se entrega un script nuevo. */
-  var PANEL_V = "1.10.23", SCRIPT_ESPERADO = "1.10.5";
+  var PANEL_V = "1.10.24", SCRIPT_ESPERADO = "1.10.5";
   function cmpV(a, b) { a = String(a || "0").split(".").map(Number); b = String(b || "0").split(".").map(Number); for (var i = 0; i < 3; i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
   function pintarVersiones() {
     var el = $("versiones"); if (!el) return;
     var sv = S.verScript || "", al = sv && cmpV(sv, SCRIPT_ESPERADO) < 0;
     el.className = "versiones" + (al ? " vieja" : "");
-    el.innerHTML = '<span>🖥️ Panel <b>' + PANEL_V + "</b></span><span>⚙️ Script <b>" + (sv ? esc(sv) : "…") + "</b>" + (sv && !al ? " ✔" : "") + "</span>" +
+    el.innerHTML = '<span>🖥️ Panel <b>' + PANEL_V + "</b></span><span>☁️ Cloud <b>" + (sv ? esc(sv) : "…") + "</b>" + (sv && !al ? " ✔" : "") + "</span>" +
       (al ? '<span class="v-alerta">⚠️ Pega el script ' + SCRIPT_ESPERADO + " y publícalo</span>" : "");
   }
   setInterval(pintarVersiones, 3000);
