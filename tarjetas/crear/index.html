@@ -16,8 +16,8 @@ const CONFIG = {
   script: (window.IASYN_CONFIG || {}).URL_SCRIPT || "", // 21: se toma de js/config.js
   comprar: "../../comprar.html?s=tarjeta-digital&o=",
   planes: [
-    ["basica", "Básica", "$15", "Para tener tu tarjeta ya.", "", ["Tu logo, nombre y frase", "WhatsApp, llamar, redes y ubicación", "Código QR para imprimir", "Cualquiera de los 5 diseños"]],
-    ["pro", "Pro", "$29", "La más completa para vender.", "Recomendado", ["Todo lo de la Básica", "🎙️ Tu tarjeta habla y responde a tus clientes", "Lista de servicios o productos con botón «pedir»", "Horario de atención", "1 cambio gratis después de entregada"]],
+    ["basica", "Básica", "$15", "Para tener tu tarjeta ya. Pago único, sin voz.", "", ["Tu logo, nombre y frase", "WhatsApp, llamar, redes y ubicación", "Código QR para imprimir", "Cualquiera de los 5 diseños"]],
+    ["pro", "Pro", "$29", "La más completa para vender. Pago único.", "Recomendado", ["Todo lo de la Básica", "🎙️ Tu tarjeta habla y responde a tus clientes", "Lista de servicios o productos con botón «pedir»", "Horario de atención", "1 cambio gratis después de entregada (los demás, $5)"]],
     ["elite", "Premium Elite", "$59", "Incluye el primer año. Renovación $24/año.", "", ["Todo lo de la Pro", "🎙️ Voz completa y el diseño 3D «Tarjeta con voz»", "Tú la editas cuando quieras", "Galería de fotos", "Cambios ilimitados durante el año"]]
   ]
 };
@@ -133,6 +133,12 @@ details.mas[open]>summary{margin-bottom:14px}
 </style>
 <main class="grid" id="grid" data-v="E">
 <form class="fm" id="fm" autocomplete="off">
+  <section class="paso" id="secPlan"><h2><i>0</i>Elige tu plan</h2>
+    <p class="nt">La vista previa te muestra <b>exactamente</b> lo que incluye tu plan. Puedes cambiarlo cuando quieras antes de pagar.</p>
+    <div class="planes0" id="plan0" role="radiogroup" aria-label="Plan de tu tarjeta"></div>
+    <p class="plan0-txt" id="plan0Txt"></p>
+  </section>
+
   <section class="paso" id="secRub"><h2><i>★</i>Empieza rápido: ¿a qué te dedicas?</h2>
     <p class="nt">Toca tu rubro y llenamos un ejemplo. Luego solo cambias tus datos.</p>
     <div class="chips" id="rub"></div>
@@ -144,7 +150,7 @@ details.mas[open]>summary{margin-bottom:14px}
     <label class="w">Frase corta <small>opcional · elige una idea o escribe la tuya</small><input name="frase" placeholder="Ej. Recién horneado todos los días" maxlength="110" autocomplete="off"><span class="sug" id="sFra"></span></label>
     <div class="w logo-box">
       <b class="lt">Tu logo o foto <small>opcional · usamos sus colores para tu tarjeta</small></b>
-      <div class="up"><label class="subir-logo" for="fLogo">🖼️ <span id="tLogo">Elegir mi logo o foto</span></label><input type="file" id="fLogo" class="in-oculto" accept="image/png,image/jpeg,image/webp"><label class="subir-logo cam" for="fLogoCam">📷 Tomar foto</label><input type="file" id="fLogoCam" class="in-oculto" accept="image/*" capture="user">
+      <div class="up"><label class="subir-logo" for="fLogo">🖼️ <span id="tLogo">Elegir o tomar mi logo o foto</span></label><input type="file" id="fLogo" class="in-oculto" accept="image/png,image/jpeg,image/webp"><label class="subir-logo cam" for="fLogoCam">📷 Tomar foto</label><input type="file" id="fLogoCam" class="in-oculto" accept="image/*" capture="user">
       <img id="pLogo" class="logo-vista" alt="Tu logo" hidden><button type="button" class="ghost" id="xLogo" hidden>Quitar</button></div>
       <button type="button" class="ghost usar-col" id="bColLogo" hidden>🎨 Usar los colores de mi logo</button>
     </div>
@@ -178,7 +184,7 @@ details.mas[open]>summary{margin-bottom:14px}
     <div class="cols"><label>Principal <small>arriba y títulos</small><input type="color" name="colorPrincipal"></label><label>Botones <small>WhatsApp, llamar, pedir</small><input type="color" name="colorAcento"></label></div>
   </section>
 
-  <section class="paso"><h2><i>5</i>Tus servicios o productos <span class="pro">Plan Pro</span></h2>
+  <section class="paso" id="secServ" data-min="pro"><h2><i>5</i>Tus servicios o productos <span class="pro">Plan Pro</span></h2>
     <p class="nt nota-pro" hidden>Con el plan <b>Básica</b> los servicios no salen en tu tarjeta. Elige <b>Pro</b> para mostrarlos.</p>
     <div class="svsug" id="svSug" hidden><b>Marca los que ofreces ✓</b><div class="checks" id="svChecks"></div></div>
     <div class="sv" id="sv"></div>
@@ -186,7 +192,7 @@ details.mas[open]>summary{margin-bottom:14px}
     <p class="nt" style="margin:10px 0 0">Hasta 12. Escribe solo el nombre (sin números). Cada servicio sale en tu tarjeta con un botón que abre tu WhatsApp preguntando por él. Toca × para quitarlo.</p>
   </section>
 
-  <section class="paso" id="secHor"><h2><i>6</i>Tu horario <span class="pro">Plan Pro</span></h2>
+  <section class="paso" id="secHor" data-min="pro"><h2><i>6</i>Tu horario <span class="pro">Plan Pro</span></h2>
     <p class="nt nota-pro" hidden>Con el plan <b>Básica</b> el horario no sale en tu tarjeta. Elige <b>Pro</b> para mostrarlo.</p>
     <div class="hb"><b>1 · Elige los días</b><div class="chips dias" id="hDias"></div>
       <b>2 · Desde y hasta</b><div class="hrs"><label>Desde<input type="time" id="hDesde" value="09:00"></label><label>Hasta<input type="time" id="hHasta" value="18:00"></label></div>
@@ -195,11 +201,11 @@ details.mas[open]>summary{margin-bottom:14px}
     <label class="w">Así sale en tu tarjeta <small>puedes escribir o borrar aquí</small><textarea name="horario" aria-label="Horario" placeholder="Lunes a sábado 7:00 a 19:00"></textarea></label>
   </section>
 
-  <section class="paso" id="secGal"><h2><i>7</i>Galería de fotos <span class="pro">Premium Elite</span></h2>
+  <section class="paso" id="secGal" data-min="elite"><h2><i>7</i>Galería de fotos <span class="pro">Premium Elite</span></h2>
     <p class="nt">Hasta 6 fotos de tus productos, tu local o tus trabajos. Salen en tu tarjeta para deslizar con el dedo. Las achicamos solas para que carguen rápido.</p>
     <p class="nota-plan" id="galNota" hidden>La galería sale solo con <b>Premium Elite</b>. <button type="button" class="ghost" id="galElite" style="margin-top:8px;width:100%">⭐ Usar Premium Elite</button></p>
     <div class="gal" id="galLista"></div>
-    <div class="up" style="margin-top:10px"><label class="subir-logo" for="fGal">🖼️ <span id="tGal">Elegir fotos</span></label><input type="file" id="fGal" class="in-oculto" accept="image/png,image/jpeg,image/webp" multiple><label class="subir-logo cam" for="fGalCam">📷 Tomar foto</label><input type="file" id="fGalCam" class="in-oculto" accept="image/*" capture="environment"><span class="gal-cuenta" id="galCuenta"></span></div>
+    <div class="up" style="margin-top:10px"><label class="subir-logo" for="fGal">🖼️ <span id="tGal">Elegir o tomar fotos</span></label><input type="file" id="fGal" class="in-oculto" accept="image/png,image/jpeg,image/webp" multiple><label class="subir-logo cam" for="fGalCam">📷 Tomar foto</label><input type="file" id="fGalCam" class="in-oculto" accept="image/*" capture="environment"><span class="gal-cuenta" id="galCuenta"></span></div>
   </section>
 
   <details class="paso mas" id="secMas"><summary><h2><i>8</i>Personaliza más <small>letra, botones, fondo · opcional</small></h2></summary>
@@ -273,7 +279,7 @@ dialog:not([open]){display:none}dialog[open]{display:block}
 .plan small{color:var(--soft);font-size:14px}
 .plan ul{grid-column:1/-1;margin:8px 0 0;padding:0;list-style:none;font-size:14px;display:grid;gap:3px}
 .plan li::before{content:"✓ ";color:#1fa855;font-weight:700}
-.plan[aria-pressed=false] ul{display:none}
+.plan[aria-pressed=false] ul{display:grid;opacity:.8} /* 1.10.5 · los 3 planes muestran SIEMPRE lo que incluyen (antes solo el marcado) */
 .plan .tag{position:absolute;top:-10px;left:14px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px}
 .fin{display:grid;gap:10px;margin-top:18px}
 .fin a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:16px;font-weight:700;text-decoration:none;text-align:center;padding:0 14px}
@@ -301,9 +307,10 @@ dialog:not([open]){display:none}dialog[open]{display:block}
 <dialog id="dlg"><div class="dl" style="position:relative">
   <button class="x" id="cerrar" aria-label="Cerrar">×</button>
   <h2>Elige tu plan</h2>
-  <p>Toca un plan para ver qué incluye. Tu diseño queda tal como lo ves y pagas una sola vez.</p>
+  <p>Elige el plan que quieres. Tu diseño queda tal como lo ves. <b>Básica y Pro: pago único.</b> Premium Elite: incluye el primer año.</p>
   <div class="plans" id="plans"></div>
   <p class="nota-plan" id="notaPlan" hidden></p>
+  <div class="resumen" id="resumen" aria-live="polite"></div>
   <div class="fin" id="paso1">
     <label id="boxPin">Crea una clave de 4 números <small>con tu WhatsApp y esta clave vuelves a tu diseño desde cualquier teléfono</small><input id="pin" type="tel" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" autocomplete="off"></label>
     <label class="acepto"><input type="checkbox" id="acepto"> <span>Acepto la <a href="../../privacidad.html" target="_blank" rel="noopener">política de privacidad</a> y los <a href="../../terminos.html" target="_blank" rel="noopener">términos</a>. Mis datos (nombre, WhatsApp, ubicación y servicios) se guardan para hacer y publicar mi tarjeta.</span></label>
@@ -567,7 +574,7 @@ function render() {
   tm = setTimeout(() => {
     const json = JSON.stringify(datosTarjeta()).replace(/</g, '\\u003c');
     if (D.diseno === 'voz') { /* Tarjeta con voz: su propio diseño y asistente */
-      const dv = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta-voz.css?v=1.0.5"><style>.tv{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/asis-motor.js?v=1.0.1"><\/script><script src="../assets/asis-voz.js?v=1.2.6"><\/script><script src="../assets/tarjeta-voz.js?v=1.0.5"><\/script></body></html>`;
+      const dv = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta-voz.css?v=1.0.5"><style>.tv{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/asis-motor.js?v=1.0.1"><\/script><script src="../assets/asis-voz.js?v=1.2.6"><\/script><script src="../assets/tarjeta-voz.js?v=1.0.6"><\/script></body></html>`;
       $('frame').srcdoc = dv; ultimo = dv;
       if ($('full').classList.contains('on')) $('frameFull').srcdoc = dv;
       guardarAvance(); return;
@@ -579,13 +586,46 @@ function render() {
   }, 180);
 }
 
+/* 1.10.5 · «0 · Elige tu plan» AL PRINCIPIO: el cliente diseña viendo lo que de verdad compra (antes arrancaba en Pro y
+   el plan se elegía recién al final: quien terminaba en Básica sentía que «perdía» servicios, horario y voz). */
+const PLAN0_TXT = {
+  basica: '✓ Logo, WhatsApp, llamar, redes, ubicación y QR. ✗ Sin voz, sin servicios ni horario.',
+  pro: '✓ Todo lo de la Básica + 🎙️ tu tarjeta habla, servicios con botón «pedir» y horario.',
+  elite: '✓ Todo lo de la Pro + diseño 3D con voz, galería de fotos y la editas tú cuando quieras.'
+};
+function pintarPlan0() {
+  if (!$('plan0')) return;
+  $('plan0').innerHTML = CONFIG.planes.map(([k, t, p, d, tag]) => `<button type="button" role="radio" data-k="${k}" aria-checked="${plan === k}" aria-pressed="${plan === k}">${tag ? `<em>${tag}</em>` : ''}<b>${t}</b><span>${p}</span></button>`).join('');
+  $('plan0Txt').textContent = PLAN0_TXT[plan] || '';
+  candados();
+}
+/* 1.10.6 · lo que NO trae el plan elegido no se edita: la sección se cierra con 🔒 y un botón para subir de plan.
+   Lo que el cliente ya escribió NO se borra (si sube de plan, vuelve a aparecer igual). En «Mi Tarjeta» manda el plan comprado. */
+const RANGO = { basica: 0, pro: 1, elite: 2 };
+function candados() {
+  document.querySelectorAll('section[data-min]').forEach(sec => {
+    const min = sec.dataset.min, cerrado = (RANGO[plan] || 0) < RANGO[min];
+    sec.classList.toggle('bloq', cerrado);
+    let c = sec.querySelector(':scope > .candado');
+    if (!cerrado) { if (c) c.remove(); return; }
+    const pl = CONFIG.planes.find(x => x[0] === min) || [], nom = min === 'elite' ? 'Premium Elite' : 'Pro';
+    if (!c) { c = document.createElement('div'); c.className = 'candado'; sec.appendChild(c); }
+    c.innerHTML = `<span>🔒 Esto viene con el plan <b>${nom}</b>. Tu plan <b>${(CONFIG.planes.find(x => x[0] === plan) || [])[1] || ''}</b> no lo incluye.</span>` +
+      (EDITAR ? '' : `<button type="button" data-sube="${min}">Cambiar a ${nom} · ${pl[2] || ''}</button>`);
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-sube]'); if (!b) return;
+  plan = b.dataset.sube; pintar(); render(); say(plan === 'elite' ? '⭐ Premium Elite: ya puedes usar todo' : '✓ Plan Pro: ya puedes poner tus servicios y horario');
+});
 function pintar() {
+  pintarPlan0();
   for (const el of fm.elements) if (el.name && el.name in D && typeof D[el.name] === 'string') el.value = D[el.name];
   $('dis').innerHTML = DIS.map(([k, t, s, g]) => `<button type="button" data-k="${k}" aria-pressed="${D.diseno === k}"><div class="sw" style="background:${g}"></div><b>${t}</b><small>${s}</small></button>`).join('');
   const PL = LOGO ? LOGO.concat(PAL) : PAL, nL = LOGO ? LOGO.length : 0;
   $('pal').innerHTML = PL.map(([a, b], i) => `<button type="button" data-i="${i}"${i < nL ? ' class="de-logo"' : ''} aria-label="${i < nL ? 'Colores de tu logo' : 'Colores ' + (i + 1)}" aria-pressed="${a === D.colorPrincipal && b === D.colorAcento}"><i style="background:${a}"></i><i style="background:${b}"></i></button>`).join('');
   $('pLogo').hidden = $('xLogo').hidden = !D.logo; if (D.logo) $('pLogo').src = D.logo;
-  $('tLogo').textContent = D.logo ? 'Cambiar mi logo o foto' : 'Elegir mi logo o foto';
+  $('tLogo').textContent = D.logo ? 'Cambiar mi logo o foto' : 'Elegir o tomar mi logo o foto';
   $('bColLogo').hidden = !(LOGO && LOGO.length);
   $('hDias').innerHTML = DIAS.map((x, i) => `<button type="button" data-d="${i}" aria-pressed="${HSEL.includes(i)}" aria-label="${x}">${x.slice(0, 2)}</button>`).join('');
   document.querySelectorAll('.nota-pro').forEach(n => { n.hidden = plan !== 'basica'; });
@@ -781,7 +821,7 @@ function pintarGal() {
   const L = D.galeria || [], el = $('galLista'); if (!el) return;
   el.innerHTML = L.map((g, i) => `<figure><img src="${esc(g)}" alt="Foto ${i + 1} de la galería" loading="lazy"><button type="button" data-x="${i}" aria-label="Quitar la foto ${i + 1}">×</button>${i ? `<button type="button" class="mover" data-m="${i}" aria-label="Pasar la foto ${i + 1} antes">‹</button>` : ''}</figure>`).join('');
   $('galCuenta').textContent = L.length ? `${L.length} de ${GAL_MAX}` : '';
-  $('tGal').textContent = L.length >= GAL_MAX ? 'Ya tienes 6 · quita una para cambiarla' : L.length ? 'Elegir más fotos' : 'Elegir fotos';
+  $('tGal').textContent = L.length >= GAL_MAX ? 'Ya tienes 6 · quita una para cambiarla' : L.length ? 'Agregar más fotos' : 'Elegir o tomar fotos';
   ['fGal', 'fGalCam'].forEach(k => { $(k).disabled = L.length >= GAL_MAX; $(k).previousElementSibling.style.opacity = L.length >= GAL_MAX ? '.5' : ''; });
   $('galNota').hidden = plan === 'elite';
 }
@@ -820,6 +860,13 @@ $('galLista').addEventListener('click', e => {
   if (b.dataset.x != null) L.splice(+b.dataset.x, 1);
   else if (b.dataset.m != null) { const i = +b.dataset.m; [L[i - 1], L[i]] = [L[i], L[i - 1]]; }
   D.galeria = L; pend.galeria = 1; pintarGal(); render();
+});
+$('plan0').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'); if (!b || b.dataset.k === plan) return;
+  plan = b.dataset.k;
+  let m = { basica: 'Plan Básica: así se verá tu tarjeta', pro: 'Plan Pro: tu tarjeta habla y muestra tus servicios', elite: '⭐ Premium Elite: todo incluido' }[plan];
+  if (D.diseno === 'voz' && plan !== 'elite') { D.diseno = 'ejecutiva'; m = 'El diseño 3D con voz es de Premium Elite: lo cambiamos a «Ejecutiva»'; }
+  pintar(); render(); say(m);
 });
 $('galElite').addEventListener('click', () => { plan = 'elite'; pintar(); render(); say('⭐ Premium Elite: tu galería ya se ve'); });
 function galEnvio() {
@@ -906,7 +953,36 @@ function guardar(extra) {
     return r;
   });
 }
+/* 1.10.6 · RESUMEN DETALLADO antes de pagar: qué compra, qué incluye, cuánto paga hoy, renovación y cambios */
+function pintarResumen() {
+  const el = $('resumen'); if (!el) return;
+  const pl = CONFIG.planes.find(x => x[0] === plan) || CONFIG.planes[1], dis = (DIS.find(x => x[0] === D.diseno) || DIS[0]);
+  const nServ = plan === 'basica' ? 0 : (D.servicios || []).filter(x => x[0] && x[0].trim()).length;
+  const nGal = plan === 'elite' ? (D.galeria || []).length : 0;
+  const vence = new Date(); vence.setFullYear(vence.getFullYear() + 1);
+  const fV = vence.toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' });
+  const ren = typeof PRECIO_RENOV !== 'undefined' ? dineroTarjeta(PRECIO_RENOV) : '$24';
+  const lleva = [
+    `Diseño «${esc(dis[1] || dis[0])}»`,
+    plan === 'basica' ? 'Sin voz' : '🎙️ Tu tarjeta habla y responde',
+    plan === 'basica' ? 'Sin servicios ni horario' : `${nServ} servicio${nServ === 1 ? '' : 's'}${String(D.horario || '').trim() ? ' y horario' : ''}`,
+    plan === 'elite' ? `Galería: ${nGal} foto${nGal === 1 ? '' : 's'}` : '',
+    'QR para imprimir y «Guardar contacto»'
+  ].filter(Boolean);
+  const pago = plan === 'elite'
+    ? `Incluye <b>1 año</b> (hasta el ${fV}). Después: <b>${ren} al año</b>, solo si quieres seguir editándola; si no renuevas, tu tarjeta <b>sigue en línea</b>.`
+    : 'Pago <b>único</b>: sin mensualidades ni renovaciones. Tu tarjeta queda en línea.';
+  const camb = plan === 'elite' ? 'Cambios: <b>ilimitados</b> durante el año (la editas tú en «Mi Tarjeta»).'
+    : plan === 'pro' ? 'Cambios: <b>1 gratis</b> después de entregada; los demás, <b>$5</b> cada uno.'
+    : 'Cambios después de entregada: <b>$5</b> cada uno.';
+  el.innerHTML = `<b class="r-tit">🧾 Resumen de tu compra</b>
+    <div class="r-fila"><span>Tarjeta digital · <b>${esc(pl[1])}</b></span><b>${esc(pl[2])}</b></div>
+    <ul>${lleva.map(x => `<li>${x}</li>`).join('')}</ul>
+    <p>${pago}</p><p>${camb}</p>
+    <div class="r-fila r-total"><span>Pagas hoy</span><b>${esc(pl[2])} <small>más IVA</small></b></div>`;
+}
 function pintarPlanes() {
+  setTimeout(pintarResumen, 0);
   $('plans').innerHTML = CONFIG.planes.map(([k, t, p, d, tag, inc]) => `<button type="button" class="plan" data-k="${k}" aria-pressed="${plan === k}">${tag ? `<span class="tag">${tag}</span>` : ''}<b>${t}</b><span class="pr">${p}</span><small>${d}</small>${inc ? `<ul>${inc.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}</button>`).join('');
   const tieneP = (D.servicios || []).some(x => x[0] && x[0].trim()) || String(D.horario || '').trim();
   $('notaPlan').hidden = !(plan === 'basica' && tieneP);
@@ -916,7 +992,7 @@ function pintarPlanes() {
   if (G.id) $('aPay').href = CONFIG.comprar + plan + '&t=' + encodeURIComponent(G.id);
 }
 $('plans').addEventListener('click', e => { const b = e.target.closest('.plan'); if (!b) return; plan = b.dataset.k;
-  if (D.diseno === 'voz' && plan !== 'elite') { plan = 'elite'; pintarPlanes(); $('notaPlan').hidden = false; $('notaPlan').textContent = '🎙️ La tarjeta con voz viene en Premium Elite. Si prefieres Básica o Pro, elige otro diseño.'; return; } pintarPlanes(); document.querySelectorAll('.nota-pro').forEach(n => { n.hidden = plan !== 'basica'; }); pintarGal(); render(); });
+  if (D.diseno === 'voz' && plan !== 'elite') { plan = 'elite'; pintarPlanes(); $('notaPlan').hidden = false; $('notaPlan').textContent = '🎙️ La tarjeta con voz viene en Premium Elite. Si prefieres Básica o Pro, elige otro diseño.'; return; } pintarPlanes(); document.querySelectorAll('.nota-pro').forEach(n => { n.hidden = plan !== 'basica'; }); pintarGal(); pintarPlan0(); render(); });
 function errorEn(id, m) { const e = $(id); e.textContent = m; e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 /* 25 · Varias tarjetas en una compra: cada diseño guardado se agrega al carrito de la plataforma */
 const CARRO = 'iasyn_carrito';
@@ -1075,7 +1151,7 @@ $('bRecuperar').addEventListener('click', () => {
 if (EDITAR) {
   document.title = 'Mi Tarjeta · IASYN';
   $('tit').innerHTML = 'Mi <b>Tarjeta</b>'; $('sub').textContent = 'Cargando tu tarjeta…'; $('bRec').hidden = true;
-  $('buy').textContent = 'Guardar cambios'; $('reset').textContent = 'Deshacer'; $('secRub').hidden = true;
+  $('buy').textContent = 'Guardar cambios'; $('reset').textContent = 'Deshacer'; $('secRub').hidden = true; $('secPlan').hidden = true; /* 1.10.5: en «Mi Tarjeta» el plan ya está comprado */
   api('tarjeta', { id: q.get('id'), k: q.get('k') }, true).then(r => {
     if (!r.ok) { $('sub').textContent = r.mensaje || 'No encontramos tu tarjeta.'; return; }
     cargar(r);
@@ -1098,6 +1174,7 @@ if (window.preciosTarjetas) preciosTarjetas(P => {
   CONFIG.planes.forEach(x => { if (P[x[0]] != null) x[2] = dineroTarjeta(P[x[0]]); if (x[0] === 'elite' && P.renovacion != null) x[3] = x[3].replace(/Renovación \$[\d.]+/, 'Renovación ' + dineroTarjeta(P.renovacion)); });
   if (P.renovacion != null) PRECIO_RENOV = P.renovacion;
   if ($('dlg').open || $('plans').children.length) pintarPlanes();
+  pintarPlan0();
   if (ELITE_INFO) cajaElite(ELITE_INFO);
 });
 /* 26 · al volver con un diseño a medias, se pregunta una vez por visita */
@@ -1164,12 +1241,35 @@ dialog{background:#181c25;color:var(--ink);border:1px solid var(--line)}
 .acepto input{width:22px;height:22px;min-height:0;flex:0 0 auto;margin:0;accent-color:#d4af37}
 .acepto span{display:block}
 .acepto a{display:inline!important;min-height:0!important;padding:0!important;color:var(--acc);font-weight:700;text-decoration:underline}
+/* 1.10.6 · secciones que el plan no trae + resumen de compra */
+.paso.bloq>:not(h2):not(.candado){display:none!important}
+.candado{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:14px;border:1px dashed rgba(212,175,55,.5);background:rgba(212,175,55,.06);font-size:15px}
+.candado button{align-self:flex-start;min-height:44px;padding:10px 16px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--acc);font-weight:800}
+.resumen{margin:14px 0 4px;padding:14px;border-radius:14px;border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.07);font-size:14px;color:var(--ink)}
+.resumen:empty{display:none}
+.resumen .r-tit{display:block;font-size:16px;margin-bottom:8px}
+.resumen .r-fila{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.resumen .r-fila b{color:var(--acc);white-space:nowrap}
+.resumen ul{margin:8px 0;padding:0;list-style:none;display:grid;gap:3px}.resumen li::before{content:"• ";color:var(--acc)}
+.resumen p{margin:6px 0;color:var(--soft)}.resumen p b{color:var(--ink)}
+.resumen .r-total{margin-top:10px;padding-top:10px;border-top:1px solid rgba(212,175,55,.35);font-size:17px;font-weight:800}
+.resumen .r-total small{font-size:12px;font-weight:500;color:var(--soft)}
+/* 1.10.5 · «0 · Elige tu plan» */
+.planes0{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.planes0 button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;padding:14px 6px 10px;border-radius:14px;border:2px solid var(--line);background:#12151c;color:var(--ink);font:inherit;cursor:pointer}
+.planes0 b{font-size:15px;line-height:1.15;text-align:center}.planes0 span{color:var(--acc);font-weight:800;font-size:17px}
+.planes0 em{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:800;background:var(--acc);color:#111;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.planes0 button[aria-pressed=true]{border-color:var(--acc);background:rgba(212,175,55,.12);box-shadow:0 0 0 3px rgba(212,175,55,.18)}
+.plan0-txt{margin:10px 0 0;font-size:14px;color:var(--soft)}
+@media(max-width:340px){.planes0 b{font-size:13px}.planes0 span{font-size:15px}}
 /* 1.10.4 · Premium Elite en «Mi Tarjeta» */
 .elite-box{margin:12px 0 0;padding:12px 14px;border-radius:14px;border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.08);display:flex;flex-direction:column;gap:6px;font-size:15px}
 .elite-box span{color:var(--soft)}.elite-box[data-estado=cerrada]{border-color:#e0795f;background:rgba(224,121,95,.1)}
 .elite-renovar{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:12px;background:var(--acc);color:#111!important;font-weight:800;text-decoration:none}
-/* 1.10.3 · «📷 Tomar foto»: solo en celular y tablet (en computadora no hay cámara para esto) */
-.subir-logo.cam{display:none;background:transparent!important;color:var(--acc)!important;border:2px solid var(--acc)}
+/* 1.10.5 · UN solo botón por foto: el selector del teléfono ya trae «Cámara», «Galería» y «Archivos» (con dos botones parecía que se pedía dos veces).
+   Los «📷 Tomar foto» de 1.10.3 quedan en el código pero ocultos (se pueden volver a mostrar quitando esta línea). */
+.subir-logo.cam{display:none!important}
+.subir-logo.cam.x-1103{display:none;background:transparent!important;color:var(--acc)!important;border:2px solid var(--acc)}
 @media (hover:none) and (pointer:coarse){.subir-logo.cam{display:inline-flex}}
 /* 1.10.2 · galería (Premium Elite) */
 .gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gal:empty{display:none}
@@ -1179,6 +1279,8 @@ dialog{background:#181c25;color:var(--ink);border:1px solid var(--line)}
 .gal .mover{left:4px;right:auto}
 .gal-cuenta{color:var(--soft);font-size:14px}
 #galNota .ghost{border-color:var(--acc);color:var(--acc)}
+#galNota{background:rgba(212,175,55,.08)!important;border-color:rgba(212,175,55,.45)!important;color:var(--ink)!important}#galNota b{color:var(--acc)} /* 1.10.5 · aviso Elite en colores IASYN (antes caja blanca) */
+#galNota .ghost{background:transparent!important}
 @media(max-width:360px){.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </body>

@@ -1,4 +1,4 @@
-/* IASYN · TARJETA CON VOZ 1.0.5 (05/12/2026) · 1.0.5: «Guardar contacto» grande debajo de WhatsApp (como los otros 5 diseños) · 1.0.4 (05/12/2026) · 1.0.4: «▶ Escuchar la tarjeta» primero y resaltado (antes era el último botón y quedaba escondido) · 1.0.3 (05/12/2026) · 1.0.3: modo «solo asistente» (window.TARJETA_SOLO_ASISTENTE) para poner la voz en los otros 5 diseños; voz 1.2.6 · 1.0.2: iPhone igual que el Asistente Personal 1.2.3 y Aura: el micrófono se abre en el MISMO toque («Te escucho» y escucha); el saludo va en letras · 1.0.1: voz 1.2.3
+/* IASYN · TARJETA CON VOZ 1.0.6 (08/12/2026) · 1.0.6: si el teléfono NO tiene voz instalada (p. ej. Huawei sin servicios de Google), la tarjeta lo dice en vez de quedarse callada · 1.0.5 (05/12/2026) · 1.0.5: «Guardar contacto» grande debajo de WhatsApp (como los otros 5 diseños) · 1.0.4 (05/12/2026) · 1.0.4: «▶ Escuchar la tarjeta» primero y resaltado (antes era el último botón y quedaba escondido) · 1.0.3 (05/12/2026) · 1.0.3: modo «solo asistente» (window.TARJETA_SOLO_ASISTENTE) para poner la voz en los otros 5 diseños; voz 1.2.6 · 1.0.2: iPhone igual que el Asistente Personal 1.2.3 y Aura: el micrófono se abre en el MISMO toque («Te escucho» y escucha); el saludo va en letras · 1.0.1: voz 1.2.3
    Lee window.DATOS (mismos campos que las tarjetas de siempre + voz, asistente) y dibuja la tarjeta «Voz Premium».
    El asistente responde SOLO con los datos de la tarjeta. Sin IA, sin memoria, sin base de datos: no guarda ni escribe nada.
    Usa AsisMotor (entendimiento) y AsisVoz (hablar y escuchar, receta iPhone de Aura) sin cambios. */
@@ -383,4 +383,33 @@
   if (SOLO) { var EHs = estadoHoy(); ['tcEstado', 'tcEstado2'].forEach(function (id) { var e = document.getElementById(id); if (!e || !EHs) return;
       e.className = 'ab ' + (EHs.abierto ? 'si' : 'no'); e.innerHTML = '<i></i>' + esc(id === 'tcEstado' ? (EHs.abierto ? 'Abierto ahora' : 'Cerrado ahora') : EHs.txt); e.hidden = false; }); }
   window.__tarjetaVoz = { resp: resp, estadoHoy: estadoHoy, leerHorario: leerHorario };
+})();
+/* 1.0.6 · AVISO «este teléfono no tiene voz». asis-voz.js (copia fija) no se toca: aquí solo se mira, 1,8 s después de tocar
+   «Escuchar» o una pregunta, si el teléfono tiene voces en español. Si no tiene ninguna (o no tiene motor de voz), sale un aviso
+   una sola vez por visita. Si el dueño de la tarjeta apagó el sonido (AsisVoz.silencio) o la voz suena, no sale nada. */
+(function () {
+  var visto = false;
+  function aviso() {
+    if (visto) return; visto = true;
+    var a = document.createElement('div');
+    a.setAttribute('role', 'status');
+    a.style.cssText = 'position:fixed;left:12px;right:12px;margin:0 auto;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9999;max-width:420px;background:#111827;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 14px;font:500 14px/1.4 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;gap:10px;align-items:flex-start';
+    a.innerHTML = '<span style="font-size:18px">🔇</span><span style="flex:1"><b>Tu teléfono no tiene voz en español.</b> Para oír la tarjeta: Ajustes → Accesibilidad → Texto a voz → Idioma: <b>Español (Estados Unidos)</b>. Mientras, lee las respuestas aquí.</span><button type="button" aria-label="Cerrar" style="background:none;border:0;color:#fff;font-size:20px;line-height:1;padding:0 2px;min-height:0;cursor:pointer">×</button>';
+    a.querySelector('button').addEventListener('click', function () { a.remove(); });
+    document.body.appendChild(a);
+    setTimeout(function () { if (a.parentNode) a.remove(); }, 14000);
+  }
+  function revisar() {
+    if (visto) return;
+    var V = window.AsisVoz; if (V && V.silencio) return;
+    var s = window.speechSynthesis;
+    if (!s) { aviso(); return; }
+    if (s.speaking || s.pending) return;
+    var es = []; try { es = (s.getVoices() || []).filter(function (v) { return /^es/i.test(v.lang); }); } catch (e) {}
+    if (!es.length) aviso();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('[data-q], .b.esc, #tvoz button');
+    if (b) setTimeout(revisar, 1800);
+  }, true);
 })();
