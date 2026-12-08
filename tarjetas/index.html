@@ -18,7 +18,7 @@ const CONFIG = {
     ["Básica", "$15", "Pago único. Logo, WhatsApp, redes, ubicación y QR.", "basica"],
     ["Pro", "$29", "Pago único. Todo lo de la Básica + 🎙️ tu tarjeta habla, servicios con botón de pedido y 1 cambio gratis.", "pro"],
     ["Premium Elite", "$59", "Incluye el primer año. 🎙️ Diseño con voz que responde a tus clientes, tú mismo la editas cuando quieras y galería. Renovación $24/año.", "elite"],
-    ["Extras", "$5", "Cada cambio adicional, o el QR listo para imprimir en tu local."]
+    ["Extras", "$5", "Cada cambio adicional, o el QR listo para imprimir en tu local.", "extra"]
   ]};
 </script>
 <style>
@@ -56,6 +56,7 @@ footer a{color:var(--acc)}
 <body>
 <!-- 1.10.0 · cabecera y menú de la tienda IASYN + «← Volver a IASYN» -->
 <script src="assets/iasyn-tienda.js?v=1.10.0" data-raiz="../"></script>
+<script src="assets/precios-tarjetas.js?v=1.10.4"></script>
 
 <header class="hero"><div class="in">
   <span class="eti">Tarjetas digitales IASYN</span>
@@ -93,8 +94,14 @@ let n = String(CONFIG.whatsapp).replace(/\D/g, '');
 if (n.startsWith('0') && n.length === 10) n = '593' + n.slice(1);
 const pedir = document.getElementById('pedir');
 if (n) pedir.href = `https://wa.me/${n}?text=${encodeURIComponent(CONFIG.mensaje)}`; else pedir.hidden = true;
-document.getElementById('planes').innerHTML = CONFIG.planes.map(([t, p, d, id]) =>
-  `<div class="card"><h3>${esc(t)}</h3><div class="pr">${esc(p)}</div><p>${esc(d)}</p>${id && CONFIG.comprar ? `<a class="btn p cb" href="crear/?plan=${esc(id)}">Diseñar y comprar</a>` : ''}</div>`).join('');
+/* 1.10.4 · los precios salen del panel (Panel › Precios); «Extras» ya se puede comprar en el carrito */
+const pintarPlanes = () => { document.getElementById('planes').innerHTML = CONFIG.planes.map(([t, p, d, id]) =>
+  `<div class="card"><h3>${esc(t)}</h3><div class="pr">${esc(p)}</div><p>${esc(d)}</p>${id === 'extra' ? `<a class="btn cb" href="../comprar.html?s=tarjeta-servicio&amp;o=extra">🛒 Comprar un extra</a>` : id && CONFIG.comprar ? `<a class="btn p cb" href="crear/?plan=${esc(id)}">Diseñar y comprar</a>` : ''}</div>`).join(''); };
+pintarPlanes();
+if (window.preciosTarjetas) preciosTarjetas(P => {
+  CONFIG.planes.forEach(x => { const k = x[3]; if (P[k] != null) x[1] = dineroTarjeta(P[k]); if (k === 'elite' && P.renovacion != null) x[2] = x[2].replace(/Renovación \$[\d.]+/, 'Renovación ' + dineroTarjeta(P.renovacion)); });
+  pintarPlanes();
+});
 }
 </script>
 <script src="../js/app.js?v=1.8.0"></script>

@@ -5,7 +5,7 @@
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.10.5"; // 08/12 PLATAFORMA: 1.10.5 = «🧹 Borrar compras de prueba» desde el panel (respaldo automático; solo Ventas/Clientes/Citas) y la cita rechaza días/horas cerrados · 1.10.4: 1.10.4 = calendario del mes del panel (días cerrados/abiertos, horas cerradas, almuerzo, sábado) públicos para la página de citas · 1.10.3: la hora de las citas ya no sale «1899-12-30 09:30» (se lee y se guarda como texto) y esa hora vuelve a contar como OCUPADA; modalidades de cita (agenda_linea/presencial/llamada) y dirección públicas · antes 1.10.2: 07/12 PLATAFORMA (orden del dueño): venta configurable desde el panel (venta_3a, venta_sv, venta_50), sin cuotas, 1 sistema por línea, Precios ordenados (las filas repetidas se apagan solas; migrarCatalogo ya no duplica) · antes: (06/12 19:20: +1 línea de Odontología en tipoLicencia; VERSION NO se sube a propósito: subirla vuelve a correr migrarCatalogo y duplica filas de Precios) · 1.10.0: panel único de licencias de TODOS los productos + consulta/instalación desde cada sistema
+var VERSION = "1.10.6"; // 08/12 TARJETAS (orden del dueño): 1.10.6 = galería Premium Elite guardada en Drive (columna «galeria»), renovación Elite $24 y extras $5 como producto «tarjeta-servicio» (la renovación alarga la MISMA licencia; no crea otra), Básica/Pro sin vencimiento, Elite vencida = la tarjeta sigue en línea pero no se edita hasta renovar · antes 1.10.5: 08/12 PLATAFORMA: 1.10.5 = «🧹 Borrar compras de prueba» desde el panel (respaldo automático; solo Ventas/Clientes/Citas) y la cita rechaza días/horas cerrados · 1.10.4: 1.10.4 = calendario del mes del panel (días cerrados/abiertos, horas cerradas, almuerzo, sábado) públicos para la página de citas · 1.10.3: la hora de las citas ya no sale «1899-12-30 09:30» (se lee y se guarda como texto) y esa hora vuelve a contar como OCUPADA; modalidades de cita (agenda_linea/presencial/llamada) y dirección públicas · antes 1.10.2: 07/12 PLATAFORMA (orden del dueño): venta configurable desde el panel (venta_3a, venta_sv, venta_50), sin cuotas, 1 sistema por línea, Precios ordenados (las filas repetidas se apagan solas; migrarCatalogo ya no duplica) · antes: (06/12 19:20: +1 línea de Odontología en tipoLicencia; VERSION NO se sube a propósito: subirla vuelve a correr migrarCatalogo y duplica filas de Precios) · 1.10.0: panel único de licencias de TODOS los productos + consulta/instalación desde cada sistema
 var URL_PANEL = "https://iasyndigital.fyi/panel"; // 1.10.0: dominio propio
 var URL_TARJETAS = "https://iasyndigital.fyi/tarjetas/"; // 1.10.0: dominio propio
 var ESTADOS_TARJETA = ["Borrador", "Pago en revisión", "Publicada", "Suspendida"];
@@ -20,7 +20,7 @@ var HOJAS = {
   Citas: ["id", "creada", "fecha", "hora", "estado", "nombre", "celular", "interes", "modalidad", "nota"],
   Usuarios: ["usuario", "nombre", "sal", "hash", "rol", "activo", "creado"],
   Bitacora: ["fecha", "usuario", "accion", "detalle"],
-  Tarjetas: ["id", "fecha", "actualizada", "estado", "plan", "nombre", "celular", "pin", "clave", "datos", "logo", "portada", "fondo", "venta", "publicada"]
+  Tarjetas: ["id", "fecha", "actualizada", "estado", "plan", "nombre", "celular", "pin", "clave", "datos", "logo", "portada", "fondo", "venta", "publicada", "galeria"]
 };
 var CONFIG_INICIAL = [
   ["empresa", "IASYN", "Nombre de tu empresa"],
@@ -65,7 +65,9 @@ var PRECIOS_INICIALES = [
   ["agenda-de-citas", "agenda", "Agenda de citas", "Agenda de citas", 300],
   ["toque-urbano", "tienda", "Página Boutique (Toque Urbano)", "Tienda", 500], ["toque-urbano", "ilimitada", "Página Boutique (Toque Urbano)", "Tienda ilimitada", 800],
   ["pagina-clinica", "pagina", "Página Clínica", "Página Clínica", 500], ["pagina-odontologia", "pagina", "Página Odontología", "Página Odontología", 500],
-  ["tarjeta-digital", "basica", "Tarjeta digital", "Básica", 15], ["tarjeta-digital", "pro", "Tarjeta digital", "Pro", 29], ["tarjeta-digital", "elite", "Tarjeta digital", "Premium Elite (1er año)", 59]
+  ["tarjeta-digital", "basica", "Tarjeta digital", "Básica", 15], ["tarjeta-digital", "pro", "Tarjeta digital", "Pro", 29], ["tarjeta-digital", "elite", "Tarjeta digital", "Premium Elite (1er año)", 59],
+  /* 1.10.6 · servicios de una tarjeta ya hecha (pago único; no crean licencia nueva) */
+  ["tarjeta-servicio", "renovacion", "Servicio de tarjeta", "Renovación Premium Elite (1 año)", 24], ["tarjeta-servicio", "extra", "Servicio de tarjeta", "Extra: un cambio o QR para imprimir", 5]
 ];
 /* Licencias del catálogo anterior (1.1.x) que se desactivan al actualizar: no se borran */
 var PRECIOS_RETIRADOS = ["aurosanax-erp|1", "aurosanax-erp|2-3", "aurosanax-erp|4-10", "iasyn-medico|2-3", "iasyn-medico|4-10"];
@@ -75,7 +77,7 @@ var AVANCES_VENTA = ["Pago verificado", "En preparación", "Entregado"];
 /* 1.9.0 · Pasos según el producto. El primero y el último son iguales para todos («Pago verificado» y «Entregado»);
    los del medio dependen de lo que se vende. «En preparación» (versiones anteriores) se lee como el 1.er paso del medio. */
 var TIPO_PRODUCTO = { "iasyn-medico": "clinica", "aurosanax-erp": "clinica", "mipedido": "mipedido", "agenda-de-citas": "agenda", "toque-urbano": "tienda",
-  "pagina-clinica": "pagina", "pagina-odontologia": "pagina", "tarjeta-digital": "tarjeta" };
+  "pagina-clinica": "pagina", "pagina-odontologia": "pagina", "tarjeta-digital": "tarjeta", "tarjeta-servicio": "tarjeta" };
 var FLUJOS = {
   clinica: ["Pago verificado", "Instalando", "Capacitación", "Entregado"],
   mipedido: ["Pago verificado", "Instalando", "Capacitación", "Entregado"],
@@ -86,7 +88,7 @@ var FLUJOS = {
   tarjeta: ["Pago verificado", "Revisando tu diseño", "Entregado"]
 };
 var ORDEN_TIPO = ["clinica", "mipedido", "agenda", "sistema", "tienda", "pagina", "tarjeta"]; // carrito mixto: manda el más largo
-var PAGO_UNICO = ["tarjeta-digital"]; // productos de pago único: sin duración ni cantidad
+var PAGO_UNICO = ["tarjeta-digital", "tarjeta-servicio"]; // productos de pago único: sin duración ni cantidad
 var NOMBRE_DURACION = { "1a": "1 año", "3a": "3 años", "sv": "Sin vencimiento" };
 
 /* ============ Entrada ============ */
@@ -315,6 +317,8 @@ function itemsDeCompra(d, cfg) {
   for (var i = 0; i < lista.length; i++) {
     var it = lista[i] || {}, k = String(it.sistema_id || "") + "|" + String(it.opcion_id || ""), c = cat[k];
     if (!c || !(c.precio >= 0)) return { error: "«" + limpio(it.sistema || it.sistema_id, 60) + " " + limpio(it.opcion || it.opcion_id, 40) + "» ya no está disponible. Quítalo del carrito." };
+    /* 1.10.6 · la renovación Elite es de UNA tarjeta: tiene que venir con su código */
+    if (it.sistema_id === "tarjeta-servicio" && it.opcion_id === "renovacion" && !(/^[a-z0-9-]{1,40}$/.test(String(it.tarjeta_id || "")) && filaTarjeta(String(it.tarjeta_id)))) return { error: "Para renovar, ábrelo desde «Mi Tarjeta» (así sabemos cuál es tu tarjeta)." };
     var dur = ["1a", "3a", "sv"].indexOf(it.duracion_id) >= 0 ? it.duracion_id : "1a";
     var unico = String(it.duracion || "") === "Pago único" || PAGO_UNICO.indexOf(String(it.sistema_id)) >= 0;
     if (unico) dur = "1a";
@@ -377,7 +381,7 @@ function crearCompra(d) {
       items: JSON.stringify(I), avance: "", historial: ahora() + " · Recibida" + (PP.saldo > 0 ? " · paga ahora $" + PP.a_pagar + ", saldo $" + PP.saldo : "") + (PP.descuento > 0 ? " · descuento $" + PP.descuento : ""),
       a_pagar: PP.a_pagar, pagado: "", saldo: "", comprobante2: "", saldo_revision: "" });
     bitacora("público", "compra", cod + " · " + textoItems(I).join(" + ").slice(0, 200) + " · " + d.nombre);
-    I.forEach(function (x) { if (x.tarjeta_id) vincularTarjeta(x.tarjeta_id, cod, x.opcion_id); });
+    I.forEach(function (x) { if (x.tarjeta_id && x.sistema_id !== "tarjeta-servicio") vincularTarjeta(x.tarjeta_id, cod, x.opcion_id); }); /* 1.10.6: un servicio (renovación/extra) no cambia la venta original de la tarjeta */
   } finally { lock.releaseLock(); }
   avisar("Nueva compra " + cod + " · $" + C.total + " · " + limpio(d.nombre, 60),
     "<p><b>Llegó una compra nueva por confirmar.</b></p><ul>" + textoItems(I).map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul><p>Total: <b>$" + C.total + "</b>" + (PP.saldo > 0 ? " · Paga ahora <b>$" + PP.a_pagar + "</b> · saldo $" + PP.saldo + " al entregar" : "") + "<br>" +
@@ -555,10 +559,13 @@ function confirmarVenta(d, u) {
     var f = function (x) { return Utilities.formatDate(x, "America/Guayaquil", "yyyy-MM-dd"); };
     var cli = buscarFila("Clientes", "celular", V.celular);
     if (!cli) agregar("Clientes", { id: codigo("CL"), fecha: ahora(), nombre: V.nombre, celular: V.celular, correo: V.correo, negocio: V.negocio, ruc: V.ruc, ciudad: V.ciudad });
-    var hoy = new Date(), lics = [], primero = null;
+    var hoy = new Date(), lics = [], primero = null, serv = {}; // 1.10.6: serv = servicios de tarjeta confirmados (renovación/extra)
     itemsDeVenta(V).forEach(function (it) {
+      /* 1.10.6 · servicio de tarjeta: la renovación alarga 1 año la licencia que la tarjeta YA tiene; el extra no crea licencia */
+      if (it.sistema_id === "tarjeta-servicio") { if (it.opcion_id === "renovacion") { var rn = renovarTarjeta(it.tarjeta_id, u); if (rn) { lics.push(rn); serv.renovada = rn.vence; } else serv.renovar_a_mano = it.tarjeta_id || true; } else serv.extra = true; return; }
       var fin = new Date(hoy); if (it.duracion_id === "3a") fin.setFullYear(fin.getFullYear() + 3); else fin.setFullYear(fin.getFullYear() + 1);
       var vence = it.duracion_id === "sv" ? "Sin vencimiento" : f(fin);
+      if (it.sistema_id === "tarjeta-digital" && it.opcion_id !== "elite") vence = "Sin vencimiento"; // 1.10.6 · Básica y Pro = pago único, no vencen
       for (var k = 0; k < Math.max(1, Number(it.cantidad) || 1); k++) {
         var lic = codigo("IAS");
         agregar("Licencias", { codigo: lic, fecha: ahora(), cliente: V.nombre, negocio: V.negocio, celular: V.celular, sistema: it.sistema, opcion: it.opcion,
@@ -579,8 +586,8 @@ function confirmarVenta(d, u) {
       "<h2>✅ ¡Pago confirmado!</h2><p>Hola " + String(V.nombre).split(" ")[0] + ", ya vimos tu pago de <b>$" + pag + "</b> en nuestra cuenta.</p>" + (sal > 0 ? "<p>Saldo pendiente: <b>$" + sal + "</b>, se paga al entregarte tu sistema.</p>" : "") + tablaItems(itemsDeVenta(V).map(function (x) { x.cantidad = Number(x.cantidad) || 1; return x; }), V.total) +
       (lics.some(function (l) { return !/tarjeta/i.test(l.sistema); }) ? "<p><b>Tus licencias:</b><br>" + lics.filter(function (l) { return !/tarjeta/i.test(l.sistema); }).map(function (l) { return l.sistema + " · " + l.opcion + " — código <b>" + l.codigo + "</b> · vigencia " + l.vence; }).join("<br>") + "</p>" : "") +
       '<p><a href="' + urlCliente() + "?c=" + V.codigo + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Ver mi compra</a></p>');
-    return { ok: true, licencia: primero.codigo, vence: primero.vence, licencias: lics, celular: V.celular, nombre: V.nombre, sistema: V.sistema, total: V.total, pagado: pag, saldo: sal > 0 ? sal : 0,
-      tarjeta: itemsDeVenta(V).some(function (x) { return x.sistema_id === "tarjeta-digital"; }) };
+    return { ok: true, licencia: primero ? primero.codigo : "", vence: primero ? primero.vence : "", licencias: lics, celular: V.celular, nombre: V.nombre, sistema: V.sistema, total: V.total, pagado: pag, saldo: sal > 0 ? sal : 0,
+      tarjeta: itemsDeVenta(V).some(function (x) { return x.sistema_id === "tarjeta-digital"; }), servicio: serv };
   } finally { lock.releaseLock(); }
 }
 /* 1.5.0 → 1.9.0: avance de una venta pagada según su producto (FLUJOS). «En preparación» (panel viejo) = primer paso del medio.
@@ -676,6 +683,7 @@ function licenciaAbierta(L) { return !/^no$/i.test(String(L.activa || "").trim()
 function estadoLicencia(L, hoy, tEst) {
   hoy = hoy || hoyTxt();
   var tipo = L.producto_tipo || tipoLicencia("", L.sistema), fecha = /^\d{4}-\d{2}-\d{2}/.test(String(L.vence || "")), dias = null, est, msg;
+  if (tipo === "tarjeta" && !/elite/i.test(String(L.nivel || L.opcion || ""))) fecha = false; // 1.10.6 · tarjeta Básica/Pro = pago único: nunca vence (también las vendidas antes con fecha)
   if (fecha) dias = Math.round((new Date(String(L.vence).slice(0, 10) + "T12:00:00") - new Date(hoy + "T12:00:00")) / 864e5);
   if (L.estado === "Anulada") { est = "cerrada"; msg = "Esta licencia fue anulada."; }
   else if (!licenciaAbierta(L)) { est = "cerrada"; msg = "Tu licencia está en pausa. Escríbenos para activarla."; }
@@ -689,6 +697,27 @@ function estadoLicencia(L, hoy, tEst) {
 function tarjetaDeLicencia(L, T) {
   if ((L.producto_tipo || tipoLicencia("", L.sistema)) !== "tarjeta" || !L.venta) return null;
   return (T || filas("Tarjetas")).filter(function (t) { return t.venta === L.venta; })[0] || null;
+}
+/* 1.10.6 · Licencia de una tarjeta (por la venta con la que se compró) y su estado Elite */
+function licenciaDeTarjeta(T) {
+  if (!T || !T.venta) return null;
+  var r = null; filas("Licencias").forEach(function (l, i) { if (!r && l.venta === T.venta && (l.producto_tipo || tipoLicencia("", l.sistema)) === "tarjeta") r = l; });
+  return r ? buscarFila("Licencias", "codigo", r.codigo) : null;
+}
+function eliteDe(T) {
+  if (!T || T.plan !== "elite" || T.estado === "Borrador") return null;
+  var r = licenciaDeTarjeta(T); if (!r) return null;
+  var e = estadoLicencia(r.o, hoyTxt(), T.estado);
+  return { vence: fechaLic(r.o.vence), estado: e.estado, dias: e.dias, renovar: e.estado !== "vigente", bloqueada: e.estado === "cerrada" && licenciaAbierta(r.o) && T.estado !== "Suspendida" };
+}
+function renovarTarjeta(id, u) {
+  var T = filaTarjeta(String(id || "")), r = licenciaDeTarjeta(T);
+  if (!r) { bitacora(u.usuario, "renovación tarjeta", "Sin licencia para " + id + ": renovar a mano en Licencias (+1 año)"); return null; }
+  var nv = sumarPlazo(String(r.o.vence).slice(0, 10), "año");
+  poner(r, "Licencias", "vence", nv); poner(r, "Licencias", "estado", "Activa");
+  CacheService.getScriptCache().remove("tj_" + T.id);
+  bitacora(u.usuario, "renovación tarjeta", T.id + " · " + r.o.codigo + " → " + nv);
+  return { codigo: r.o.codigo, sistema: "Tarjeta digital (renovación)", opcion: "Premium Elite", vence: nv };
 }
 function buscarLicencia(cod, exec) {
   cod = String(cod || "").trim().toUpperCase();
@@ -915,6 +944,9 @@ function filaTarjeta(id) { var r = buscarFila("Tarjetas", "id", id); if (!r) ret
 function tarjetaPublica(T, extra) {
   var o = {}; try { o = JSON.parse(T.datos || "{}"); } catch (e) {}
   o.logo = imgUrl(T.logo); o.portada = imgUrl(T.portada); o.fondoFoto = imgUrl(T.fondo);
+  /* 1.10.6 · galería Elite: ids de Drive en la columna «galeria» (si está vacía, se respeta la de «datos») */
+  if (T.galeria) o.galeria = String(T.galeria).split(",").filter(String).slice(0, 6).map(imgUrl);
+  if (T.plan !== "elite") o.galeria = [];
   var r = { ok: true, id: T.id, estado: T.estado, plan: T.plan, datos: o };
   Object.keys(extra || {}).forEach(function (k) { r[k] = extra[k]; });
   return r;
@@ -933,6 +965,8 @@ function guardarTarjeta(d) {
     if (d.id && (!T || T.clave !== d.clave)) return { ok: false, mensaje: "No encontramos tu diseño. Vuelve a abrir tu enlace." };
     if (T && (T.estado === "Publicada" || T.estado === "Suspendida") && T.plan !== "elite") return { ok: false, mensaje: "Tu tarjeta ya está publicada. Para cambiarla, escríbenos por WhatsApp." };
     if (T && T.estado === "Suspendida") return { ok: false, mensaje: "Tu tarjeta está suspendida. Escríbenos por WhatsApp." };
+    var el = T ? eliteDe(T) : null; // 1.10.6 · Elite vencida: la tarjeta sigue en línea, pero no se edita hasta renovar
+    if (el && el.bloqueada) return { ok: false, renovar: true, mensaje: "Tu año Premium Elite terminó. Renuévalo para seguir editando tu tarjeta (sigue en línea igual)." };
     var id = T ? T.id : null, clave = T ? T.clave : null;
     if (!T) {
       if (!/^\d{4}$/.test(String(d.pin || ""))) return { ok: false, mensaje: "Elige una clave de 4 números para guardar tu diseño." };
@@ -945,19 +979,32 @@ function guardarTarjeta(d) {
       if (d[k] === "") im[k] = "";
       else if (d[k] && d[k].b64) im[k] = guardarImagen(d[k], id + "-" + k + (d[k].tipo === "image/png" ? ".png" : ".jpg"));
     });
+    /* 1.10.6 · galería Elite: [{tipo,b64}] = foto nueva · {url:".../d/ID"} = ya guardada · [] = sin fotos. Si no viene «galeria», no se toca. */
+    var gal = null;
+    if (Array.isArray(d.galeria)) {
+      gal = [];
+      d.galeria.slice(0, 6).forEach(function (g, i) {
+        if (g && g.b64) { var gi = guardarImagen(g, id + "-g" + (i + 1) + "-" + Date.now() % 100000 + ".jpg"); if (gi) gal.push(gi); }
+        else if (g && g.url) { var mm = String(g.url).match(/\/d\/([\w-]{10,})/); if (mm) gal.push(mm[1]); }
+      });
+    }
+    datos.galeria = (Array.isArray(datos.galeria) ? datos.galeria : []).filter(function (x) { return /^https:\/\//.test(String(x)); }).slice(0, 6);
     var txt = limpio(JSON.stringify(datos), 20000);
     if (!T) {
       agregar("Tarjetas", { id: id, fecha: ahora(), actualizada: ahora(), estado: "Borrador", plan: plan, nombre: limpio(datos.nombre, 60), celular: cel,
-        pin: hashClave(id, String(d.pin)), clave: clave, datos: txt, logo: im.logo || "", portada: im.portada || "", fondo: im.fondo || "", venta: "", publicada: "" });
+        pin: hashClave(id, String(d.pin)), clave: clave, datos: txt, logo: im.logo || "", portada: im.portada || "", fondo: im.fondo || "", venta: "", publicada: "", galeria: gal ? gal.join(",") : "" });
       bitacora("público", "tarjeta", "Diseño nuevo " + id);
     } else {
       var r = T._r;
       poner(r, "Tarjetas", "datos", txt); poner(r, "Tarjetas", "actualizada", ahora()); poner(r, "Tarjetas", "nombre", limpio(datos.nombre, 60)); poner(r, "Tarjetas", "celular", cel);
       if (plan && T.estado === "Borrador") poner(r, "Tarjetas", "plan", plan);
       ["logo", "portada", "fondo"].forEach(function (k) { if (k in im) poner(r, "Tarjetas", k, im[k]); });
+      if (gal) poner(r, "Tarjetas", "galeria", gal.join(","));
       CacheService.getScriptCache().remove("tj_" + id);
     }
-    return { ok: true, id: id, clave: clave };
+    var out = { ok: true, id: id, clave: clave };
+    if (gal) out.galeria = gal.map(imgUrl); // 1.10.6 · la pantalla sabe que la galería quedó guardada
+    return out;
   } catch (e) {
     return { ok: false, mensaje: /imagen grande/.test(String(e)) ? "Una imagen es muy grande. Usa otra más liviana." : "No pudimos guardar tu diseño. Inténtalo otra vez." };
   } finally { lock.releaseLock(); }
@@ -969,7 +1016,7 @@ function recuperarTarjeta(d) {
   var L = filas("Tarjetas").filter(function (t) { return t.celular === cel && t.pin === hashClave(t.id, String(d.pin)); });
   if (!L.length) return { ok: false, mensaje: "No encontramos un diseño con ese WhatsApp y esa clave." };
   var T = filaTarjeta(L[L.length - 1].id);
-  return tarjetaPublica(T, { clave: T.clave });
+  return tarjetaPublica(T, { clave: T.clave, elite: eliteDe(T) });
 }
 function verTarjeta(id, k) {
   if (!id) return { ok: false, mensaje: "Falta la tarjeta." };
@@ -977,7 +1024,7 @@ function verTarjeta(id, k) {
   if (g) return JSON.parse(g);
   var T = filaTarjeta(String(id));
   if (!T) return { ok: false, mensaje: "Esta tarjeta no existe." };
-  if (k && k === T.clave) return tarjetaPublica(T, { vista: true });
+  if (k && k === T.clave) return tarjetaPublica(T, { vista: true, elite: eliteDe(T) });
   if (T.estado !== "Publicada") return { ok: false, mensaje: T.estado === "Suspendida" ? "Esta tarjeta no está disponible por ahora." : "Esta tarjeta todavía no está publicada." };
   var out = tarjetaPublica(T);
   c.put("tj_" + id, JSON.stringify(out), 600);

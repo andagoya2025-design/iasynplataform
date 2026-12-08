@@ -19,7 +19,8 @@
     if (!I.disponible(s, o)) { noDisponible(S, o); try { history.replaceState(null, "", location.pathname); } catch (e) {} return; }
     if (K.agregar({ s: s, o: o, t: t, wa: wa })) {
       var n = $("notaTarjeta");
-      if (t) { n.textContent = "✓ Tu diseño de tarjeta «" + t + "» está en el carrito. Al pagar, lo publicamos."; n.classList.remove("oculto"); }
+      if (s === "tarjeta-servicio") { n.textContent = o === "renovacion" ? "✓ La renovación de tu tarjeta" + (t ? " «" + t + "»" : "") + " está en el carrito. Al confirmar tu pago, sumamos 1 año más." : "✓ Tu extra de tarjeta está en el carrito. Al pagar, escríbenos por WhatsApp qué cambio quieres (o pide tu QR para imprimir)."; n.classList.remove("oculto"); } /* 1.10.6 TARJETAS */
+      else if (t) { n.textContent = "✓ Tu diseño de tarjeta «" + t + "» está en el carrito. Al pagar, lo publicamos."; n.classList.remove("oculto"); }
       else if (wa) { n.textContent = "✓ Tu tarjeta (diseño enviado por WhatsApp) está en el carrito."; n.classList.remove("oculto"); }
       else I.aviso("✓ " + S.nombre + " agregado al carrito", "");
     }
@@ -61,7 +62,7 @@
   /* Antes de pagar: enlace a la vista previa real de la tarjeta (clave guardada en este teléfono por el diseñador) */
   function verTarjeta(id) { try { var g = JSON.parse(localStorage.getItem("iasyn-crear-id") || "null"); if (g && g.id === id && g.clave) return "tarjetas/t/?id=" + encodeURIComponent(id) + "&k=" + encodeURIComponent(g.clave); } catch (e) {} return ""; }
   /* 1.9.9 · páginas para «← Volver» */
-  var PAGS = { "iasyn-medico": "iasyn-medico.html", "mipedido": "mipedido.html", "toque-urbano": "toque-urbano.html", "agenda-de-citas": "agenda-de-citas.html", "tarjeta-digital": "tarjetas/", "asistente-personal": "inteligencia-artificial.html#asistente-personal" };
+  var PAGS = { "iasyn-medico": "iasyn-medico.html", "mipedido": "mipedido.html", "toque-urbano": "toque-urbano.html", "agenda-de-citas": "agenda-de-citas.html", "tarjeta-digital": "tarjetas/", "tarjeta-servicio": "tarjetas/", "asistente-personal": "inteligencia-artificial.html#asistente-personal" };
   function durNombre(id) { var d = D.duracion.filter(function (x) { return x.id === id; })[0]; return d ? d.nombre : id; }
   function tarjetasDur(x, i, S) {
     var base = I.precio(x.s, x.o), lista = I.durs(); if (lista.length < 2) return "";

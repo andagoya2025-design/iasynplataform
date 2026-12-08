@@ -128,7 +128,7 @@
   $("btnSalir").onclick = function () { salir(false); };
   /* 1.10.23 · VERSIONES siempre a la vista (pedido del dueño 08/12): panel + script que está corriendo en Google.
      Si el script es más viejo que el que este panel espera, avisa «Pega el script X». Subir SCRIPT_ESPERADO cada vez que se entrega un script nuevo. */
-  var PANEL_V = "1.10.25", SCRIPT_ESPERADO = "1.10.5";
+  var PANEL_V = "1.10.26", SCRIPT_ESPERADO = "1.10.6";
   function cmpV(a, b) { a = String(a || "0").split(".").map(Number); b = String(b || "0").split(".").map(Number); for (var i = 0; i < 3; i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
   function pintarVersiones() {
     var el = $("versiones"); if (!el) return;
@@ -1078,10 +1078,13 @@
             var lics = (x.licencias || [{ codigo: x.licencia, sistema: x.sistema, vence: x.vence }]).filter(function (l) { return !/tarjeta/i.test(l.sistema || ""); });
             var msg = "Hola " + x.nombre + " 👋 Tu pago de " + (x.pagado ? dinero(x.pagado) : (tot || "tu compra")) + " ya se confirmó en nuestra cuenta ✅" + (x.saldo > 0 ? "\n💵 Saldo pendiente: " + dinero(x.saldo) + " (se paga al entregarte tu sistema)." : "") +
               (lics.length ? "\n\n" + lics.map(function (l) { return "🔑 " + l.sistema + (l.opcion ? " · " + l.opcion : "") + "\nCódigo: " + l.codigo + " · Válida hasta: " + fechaLarga(l.vence); }).join("\n") + "\nEn breve coordinamos tu instalación." : "") +
-              (x.tarjeta || /tarjeta/i.test(x.sistema || "") ? "\n\n📇 Estamos publicando tu tarjeta digital; en un momento te enviamos el enlace." : "") +
+              (x.tarjeta || (/tarjeta/i.test(x.sistema || "") && !/servicio/i.test(x.sistema || "")) ? "\n\n📇 Estamos publicando tu tarjeta digital; en un momento te enviamos el enlace." : "") +
+              /* 1.10.26 (TARJETAS) · servicios de tarjeta: renovación Elite y extras */
+              (x.servicio && x.servicio.renovada ? "\n\n⭐ Tu Premium Elite quedó renovada hasta el " + fechaLarga(x.servicio.renovada) + ". Ya puedes seguir editando tu tarjeta." : "") +
+              (x.servicio && x.servicio.extra ? "\n\n🛠️ Cuéntanos por aquí qué cambio quieres en tu tarjeta (o te enviamos tu QR listo para imprimir)." : "") +
               "\n\n📦 Sigue tu compra: " + SEG + encodeURIComponent(b.dataset.conf) + "\n\n¡Gracias por confiar en IASYN!";
             S.colVen = "pagada";
-            aviso(x.tarjeta || /tarjeta/i.test(x.sistema || "") ? "Pago verificado. Ahora: 👀 Ver tarjeta y 🚀 Publicar." : "Pago verificado."); S.colVen = "pagada"; ir("ventas");
+            aviso(x.servicio && x.servicio.renovar_a_mano ? "Pago verificado. ⚠️ No encontré la licencia de esa tarjeta: renuévala a mano en Licencias (+1 año)." : x.servicio && x.servicio.renovada ? "Pago verificado. ⭐ Tarjeta Elite renovada hasta " + x.servicio.renovada + "." : x.tarjeta ? "Pago verificado. Ahora: 👀 Ver tarjeta y 🚀 Publicar." : "Pago verificado."); S.colVen = "pagada"; ir("ventas");
             avisarCliente("¿Avisar a " + x.nombre + "?", x.celular, msg);
           }).catch(function () { b.disabled = false; falla(); });
         };

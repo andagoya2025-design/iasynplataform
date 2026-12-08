@@ -110,6 +110,25 @@ window.IASYN_DATOS = {
    ]
   },
   {
+   "id": "tarjeta-servicio",
+   "nombre": "Servicio de tarjeta",
+   "unidad": "servicio",
+   "unico": true,
+   "oculto": true,
+   "opciones": [
+    {
+     "id": "renovacion",
+     "nombre": "Renovación Premium Elite (1 año)",
+     "precio": 24
+    },
+    {
+     "id": "extra",
+     "nombre": "Extra: un cambio o QR para imprimir",
+     "precio": 5
+    }
+   ]
+  },
+  {
    "id": "asistente-personal",
    "nombre": "Asistente Personal (Max)",
    "unidad": "asistente",

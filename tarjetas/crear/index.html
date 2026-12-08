@@ -43,6 +43,7 @@ button{font:inherit;cursor:pointer}
 <body>
 <!-- 1.10.0 · cabecera y menú de la tienda IASYN + «← Volver a IASYN» -->
 <script src="../assets/iasyn-tienda.js?v=1.10.0" data-raiz="../../"></script>
+<script src="../assets/precios-tarjetas.js?v=1.10.4"></script>
 
 
 <style>
@@ -1026,13 +1027,30 @@ $('buy').addEventListener('click', () => {
   }
   if (EDITAR) {
     const b = $('buy'); b.disabled = true; b.textContent = 'Guardando…';
-    guardar().then(r => { b.disabled = false; b.textContent = 'Guardar cambios'; say(r.ok ? (r.galeriaPendiente ? '✓ Cambios guardados. Tus fotos de galería se quedan en este teléfono y se suben al activarse la galería.' : '✓ Cambios guardados') : (r.mensaje || 'No se pudo guardar')); if (!r.ok) alertar(r.mensaje); })
+    guardar().then(r => { b.disabled = false; b.textContent = 'Guardar cambios'; if (r && r.renovar) cajaElite(Object.assign({}, ELITE_INFO || {}, { bloqueada: true, renovar: true })); say(r.ok ? (r.galeriaPendiente ? '✓ Cambios guardados. Tus fotos de galería se quedan en este teléfono y se suben al activarse la galería.' : '✓ Cambios guardados') : (r.mensaje || 'No se pudo guardar')); if (!r.ok) alertar(r.mensaje); })
       .catch(() => { b.disabled = false; b.textContent = 'Guardar cambios'; say('Sin conexión'); });
     return;
   }
   $('paso1').hidden = false; $('paso2').hidden = true; $('err1').textContent = ''; if (ultimoPin && !$('pin').value) $('pin').value = ultimoPin;
   pintarPlanes(); abrirCuadro($('dlg'));
 });
+/* 1.10.4 · «Mi Tarjeta» Premium Elite: hasta cuándo, aviso antes de vencer y «Renovar» (producto tarjeta-servicio · renovacion).
+   Vencida: la tarjeta SIGUE en línea; solo se pausa la edición hasta renovar. */
+let ELITE_INFO = null;
+function cajaElite(e) {
+  ELITE_INFO = e; let c = $('eliteBox');
+  if (!c) { c = document.createElement('div'); c.id = 'eliteBox'; c.className = 'elite-box'; $('sub').insertAdjacentElement('afterend', c); }
+  const url = '../../comprar.html?s=tarjeta-servicio&o=renovacion&t=' + encodeURIComponent(G.id || q.get('id') || '');
+  const btn = `<a class="elite-renovar" href="${url}">⭐ Renovar 1 año · ${dineroTarjeta(PRECIO_RENOV)}</a>`;
+  const f = esc(/^\d{4}-\d{2}-\d{2}$/.test(e.vence || '') ? new Date(e.vence + 'T12:00:00').toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' }) : (e.vence || ''));
+  c.dataset.estado = e.estado || '';
+  c.innerHTML = e.bloqueada
+    ? `<b>🔒 Tu año Premium Elite terminó (${f}).</b><span>Tu tarjeta sigue en línea. Para volver a editarla, renuévala.</span>${btn}`
+    : e.renovar
+      ? `<b>⏳ Tu Premium Elite vence el ${f}.</b><span>Renuévala para seguir editando sin pausas.</span>${btn}`
+      : `<b>⭐ Premium Elite activa hasta el ${f}.</b>`;
+  if (e.bloqueada) { const b = $('buy'); b.disabled = true; b.textContent = 'Renueva para editar'; }
+}
 function alertar(m) { if (m) { $('sub').textContent = m; window.scrollTo({ top: 0, behavior: 'smooth' }); } }
 function cargar(r) {
   const d = r.datos || {};
@@ -1061,6 +1079,7 @@ if (EDITAR) {
   api('tarjeta', { id: q.get('id'), k: q.get('k') }, true).then(r => {
     if (!r.ok) { $('sub').textContent = r.mensaje || 'No encontramos tu tarjeta.'; return; }
     cargar(r);
+    if (r.elite && r.elite.vence) setTimeout(() => cajaElite(r.elite), 0);
     $('sub').innerHTML = r.estado === 'Publicada'
       ? `Tu tarjeta está en línea: <a style="color:#fff;font-weight:700" target="_blank" rel="noopener" href="../t/?id=${encodeURIComponent(r.id)}">ver mi tarjeta →</a>`
       : 'Estado: ' + esc(r.estado === 'Pago en revisión' ? (q.get('pagada') ? 'Pagada · lista para publicar' : 'Pago por verificar') : r.estado === 'Borrador' ? 'Borrador (aún sin compra)' : r.estado === 'Suspendida' ? 'Pausada' : r.estado);
@@ -1073,6 +1092,14 @@ $('bNuevo').addEventListener('click', () => { cerrarCuadro($('dlgB')); setTimeou
 
 pintar(); render();
 if (D.logo) coloresDeLogo(D.logo);
+/* 1.10.4 · precios desde el panel (Panel › Precios); la renovación Elite también */
+let PRECIO_RENOV = 24;
+if (window.preciosTarjetas) preciosTarjetas(P => {
+  CONFIG.planes.forEach(x => { if (P[x[0]] != null) x[2] = dineroTarjeta(P[x[0]]); if (x[0] === 'elite' && P.renovacion != null) x[3] = x[3].replace(/Renovación \$[\d.]+/, 'Renovación ' + dineroTarjeta(P.renovacion)); });
+  if (P.renovacion != null) PRECIO_RENOV = P.renovacion;
+  if ($('dlg').open || $('plans').children.length) pintarPlanes();
+  if (ELITE_INFO) cajaElite(ELITE_INFO);
+});
 /* 26 · al volver con un diseño a medias, se pregunta una vez por visita */
 (function () {
   let visto = false; try { visto = sessionStorage.getItem('iasyn-crear-pregunta') === '1'; sessionStorage.setItem('iasyn-crear-pregunta', '1'); } catch (e) {}
@@ -1137,6 +1164,10 @@ dialog{background:#181c25;color:var(--ink);border:1px solid var(--line)}
 .acepto input{width:22px;height:22px;min-height:0;flex:0 0 auto;margin:0;accent-color:#d4af37}
 .acepto span{display:block}
 .acepto a{display:inline!important;min-height:0!important;padding:0!important;color:var(--acc);font-weight:700;text-decoration:underline}
+/* 1.10.4 · Premium Elite en «Mi Tarjeta» */
+.elite-box{margin:12px 0 0;padding:12px 14px;border-radius:14px;border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.08);display:flex;flex-direction:column;gap:6px;font-size:15px}
+.elite-box span{color:var(--soft)}.elite-box[data-estado=cerrada]{border-color:#e0795f;background:rgba(224,121,95,.1)}
+.elite-renovar{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:12px;background:var(--acc);color:#111!important;font-weight:800;text-decoration:none}
 /* 1.10.3 · «📷 Tomar foto»: solo en celular y tablet (en computadora no hay cámara para esto) */
 .subir-logo.cam{display:none;background:transparent!important;color:var(--acc)!important;border:2px solid var(--acc)}
 @media (hover:none) and (pointer:coarse){.subir-logo.cam{display:inline-flex}}
