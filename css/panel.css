@@ -240,3 +240,9 @@ section.columna-ven{padding:0}
 .cfg-sino{display:inline-flex;gap:6px;flex-wrap:wrap}.cfg-sino button{min-height:42px;min-width:84px;border-radius:12px;border:1px solid var(--linea,#2d3a5c);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
 .cfg-sino button.si{border:2px solid var(--oro,#d4af37);background:rgba(212,175,55,.12)}
 .cfg-apagado{opacity:.45}
+/* 1.10.18 · «🔒 Revisar seguridad» de una clínica */
+.lic-seg{padding:0 16px 16px}.seg-caja{display:grid;gap:10px;border:1px solid var(--linea,#2d3a5c);border-radius:14px;padding:12px}
+.seg-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}.seg-top span{opacity:.8;font-size:.9em}
+.seg-fila{display:grid;gap:2px}.seg-fila small{opacity:.75}.seg-fila span{font-size:.9em;opacity:.85}
+.seg-lista{margin:4px 0 0;padding-left:18px;display:grid;gap:3px}.seg-lista code{word-break:break-all}.seg-lista span{opacity:.75}
+.seg-veredicto{border-radius:10px;padding:8px 10px;font-weight:600}.seg-veredicto.verde{background:rgba(46,160,90,.14)}.seg-veredicto.oro{background:rgba(212,175,55,.14)}

@@ -212,6 +212,14 @@
     if (t === "tienda") return INST_TIENDA + "?lic=" + encodeURIComponent(l.codigo); /* 1.10.11 */
     return "";
   }
+  /* 1.10.18 · «🔒 Revisar seguridad» (solo clínicas IASYN Médico instaladas, SCRIB 36): pregunta a la clínica
+     …/exec?accion=iasynSeguridadResumen&lic=CÓDIGO. La clínica responde SOLO números (claves nuevas/viejas,
+     pantallas que piden sin sesión en 7 días). No bloquea ni cambia nada. */
+  function segUrl(l) {
+    if (tipoLic(l) !== "clinica" || /aurosanax/i.test(l.sistema || "") || l.estado === "Anulada") return "";
+    var u = String(l.url_exec || "").trim();
+    return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,120}\/exec$/.test(u) ? u + "?accion=iasynSeguridadResumen&lic=" + encodeURIComponent(l.codigo) : "";
+  }
   /* 1.10.1 · estado para ver y ordenar: primero lo urgente */
   function estLic(l) { return l.estado === "Anulada" ? "anulada" : l.activa === "No" ? "cerrada" : (l.calc || "vigente"); }
   var ORDEN_EST = { gracia: 0, aviso: 1, vigente: 2, cerrada: 3, anulada: 4 };
@@ -245,9 +253,11 @@
       (l.celular ? '<a class="btn btn-verde btn-peq" target="_blank" rel="noopener" href="' + wa(l.celular, "Hola " + String(l.cliente || "").split(" ")[0] + ", te escribe IASYN sobre tu licencia de " + l.sistema + " (" + l.codigo + ")" + (sv ? "." : ", válida hasta el " + fechaLarga(l.vence) + ".")) + '">WhatsApp</a>' : "") + "</div>" +
       '<div class="fila-btn lic-mas">' + (anul ? "" : b("usuarios", "👥 Usuarios", ' data-val="' + esc(l.usuarios) + '"') + b("nivel", "⚙️ Nivel", ' data-val="' + esc(l.nivel || l.opcion) + '"') + b("nota", "📝 Nota", ' data-val="' + esc(l.nota) + '"') +
         (l.instalada ? b("liberar", "♻ Liberar") : "") + (inst ? '<button type="button" class="btn btn-gris btn-peq" data-copiar="' + esc(inst) + '">🔗 Enlace de instalación</button>' : "") +
-        (tipoLic(l) === "pedidos" && l.instalada ? '<button type="button" class="btn btn-oro btn-peq" data-qrapps="' + esc(l.codigo) + '">📲 Ver QR de las apps</button>' : "")) +
+        (tipoLic(l) === "pedidos" && l.instalada ? '<button type="button" class="btn btn-oro btn-peq" data-qrapps="' + esc(l.codigo) + '">📲 Ver QR de las apps</button>' : "") +
+        (segUrl(l) ? '<button type="button" class="btn btn-oro btn-peq" data-seg="' + esc(l.codigo) + '">🔒 Revisar seguridad</button>' : "")) +
       '<a class="btn btn-gris btn-peq" href="' + esc(paginaProducto(l)) + '" target="_blank" rel="noopener">Ver producto</a></div>' +
       (tipoLic(l) === "pedidos" && l.instalada ? '<div class="lic-qrs oculto" data-apps="' + esc(JSON.stringify(appsPedidos(l))) + '"></div>' : "") +
+      (segUrl(l) ? '<div class="lic-seg oculto" data-url="' + esc(segUrl(l)) + '"></div>' : "") +
       "</div></div>";
   }
 
@@ -1039,6 +1049,32 @@
     }).catch(falla);
   }
   document.addEventListener("click", function (e) { var t = e.target.closest("[data-ir]"); if (t) ir(t.dataset.ir); });
+  /* 1.10.18 · «🔒 Revisar seguridad» de una clínica: solo lee, nunca cambia nada. */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-seg]"); if (!b) return;
+    var caja = b.closest(".lic").querySelector(".lic-seg"); if (!caja) return;
+    if (!caja.classList.contains("oculto") && !caja.classList.contains("cargando")) { caja.classList.add("oculto"); return; }
+    caja.classList.remove("oculto"); caja.classList.add("cargando"); b.disabled = true;
+    caja.innerHTML = '<p class="nota">⏳ Preguntando a la clínica…</p>';
+    var fin = function (html) { caja.classList.remove("cargando"); b.disabled = false; caja.innerHTML = html; };
+    var ctrl = window.AbortController ? new AbortController() : null, reloj = setTimeout(function () { if (ctrl) ctrl.abort(); }, 30000);
+    fetch(caja.dataset.url, { cache: "no-store", redirect: "follow", signal: ctrl ? ctrl.signal : undefined }).then(function (x) { return x.json(); }).then(function (r) {
+      clearTimeout(reloj);
+      if (!r || r.scrib == null) {
+        if (r && r.success === false && r.message && !/sesi[oó]n/i.test(r.message)) return fin('<p class="nota">⚠️ ' + esc(r.message) + "</p>");
+        return fin('<p class="nota">⬜ Esta clínica todavía no tiene el <b>SCRIB 36</b>. Pégalo en su script y publica.</p>');
+      }
+      var k = r.claves || {}, ss = r.sin_sesion || {}, P = ss.pantallas || [];
+      var nuevas = Number(k.v2) || 0, viejas = Number(k.v1) || 0, tot = nuevas + viejas;
+      fin('<div class="seg-caja">' +
+        '<div class="seg-top"><b>' + esc(r.centro || "Clínica") + "</b><span>" + (r.modo === "ESTRICTO" ? "🔒 Bloqueo encendido" : "🟢 Sin bloqueo (modo aviso)") + " · SCRIB " + esc(r.scrib) + (r.version ? " · " + esc(r.version) : "") + "</span></div>" +
+        '<div class="seg-fila"><small>🔑 Claves</small><b>' + nuevas + " de " + tot + " ya son nuevas</b>" + (viejas ? "<span>" + viejas + (viejas === 1 ? " pasa sola cuando ese usuario entre." : " pasan solas cuando esos usuarios entren.") + "</span>" : "<span>✅ Todas nuevas.</span>") + "</div>" +
+        '<div class="seg-fila"><small>🚪 Pedidos sin sesión · ' + esc(ss.dias || 7) + " días</small>" +
+          (P.length ? "<b>" + esc(ss.total) + (Number(ss.total) === 1 ? " pedido" : " pedidos") + '</b><ul class="seg-lista">' + P.map(function (p) { return "<li><code>" + esc(p.accion) + "</code> <span>" + esc(p.metodo) + " · " + esc(p.veces) + (Number(p.veces) === 1 ? " vez" : " veces") + "</span></li>"; }).join("") + "</ul>" : "<b>✅ Ninguno</b>") + "</div>" +
+        '<div class="seg-veredicto ' + (r.listo_para_bloquear ? "verde" : "oro") + '">' + (r.listo_para_bloquear ? "✅ Se podría bloquear sin romper nada." : "⬜ Todavía NO bloquear: primero se arreglan esas pantallas.") + "</div>" +
+        '<small class="nota">Revisado ' + esc(r.revisado || "") + ". Solo números: sin claves ni datos de pacientes.</small></div>");
+    }).catch(function () { clearTimeout(reloj); fin('<p class="nota">⚠️ No respondió la clínica. Revisa que su script esté publicado e inténtalo otra vez.</p>'); });
+  });
   /* 1.10.2 · «📲 Ver QR de las apps» de un restaurante (MiPedido) instalado: 4 QR con copiar y WhatsApp. */
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-qrapps]"); if (!b) return;
