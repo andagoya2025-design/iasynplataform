@@ -25,7 +25,8 @@
      vista previa de turnos, pruebas con ✔/○, seguridad en una frase, instalador con candado, cajas alineadas. */
   var CFG_GRUPOS = [
     ["empresa", "🏢", "Tu empresa", "Así te encuentran tus clientes", ["empresa", "whatsapp", "correo"]],
-    ["pagos", "💳", "Cobros y pagos", "Cuentas, Payphone, PayPal, Deuna y precios de varios años", ["payphone", "paypal", "deuna_qr", "descuento_pago_completo", "mult_3a", "mult_sv", "dias_historial_cliente"]],
+    ["venta", "🛒", "Cómo vendo", "Licencias de 1 año, 3 años o para siempre, 50/50 y descuento", ["venta_3a", "mult_3a", "venta_sv", "mult_sv", "venta_50", "descuento_pago_completo"]],
+    ["pagos", "💳", "Cobros y pagos", "Cuentas, Payphone, PayPal y Deuna", ["payphone", "paypal", "deuna_qr", "dias_historial_cliente"]],
     ["citas", "📅", "Agenda de citas", "Días y horas en que te pueden agendar", ["agenda_dias", "agenda_desde", "agenda_hasta", "agenda_minutos", "agenda_dias_adelante"]],
     ["redes", "📣", "Redes sociales", "Tus redes de IASYN · salen en el pie de la tienda", ["facebook", "instagram", "tiktok", "video_nosotros"]],
     ["pruebas", "▶️", "Míralo funcionando", "La prueba de cada sistema antes de comprar", "ejemplo_"],
@@ -33,17 +34,21 @@
     ["avanzado", "🔒", "Seguridad", "Protege la entrada a tu panel", ["intentos_max", "intentos_minutos"]]
   ];
   var CFG_IMPORTANTES = ["empresa", "whatsapp", "correo"];
+  /* 1.10.17 · PLATAFORMA: interruptores Sí/No de «🛒 Cómo vendo» (la tienda y el script 1.10.2 los respetan) */
+  var CFG_SINO = ["venta_3a", "venta_sv", "venta_50"];
   var CFG_NUM = ["descuento_pago_completo", "mult_3a", "mult_sv", "agenda_minutos", "agenda_dias_adelante", "intentos_max", "intentos_minutos", "dias_historial_cliente"];
   /* clave: [paso, mínimo, máximo, texto después] */
-  var CFG_PASO = { mult_3a: [0.5, 1, 10, "veces"], mult_sv: [0.5, 1, 20, "veces"], descuento_pago_completo: [1, 0, 90, "%"], agenda_minutos: [5, 10, 240, "min"], agenda_dias_adelante: [1, 1, 365, "días"],
+  var CFG_PASO = { mult_3a: [0.5, 1, 10, "años"], mult_sv: [0.5, 1, 20, "años"], descuento_pago_completo: [1, 0, 90, "%"], agenda_minutos: [5, 10, 240, "min"], agenda_dias_adelante: [1, 1, 365, "días"],
     dias_historial_cliente: [10, 10, 3650, "días"], intentos_max: [1, 3, 50, ""], intentos_minutos: [1, 1, 120, ""] };
   var CFG_URL = ["facebook", "instagram", "tiktok", "video_nosotros", "payphone", "paypal", "deuna_qr", "url_molde_medico"];
-  var CFG_ETIQ = { empresa: "Nombre de tu empresa", whatsapp: "Tu WhatsApp", correo: "Tu correo", mult_3a: "Licencia de 3 años", mult_sv: "Licencia sin vencimiento",
-    descuento_pago_completo: "Descuento por pagar completo", agenda_dias: "Días que atiendes", agenda_desde: "Desde", agenda_hasta: "Hasta", agenda_minutos: "Cada cita dura", agenda_dias_adelante: "Pueden agendar con anticipación de hasta",
+  var CFG_ETIQ = { empresa: "Nombre de tu empresa", whatsapp: "Tu WhatsApp", correo: "Tu correo", mult_3a: "La de 3 años cuesta lo mismo que", mult_sv: "La de «Para siempre» cuesta lo mismo que",
+    venta_3a: "¿Vendes licencia de 3 años?", venta_sv: "¿Vendes licencia «Para siempre» (sin vencimiento)?", venta_50: "¿Aceptas 50 % para empezar y 50 % antes de la entrega?",
+    descuento_pago_completo: "Descuento si paga todo de una vez", agenda_dias: "Días que atiendes", agenda_desde: "Desde", agenda_hasta: "Hasta", agenda_minutos: "Cada cita dura", agenda_dias_adelante: "Pueden agendar con anticipación de hasta",
     video_nosotros: "🎬 Video de «Nosotros»", url_instalador_medico: "Instalador de clínicas", url_molde_medico: "Molde de IASYN Médico (hoja MAESTRO en Drive)", intentos_max: "Intentos de ingreso antes de esperar",
     intentos_minutos: "Minutos de espera", dias_historial_cliente: "Tus clientes ven sus compras terminadas durante", deuna_qr: "Imagen de tu QR de Deuna (enlace)", paypal: "Tu PayPal.me (clientes del exterior)", payphone: "Enlace de pago Payphone",
     facebook: "📘 Facebook", instagram: "📸 Instagram", tiktok: "🎵 TikTok" };
-  var CFG_AYUDA = { whatsapp: "Aquí te escriben los clientes desde la tienda.", correo: "Aquí te llegan los avisos de compras.", descuento_pago_completo: "0 = sin descuento.",
+  var CFG_AYUDA = { whatsapp: "Aquí te escriben los clientes desde la tienda.", correo: "Aquí te llegan los avisos de compras.", descuento_pago_completo: "0 = sin descuento. Solo para sistemas pagados completos.", venta_50: "El sistema nunca se entrega sin el 100 % pagado: el panel no deja marcar «Entregado» con saldo.",
+    venta_3a: "La de 1 año siempre está a la venta.", mult_3a: "Ej.: 2 = el cliente paga 2 años y usa 3.", mult_sv: "Incluye 1 año de actualizaciones.",
     url_molde_medico: "Opcional. Si lo pegas, en 🏥 Instalar clínica nueva aparece el botón «Abrir el molde» en el paso 1.",
     url_instalador_medico: "Es la pantalla que instala una clínica nueva. Ya está puesta: cámbiala solo si soporte te lo pide.",
     video_nosotros: "Enlace de YouTube o Drive. Sale en la página «Nosotros» de tu tienda.", deuna_qr: "Sube la imagen a Drive y pega aquí su enlace.", dias_historial_cliente: "En «Mis compras». Después se ocultan solas." };
@@ -602,6 +607,8 @@
         /* 1.10.11 · Boutique en «Míralo funcionando» con su tienda de prueba (fila virtual hasta que el dueño la cambie) */
         if (!filas.some(function (c) { return c.clave === "ejemplo_boutique"; })) filas.push({ clave: "ejemplo_boutique", valor: PRUEBA_TIENDA, descripcion: "Enlace «Míralo funcionando» Boutique (tienda de ropa)" });
         /* 1.10.12 · PLATAFORMA (orden del dueño): AUROSANAX ERP sale de la tienda y Toque Urbano ahora es Boutique (fila ejemplo_boutique) → sus filas vacías no se muestran; «Página Odontología» es la prueba del sistema Odontología (página odontologia.html) */
+        /* 1.10.17 · «🛒 Cómo vendo»: si la clave aún no existe en la hoja, se muestra con su valor de fábrica (se guarda al tocarla) */
+        [["venta_3a", "sí"], ["mult_3a", "2"], ["venta_sv", "sí"], ["mult_sv", "3"], ["venta_50", "sí"], ["descuento_pago_completo", "0"]].forEach(function (f) { if (!filas.some(function (c) { return c.clave === f[0]; })) filas.push({ clave: f[0], valor: f[1], descripcion: "" }); });
         filas = filas.filter(function (c) { return !((c.clave === "ejemplo_aurosanax-erp" || c.clave === "ejemplo_toque-urbano") && !String(c.valor == null ? "" : c.valor).trim()); });
         filas.forEach(function (c) { if (c.clave === "ejemplo_pagina-odontologia") c.descripcion = "Enlace «Míralo funcionando» Odontología (consultorio)"; if (c.clave === "ejemplo_boutique" && !c.descripcion) c.descripcion = "Enlace «Míralo funcionando» Boutique (tienda de ropa)"; /* 1.10.14 */ });
         var V = {}, D = {};
@@ -615,6 +622,7 @@
         S.cfgV = V; S.cfgPintado = true; S.cfgAbiertos = S.cfgAbiertos || {};
         var usadas = {}, tomar = function (fn) { return filas.filter(function (c) { if (usadas[c.clave] || !fn(c.clave)) return false; usadas[c.clave] = 1; return true; }).map(function (c) { return c.clave; }); };
         var grupos = CFG_GRUPOS.map(function (g) { return { g: g, k: tomar(g[4] === "ejemplo_" ? function (k) { return k.indexOf("ejemplo_") === 0; } : function (k) { return g[4].indexOf(k) >= 0; }) }; });
+        grupos.forEach(function (x) { if (x.g[0] === "venta") x.k.sort(function (a, b) { return x.g[4].indexOf(a) - x.g[4].indexOf(b); }); }); /* 1.10.17: cada interruptor junto a su precio */
         var otras = tomar(function () { return true; });
         grupos[grupos.length - 1].k = grupos[grupos.length - 1].k.concat(otras);
         var nomPrueba = function (k) { return String(D[k] || k).replace(/^.*»\s*/, "") || k.slice(8); };
@@ -631,12 +639,16 @@
               return '<button type="button" class="cfg-dia' + (sel.indexOf(String(i + 1)) >= 0 ? " si" : "") + '" data-dia="' + (i + 1) + '" aria-label="' + ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"][i] + '">' + n + "</button>";
             }).join("") + '</div><input type="hidden" data-k="agenda_dias" value="' + esc(v) + '"></div>';
           }
+          if (CFG_SINO.indexOf(k) >= 0) {
+            var no = String(v).toLowerCase() === "no";
+            return '<div class="campo cfg-ancho cfg-sino-campo"><label>' + esc(et(k)) + '</label><div class="cfg-sino" role="group"><button type="button" class="' + (no ? "" : "si") + '" data-sino="' + esc(k) + '" data-v="sí" aria-pressed="' + !no + '">✔ Sí</button><button type="button" class="' + (no ? "si" : "") + '" data-sino="' + esc(k) + '" data-v="no" aria-pressed="' + no + '">✕ No</button></div><input type="hidden" id="cf_' + esc(k) + '" data-k="' + esc(k) + '" value="' + esc(v) + '">' + ay(k) + "</div>";
+          }
           if (k === "agenda_desde" || k === "agenda_hasta") return '<div class="campo">' + lab(k) + inp(k, ' type="time" data-hora="1"') + "</div>";
           if (CFG_PASO[k]) {
             var p = CFG_PASO[k];
             return '<div class="campo">' + lab(k) + '<div class="cfg-paso"><button type="button" class="cfg-menos" data-paso="' + esc(k) + '" data-d="-1" aria-label="Menos">–</button>' +
               inp(k, ' inputmode="decimal" class="cfg-num"') + '<button type="button" class="cfg-mas" data-paso="' + esc(k) + '" data-d="1" aria-label="Más">+</button>' + (p[3] ? "<span>" + p[3] + "</span>" : "") + "</div>" +
-              (k === "mult_3a" || k === "mult_sv" ? '<p class="meta cfg-ejemplo" data-ej="' + k + '"></p>' : "") + ay(k) + err(k) + "</div>";
+              ay(k) + err(k) + "</div>"; /* 1.10.17: el ejemplo de precios ahora está en «👀 Así lo ve tu cliente» */
           }
           if (k === "url_instalador_medico") return '<div class="campo cfg-ancho">' + lab(k) + '<div class="cfg-fila">' + inp(k, ' readonly class="cfg-bloq" inputmode="url" autocapitalize="off" spellcheck="false"') + '<button type="button" class="btn btn-gris btn-peq" id="cfgDesbloq">🔒 Cambiar</button></div>' + ay(k) + err(k) + "</div>";
           if (CFG_URL.indexOf(k) >= 0) return '<div class="campo' + (k === "url_molde_medico" ? " cfg-ancho" : "") + '">' + lab(k) + '<div class="cfg-fila">' + inp(k, ' inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…"') + '<a class="btn btn-gris btn-peq cfg-abrir" data-abrir="' + esc(k) + '" target="_blank" rel="noopener" href="#">Abrir ↗</a></div>' + ay(k) + err(k) + "</div>";
@@ -654,7 +666,7 @@
               '<div class="cfg-rejilla">' + ks.filter(function (k) { return !frase || (k !== "intentos_max" && k !== "intentos_minutos"); }).map(campo).join("") + "</div>";
           }
           return (g === "pagos" ? '<div class="cfg-cuentas"><div><b>🏦 Cuentas bancarias</b><div class="meta">Hasta 6 cuentas. Tus clientes las ven al pagar, con «Copiar».</div></div><button type="button" class="btn btn-oro btn-peq" data-ir="cuentas">Administrar cuentas →</button></div>' : "") +
-            '<div class="cfg-rejilla">' + ks.map(campo).join("") + "</div>" + (g === "citas" ? '<div class="cfg-turnos" id="cfgTurnos"></div>' : "");
+            '<div class="cfg-rejilla">' + ks.map(campo).join("") + "</div>" + (g === "citas" ? '<div class="cfg-turnos" id="cfgTurnos"></div>' : "") + (g === "venta" ? '<div class="cfg-turnos" id="cfgVenta"></div>' : "");
         };
         $("sec").innerHTML = '<div id="cfgRaiz"><div class="cfg-progreso" id="cfgProg"></div>' +
           grupos.filter(function (x) { return x.k.length || x.g[0] === "pagos"; }).map(function (x) {
@@ -701,11 +713,21 @@
           var s = ((window.IASYN_DATOS || {}).sistemas || []).filter(function (x) { return x.id === "iasyn-medico"; })[0] || ((window.IASYN_DATOS || {}).sistemas || [])[0];
           var o = s && (s.opciones || [])[0]; return o && Number(o.precio) ? { n: s.nombre, p: Number(o.precio) } : null;
         };
+        var vistaVenta = function () {
+          var t = $("cfgVenta"), b = precioBase(); if (!t || !b) return;
+          var on = function (k) { return String(S.cfgV[k] || "").toLowerCase() !== "no"; }, num = function (k, d) { var x = Number(String(S.cfgV[k] || "").replace(",", ".")); return x > 0 ? x : d; };
+          var d = [["1 año", b.p]]; if (on("venta_3a")) d.push(["3 años", Math.round(b.p * num("mult_3a", 2))]); if (on("venta_sv")) d.push(["Para siempre", Math.round(b.p * num("mult_sv", 3))]);
+          var pc = num("descuento_pago_completo", 0);
+          ["venta_3a", "venta_sv"].forEach(function (k) { var c = $("cf_mult_" + k.slice(6)); if (c) { var f = c.closest(".campo"); if (f) f.classList.toggle("cfg-apagado", !on(k)); } });
+          t.innerHTML = "<b>👀 Así lo ve tu cliente</b> (" + esc(b.n) + " · 1 médico):" + '<div class="cfg-chips">' + d.map(function (x) { return "<span>" + x[0] + " · $" + x[1].toLocaleString("es-EC") + "</span>"; }).join("") + "</div>" +
+            '<p class="meta" style="margin:8px 0 0">Formas de pago: 💳 Todo ahora' + (pc > 0 && pc <= 50 ? " (🎁 " + pc + " % de descuento)" : "") + (on("venta_50") ? " · 🤝 50 % para empezar y 50 % antes de la entrega" : "") + "</p>";
+        };
         var ejemplos = function () {
+          vistaVenta();
           var b = precioBase();
           document.querySelectorAll("[data-ej]").forEach(function (e) {
             var k = e.dataset.ej, x = Number(String(S.cfgV[k] || "").replace(",", "."));
-            e.textContent = b && x > 0 ? "Ejemplo: " + b.n + " 1 año $" + b.p + " → " + (k === "mult_3a" ? "3 años" : "sin vencimiento") + " $" + Math.round(b.p * x) : "";
+            e.textContent = b && x > 0 ? "Ejemplo: " + b.n + " 1 año $" + b.p + " → " + (k === "mult_3a" ? "3 años" : "para siempre") + " $" + Math.round(b.p * x) : "";
           });
         };
         var lleno = function (k) { return k === "_redes" ? ["facebook", "instagram", "tiktok"].some(function (r) { return String(S.cfgV[r] || "").trim(); }) : !!String(S.cfgV[k] || "").trim(); };
@@ -763,6 +785,9 @@
           };
         });
         $("cfgRaiz").addEventListener("click", function (e) {
+          var sn = e.target.closest("[data-sino]");
+          if (sn) { var ks = sn.dataset.sino, hv = $("cf_" + ks); hv.value = sn.dataset.v; sn.parentNode.querySelectorAll("button").forEach(function (x) { x.classList.toggle("si", x === sn); x.setAttribute("aria-pressed", x === sn); });
+            var o0 = S.cfgV[ks]; S.cfgV[ks] = hv.value; vistaVenta(); S.cfgV[ks] = o0; guardar(ks, hv.value); return; }
           var b = e.target.closest("[data-paso]");
           if (b) {
             var k = b.dataset.paso, p = CFG_PASO[k], i = $("cf_" + k), n = Number(String(i.value).replace(",", ".")) || 0;

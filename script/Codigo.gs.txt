@@ -5,7 +5,7 @@
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.10.0"; // (06/12 19:20: +1 línea de Odontología en tipoLicencia; VERSION NO se sube a propósito: subirla vuelve a correr migrarCatalogo y duplica filas de Precios) · 1.10.0: panel único de licencias de TODOS los productos + consulta/instalación desde cada sistema
+var VERSION = "1.10.2"; // 07/12 PLATAFORMA (orden del dueño): venta configurable desde el panel (venta_3a, venta_sv, venta_50), sin cuotas, 1 sistema por línea, Precios ordenados (las filas repetidas se apagan solas; migrarCatalogo ya no duplica) · antes: (06/12 19:20: +1 línea de Odontología en tipoLicencia; VERSION NO se sube a propósito: subirla vuelve a correr migrarCatalogo y duplica filas de Precios) · 1.10.0: panel único de licencias de TODOS los productos + consulta/instalación desde cada sistema
 var URL_PANEL = "https://iasyndigital.fyi/panel"; // 1.10.0: dominio propio
 var URL_TARJETAS = "https://iasyndigital.fyi/tarjetas/"; // 1.10.0: dominio propio
 var ESTADOS_TARJETA = ["Borrador", "Pago en revisión", "Publicada", "Suspendida"];
@@ -234,7 +234,7 @@ function publico() {
   if (g) return JSON.parse(g);
   migrarCatalogo();
   var cfg = mapa("Configuracion", "clave", "valor"), pub = {};
-  ["whatsapp", "correo", "banco", "tipo_cuenta", "numero_cuenta", "titular", "cedula_titular", "payphone", "paypal", "deuna_qr", "descuento_pago_completo", "mult_3a", "mult_sv", "agenda_dias", "agenda_desde", "agenda_hasta", "agenda_minutos", "agenda_dias_adelante", "dias_historial_cliente", "facebook", "instagram", "tiktok", "video_nosotros"].forEach(function (k) { if (cfg[k]) pub[k] = cfg[k]; });
+  ["whatsapp", "correo", "banco", "tipo_cuenta", "numero_cuenta", "titular", "cedula_titular", "payphone", "paypal", "deuna_qr", "descuento_pago_completo", "mult_3a", "mult_sv", "venta_3a", "venta_sv", "venta_50", "agenda_dias", "agenda_desde", "agenda_hasta", "agenda_minutos", "agenda_dias_adelante", "dias_historial_cliente", "facebook", "instagram", "tiktok", "video_nosotros"].forEach(function (k) { if (cfg[k]) pub[k] = cfg[k]; });
   Object.keys(cfg).forEach(function (k) { if (k.indexOf("ejemplo_") === 0 && cfg[k]) pub[k] = cfg[k]; });
   var pr = {}; filas("Precios").forEach(function (r) { if (String(r.activo).toLowerCase() !== "no" && r.precio !== "") pr[r.sistema_id + "|" + idOpc(r.opcion_id)] = Number(String(r.precio).replace(/[^0-9.]/g, "")); });
   var out = { ok: true, datos: { config: pub, contenido: mapa("Contenido", "clave", "texto"), precios: pr } };
@@ -264,6 +264,16 @@ function migrarCatalogo() {
       }
       if (texto(v[i][cS]) === "toque-urbano") h.getRange(i + 1, cN + 1).setValue("Página Boutique (Toque Urbano)");
     }
+    /* 1.10.2 · Precios ordenados: si una opción está repetida, se deja ACTIVA solo la primera fila (las otras pasan a «no»; no se borra nada).
+       Y una sola vez: los planes viejos de IASYN Médico (2-3 y 4-10) se apagan, porque ahora son 2-5 y 6-10. */
+    var visto = {}, v2 = h.getDataRange().getValues(), retirar = !pr.getProperty("orden_1102");
+    for (var j = 1; j < v2.length; j++) {
+      var k2 = texto(v2[j][cS]) + "|" + idOpc(v2[j][cO]), act = String(v2[j][cA]).toLowerCase() !== "no";
+      if (!texto(v2[j][cS])) continue;
+      if ((retirar && (k2 === "iasyn-medico|2-3" || k2 === "iasyn-medico|4-10")) || (act && visto[k2])) h.getRange(j + 1, cA + 1).setValue("no");
+      if (act) visto[k2] = true;
+    }
+    pr.setProperty("orden_1102", "1");
     PRECIOS_INICIALES.forEach(function (r) { if (!hay[r[0] + "|" + r[1]]) agregar("Precios", { sistema_id: r[0], opcion_id: r[1], sistema: r[2], opcion: r[3], precio: r[4], activo: "sí" }); });
     var cfg = mapa("Configuracion", "clave", "valor");
     CONFIG_INICIAL.forEach(function (r) { if (!(r[0] in cfg) && (r[0].indexOf("ejemplo_") === 0 || ["dias_historial_cliente", "paypal", "deuna_qr", "descuento_pago_completo", "url_instalador_medico", "url_molde_medico"].indexOf(r[0]) >= 0)) agregar("Configuracion", { clave: r[0], valor: r[1], descripcion: r[2] }); });
@@ -306,8 +316,9 @@ function itemsDeCompra(d, cfg) {
     var dur = ["1a", "3a", "sv"].indexOf(it.duracion_id) >= 0 ? it.duracion_id : "1a";
     var unico = String(it.duracion || "") === "Pago único" || PAGO_UNICO.indexOf(String(it.sistema_id)) >= 0;
     if (unico) dur = "1a";
+    if ((dur === "3a" && String(cfg.venta_3a || "").toLowerCase() === "no") || (dur === "sv" && String(cfg.venta_sv || "").toLowerCase() === "no")) return { error: "La licencia de " + NOMBRE_DURACION[dur] + " ya no está a la venta. Elige otra duración en tu carrito." };
     var mult = dur === "3a" ? Number(cfg.mult_3a || 2) : dur === "sv" ? Number(cfg.mult_sv || 3) : 1;
-    var cant = Math.max(1, Math.min(20, Math.floor(Number(it.cantidad) || 1)));
+    var cant = 1; /* 1.10.2: un sistema por línea (el tamaño se elige en el plan: médicos, locales…) */
     if (it.tarjeta_id || unico) cant = 1; // pago único (tarjeta): 1 por diseño
     var sub = Math.round(c.precio * mult * cant * 100) / 100;
     total += sub;
@@ -316,16 +327,17 @@ function itemsDeCompra(d, cfg) {
   }
   return { items: out, total: Math.round(total * 100) / 100 };
 }
-/* 1.9.0 · Plan de pago: los sistemas se pueden pagar 50 % ahora y 50 % al entregar (o en 3 cuotas);
+/* 1.9.0 · Plan de pago: los sistemas se pueden pagar 50 % ahora y 50 % al entregar (1.10.2: sin cuotas);
    las tarjetas siempre completas. Descuento opcional si pagan un sistema completo (Configuración). */
 function r2(n) { return Math.round(Number(n || 0) * 100) / 100; }
 function planPago(I, total, modalidad, cfg) {
   var sis = r2(I.filter(function (x) { return PAGO_UNICO.indexOf(String(x.sistema_id)) < 0; }).reduce(function (a, x) { return a + Number(x.subtotal || 0); }, 0)), uni = r2(total - sis);
+  /* 1.10.2: sin cuotas. 50 % para empezar y 50 % antes de la entrega, solo si el dueño lo deja encendido (venta_50) */
   var m = String(modalidad || ""), desc = 0, pc = Number(cfg.descuento_pago_completo || 0);
-  if (sis > 0 && !/^50|cuota/i.test(m) && pc > 0 && pc <= 50) desc = r2(sis * pc / 100);
+  var mitad = /^50/.test(m) && String(cfg.venta_50 || "").toLowerCase() !== "no";
+  if (sis > 0 && !mitad && pc > 0 && pc <= 50) desc = r2(sis * pc / 100);
   var t = r2(total - desc), ya = t;
-  if (sis > 0 && /^50/.test(m)) ya = r2(uni + sis / 2);
-  else if (sis > 0 && /cuota/i.test(m)) ya = r2(uni + sis / 3);
+  if (sis > 0 && mitad) ya = r2(uni + sis / 2);
   return { total: t, descuento: desc, a_pagar: ya, saldo: r2(t - ya) };
 }
 function tipoVenta(V) {
@@ -358,7 +370,7 @@ function crearCompra(d) {
     agregar("Ventas", { codigo: cod, fecha: ahora(), estado: "Por confirmar", sistema_id: varios ? "carrito" : uno.sistema_id, sistema: varios ? I.length + " productos" : uno.sistema,
       opcion_id: varios ? "" : uno.opcion_id, opcion: limpio(varios ? I.map(function (x) { return x.sistema + " " + x.opcion; }).join(" + ") : uno.opcion, 300),
       duracion_id: varios ? "" : uno.duracion_id, duracion: varios ? "" : uno.duracion,
-      total: C.total, medio: limpio(d.medio, 30), modalidad: limpio(d.modalidad, 40), nombre: limpio(d.nombre, 100), celular: limpio(d.celular, 20),
+      total: C.total, medio: limpio(d.medio, 30), modalidad: PP.saldo > 0 ? limpio(d.modalidad, 40) : "Pago completo", nombre: limpio(d.nombre, 100), celular: limpio(d.celular, 20),
       correo: limpio(d.correo, 100), negocio: limpio(d.negocio, 100), ruc: limpio(d.ruc, 20), ciudad: limpio(d.ciudad, 60), nota: limpio((porWa ? "📲 Comprobante por WhatsApp. " : "") + (d.nota || ""), 400), comprobante: f.getId(),
       items: JSON.stringify(I), avance: "", historial: ahora() + " · Recibida" + (PP.saldo > 0 ? " · paga ahora $" + PP.a_pagar + ", saldo $" + PP.saldo : "") + (PP.descuento > 0 ? " · descuento $" + PP.descuento : ""),
       a_pagar: PP.a_pagar, pagado: "", saldo: "", comprobante2: "", saldo_revision: "" });

@@ -1,6 +1,6 @@
 /* IASYN · catálogo base (los precios del panel tienen prioridad) */
 window.IASYN_DATOS = {
- "version": "1.0.1",
+ "version": "1.0.2",
  "sistemas": [
   {
    "id": "iasyn-medico",
@@ -10,17 +10,17 @@ window.IASYN_DATOS = {
     {
      "id": "1",
      "nombre": "1 médico",
-     "precio": 500
+     "precio": 1000
     },
     {
-     "id": "2-3",
-     "nombre": "2 a 3 médicos",
-     "precio": 800
+     "id": "2-5",
+     "nombre": "2 a 5 médicos",
+     "precio": 1800
     },
     {
-     "id": "4-10",
-     "nombre": "4 a 10 médicos",
-     "precio": 1500
+     "id": "6-10",
+     "nombre": "6 a 10 médicos",
+     "precio": 2800
     }
    ]
   },
@@ -158,19 +158,19 @@ window.IASYN_DATOS = {
    "id": "1a",
    "nombre": "1 año",
    "mult": 1,
-   "nota": "Precio base"
+   "nota": "Renuevas cada año"
   },
   {
    "id": "3a",
    "nombre": "3 años",
    "mult": 2,
-   "nota": "Pagas 2, usas 3"
+   "nota": "Pagas 2 años y usas 3"
   },
   {
    "id": "sv",
-   "nombre": "Sin vencimiento",
+   "nombre": "Para siempre",
    "mult": 3,
-   "nota": "Actualizaciones 1 año"
+   "nota": "Sin vencimiento · 1 año de actualizaciones"
   }
  ]
 };

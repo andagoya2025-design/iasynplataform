@@ -1,4 +1,4 @@
-/* IASYN · comprar · v1.9.0 · carrito en 3 pasos (Carrito → Tus datos → Pago), como MiPedido */
+/* IASYN · comprar · v1.9.9 (venta configurable desde el panel; sin cuotas; 1 sistema por línea; duración en tarjetas) · antes v1.9.0 · carrito en 3 pasos (Carrito → Tus datos → Pago), como MiPedido */
 (function () {
   "use strict";
   var I = window.IASYN, D = window.IASYN_DATOS, K = I.carrito;
@@ -44,13 +44,14 @@
     var pc = Number((I.config || {}).descuento_pago_completo || 0), r = function (n) { return Math.round(n * 100) / 100; };
     /* antirregresivo: con el script anterior a 1.9.0 se cobra todo (como antes) */
     var v = String(estado.ver || "9").split(".").map(Number); if (v[0] < 1 || (v[0] === 1 && (v[1] || 0) < 9)) return { total: r(bruto), descuento: 0, ahora: r(bruto), saldo: 0, modalidad: m };
-    var desc = sis > 0 && !/^50|cuota/i.test(m) && pc > 0 && pc <= 50 ? r(sis * pc / 100) : 0, t = r(bruto - desc), ya = t;
-    if (sis > 0 && /^50/.test(m)) ya = r(bruto - sis + sis / 2); else if (sis > 0 && /cuota/i.test(m)) ya = r(bruto - sis + sis / 3);
+    var mitad = /^50/.test(m) && I.pago50();
+    var desc = sis > 0 && !mitad && pc > 0 && pc <= 50 ? r(sis * pc / 100) : 0, t = r(bruto - desc), ya = t;
+    if (sis > 0 && mitad) ya = r(bruto - sis + sis / 2);
     return { total: t, descuento: desc, ahora: ya, saldo: r(t - ya), modalidad: m };
   }
   function pintarPlan() {
     var P = plan(), b = $("planPago"); if (!b) return;
-    b.innerHTML = (P.descuento ? "🎁 Descuento por pago completo: <b>−" + I.dinero(P.descuento) + "</b><br>" : "") + (P.saldo > 0 ? "💵 Pagas ahora <b>" + I.dinero(P.ahora) + "</b> · saldo <b>" + I.dinero(P.saldo) + "</b> al entregar" : "");
+    b.innerHTML = (P.descuento ? "🎁 Descuento por pagar todo ahora: <b>−" + I.dinero(P.descuento) + "</b><br>" : "") + (P.saldo > 0 ? "💵 Pagas ahora <b>" + I.dinero(P.ahora) + "</b> para empezar. El otro 50 % (<b>" + I.dinero(P.saldo) + "</b>) lo pagas antes de la entrega: tu sistema se entrega con el 100 % pagado." : "");
     b.classList.toggle("oculto", !P.descuento && !(P.saldo > 0));
     $("total").textContent = I.dinero(P.total); $("total3").textContent = I.dinero(P.ahora);
   }
@@ -59,19 +60,38 @@
   /* ---------- Paso 1: carrito ---------- */
   /* Antes de pagar: enlace a la vista previa real de la tarjeta (clave guardada en este teléfono por el diseñador) */
   function verTarjeta(id) { try { var g = JSON.parse(localStorage.getItem("iasyn-crear-id") || "null"); if (g && g.id === id && g.clave) return "tarjetas/t/?id=" + encodeURIComponent(id) + "&k=" + encodeURIComponent(g.clave); } catch (e) {} return ""; }
+  /* 1.9.9 · páginas para «← Volver» */
+  var PAGS = { "iasyn-medico": "iasyn-medico.html", "mipedido": "mipedido.html", "toque-urbano": "toque-urbano.html", "agenda-de-citas": "agenda-de-citas.html", "tarjeta-digital": "tarjetas/", "asistente-personal": "inteligencia-artificial.html#asistente-personal" };
+  function durNombre(id) { var d = D.duracion.filter(function (x) { return x.id === id; })[0]; return d ? d.nombre : id; }
+  function tarjetasDur(x, i, S) {
+    var base = I.precio(x.s, x.o), lista = I.durs(); if (lista.length < 2) return "";
+    return '<div class="durs" role="group" aria-label="¿Por cuánto tiempo?"><small class="nota" style="font-weight:700;letter-spacing:.3px">¿POR CUÁNTO TIEMPO?</small>' + lista.map(function (d) {
+      var precio = base * I.mult(d.id), ahorro = d.id === "3a" ? base * 3 - precio : 0;
+      var sub = d.id === "3a" && ahorro > 0 ? '<small class="ahorro">Ahorras ' + I.dinero(ahorro) + " · " + (ahorro >= base ? "1 año gratis" : "precio especial") + "</small>" : "<small>" + esc(d.nota || "") + "</small>";
+      return '<button type="button" class="dur' + (x.d === d.id ? " sel" : "") + '" data-dur="' + i + '" data-d="' + d.id + '" aria-pressed="' + (x.d === d.id) + '"><span><b>' + esc(d.nombre) + (d.id === "3a" && ahorro > 0 ? '<em class="tag">⭐ MEJOR PRECIO</em>' : "") + "</b>" + sub + "</span><i>" + I.dinero(precio) + "</i></button>";
+    }).join("") + "</div>";
+  }
   function pintarCarrito() {
-    var L = K.leer();
+    var L = K.leer(), cambio = false;
+    /* 1.9.9 · un sistema por línea y solo duraciones que el dueño vende (lo viejo guardado en el teléfono se ajusta solo) */
+    L.forEach(function (x) { var S = sistemaDe(x.s); if (!S || S.unico) return; if ((x.n || 1) !== 1) { x.n = 1; cambio = true; } if (!I.vende(x.d || "1a")) { x.d = "1a"; cambio = true; } });
+    if (cambio) { K.guardar(L); return; }
+    var pv1 = L[0] && PAGS[L[0].s], vs = sistemaDe(L[0] && L[0].s);
+    if ($("volverCompra")) { $("volverCompra").href = pv1 || "sistemas.html"; $("volverCompra").textContent = "← Volver a " + (pv1 && vs ? vs.nombre : "los sistemas"); }
     $("lineas").innerHTML = L.length ? L.map(function (x, i) {
       var l = K.linea(x), s = sistemaDe(x.s), pv = x.t ? verTarjeta(x.t) : "";
-      return '<div class="linea"><div><h4>' + esc(l.sistema) + "</h4><small>" + esc(l.opcion) + (l.unico ? " · pago único" : "") + (x.t ? " · diseño «" + esc(x.t) + "»" : x.wa ? " · diseño por WhatsApp" : "") + "</small>" +
-        (pv ? '<small><a href="' + esc(pv) + '" target="_blank" rel="noopener" style="font-weight:700">👀 Ver y probar mi tarjeta</a></small>' : "") + "<small>" + I.dinero(l.unitario) + (l.unico ? "" : " c/u") + '</small></div><div class="sub">' + I.dinero(l.subtotal) + "</div>" +
-        '<div class="ctl">' + (l.unico ? "" : '<span class="cant"><button type="button" data-menos="' + i + '" aria-label="Menos">−</button><b>' + (x.n || 1) + '</b><button type="button" data-mas="' + i + '" aria-label="Más">＋</button></span>' +
-        D.duracion.map(function (d) { return '<button type="button" class="chip-d' + (x.d === d.id ? " sel" : "") + '" data-dur="' + i + '" data-d="' + d.id + '">' + d.nombre + "</button>"; }).join("")) +
-        '<button type="button" class="quitar" data-quitar="' + i + '">Quitar</button></div>' + (K.disponible(x) ? "" : '<p class="nota" style="grid-column:1/-1;color:#ffb4a8;margin:0">⚠️ Esta opción no está a la venta en línea por ahora. Quítala para continuar o <a target="_blank" rel="noopener" style="color:#57d896;font-weight:700" href="' + linkConsulta(s, x.o) + '">consúltala por WhatsApp</a>.</p>') + "</div>";
+      return '<div class="linea"><div><h4>' + esc(l.sistema) + "</h4><small>" + esc(l.opcion) + (l.unico ? " · pago único" : " · licencia " + esc(durNombre(x.d || "1a")).toLowerCase()) + (x.t ? " · diseño «" + esc(x.t) + "»" : x.wa ? " · diseño por WhatsApp" : "") + "</small>" +
+        (pv ? '<small><a href="' + esc(pv) + '" target="_blank" rel="noopener" style="font-weight:700">👀 Ver y probar mi tarjeta</a></small>' : "") + '</div><div class="sub">' + I.dinero(l.subtotal) + (l.unico ? "" : "<small class=\"nota\" style=\"display:block;font-weight:500;font-size:.75rem\">pago único</small>") + "</div>" +
+        (l.unico ? "" : tarjetasDur(x, i, s)) +
+        '<div class="ctl"><button type="button" class="quitar" data-quitar="' + i + '">Quitar</button></div>' + (K.disponible(x) ? "" : '<p class="nota" style="grid-column:1/-1;color:#ffb4a8;margin:0">⚠️ Esta opción no está a la venta en línea por ahora. Quítala para continuar o <a target="_blank" rel="noopener" style="color:#57d896;font-weight:700" href="' + linkConsulta(s, x.o) + '">consúltala por WhatsApp</a>.</p>') + "</div>";
     }).join("") + (L.length > 1 ? '<button type="button" class="quitar" id="btnVaciar" style="justify-self:end">Vaciar carrito</button>' : "") :
       '<div class="vacio"><p style="font-size:2rem;margin:0">🛒</p><p><b>Tu carrito está vacío.</b></p><p class="nota">Agrega un sistema, una página o tu tarjeta digital.</p></div>';
     $("campoModalidad").classList.toggle("oculto", !hayLicencias());
-    if (!hayLicencias()) $("selModalidad").value = "Pago completo";
+    $("garantias").classList.toggle("oculto", !hayLicencias());
+    var p50 = I.pago50(), b50 = document.querySelector('[data-modo^="50"]'); if (b50) b50.classList.toggle("oculto", !p50); $("modos").classList.toggle("uno", !p50);
+    if (!hayLicencias() || !p50) $("selModalidad").value = "Pago completo";
+    var pc = Number((I.config || {}).descuento_pago_completo || 0); $("modoCompleto").textContent = pc > 0 && pc <= 50 ? "🎁 " + pc + " % de descuento" : "listo y sin saldos";
+    document.querySelectorAll("#modos [data-modo]").forEach(function (b) { b.classList.toggle("sel", b.dataset.modo === $("selModalidad").value); b.setAttribute("aria-pressed", b.classList.contains("sel")); });
     pintarPlan();
     $("ir2").disabled = !L.length || !L.every(K.disponible);
     if (!L.length || estado.disenar) $("agregarMas").open = true;
@@ -90,6 +110,7 @@
   });
   document.addEventListener("iasyn:carrito", pintarCarrito);
   $("selModalidad").addEventListener("change", function () { pintarPlan(); if (estado.paso === 3) pintarPago(); });
+  $("modos").addEventListener("click", function (e) { var b = e.target.closest("[data-modo]"); if (!b) return; $("selModalidad").value = b.dataset.modo; pintarCarrito(); if (estado.paso === 3) pintarPago(); });
 
   /* Agregar otro producto desde aquí */
   function pintarAgregar() {
@@ -106,8 +127,10 @@
       if (!I.disponible(s.id, o.id)) return '<button type="button" class="opcion" disabled style="opacity:.5;cursor:not-allowed"><b>' + o.nombre + "</b><span>Consultar</span><small>no disponible en línea</small></button>";
       return '<button type="button" class="opcion' + (o.id === estado.o ? " sel" : "") + '" data-o="' + o.id + '"><b>' + o.nombre + "</b><span>" + I.dinero(I.precio(s.id, o.id)) + "</span><small>" + (s.unico ? "pago único" : "por 1 año") + "</small></button>";
     }).join("");
-    $("opDuracion").innerHTML = D.duracion.map(function (d) {
-      return '<button type="button" class="opcion' + (d.id === estado.d ? " sel" : "") + '" data-d="' + d.id + '"><b>' + d.nombre + "</b><small>" + d.nota + "</small></button>";
+    if (!I.vende(estado.d)) estado.d = "1a";
+    $("opDuracion").innerHTML = I.durs().map(function (d) {
+      var pr = I.disponible(s.id, estado.o) ? I.dinero(I.precio(s.id, estado.o) * I.mult(d.id)) : "";
+      return '<button type="button" class="opcion' + (d.id === estado.d ? " sel" : "") + '" data-d="' + d.id + '"><b>' + d.nombre + "</b>" + (pr ? "<span>" + pr + "</span>" : "") + "<small>" + d.nota + "</small></button>";
     }).join("");
   }
   $("selSistema").addEventListener("change", function () { estado.s = this.value; estado.o = ""; pintarAgregar(); });

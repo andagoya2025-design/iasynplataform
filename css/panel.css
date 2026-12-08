@@ -235,3 +235,8 @@ section.columna-ven{padding:0}
 /* 1.10.7 · aviso de versión nueva del panel (encima de la barra, no tapa «← Volver») */
 .panel-ver{top:auto;bottom:calc(16px + env(safe-area-inset-bottom));font-size:.92rem}
 .panel-ver:focus-visible{outline:3px solid #fff3c4;outline-offset:2px}
+
+/* 1.10.17 · «🛒 Cómo vendo»: interruptores Sí/No */
+.cfg-sino{display:inline-flex;gap:6px;flex-wrap:wrap}.cfg-sino button{min-height:42px;min-width:84px;border-radius:12px;border:1px solid var(--linea,#2d3a5c);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.cfg-sino button.si{border:2px solid var(--oro,#d4af37);background:rgba(212,175,55,.12)}
+.cfg-apagado{opacity:.45}

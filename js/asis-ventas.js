@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   if (window.__asisVentas) return; window.__asisVentas = true;
-  var V = '1.1.0', NOMBRE = 'Asistente IASYN';
+  var V = '1.1.1', NOMBRE = 'Asistente IASYN';
   var yo = document.currentScript && document.currentScript.src || '';
   var RAIZ = yo ? yo.replace(/js\/asis-ventas\.js.*$/, '') : '';
   var I = window.IASYN || null, D = window.IASYN_DATOS || { sistemas: [], duracion: [] };
@@ -162,10 +162,10 @@
       decir('Estos son nuestros precios (licencia única, sin mensualidad):\n' + l.join('\n'), acc([{ t: '✨ Ayúdame a elegir', q: 'ayudame a elegir', c: 'p' }, { t: '📋 Ver todos los precios', href: RAIZ + 'precios.html' }]), 'Te muestro los precios en pantalla. Son licencia única, sin mensualidad.');
     },
     pago: function () {
-      decir('Puedes pagar por ' + formasPago() + '. Al terminar la compra subes la foto del comprobante y nosotros lo verificamos.\nEn los sistemas puedes pagar 50 % ahora y 50 % al entregar; la tarjeta digital se paga completa.',
+      decir('Puedes pagar por ' + formasPago() + '. Al terminar la compra subes la foto del comprobante y nosotros lo verificamos.\nEn los sistemas puedes pagar todo de una vez o 50 % para empezar y 50 % antes de la entrega; la tarjeta digital se paga completa.',
         sug(['¿Cómo compro?', '¿Cuánto tarda la instalación?']));
     },
-    mitad: function () { decir('En los sistemas puedes pagar el 50 % ahora y el otro 50 % al entregar. Subes la foto de cada pago y lo ves en «Mis compras». La tarjeta digital se paga completa.', acc([{ t: '📦 Mis compras', href: RAIZ + 'cliente.html' }])); },
+    mitad: function () { decir('En los sistemas puedes pagar el 50 % para empezar y el otro 50 % antes de la entrega (no manejamos cuotas). Subes la foto de cada pago y lo ves en «Mis compras». La tarjeta digital se paga completa.', acc([{ t: '📦 Mis compras', href: RAIZ + 'cliente.html' }])); },
     licencia: function () {
       var d = (D.duracion || []).map(function (x) { return '• ' + x.nombre + (x.nota ? ' (' + x.nota.toLowerCase() + ')' : ''); }).join('\n');
       decir('La licencia es de pago único, sin mensualidad:\n' + d + '\nSi no renuevas, tu sistema queda en modo consulta: ves toda tu información y no pierdes nada.');

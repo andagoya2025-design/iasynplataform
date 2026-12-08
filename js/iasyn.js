@@ -57,8 +57,15 @@
     var d = D.duracion.filter(function (x) { return x.id === did; })[0]; return d ? d.mult : 1;
   };
 
+  /* 1.9.9 · Venta configurable desde el panel (Configuración › 🛒 Cómo vendo): duraciones y 50/50 se encienden o apagan */
+  I.vende = function (did) { return did === "1a" || String(I.config["venta_" + did] || "").toLowerCase() !== "no"; };
+  I.durs = function () { return D.duracion.filter(function (d) { return I.vende(d.id); }); };
+  I.pago50 = function () { return String(I.config.venta_50 || "").toLowerCase() !== "no"; };
+
   function aplicar() {
     var c = I.config;
+    document.documentElement.classList.toggle("sin-3a", !I.vende("3a"));
+    document.documentElement.classList.toggle("sin-sv", !I.vende("sv"));
     // WhatsApp
     document.querySelectorAll("[data-wa]").forEach(function (el) {
       el.href = I.linkWa(el.getAttribute("data-wa")); if (/^https/.test(el.href)) { el.target = "_blank"; el.rel = "noopener"; }
@@ -153,8 +160,8 @@
       var l = I.carrito.leer(), d = s.unico ? "1a" : (x.d || "1a");
       var igual = l.filter(function (y) { return y.s === x.s && y.o === x.o && y.d === d && (y.t || "") === (x.t || "") && !y.t; })[0];
       if (s.unico && x.t) l = l.filter(function (y) { return y.t !== x.t; });
-      if (igual && !s.unico) igual.n = Math.min(20, (igual.n || 1) + (x.n || 1));
-      else { if (l.length >= 10) { I.aviso("Tu carrito ya tiene 10 productos. Termina esta compra primero.", "error"); return false; } l.push({ s: x.s, o: x.o, d: d, n: s.unico ? 1 : Math.max(1, Math.min(20, x.n || 1)), t: x.t || "", wa: !!x.wa }); }
+      if (igual && !s.unico) igual.n = 1; /* 1.9.9: un sistema por línea (si ya está, no se duplica) */
+      else { if (l.length >= 10) { I.aviso("Tu carrito ya tiene 10 productos. Termina esta compra primero.", "error"); return false; } l.push({ s: x.s, o: x.o, d: d, n: 1, t: x.t || "", wa: !!x.wa }); }
       I.carrito.guardar(l); return true;
     },
     cuenta: function () { return I.carrito.leer().reduce(function (a, x) { return a + (x.n || 1); }, 0); },
@@ -220,7 +227,7 @@
      lee version.json sin caché; si hay una versión nueva y la persona NO está escribiendo → «✨ Actualizando…» y recarga sola
      (una vez por versión); si está escribiendo (carrito, agenda, formularios) → botón «Hay una versión nueva · Actualizar ahora». */
   (function () {
-    var ACTUAL = "1.9.8", MEMO = "iasyn_tienda_recargado", ultimaTecla = 0;
+    var ACTUAL = "1.9.9", MEMO = "iasyn_tienda_recargado", ultimaTecla = 0;
     if (!window.fetch) return;
     document.addEventListener("input", function () { ultimaTecla = Date.now(); }, true);
     function escribiendo() {
