@@ -126,10 +126,23 @@
     if (vencida) aviso("Tu sesión terminó. Ingresa otra vez.");
   }
   $("btnSalir").onclick = function () { salir(false); };
+  /* 1.10.23 · VERSIONES siempre a la vista (pedido del dueño 08/12): panel + script que está corriendo en Google.
+     Si el script es más viejo que el que este panel espera, avisa «Pega el script X». Subir SCRIPT_ESPERADO cada vez que se entrega un script nuevo. */
+  var PANEL_V = "1.10.23", SCRIPT_ESPERADO = "1.10.5";
+  function cmpV(a, b) { a = String(a || "0").split(".").map(Number); b = String(b || "0").split(".").map(Number); for (var i = 0; i < 3; i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
+  function pintarVersiones() {
+    var el = $("versiones"); if (!el) return;
+    var sv = S.verScript || "", al = sv && cmpV(sv, SCRIPT_ESPERADO) < 0;
+    el.className = "versiones" + (al ? " vieja" : "");
+    el.innerHTML = '<span>🖥️ Panel <b>' + PANEL_V + "</b></span><span>⚙️ Script <b>" + (sv ? esc(sv) : "…") + "</b>" + (sv && !al ? " ✔" : "") + "</span>" +
+      (al ? '<span class="v-alerta">⚠️ Pega el script ' + SCRIPT_ESPERADO + " y publícalo</span>" : "");
+  }
+  setInterval(pintarVersiones, 3000);
+
 
   /* ----- App ----- */
   function abrirApp() {
-    $("vAcceso").classList.add("oculto"); $("vApp").classList.remove("oculto"); $("quien").textContent = S.nombre;
+    $("vAcceso").classList.add("oculto"); $("vApp").classList.remove("oculto"); $("quien").textContent = S.nombre; if (S.verScript == null) { S.verScript = ""; api("resumen").then(function (r) { if (r && r.ok && r.datos && r.datos.version) { S.verScript = r.datos.version; if (S.sec === "ventas" || S.sec === "pagos") ir(S.sec); } pintarVersiones(); }).catch(function () {}); }
     $("nav").innerHTML = SECCIONES.map(function (s) { return '<a data-s="' + s[0] + '">' + s[1] + (s[0] === "pagos" ? ' <span class="num oculto" id="numPagos"></span>' : s[0] === "tarjetas" ? ' <span class="num oculto" id="numTar"></span>' : "") + "</a>"; }).join("");
     var h0 = (location.hash || "").slice(1); if (h0 && VISTAS[h0] && SECCIONES.some(function (x) { return x[0] === h0; })) S.sec = h0;
     try { history.replaceState({ sec: S.sec }, "", "#" + S.sec); } catch (e) {}
