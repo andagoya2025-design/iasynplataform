@@ -246,3 +246,6 @@ section.columna-ven{padding:0}
 .seg-fila{display:grid;gap:2px}.seg-fila small{opacity:.75}.seg-fila span{font-size:.9em;opacity:.85}
 .seg-lista{margin:4px 0 0;padding-left:18px;display:grid;gap:3px}.seg-lista code{word-break:break-all}.seg-lista span{opacity:.75}
 .seg-veredicto{border-radius:10px;padding:8px 10px;font-weight:600}.seg-veredicto.verde{background:rgba(46,160,90,.14)}.seg-veredicto.oro{background:rgba(212,175,55,.14)}
+/* 1.10.19 · «🔗 Conectar clínica» */
+.lic-con{padding:0 16px 16px;display:grid;gap:8px}.lic-con .con-url{width:100%;min-height:44px;box-sizing:border-box;background:var(--fondo2);border:1px solid var(--linea);border-radius:12px;padding:10px 12px;color:var(--texto);font-size:.95rem}
+.lic-con .con-msj:empty{display:none}

@@ -220,6 +220,13 @@
     var u = String(l.url_exec || "").trim();
     return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,120}\/exec$/.test(u) ? u + "?accion=iasynSeguridadResumen&lic=" + encodeURIComponent(l.codigo) : "";
   }
+  /* 1.10.19 · «🔗 Conectar clínica»: clínicas IASYN Médico con licencia pero sin dirección /exec guardada
+     (instaladas antes de las licencias). Guarda la dirección con amarrarLicencia (la misma del instalador). */
+  function conectable(l) {
+    return tipoLic(l) === "clinica" && !/aurosanax/i.test(l.sistema || "") && l.estado !== "Anulada" && !l.instalada && estLic(l) !== "cerrada";
+  }
+  var EXEC_OK = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,120}\/exec$/;
+  function limpiarExec(u) { return String(u || "").trim().replace(/[?#].*$/, "").replace(/\/+$/, ""); }
   /* 1.10.1 · estado para ver y ordenar: primero lo urgente */
   function estLic(l) { return l.estado === "Anulada" ? "anulada" : l.activa === "No" ? "cerrada" : (l.calc || "vigente"); }
   var ORDEN_EST = { gracia: 0, aviso: 1, vigente: 2, cerrada: 3, anulada: 4 };
@@ -254,10 +261,14 @@
       '<div class="fila-btn lic-mas">' + (anul ? "" : b("usuarios", "👥 Usuarios", ' data-val="' + esc(l.usuarios) + '"') + b("nivel", "⚙️ Nivel", ' data-val="' + esc(l.nivel || l.opcion) + '"') + b("nota", "📝 Nota", ' data-val="' + esc(l.nota) + '"') +
         (l.instalada ? b("liberar", "♻ Liberar") : "") + (inst ? '<button type="button" class="btn btn-gris btn-peq" data-copiar="' + esc(inst) + '">🔗 Enlace de instalación</button>' : "") +
         (tipoLic(l) === "pedidos" && l.instalada ? '<button type="button" class="btn btn-oro btn-peq" data-qrapps="' + esc(l.codigo) + '">📲 Ver QR de las apps</button>' : "") +
-        (segUrl(l) ? '<button type="button" class="btn btn-oro btn-peq" data-seg="' + esc(l.codigo) + '">🔒 Revisar seguridad</button>' : "")) +
+        (segUrl(l) ? '<button type="button" class="btn btn-oro btn-peq" data-seg="' + esc(l.codigo) + '">🔒 Revisar seguridad</button>' : "") +
+        (conectable(l) ? '<button type="button" class="btn btn-oro btn-peq" data-conectar="' + esc(l.codigo) + '">🔗 Conectar clínica</button>' : "")) +
       '<a class="btn btn-gris btn-peq" href="' + esc(paginaProducto(l)) + '" target="_blank" rel="noopener">Ver producto</a></div>' +
       (tipoLic(l) === "pedidos" && l.instalada ? '<div class="lic-qrs oculto" data-apps="' + esc(JSON.stringify(appsPedidos(l))) + '"></div>' : "") +
       (segUrl(l) ? '<div class="lic-seg oculto" data-url="' + esc(segUrl(l)) + '"></div>' : "") +
+      (conectable(l) ? '<div class="lic-con oculto"><p class="nota">Pega la dirección de esta clínica (la que termina en <b>/exec</b>). Está en su script: <b>Implementar › Gestionar implementaciones › URL de la aplicación web</b>. Se pone una sola vez.</p>' +
+        '<input type="url" class="con-url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">' +
+        '<div class="fila-btn"><button type="button" class="btn btn-oro btn-peq" data-conguardar="' + esc(l.codigo) + '">Conectar</button><button type="button" class="btn btn-gris btn-peq" data-concerrar="1">Cancelar</button></div><p class="con-msj nota"></p></div>' : "") +
       "</div></div>";
   }
 
@@ -1049,6 +1060,45 @@
     }).catch(falla);
   }
   document.addEventListener("click", function (e) { var t = e.target.closest("[data-ir]"); if (t) ir(t.dataset.ir); });
+  /* 1.10.19 · «🔗 Conectar clínica»: comprueba la dirección preguntándole a la clínica (SCRIB 36) y la guarda. */
+  document.addEventListener("click", function (e) {
+    var ab = e.target.closest("[data-conectar]"), ce = e.target.closest("[data-concerrar]"), gu = e.target.closest("[data-conguardar]");
+    if (!ab && !ce && !gu) return;
+    var caja = (ab || ce || gu).closest(".lic").querySelector(".lic-con"); if (!caja) return;
+    var msj = caja.querySelector(".con-msj"), inp = caja.querySelector(".con-url");
+    if (ab) { caja.classList.toggle("oculto"); if (!caja.classList.contains("oculto")) setTimeout(function () { inp.focus(); }, 50); return; }
+    if (ce) { caja.classList.add("oculto"); msj.textContent = ""; return; }
+    var cod = gu.dataset.conguardar, url = limpiarExec(inp.value);
+    if (!EXEC_OK.test(url)) { msj.textContent = "⚠️ Esa dirección no sirve. Debe empezar con https://script.google.com/macros/s/ y terminar en /exec (no /dev)."; inp.focus(); return; }
+    var otra = ((CACHE.licencias || {}).datos || []).filter(function (x) { return x.codigo !== cod && String(x.url_exec || "").trim() === url; })[0];
+    if (otra) { msj.textContent = "⚠️ Esa dirección ya está conectada a otra licencia (" + otra.codigo + " · " + (otra.negocio || otra.cliente || "") + ")."; return; }
+    gu.disabled = true; inp.value = url; msj.textContent = "⏳ Comprobando con la clínica…";
+    var guardar = function (nota) {
+      msj.textContent = "⏳ Guardando…";
+      api("amarrarLicencia", { codigo: cod, url_exec: url }).then(function (x) {
+        gu.disabled = false;
+        if (!x || !x.ok) { msj.textContent = "⚠️ " + ((x && x.mensaje) || "No se pudo guardar."); return; }
+        aviso("Clínica conectada" + (nota ? " · " + nota : "") + "."); delete CACHE.licencias; delete CACHE.resumen; VISTAS.licencias();
+      }).catch(function () { gu.disabled = false; msj.textContent = ""; falla(); });
+    };
+    var ctrl = window.AbortController ? new AbortController() : null, reloj = setTimeout(function () { if (ctrl) ctrl.abort(); }, 30000);
+    fetch(url + "?accion=iasynSeguridadResumen&lic=" + encodeURIComponent(cod), { cache: "no-store", redirect: "follow", signal: ctrl ? ctrl.signal : undefined })
+      .then(function (x) { return x.json(); }).then(function (r) {
+        clearTimeout(reloj);
+        if (r && r.scrib != null) return guardar("es " + (r.centro || "la clínica"));
+        if (r && /no corresponde/i.test(r.message || "")) { gu.disabled = false; msj.textContent = "⚠️ Esa dirección es de OTRA clínica (su licencia es distinta). Revisa que copiaste la de esta clínica."; return; }
+        var porque = r && /no tiene licencia/i.test(r.message || "") ? "Esa clínica todavía no tiene guardada su licencia (Configuración › Licencia)." : "Esa clínica no tiene el SCRIB 36, así que no pude comprobar que sea ella.";
+        gu.disabled = false;
+        if (confirm(porque + "\n\n¿Conectarla igual?")) { gu.disabled = true; guardar("sin comprobar"); } else msj.textContent = porque;
+      }).catch(function () {
+        clearTimeout(reloj); gu.disabled = false;
+        if (confirm("La clínica no respondió (puede ser que esa dirección no esté publicada).\n\n¿Conectarla igual?")) { gu.disabled = true; guardar("sin comprobar"); } else msj.textContent = "⚠️ No respondió. Revisa la dirección y que el script esté implementado.";
+      });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || !e.target.classList || !e.target.classList.contains("con-url")) return;
+    e.preventDefault(); var b = e.target.closest(".lic-con").querySelector("[data-conguardar]"); if (b && !b.disabled) b.click();
+  });
   /* 1.10.18 · «🔒 Revisar seguridad» de una clínica: solo lee, nunca cambia nada. */
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-seg]"); if (!b) return;
