@@ -227,7 +227,7 @@
      lee version.json sin caché; si hay una versión nueva y la persona NO está escribiendo → «✨ Actualizando…» y recarga sola
      (una vez por versión); si está escribiendo (carrito, agenda, formularios) → botón «Hay una versión nueva · Actualizar ahora». */
   (function () {
-    var ACTUAL = "1.9.9", MEMO = "iasyn_tienda_recargado", ultimaTecla = 0;
+    var ACTUAL = "1.10.0", MEMO = "iasyn_tienda_recargado", ultimaTecla = 0;
     if (!window.fetch) return;
     document.addEventListener("input", function () { ultimaTecla = Date.now(); }, true);
     function escribiendo() {
@@ -252,6 +252,18 @@
     }
     setTimeout(revisar, 4000); setInterval(revisar, 15 * 60000);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) revisar(); });
+  })();
+
+  /* 1.10.0 · «← Volver» en las páginas internas (sobre todo para celular). Si vino de la tienda, regresa; si no, va al inicio. */
+  (function () {
+    var pag = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    if (/^(index\.html|comprar\.html|panel\.html|gracias\.html|404\.html)?$/.test(pag)) return;
+    var dentro = document.querySelector(".portada .contenedor > div") || document.querySelector(".portada .contenedor"); if (!dentro || document.querySelector(".volver-pag")) return;
+    var a = document.createElement("a"); a.className = "volver-pag"; a.href = "index.html"; a.textContent = "← Volver";
+    a.addEventListener("click", function (e) {
+      var r = document.referrer; if (r && r.indexOf(location.origin) === 0 && history.length > 1) { e.preventDefault(); history.back(); }
+    });
+    dentro.insertBefore(a, dentro.firstChild);
   })();
 
 })();

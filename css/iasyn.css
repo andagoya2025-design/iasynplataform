@@ -233,3 +233,12 @@ a.consultar.mas{color:#57d896}
 .garantias{list-style:none;padding:0;margin:14px 0 4px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .garantias li{background:rgba(255,255,255,.04);border-radius:12px;padding:9px 10px;font-size:.85rem;line-height:1.3}
 @media (max-width:360px){.modos,.garantias{grid-template-columns:1fr}}
+
+/* 1.10.0 · Contacto: íconos claros (WhatsApp de verdad, sobre, calendario con ✓) */
+.icono.ic-wa{background:rgba(37,211,102,.14)}.icono.ic-wa svg{stroke:none}.icono.ic-wa .relleno{fill:#25d366}
+.icono.ic-co{background:rgba(96,165,250,.14)}.icono.ic-co svg{stroke:#60a5fa}
+.icono.ic-ag{background:rgba(212,175,55,.14)}
+.volver-pag{display:flex;width:max-content;align-items:center;gap:6px;margin:0 0 14px;padding:7px 14px;border-radius:999px;border:1px solid var(--linea);background:rgba(255,255,255,.04);color:var(--suave);font-size:.9rem;text-decoration:none;cursor:pointer}
+.volver-pag:hover{color:var(--texto);border-color:var(--oro)}
+.tarjeta.serv{overflow:hidden;padding-top:0}.tarjeta.serv .serv-visual{margin:0 -26px 16px;aspect-ratio:2/1;overflow:hidden;border-bottom:1px solid var(--linea)}.tarjeta.serv .serv-visual img{display:block;width:100%;height:100%;object-fit:cover}
+.tarjeta.serv .icono{margin-top:-40px;position:relative;background:#141a2a;border:1px solid var(--linea)}

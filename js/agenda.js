@@ -1,4 +1,4 @@
-/* IASYN · agenda una cita · v1.0.0 */
+/* IASYN · agenda una cita · v1.1.0 (1.10.0: modalidades desde el panel) */
 (function () {
   "use strict";
   var I = window.IASYN, D = window.IASYN_DATOS;
@@ -80,7 +80,21 @@
       }).catch(function () { b.disabled = false; b.textContent = "Agendar mi cita"; I.aviso("Sin internet por ahora. Inténtalo otra vez.", "error"); });
   });
 
+  /* 1.10.0 · modalidades que el negocio prende en Panel › Configuración › Agenda de citas (por defecto, las 3) */
+  function modos() {
+    var c = I.config || {}, no = function (k) { return String(c[k] || "").toLowerCase() === "no"; }, L = [], dir = String(c.agenda_direccion || "").trim();
+    if (!no("agenda_linea")) L.push(["En línea (videollamada)", "💻 En línea (videollamada)"]);
+    if (!no("agenda_presencial")) L.push(["Presencial", "🏢 Presencial" + (dir ? " · " + dir : "")]);
+    if (!no("agenda_llamada")) L.push(["Llamada", "📞 Llamada"]);
+    if (!L.length) L.push(["En línea (videollamada)", "💻 En línea (videollamada)"]);
+    var el = $("cModo"), antes = el.value;
+    el.innerHTML = L.map(function (x) { return '<option value="' + x[0] + '">' + x[1].replace(/</g, "&lt;") + "</option>"; }).join("");
+    if (L.some(function (x) { return x[0] === antes; })) el.value = antes;
+    var cm = $("campoModo"); if (cm) cm.classList.toggle("oculto", L.length < 2 && !dir);
+  }
+
   pintarMes();
-  document.addEventListener("iasyn:listo", function () { pintarMes(); pintarHoras(); });
-  I.listo.then(cargarOcupados).then(function () { pintarMes(); pintarHoras(); });
+  modos();
+  document.addEventListener("iasyn:listo", function () { pintarMes(); pintarHoras(); modos(); });
+  I.listo.then(function () { modos(); return cargarOcupados(); }).then(function () { pintarMes(); pintarHoras(); });
 })();

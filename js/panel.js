@@ -16,8 +16,8 @@
     ["inicio_titulo", "Inicio · título grande", "Tu negocio, digital de verdad"],
     ["inicio_subtitulo", "Inicio · texto bajo el título", "Sistemas listos para usar, páginas web, marketing digital e inteligencia artificial. Instalados con tu marca, en tu propio Google Drive y con soporte en Ecuador."],
     ["nosotros_intro", "Nosotros · introducción", ""], ["nosotros_mision", "Nosotros · misión", ""], ["nosotros_compromiso", "Nosotros · compromiso", ""], ["nosotros_equipo", "Nosotros · equipo", ""],
-    ["contacto_horario", "Contacto · horario", "Lunes a viernes de 09:00 a 18:00 · Sábados de 09:00 a 13:00"], ["contacto_ciudad", "Contacto · ciudad", "Quito, Ecuador · Atención en todo el país y en línea."],
-    ["pie_texto", "Pie de página · texto", ""], ["terminos_fecha", "Términos · fecha de vigencia", "Vigente desde diciembre de 2026."]
+    ["contacto_horario", "Contacto · horario", "Lunes a viernes de 09:00 a 18:00 · Sábados de 09:00 a 13:00"], ["contacto_ciudad", "Contacto · ciudad", "Guayaquil, Ecuador · Atención en todo el país y en línea."],
+    ["pie_texto", "Pie de página · texto", ""], ["pie_ciudad", "Pie de página · ciudad (todas las páginas)", "Guayaquil, Ecuador"], ["terminos_fecha", "Términos · fecha de vigencia", "Vigente desde diciembre de 2026."]
   ];
 
   /* 1.10.4 · Configuración en grupos (clave → grupo). Lo que no esté en ningún grupo va a «Seguridad y más»: nunca se pierde una clave.
@@ -27,7 +27,7 @@
     ["empresa", "🏢", "Tu empresa", "Así te encuentran tus clientes", ["empresa", "whatsapp", "correo"]],
     ["venta", "🛒", "Cómo vendo", "Licencias de 1 año, 3 años o para siempre, 50/50 y descuento", ["venta_3a", "mult_3a", "venta_sv", "mult_sv", "venta_50", "descuento_pago_completo"]],
     ["pagos", "💳", "Cobros y pagos", "Cuentas, Payphone, PayPal y Deuna", ["payphone", "paypal", "deuna_qr", "dias_historial_cliente"]],
-    ["citas", "📅", "Agenda de citas", "Días y horas en que te pueden agendar", ["agenda_dias", "agenda_desde", "agenda_hasta", "agenda_minutos", "agenda_dias_adelante"]],
+    ["citas", "📅", "Agenda de citas", "Días y horas en que te pueden agendar", ["agenda_dias", "agenda_desde", "agenda_hasta", "agenda_minutos", "agenda_dias_adelante", "agenda_linea", "agenda_presencial", "agenda_llamada", "agenda_direccion"]],
     ["redes", "📣", "Redes sociales", "Tus redes de IASYN · salen en el pie de la tienda", ["facebook", "instagram", "tiktok", "video_nosotros"]],
     ["pruebas", "▶️", "Míralo funcionando", "La prueba de cada sistema antes de comprar", "ejemplo_"],
     ["instal", "🛠️", "Instaladores", "Para instalar clínicas nuevas", ["url_instalador_medico", "url_molde_medico"]],
@@ -35,7 +35,7 @@
   ];
   var CFG_IMPORTANTES = ["empresa", "whatsapp", "correo"];
   /* 1.10.17 · PLATAFORMA: interruptores Sí/No de «🛒 Cómo vendo» (la tienda y el script 1.10.2 los respetan) */
-  var CFG_SINO = ["venta_3a", "venta_sv", "venta_50"];
+  var CFG_SINO = ["venta_3a", "venta_sv", "venta_50", "agenda_linea", "agenda_presencial", "agenda_llamada"];
   var CFG_NUM = ["descuento_pago_completo", "mult_3a", "mult_sv", "agenda_minutos", "agenda_dias_adelante", "intentos_max", "intentos_minutos", "dias_historial_cliente"];
   /* clave: [paso, mínimo, máximo, texto después] */
   var CFG_PASO = { mult_3a: [0.5, 1, 10, "años"], mult_sv: [0.5, 1, 20, "años"], descuento_pago_completo: [1, 0, 90, "%"], agenda_minutos: [5, 10, 240, "min"], agenda_dias_adelante: [1, 1, 365, "días"],
@@ -43,7 +43,7 @@
   var CFG_URL = ["facebook", "instagram", "tiktok", "video_nosotros", "payphone", "paypal", "deuna_qr", "url_molde_medico"];
   var CFG_ETIQ = { empresa: "Nombre de tu empresa", whatsapp: "Tu WhatsApp", correo: "Tu correo", mult_3a: "La de 3 años cuesta lo mismo que", mult_sv: "La de «Para siempre» cuesta lo mismo que",
     venta_3a: "¿Vendes licencia de 3 años?", venta_sv: "¿Vendes licencia «Para siempre» (sin vencimiento)?", venta_50: "¿Aceptas 50 % para empezar y 50 % antes de la entrega?",
-    descuento_pago_completo: "Descuento si paga todo de una vez", agenda_dias: "Días que atiendes", agenda_desde: "Desde", agenda_hasta: "Hasta", agenda_minutos: "Cada cita dura", agenda_dias_adelante: "Pueden agendar con anticipación de hasta",
+    descuento_pago_completo: "Descuento si paga todo de una vez", agenda_dias: "Días que atiendes", agenda_desde: "Desde", agenda_hasta: "Hasta", agenda_minutos: "Cada cita dura", agenda_dias_adelante: "Pueden agendar con anticipación de hasta", agenda_linea: "💻 Cita en línea (videollamada)", agenda_presencial: "🏢 Cita presencial", agenda_llamada: "📞 Cita por llamada", agenda_direccion: "Dirección para la cita presencial",
     video_nosotros: "🎬 Video de «Nosotros»", url_instalador_medico: "Instalador de clínicas", url_molde_medico: "Molde de IASYN Médico (hoja MAESTRO en Drive)", intentos_max: "Intentos de ingreso antes de esperar",
     intentos_minutos: "Minutos de espera", dias_historial_cliente: "Tus clientes ven sus compras terminadas durante", deuna_qr: "Imagen de tu QR de Deuna (enlace)", paypal: "Tu PayPal.me (clientes del exterior)", payphone: "Enlace de pago Payphone",
     facebook: "📘 Facebook", instagram: "📸 Instagram", tiktok: "🎵 TikTok" };
@@ -629,7 +629,7 @@
         if (!filas.some(function (c) { return c.clave === "ejemplo_boutique"; })) filas.push({ clave: "ejemplo_boutique", valor: PRUEBA_TIENDA, descripcion: "Enlace «Míralo funcionando» Boutique (tienda de ropa)" });
         /* 1.10.12 · PLATAFORMA (orden del dueño): AUROSANAX ERP sale de la tienda y Toque Urbano ahora es Boutique (fila ejemplo_boutique) → sus filas vacías no se muestran; «Página Odontología» es la prueba del sistema Odontología (página odontologia.html) */
         /* 1.10.17 · «🛒 Cómo vendo»: si la clave aún no existe en la hoja, se muestra con su valor de fábrica (se guarda al tocarla) */
-        [["venta_3a", "sí"], ["mult_3a", "2"], ["venta_sv", "sí"], ["mult_sv", "3"], ["venta_50", "sí"], ["descuento_pago_completo", "0"]].forEach(function (f) { if (!filas.some(function (c) { return c.clave === f[0]; })) filas.push({ clave: f[0], valor: f[1], descripcion: "" }); });
+        [["venta_3a", "sí"], ["mult_3a", "2"], ["venta_sv", "sí"], ["mult_sv", "3"], ["venta_50", "sí"], ["descuento_pago_completo", "0"], ["agenda_linea", "sí"], ["agenda_presencial", "sí"], ["agenda_llamada", "sí"], ["agenda_direccion", ""]].forEach(function (f) { if (!filas.some(function (c) { return c.clave === f[0]; })) filas.push({ clave: f[0], valor: f[1], descripcion: "" }); });
         filas = filas.filter(function (c) { return !((c.clave === "ejemplo_aurosanax-erp" || c.clave === "ejemplo_toque-urbano") && !String(c.valor == null ? "" : c.valor).trim()); });
         filas.forEach(function (c) { if (c.clave === "ejemplo_pagina-odontologia") c.descripcion = "Enlace «Míralo funcionando» Odontología (consultorio)"; if (c.clave === "ejemplo_boutique" && !c.descripcion) c.descripcion = "Enlace «Míralo funcionando» Boutique (tienda de ropa)"; /* 1.10.14 */ });
         var V = {}, D = {};
@@ -643,7 +643,7 @@
         S.cfgV = V; S.cfgPintado = true; S.cfgAbiertos = S.cfgAbiertos || {};
         var usadas = {}, tomar = function (fn) { return filas.filter(function (c) { if (usadas[c.clave] || !fn(c.clave)) return false; usadas[c.clave] = 1; return true; }).map(function (c) { return c.clave; }); };
         var grupos = CFG_GRUPOS.map(function (g) { return { g: g, k: tomar(g[4] === "ejemplo_" ? function (k) { return k.indexOf("ejemplo_") === 0; } : function (k) { return g[4].indexOf(k) >= 0; }) }; });
-        grupos.forEach(function (x) { if (x.g[0] === "venta") x.k.sort(function (a, b) { return x.g[4].indexOf(a) - x.g[4].indexOf(b); }); }); /* 1.10.17: cada interruptor junto a su precio */
+        grupos.forEach(function (x) { if (x.g[0] === "venta" || x.g[0] === "citas") x.k.sort(function (a, b) { return x.g[4].indexOf(a) - x.g[4].indexOf(b); }); }); /* 1.10.17: cada interruptor junto a su precio */
         var otras = tomar(function () { return true; });
         grupos[grupos.length - 1].k = grupos[grupos.length - 1].k.concat(otras);
         var nomPrueba = function (k) { return String(D[k] || k).replace(/^.*»\s*/, "") || k.slice(8); };
