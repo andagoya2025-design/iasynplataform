@@ -77,12 +77,16 @@
   function diaEjemplo() {
     var ah = Date.now(), h = function (min) { var d = new Date(ah + min * 60000); d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0); return d.toISOString(); };
     var man = new Date(); man.setDate(man.getDate() + 1); man.setHours(9, 0, 0, 0);
-    var r = function (t, c, rep) { return { id: nid(), texto: t, cuando: c, rep: rep || null, hecho: false, creado: ah, ejemplo: true }; };
+    var r = function (t, c, rep) { return { id: nid(), texto: '🧪 ' + t, cuando: c, rep: rep || null, hecho: false, creado: ah, ejemplo: true }; };
+    /* 2.2 · de noche (o de madrugada) el ejemplo pasa a horas normales: nada «a la 1 de la mañana» */
+    var fin0 = new Date(ah + 300 * 60000), tarde = fin0.getHours() >= 21 || fin0.getHours() < 7 || fin0.getDate() !== new Date(ah).getDate();
+    if (tarde) { var b0 = new Date(); if (b0.getHours() >= 7) b0.setDate(b0.getDate() + 1); var en = function (hh, mm) { var d = new Date(b0); d.setHours(hh, mm, 0, 0); return d.toISOString(); };
+      h = function (min) { return min <= 45 ? en(9, 0) : min <= 150 ? en(12, 30) : en(16, 30); }; man = new Date(b0); man.setHours(10, 0, 0, 0); }
     return { v: 1, muestra: true, entrevista: 'muestra', cfg: { asis: 'Max', nombre: 'amigo', levanta: '06:30', entra: '08:00', sale: '17:00', color: '#1f2a44', voz: 'hombre', creado: ah, whatsapp: '' },
       rec: [r('Reunión con el contador', h(45)), r('Llamar a mamá', h(150)), r('Recoger a los niños', h(300)), r('Pagar la luz', man.toISOString())],
-      notas: [{ id: nid(), texto: 'La placa de mi carro es GBC-1234', fecha: ah }],
-      gastos: [{ id: nid(), fecha: new Date().toISOString().slice(0, 10), valor: 4.5, que: 'Almuerzo', cat: 'Comida', creado: ah }],
-      listas: [{ id: nid(), lista: 'compras', item: 'Leche', hecho: false, creado: ah }, { id: nid(), lista: 'compras', item: 'Pan', hecho: false, creado: ah }],
+      notas: [{ id: nid(), texto: 'La placa de mi carro es GBC-1234', fecha: ah, ejemplo: true }],
+      gastos: [{ id: nid(), fecha: new Date().toISOString().slice(0, 10), valor: 4.5, que: 'Almuerzo', cat: 'Comida', creado: ah, ejemplo: true }],
+      listas: [{ id: nid(), lista: 'compras', item: 'Leche', hecho: false, creado: ah, ejemplo: true }, { id: nid(), lista: 'compras', item: 'Pan', hecho: false, creado: ah, ejemplo: true }],
       personas: [], avisados: {}, stats: { avisos: 0, creados: 0 } };
   }
   if (MUESTRA && (!S || !S.muestra)) { S = diaEjemplo(); try { ALM.setItem(CLAVE, JSON.stringify(S)); } catch (e) {} }
@@ -290,6 +294,8 @@
   /* 1.2.2 · MODO CONVERSACIÓN: si le hablaste por voz, después de cada respuesta vuelve a escuchar solo (sin decir «Te escucho»).
      No repite: si no te oye 2 veces seguidas, o no te entiende 2 veces, se apaga y lo dice en letras. «gracias», «chao», «eso es todo» lo apagan. */
   var turnoVoz = 0, detener = false;
+  /* 2.2 · la voz dice «a la una», no «a las 1» */
+  function vozHora(t) { return String(t || '').replace(/\b(las|Las)\s+0?1(?=(:\d\d)?\b)/g, function (z, a) { return (a === 'Las' ? 'La' : 'la') + ' 1'; }).replace(/\b(a|A) las 1:00\b/g, '$1 la 1'); }
   function responder(html, voz, botones, seguirEscuchando, g) {
     ULT.html = html; ULT.voz = voz || html.replace(/<[^>]+>/g, ''); /* 1.8.0 · «repite» */
     if (MNT) botones = MNT.botones(html, botones); /* 1.10.0 */
@@ -297,7 +303,7 @@
     var porVoz = ultimoPorVoz && VOZ.puedeOir, mio = ++turnoVoz;
     var conversa = porVoz && !detener && !proxApagado && Date.now() - ultimoMsg < 20000;
     if (porVoz) estadoMic('piensa', '🗣️ ' + A() + ' te responde…');
-    VOZ.hablar(voz || html.replace(/<[^>]+>/g, ''), function () { if (mio !== turnoVoz) return; /* solo la última respuesta decide */
+    VOZ.hablar(vozHora(voz || html.replace(/<[^>]+>/g, '')), function () { if (mio !== turnoVoz) return; /* solo la última respuesta decide */
       if ((seguirEscuchando || conversa) && porVoz && ultimoPorVoz && !detener && !proxApagado && VOZ.fallosSeguidos < 2) escuchar(true);
       else if (porVoz && ultimoPorVoz && !VOZ.oyendo) micApagado(detener ? 'Listo, apagué el micrófono. Toca 🎤 cuando quieras' : null); });
   }
