@@ -368,7 +368,7 @@
           bv.addEventListener('click', function () { var u = new URL(location.href); u.searchParams.set('v', Date.now().toString(36)); location.replace(u.toString()); }); }
         var kv = 'asis_ver_vista', pv = null; try { pv = localStorage.getItem(kv); } catch (e) {}
         if (pv !== VC) { var antes0 = pv || (S.stats && S.stats.creados > 0) || (function () { try { return localStorage.getItem('asis_hablar_v1') || localStorage.getItem('asis_vista_v1'); } catch (e) { return null; } })(); try { localStorage.setItem(kv, VC); } catch (e) {}
-          if (antes0 && !recien) setTimeout(function () { var NUEVO = { '2.2': ['💬 Te entiendo mejor: «para el 18 de diciembre», «¿qué era lo del viernes?», «ya fui, bórralo».', '🗓️ «¿Qué tengo en el 2027?»: te muestro mes por mes.', '🔊 Digo bien las horas: «a la una».'], '2.1': ['📅 Calendario nuevo: toca el día con el dedo (botón 📅 junto a la caja).', '🎄 Feriados de Ecuador: «¿qué es el 25?».', '💡 Servicios en segundos: «la luz es CNEL, pago el 15, 25 dólares».', '⚡ Formularios con botones rápidos en servicios, carro, estudios y trabajo.'], '2.0': ['Solo te nombro lo que <b>falta</b> del día.', 'Si me corriges («eso no», «estás mal»), quito lo que guardé por error.', '«¿Qué tengo pendiente el viernes?» y la versión siempre visible arriba.'] }; X.decir('✨ <b>Max se actualizó a la ' + esc(VC) + '.</b> Lo nuevo:<ul class="lst">' + (NUEVO[VC] || NUEVO['2.0']).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'); }, 1500); } } catch (e) {}
+          if (antes0 && !recien) setTimeout(function () { var NUEVO = { '2.3': ['✍️ Si tu frase queda a medias («para mañana anota…»), te pregunto qué falta y lo completo.', '🎙️ En iPhone te espero un poco más antes de responder.'], '2.2': ['💬 Te entiendo mejor: «para el 18 de diciembre», «¿qué era lo del viernes?», «ya fui, bórralo».', '🗓️ «¿Qué tengo en el 2027?»: te muestro mes por mes.', '🔊 Digo bien las horas: «a la una».'], '2.1': ['📅 Calendario nuevo: toca el día con el dedo (botón 📅 junto a la caja).', '🎄 Feriados de Ecuador: «¿qué es el 25?».', '💡 Servicios en segundos: «la luz es CNEL, pago el 15, 25 dólares».', '⚡ Formularios con botones rápidos en servicios, carro, estudios y trabajo.'], '2.0': ['Solo te nombro lo que <b>falta</b> del día.', 'Si me corriges («eso no», «estás mal»), quito lo que guardé por error.', '«¿Qué tengo pendiente el viernes?» y la versión siempre visible arriba.'] }; X.decir('✨ <b>Max se actualizó a la ' + esc(VC) + '.</b> Lo nuevo:<ul class="lst">' + (NUEVO[VC] || NUEVO['2.0']).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'); }, 1500); } } catch (e) {}
       var at = Q.get('atajo'); if (at) { try { history.replaceState(null, '', location.pathname + location.search.replace(/([?&])atajo=[^&]*&?/, '$1').replace(/[?&]$/, '')); } catch (e) {} setTimeout(function () { if (at === 'dia') X.procesarVisible('qué tengo hoy'); else if (at === 'recordar') { var i = document.getElementById('entrada'); i.value = 'Recuérdame '; i.focus(); } }, 900); }
       if (X.muestra && (!S.cfg.nombre || S.cfg.nombre === 'amigo') && !E.nomPreg) { E.nomPreg = 1; E.espNom = true; X.guardar(); setTimeout(function () { X.decir('👋 Antes de empezar: <b>¿cómo te llamas?</b> Escríbelo o dímelo y te saludo por tu nombre.'); }, 2200); }
       if (!recien && !at) unToque(saludo);
@@ -537,6 +537,29 @@
       X.ponerDeshacer(function () { Object.keys(q).forEach(function (k) { S[k] = (S[k] || []).concat(q[k]); }); X.guardar(); });
       try { X.setLista && X.setLista(); } catch (e) {}
       return R('🧹 Listo, borré el ejemplo. Ahora está en blanco: dime lo tuyo, por ejemplo «recuérdame llamar a Pedro mañana a las 9».', 'Listo, borré el ejemplo. Ahora dime lo tuyo.', [['↩️ Deshacer', 'deshacer-ult']]); }
+    /* 2.3 · orden a medias («para mañana anota que a las 4…», «recuérdame mañana») → Max pregunta qué, y la respuesta lo completa */
+    var VERBO = '(?:anota(?:me|lo)?|apunta(?:me|lo)?|recuerdame|recordame|acuerdame|avisame|guarda(?:me|lo)?|agenda(?:me|lo)?|aumenta|agrega(?:me)?)';
+    var HORA_TXT = '(?:a\\s+las?\\s+\\d{1,2}(?:[:.]\\d\\d|\\s+y\\s+(?:media|cuarto)|\\s+(?:de la|en la|por la)\\s+(?:manana|tarde|noche|madrugada))*(?:\\s+(?:am|pm))?|(?:en|por)\\s+la\\s+(?:manana|tarde|noche)|al mediodia|a mediodia|temprano)';
+    function soloCuando(r) { var t = (' ' + r + ' ').replace(new RegExp('\\s' + HORA_TXT + '(?=\\s)', 'g'), ' ').replace(/\s+(?:que|para|el dia|de)\s+/g, ' ').replace(/\s+/g, ' ').trim();
+      return t === '' || FECHA_SOLA.test(t) || /^(hoy|manana|pasado manana)( (hoy|manana))?$/.test(t); }
+    function antesFalta(on, orig0) { var E = st(), m;
+      /* frase cortada a la mitad («recuérdame mañana a las…», «anota que…») → espero el resto y lo junto */
+      if (E.medio && Date.now() - E.medio.t < 2 * 60000) { var md = E.medio; E.medio = null; X.guardar(); if (!/^(no|nada|cancela|olvidalo|dejalo)$/.test(on)) return seguir(md.txt + ' ' + String(orig0).replace(/^\s+/, '')); return R('👌 Listo, no anoto nada.', 'Listo, no anoto nada.'); }
+      if (on.split(' ').length >= 2 && /\s(que|a las|a la|y|de la|del|para el|para la|con el|con la|con)$/.test(on) && new RegExp('\\b' + VERBO + '\\b|\\b(tengo|hay|voy|debo|necesito)\\b').test(on)) {
+        E.medio = { txt: String(orig0).replace(/[.!?¿¡]+\s*$/, '').trim(), t: Date.now() }; X.guardar();
+        return R('👂 Te escucho… ¿y? Termina la frase.', 'Te escucho, termina la frase.', [['❌ Nada', 'rapido', null, 'nada']]); }
+      if (E.falta && Date.now() - E.falta.t < 4 * 60000) { var f = E.falta; E.falta = null; X.guardar();
+        if (!/^(no|nada|cancela|olvidalo|dejalo|ya no|mejor no)$/.test(on) && !esPreg(orig0) && !new RegExp('^' + VERBO + '\\b').test(on) && on.length >= 3) return seguir('recuérdame ' + String(orig0).replace(/^\s*(que\s+)?/i, '').replace(/[.!]+$/, '') + ' ' + f.cuando);
+        if (/^(no|nada|cancela|olvidalo|dejalo|ya no|mejor no)$/.test(on)) return R('👌 Listo, no anoto nada.', 'Listo, no anoto nada.'); }
+      if ((m = new RegExp('^(?:(?:y|ya|bueno|oye|por favor)\\s+)*(?:(?:para|el)\\s+)?(.*?)\\s*\\b' + VERBO + '\\b\\s*(?:que\\s+|me\\s+|lo\\s+|para\\s+)*(.*)$').exec(on))) {
+        var cuando = (m[1] + ' ' + m[2]).replace(/\b(que|me|lo|por favor|nomas)\b/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!soloCuando(cuando)) return false;
+        var c0 = String(orig0).replace(/[¿?¡!.,]/g, ' ').replace(/\s+/g, ' ').trim();
+        var cu = N(c0).replace(new RegExp('\\b' + VERBO + '\\b', 'g'), ' ').replace(/\b(que|me|lo|por favor|nomas|y|ya|bueno|oye)\b/g, ' ').replace(/\s+/g, ' ').trim();
+        E.falta = { cuando: cu, t: Date.now() }; X.guardar();
+        var dicho = cu ? ' ' + cu.replace(/^para /, '').replace(/\bmanana\b/, 'mañana') : '';
+        return R('✍️ ¿Qué te anoto' + dicho + '? Dímelo y lo guardo.', '¿Qué te anoto' + dicho + '?', [['❌ Nada', 'rapido', null, 'nada']]); }
+      return false; }
     function antesSeg(on, orig0) { var m, S = X.S(); if (!S || enSeguir) return false;
       if (/^(empezar en blanco|empieza en blanco|en blanco|borra (los |el )?ejemplos?|quita (los |el )?ejemplos?|limpia (todo|el ejemplo)|sin ejemplos?)$/.test(on) && (X.muestra || (S.rec || []).some(function (r) { return r.ejemplo; }))) return borrarEjemplos();
       /* «ya fui, bórralo» · «ya lo hice, quítalo» · «bórralo» → lo último de lo que hablamos */
@@ -554,6 +577,6 @@
         return false; }
       if ((m = /^(?:y\s+)?(?:que tengo|que hay|mis cosas|que tengo anotado)\s+(?:en el|en|para el|del|para)\s+(?:ano\s+)?(20\d\d)$/.exec(on))) return anioCosas(+m[1]);
       return false; }
-    return { ferDia: ferDia, calendario: calendario, pre: pre, antes: function (t, n, o) { var o2 = N(o || t); return antesSeg(o2, String(o || t)) || antesPref(o2) || antesFer(o2, n) || antesServ(o2, String(o || t)) || antes(t, n, o); }, tras: tras, botones: botones, choque: choque, horaDef: horaDef, dnd: dnd, largo: largo, toque: toque, alAbrir: alAbrir, feriados: feriados, leerSemana: leerSemana };
+    return { ferDia: ferDia, calendario: calendario, pre: pre, antes: function (t, n, o) { var o2 = N(o || t); return antesFalta(o2, String(o || t)) || antesSeg(o2, String(o || t)) || antesPref(o2) || antesFer(o2, n) || antesServ(o2, String(o || t)) || antes(t, n, o); }, tras: tras, botones: botones, choque: choque, horaDef: horaDef, dnd: dnd, largo: largo, toque: toque, alAbrir: alAbrir, feriados: feriados, leerSemana: leerSemana };
   };
 })(window);

@@ -114,7 +114,7 @@
     function procesar() { if (procesado || !ult) return; procesado = true; V.fallosSeguidos = 0; clearInterval(vigila); dep('✔ ' + ult); if (cb.final) cb.final(ult, alts.length ? alts : [ult]); }
     var arranco = false;
     r.onstart = function () { arranco = true; V.ocupado = true; V.oyendo = true; dep('▶ escuchando (iPhone)'); est('oye', 'Te escucho… habla');
-      vigila = setInterval(function () { if (!procesado && ult && Date.now() - tCambio > 1200) procesar(); }, 250); };
+      vigila = setInterval(function () { if (!procesado && ult && Date.now() - tCambio > 1800) procesar(); /* 2.3: 1,8 s de silencio (antes 1,2) para no cortar la frase */ }, 250); };
     r.onresult = function (e) { if (mia !== sesion || procesado) return; oyoAlgo = true; var res = e.results[e.results.length - 1], a = [];
       for (var i = 0; i < res.length; i++) a.push(res[i].transcript);
       if (a[0] !== ult) { ult = a[0]; alts = a; tCambio = Date.now(); } est('parcial', ult); if (res.isFinal) procesar(); };
