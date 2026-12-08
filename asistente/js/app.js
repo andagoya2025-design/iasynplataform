@@ -382,6 +382,7 @@
     responder('📝 Anotado: «' + esc(t) + '». Dime «mis notas» para verlas.', 'Anotado.');
   }
   function listar(dia, titulo) {
+    try { var fer = MNT && MNT.ferDia(dia); if (fer) titulo += ' (' + fer + ')'; } catch (e) {} /* 2.1 · feriados */
     if (EXT) EXT.tema('agenda'); var L = delDia(dia);
     if (!L.length) { responder(titulo + ' no tienes nada anotado.', titulo + ' no tienes nada anotado.'); return; }
     var imp = L.filter(function (x) { return !x.r.rutina; }), rut = L.filter(function (x) { return x.r.rutina; }); /* 1.7.0 · lo importante primero */
@@ -521,7 +522,7 @@
   function borrarEnse(e) { grabar('ense', 'anular', { id: e.id }); ponerDeshacer(function () { grabar('ense', 'guardar', e); }); responder('🧹 Listo, olvidé <b>«' + esc(tuyo(e.respuesta)) + '»</b>.', 'Listo, lo olvidé.', [['↩️ Deshacer', 'deshacer-ult']], false, 'asiente'); }
   /* 1.8.2 · «¿qué tenemos el 31?», «el 31 viernes», «y para el 31», «¿cómo está el 31?», «mañana qué hay»: si solo hay un día y palabras de pregunta, te muestro ese día */
   var RE_PREG_DIA = /^(y|que|q|hay|tengo|tenemos|tienes|tiene|toca|tocan|me|nos|para|pa|el|la|los|las|lo|de|del|como|esta|estoy|estamos|tal|agenda|planes|plan|pendientes?|cosas|a|ver|dime|muestrame|ensename|dia|en|ese|este|y|hoy|manana|pasado|lunes|martes|miercoles|jueves|viernes|sabado|domingo|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|proximo|siguiente|\d{1,2})$/;
-  function mostrarDia(d0) { var L2 = delDia(d0), imp = L2.filter(function (x) { return !x.r.rutina; }), rut = L2.filter(function (x) { return x.r.rutina; }), tit = diaNombre(d0); tit = tit.charAt(0).toUpperCase() + tit.slice(1);
+  function mostrarDia(d0) { var L2 = delDia(d0), imp = L2.filter(function (x) { return !x.r.rutina; }), rut = L2.filter(function (x) { return x.r.rutina; }), tit = diaNombre(d0); tit = tit.charAt(0).toUpperCase() + tit.slice(1); try { var fer1 = MNT && MNT.ferDia(d0); if (fer1) tit += ' (' + fer1 + ')'; } catch (e) {} /* 2.1 */
     var rutH = rut.length ? '<small>Tu rutina: ' + rut.map(function (x) { return x.hora + ' ' + esc(sinEmoji(x.r.texto).toLowerCase()); }).join(' · ') + '</small>' : ''; if (EXT) EXT.tema('agenda');
     if (!imp.length) { responder('📅 ' + tit + ' no tienes nada especial anotado.' + (rutH ? '<br>' + rutH : ''), tit + ' no tienes nada especial anotado.', null, false, 'asiente'); return; }
     ED.lista = { ids: imp.map(function (x) { return x.r.id; }), dia: new Date(d0), t: Date.now() };
@@ -923,7 +924,7 @@
     if (que && (dia || fr) && !soloHoyMan && !/\b(esta semana|la semana)\b/.test(n)) {
       var d0 = dia || hoy, L2 = delDia(d0), rango = { manana: [0, 720], tarde: [720, 1140], noche: [1140, 1440] }[fr];
       if (rango) L2 = L2.filter(function (x) { var m = minutos(x.hora); return m >= rango[0] && m < rango[1]; });
-      var tit = (diaNombre(d0) + (fr ? (fr === 'manana' ? ' en la mañana' : ' en la ' + fr) : '')); tit = tit.charAt(0).toUpperCase() + tit.slice(1);
+      var tit = (diaNombre(d0) + (fr ? (fr === 'manana' ? ' en la mañana' : ' en la ' + fr) : '')); tit = tit.charAt(0).toUpperCase() + tit.slice(1); try { var fer0 = MNT && MNT.ferDia(d0); if (fer0) tit += ' (' + fer0 + ')'; } catch (e) {} /* 2.1 */
       if (!L2.length) { responder('📅 ' + tit + ' no tienes nada anotado.', tit + ' no tienes nada anotado.', null, false, 'asiente'); return true; }
       var imp = L2.filter(function (x) { return !x.r.rutina; }), rut = L2.filter(function (x) { return x.r.rutina; }); /* 1.6.0 · lo importante primero; la rutina al final */
       var rutH = rut.length ? '<small>Tu rutina: ' + rut.map(function (x) { return x.hora + ' ' + esc(sinEmoji(x.r.texto).toLowerCase()); }).join(' · ') + '</small>' : '';
@@ -1386,7 +1387,7 @@
     guardarRec: function (r) { guardar(); nube('rec', 'guardar', r); pintarHoy(); }, nubeBorrar: function (id) { nube('rec', 'borrar', { id: id }); pintarHoy(); }, sinEmoji: sinEmoji, tipoDe: tipoDe, ico: ico, descRec: descRec, tuyo: tuyo,
     ED: function () { return ED; }, decirBorrado: decirBorrado, ponerDeshacer: ponerDeshacer, preguntarUso: preguntarUso, setLista: function (d) { ED.lista = { ids: [], dia: new Date(d), t: Date.now() }; },
     procesar: function (t) { procesar(t, ultimoPorVoz, null, true); }, procesarVisible: function (t) { procesar(t, false); }, modo: function () { return MODO; }, muestra: !!MUESTRA,
-    setCfg: function (o) { Object.assign(S.cfg, o); guardar(); nube('cfg', 'guardar', o); pintarHoy(); }, anotar: anotar, voz: VOZ, hablar: function (t) { VOZ.hablar(t); }, escuchar: escuchar, A: A, version: VERSION });
+    setCfg: function (o) { Object.assign(S.cfg, o); guardar(); nube('cfg', 'guardar', o); pintarHoy(); }, anotar: anotar, voz: VOZ, hablar: function (t) { VOZ.hablar(t); }, escuchar: escuchar, A: A, version: VERSION, grabar: grabar, MOD: MOD, comprar: CONF.COMPRAR || '../comprar.html?s=asistente-personal&o=anual', mc: function () { return MC; } });
 
   /* ---------- arranque ---------- */
   $('#ver').textContent = (MODO === 'drive' ? 'Versión ' : 'Prueba ') + VERSION + (VOZ.IOS ? ' · iPhone' : '') + (VOZ.puedeOir ? '' : ' · sin micrófono de página');

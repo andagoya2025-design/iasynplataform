@@ -56,11 +56,11 @@
         { k: 'anio', l: 'Año', t: 'numero', min: 1950, max: 2100 },
         { k: 'km', l: 'Kilometraje actual', t: 'numero', min: 0, max: 2000000 },
         { k: 'vence_matricula', l: 'Vence la matrícula', t: 'fecha', sug: 'matricula' },
-        { k: 'vence_soat', l: 'Vence el SOAT / seguro', t: 'fecha' },
+        { k: 'vence_soat', l: 'Vence el seguro del vehículo (si tienes)', t: 'fecha' },
         { k: 'aceite_cada_km', l: 'Cambio de aceite cada (km)', t: 'numero', def: 5000, min: 500, max: 50000 },
         { k: 'aceite_cada_meses', l: 'o cada (meses)', t: 'numero', def: 6, min: 1, max: 24 },
         { k: 'taller', l: 'Taller / mecánico', t: 'texto' }, { k: 'nota', l: 'Nota', t: 'texto' }],
-      tipos: [['aceite', '🛢️', 'Cambio de aceite'], ['llantas', '🛞', 'Llantas'], ['matricula', '📄', 'Matrícula'], ['soat', '🛡️', 'SOAT / seguro'], ['mantenimiento', '🔧', 'Mantenimiento'], ['reparacion', '🛠️', 'Reparación'], ['otro', '📌', 'Otro']],
+      tipos: [['aceite', '🛢️', 'Cambio de aceite'], ['llantas', '🛞', 'Llantas'], ['matricula', '📄', 'Matrícula / revisión técnica'], ['soat', '🛡️', 'Seguro'], ['mantenimiento', '🔧', 'Mantenimiento'], ['reparacion', '🛠️', 'Reparación'], ['otro', '📌', 'Otro']],
       hist: [
         { k: 'fecha', l: 'Fecha', t: 'fecha', def: 'hoy' }, { k: 'km', l: 'Kilometraje', t: 'numero', min: 0, max: 2000000 },
         { k: 'valor', l: 'Cuánto costó', t: 'dinero' }, { k: 'taller', l: 'Taller', t: 'texto' }, { k: 'detalle', l: 'Detalle', t: 'texto', ph: 'Aceite 20W50, filtro…' }] },
@@ -214,7 +214,7 @@
         if (iso(pd2) === iso(t) && !pagado(S, it, mesIso(pd2))) out.push(pseudo('sa' + it.id + mesIso(pd2), '💡 En ' + av + (av === 1 ? ' día' : ' días') + ' pagas ' + conArt(it.servicio) + v, '09:00', { modulo: 'servicios', item: it.id, pre: 1 })); }
     });
     items(S, 'vehiculo').forEach(function (it) {
-      [['vence_matricula', 'la matrícula'], ['vence_soat', 'el SOAT/seguro']].forEach(function (z) {
+      [['vence_matricula', 'la matrícula'], ['vence_soat', 'el seguro']].forEach(function (z) {
         var d = deIso(it[z[0]]); if (!d) return; var n = difDias(d, dia), p = it.placa ? ' (' + it.placa + ')' : '';
         if (n === 0) out.push(pseudo('v' + z[0] + it.id, '🚗 Hoy vence ' + z[1] + p, '09:00', { modulo: 'vehiculo', item: it.id }));
         else if (n === 7 || n === 1) out.push(pseudo('v' + z[0] + n + it.id, '🚗 En ' + n + (n === 1 ? ' día' : ' días') + ' vence ' + z[1] + p, '09:00', { modulo: 'vehiculo', item: it.id, pre: 1 }));
@@ -251,7 +251,7 @@
       if (pd < h && difDias(h, pd) <= 20 && !pagado(S, it, mesIso(pd))) out.push({ fecha: pd, hora: '', atraso: 1, texto: '⚠️ ¿Ya pagaste ' + conArt(it.servicio) + '? Vencía el ' + dp, r: { id: 'm-at' + it.id, modulo: 'servicios', item: it.id, accion: 'pagado' } }); });
     items(S, 'vehiculo').forEach(function (it) {
       var ac = proximoAceite(S, it); if (ac && (ac.fecha < h || (ac.faltaKm != null && ac.faltaKm <= 0))) out.push({ fecha: h, hora: '', atraso: 1, texto: '🛢️ Ya toca el cambio de aceite (' + it.alias + ')', r: { id: 'm-ata' + it.id, modulo: 'vehiculo', item: it.id } });
-      [['vence_matricula', 'la matrícula'], ['vence_soat', 'el SOAT/seguro']].forEach(function (z) { var d = deIso(it[z[0]]); if (d && d < h && difDias(h, d) <= 60) out.push({ fecha: d, hora: '', atraso: 1, texto: '⚠️ Venció ' + z[1] + ' (' + (it.placa || it.alias) + ')', r: { id: 'm-atv' + z[0] + it.id, modulo: 'vehiculo', item: it.id } }); });
+      [['vence_matricula', 'la matrícula'], ['vence_soat', 'el seguro']].forEach(function (z) { var d = deIso(it[z[0]]); if (d && d < h && difDias(h, d) <= 60) out.push({ fecha: d, hora: '', atraso: 1, texto: '⚠️ Venció ' + z[1] + ' (' + (it.placa || it.alias) + ')', r: { id: 'm-atv' + z[0] + it.id, modulo: 'vehiculo', item: it.id } }); });
     });
     ['academico', 'trabajo'].forEach(function (m) { hist(S, m).forEach(function (x) { if (x.fecha && x.estado === 'pendiente' && PEND[m].indexOf(x.tipo) >= 0 && x.tipo !== 'reunion' && deIso(x.fecha) < h && difDias(h, deIso(x.fecha)) <= 14) {
       var T = tipoDe(m, x.tipo); out.push({ fecha: deIso(x.fecha), hora: '', atraso: 1, texto: '⏳ Pendiente: ' + T.l.split(' /')[0].toLowerCase() + (x.titulo ? ' «' + x.titulo + '»' : '') + (x.item_nombre && m === 'academico' ? ' de ' + x.item_nombre : ''), r: { id: 'm-ath' + x.id, modulo: m, hist: x.id, accion: 'hecho' } }); } }); });
@@ -369,7 +369,7 @@
   }
 
   /* ---------- 🚗 vehículo ---------- */
-  var VTIPO = [['aceite', /\b(aceite|lubricante)\b/], ['llantas', /\b(llantas?|neumaticos?|cauchos?|gomas?)\b/], ['matricula', /\bmatricula\b/], ['soat', /\b(soat|seguro)\b/],
+  var VTIPO = [['aceite', /\b(aceite|lubricante)\b/], ['llantas', /\b(llantas?|neumaticos?|cauchos?|gomas?)\b/], ['matricula', /\b(matricula|revision tecnica|revision vehicular|rtv)\b/], ['soat', /\b(soat|seguro)\b/],
     ['mantenimiento', /\b(mantenimiento|afinamiento|afinacion|revision tecnica|servicio tecnico|abc)\b/], ['reparacion', /\b(reparacion|repare|arregle|arreglo|frenos|bateria|embrague|mecanico)\b/]];
   function vtipo(n) { for (var i = 0; i < VTIPO.length; i++) if (VTIPO[i][1].test(n)) return VTIPO[i][0]; return null; }
   function vehiculo(texto, n, t, S, pregunta) {
@@ -419,7 +419,7 @@
       return R('💵 En ' + a + ' llevas <b>' + plata(s) + '</b> en ' + (tp ? tipoDe('vehiculo', tp).l.toLowerCase() : esc(al)) + ' (' + H.length + (H.length === 1 ? ' registro' : ' registros') + ').', null, [['📜 Ver historia', 'mod-historia', null, 'vehiculo|' + it.id]], { gesto: 'asiente' });
     }
     if (tp === 'matricula' || tp === 'soat') {
-      var campo = tp === 'matricula' ? 'vence_matricula' : 'vence_soat', nom = tp === 'matricula' ? 'la matrícula' : 'el SOAT/seguro';
+      var campo = tp === 'matricula' ? 'vence_matricula' : 'vence_soat', nom = tp === 'matricula' ? 'la matrícula' : 'el seguro';
       if (/\b(cuando (la |lo )?(pague|saque|renove)|ultima vez)\b/.test(n)) { var u0 = hist(S, 'vehiculo', it.id).filter(function (h) { return h.tipo === tp; })[0]; return u0 ? R('📄 ' + cap(nom) + ' la pagaste ' + elFecha(u0.fecha) + ' (' + cuanto(deIso(u0.fecha)) + ').') : R('No tengo anotado cuándo pagaste ' + nom + '.'); }
       if (it[campo]) return R('📅 ' + cap(nom) + ' de ' + esc(al) + ' vence <b>' + elFecha(it[campo]) + '</b> (' + cuanto(deIso(it[campo])) + ').', null, null, { gesto: 'asiente' });
       var sg = tp === 'matricula' && sugerirMatricula(it.placa);
@@ -438,7 +438,7 @@
     it = it || items(S, 'vehiculo')[0]; if (!it) return R('🚗 Todavía no tengo los datos de tu vehículo.', null, [btnAgregar('vehiculo')]);
     var ac = proximoAceite(S, it);
     return R('🚗 <b>' + esc(it.alias) + '</b>' + (it.placa ? ' · ' + esc(it.placa) : '') + (it.marca ? ' · ' + esc(it.marca + ' ' + (it.modelo || '')) : '') + '<ul class="lst">' + (tiene(it.km) && it.km != null ? '<li>📟 ' + miles(it.km) + ' km</li>' : '') +
-      (it.vence_matricula ? '<li>📄 Matrícula: ' + bonitaFecha(it.vence_matricula) + '</li>' : '') + (it.vence_soat ? '<li>🛡️ SOAT/seguro: ' + bonitaFecha(it.vence_soat) + '</li>' : '') + (ac ? '<li>🛢️ Próximo aceite: ' + bonitaFecha(ac.fecha) + '</li>' : '') + '</ul>', 'Estos son los datos de ' + it.alias + '.', [btnAbrir('vehiculo')]);
+      (it.vence_matricula ? '<li>📄 Matrícula: ' + bonitaFecha(it.vence_matricula) + '</li>' : '') + (it.vence_soat ? '<li>🛡️ Seguro: ' + bonitaFecha(it.vence_soat) + '</li>' : '') + (ac ? '<li>🛢️ Próximo aceite: ' + bonitaFecha(ac.fecha) + '</li>' : '') + '</ul>', 'Estos son los datos de ' + it.alias + '.', [btnAbrir('vehiculo')]);
   }
 
   /* ---------- 🎓 académico ---------- */

@@ -1,6 +1,6 @@
 /* IASYN · Asistente Personal · configuración (la pone IASYN una sola vez; el cliente NUNCA edita este archivo) */
 window.ASIS_CONFIG = {
-  VERSION: '2.0.0',
+  VERSION: '2.1.0',
   /* script de Google: desde qué versión se puede instalar (1.1 instala; lo nuevo de 1.2 espera en el teléfono hasta actualizar) */
   SCRIPT_MIN: '1.1.0',
   SCRIPT_ACTUAL: '1.3.0',

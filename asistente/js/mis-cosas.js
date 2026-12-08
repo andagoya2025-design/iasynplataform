@@ -24,7 +24,7 @@
       var x = [];
       if (m === 'servicios') { if (it.dia_pago) x.push('📅 el ' + it.dia_pago); if (it.valor !== '' && it.valor != null) x.push(M.plata(it.valor)); if (it.dia_pago) x.push(M.pagado(S(), it, M.mesIso(new Date())) ? '✅ pagado este mes' : '⏳ falta pagar'); if (it.cuenta) x.push('🔢 ' + esc(it.cuenta)); }
       if (m === 'vehiculo') { if (it.marca) x.push(esc(it.marca + ' ' + (it.modelo || '') + (it.anio ? ' ' + it.anio : ''))); if (it.km !== '' && it.km != null) x.push('📟 ' + M.miles(it.km) + ' km');
-        if (it.vence_matricula) x.push('📄 matrícula: ' + M.bonitaFecha(it.vence_matricula)); if (it.vence_soat) x.push('🛡️ SOAT: ' + M.bonitaFecha(it.vence_soat)); var ac = M.proximoAceite(S(), it); if (ac) x.push('🛢️ aceite: ' + M.bonitaFecha(ac.fecha)); }
+        if (it.vence_matricula) x.push('📄 matrícula: ' + M.bonitaFecha(it.vence_matricula)); if (it.vence_soat) x.push('🛡️ seguro: ' + M.bonitaFecha(it.vence_soat)); var ac = M.proximoAceite(S(), it); if (ac) x.push('🛢️ aceite: ' + M.bonitaFecha(ac.fecha)); }
       if (m === 'academico') { if (it.dias) x.push('🗓️ ' + esc(it.dias.replace(/,/g, ', '))); if (it.hora_inicio) x.push('🕒 ' + it.hora_inicio + (it.hora_fin ? '–' + it.hora_fin : '')); if (it.profesor) x.push('👩‍🏫 ' + esc(it.profesor)); if (it.aula) x.push('📍 ' + esc(it.aula)); }
       if (m === 'trabajo') { if (it.cargo) x.push(esc(it.cargo)); var ds = [it.dia_pago, it.dia_pago2].filter(function (d) { return d; }); if (ds.length) x.push('💵 pagan el ' + ds.join(' y ')); if (it.jefe) x.push('👤 ' + esc(it.jefe)); if (it.telefono) x.push('📞 ' + esc(it.telefono)); }
       return x.join(' · ');
