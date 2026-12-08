@@ -27,7 +27,8 @@
     ["empresa", "🏢", "Tu empresa", "Así te encuentran tus clientes", ["empresa", "whatsapp", "correo"]],
     ["venta", "🛒", "Cómo vendo", "Licencias de 1 año, 3 años o para siempre, 50/50 y descuento", ["venta_3a", "mult_3a", "venta_sv", "mult_sv", "venta_50", "descuento_pago_completo"]],
     ["pagos", "💳", "Cobros y pagos", "Cuentas, Payphone, PayPal y Deuna", ["payphone", "paypal", "deuna_qr", "dias_historial_cliente"]],
-    ["citas", "📅", "Agenda de citas", "Días y horas en que te pueden agendar", ["agenda_dias", "agenda_desde", "agenda_hasta", "agenda_minutos", "agenda_dias_adelante", "agenda_almuerzo_desde", "agenda_almuerzo_hasta", "agenda_sab_desde", "agenda_sab_hasta", "agenda_linea", "agenda_presencial", "agenda_llamada", "agenda_direccion", "agenda_cerrados", "agenda_abiertos", "agenda_horas_cerradas"]],
+    ["citas", "🗓️", "Tu agenda", "1 · Tu semana normal · 2 · Excepciones del mes (calendario)", ["agenda_dias", "agenda_desde", "agenda_hasta", "agenda_minutos", "agenda_dias_adelante", "agenda_almuerzo_desde", "agenda_almuerzo_hasta", "agenda_sab_desde", "agenda_sab_hasta", "agenda_cerrados", "agenda_abiertos", "agenda_horas_cerradas"]],
+    ["citas_modo", "💬", "Cómo atiendes las citas", "En línea, presencial o por llamada, y tu dirección", ["agenda_linea", "agenda_presencial", "agenda_llamada", "agenda_direccion"]],
     ["redes", "📣", "Redes sociales", "Tus redes de IASYN · salen en el pie de la tienda", ["facebook", "instagram", "tiktok", "video_nosotros"]],
     ["pruebas", "▶️", "Míralo funcionando", "La prueba de cada sistema antes de comprar", "ejemplo_"],
     ["instal", "🛠️", "Instaladores", "Para instalar clínicas nuevas", ["url_instalador_medico", "url_molde_medico"]],
@@ -644,7 +645,7 @@
         S.cfgV = V; S.cfgPintado = true; S.cfgAbiertos = S.cfgAbiertos || {};
         var usadas = {}, tomar = function (fn) { return filas.filter(function (c) { if (usadas[c.clave] || !fn(c.clave)) return false; usadas[c.clave] = 1; return true; }).map(function (c) { return c.clave; }); };
         var grupos = CFG_GRUPOS.map(function (g) { return { g: g, k: tomar(g[4] === "ejemplo_" ? function (k) { return k.indexOf("ejemplo_") === 0; } : function (k) { return g[4].indexOf(k) >= 0; }) }; });
-        grupos.forEach(function (x) { if (x.g[0] === "venta" || x.g[0] === "citas") x.k.sort(function (a, b) { return x.g[4].indexOf(a) - x.g[4].indexOf(b); }); }); /* 1.10.17: cada interruptor junto a su precio */
+        grupos.forEach(function (x) { if (x.g[0] === "venta" || x.g[0] === "citas" || x.g[0] === "citas_modo") x.k.sort(function (a, b) { return x.g[4].indexOf(a) - x.g[4].indexOf(b); }); }); /* 1.10.17: cada interruptor junto a su precio */
         var otras = tomar(function () { return true; });
         grupos[grupos.length - 1].k = grupos[grupos.length - 1].k.concat(otras);
         var nomPrueba = function (k) { return String(D[k] || k).replace(/^.*»\s*/, "") || k.slice(8); };
@@ -689,13 +690,33 @@
               '<div class="cfg-rejilla">' + ks.filter(function (k) { return !frase || (k !== "intentos_max" && k !== "intentos_minutos"); }).map(campo).join("") + "</div>";
           }
           return (g === "pagos" ? '<div class="cfg-cuentas"><div><b>🏦 Cuentas bancarias</b><div class="meta">Hasta 6 cuentas. Tus clientes las ven al pagar, con «Copiar».</div></div><button type="button" class="btn btn-oro btn-peq" data-ir="cuentas">Administrar cuentas →</button></div>' : "") +
-            '<div class="cfg-rejilla">' + ks.map(campo).join("") + "</div>" + (g === "citas" ? '<div class="cfg-turnos" id="cfgTurnos"></div><div class="cal-ag" id="cfgCal"></div>' : "") + (g === "venta" ? '<div class="cfg-turnos" id="cfgVenta"></div>' : "");
+            (g === "citas" ? '<h4 class="cfg-paso">1 · Tu semana normal</h4>' : "") + '<div class="cfg-rejilla">' + ks.map(campo).join("") + "</div>" + (g === "citas" ? '<div class="cfg-turnos" id="cfgTurnos"></div><div class="cal-ag" id="cfgCal"></div>' : "") + (g === "venta" ? '<div class="cfg-turnos" id="cfgVenta"></div>' : "");
         };
         $("sec").innerHTML = '<div id="cfgRaiz"><div class="cfg-progreso" id="cfgProg"></div>' +
           grupos.filter(function (x) { return x.k.length || x.g[0] === "pagos"; }).map(function (x) {
             var g = x.g;
             return '<details class="cfg-grupo" data-g="' + g[0] + '"' + (S.cfgAbiertos[g[0]] ? " open" : "") + '><summary><span class="cfg-ico">' + g[1] + '</span><span class="cfg-tit"><b>' + g[2] + "</b><small>" + g[3] + '</small></span><span class="cfg-est" data-est="' + g[0] + '"></span><span class="cfg-flecha">▾</span></summary><div class="cfg-cuerpo">' + cuerpo(x) + "</div></details>";
-          }).join("") + '<p class="meta cfg-pie">✔ Todo se guarda solo al terminar de escribir.</p></div>';
+          }).join("") + '<p class="meta cfg-pie">✔ Todo se guarda solo al terminar de escribir.</p>' +
+          '<details class="cfg-grupo cfg-limpiar"><summary><span class="cfg-ico">🧹</span><span class="cfg-tit"><b>Borrar compras de prueba</b><small>Para empezar de cero. Tus programas, precios y licencias NO se borran.</small></span><span class="cfg-flecha">▾</span></summary><div class="cfg-cuerpo">' +
+          '<p class="meta">Primero se guarda una <b>copia completa</b> de tu hoja en tu Drive. Después se vacía solo lo que marques:</p>' +
+          '<label class="cfg-chk"><input type="checkbox" data-limpiar="Ventas" checked> Compras y pedidos (Ventas)</label><label class="cfg-chk"><input type="checkbox" data-limpiar="Clientes" checked> Clientes</label><label class="cfg-chk"><input type="checkbox" data-limpiar="Citas"> Citas</label>' +
+          '<p class="meta cfg-seguro">🔒 No se tocan: Licencias, Precios, Configuración, Textos, Usuarios ni Tarjetas.</p>' +
+          '<div class="campo"><label for="cfgBorrar">Para confirmar, escribe <b>BORRAR</b></label><input id="cfgBorrar" autocomplete="off" autocapitalize="characters" placeholder="BORRAR"></div>' +
+          '<button type="button" class="btn btn-peq cal-rojo" id="btnLimpiar">🧹 Borrar ahora</button><div id="cfgLimpioRes"></div></div></details></div>';
+        var bl = $("btnLimpiar"); if (bl) bl.onclick = function () {
+          var que = [].slice.call(document.querySelectorAll("[data-limpiar]:checked")).map(function (c) { return c.dataset.limpiar; }), conf = ($("cfgBorrar").value || "").trim().toUpperCase();
+          if (!que.length) return aviso("Marca qué quieres borrar.", "error");
+          if (conf !== "BORRAR") { $("cfgBorrar").focus(); return aviso("Escribe BORRAR para confirmar.", "error"); }
+          if (!window.confirm("¿Seguro? Se vacía: " + que.join(", ") + ". Antes se guarda una copia de tu hoja.")) return;
+          bl.disabled = true; bl.textContent = "Guardando copia y borrando…";
+          api("limpiarPruebas", { que: que, confirmar: "BORRAR" }).then(function (r) {
+            bl.disabled = false; bl.textContent = "🧹 Borrar ahora";
+            if (!r || !r.ok) return aviso((r && r.mensaje) || "No se pudo borrar. Si acabas de pegar el script, publícalo como versión nueva.", "error");
+            CACHE = {}; $("cfgBorrar").value = "";
+            $("cfgLimpioRes").innerHTML = '<p class="cfg-ok-msg">✔ Listo. Borrado: ' + Object.keys(r.borrados).map(function (k) { return esc(k) + " (" + r.borrados[k] + ")"; }).join(", ") + '. Copia guardada: <a target="_blank" rel="noopener" href="' + esc(r.url) + '">' + esc(r.respaldo) + "</a></p>";
+            aviso("✔ Compras de prueba borradas. Ya puedes empezar a probar.");
+          }).catch(function () { bl.disabled = false; bl.textContent = "🧹 Borrar ahora"; aviso("Sin internet. Intenta otra vez.", "error"); });
+        };
         var grupoDe = {}; grupos.forEach(function (x) { x.k.forEach(function (k) { grupoDe[k] = x.g[0]; }); });
         var valido = function (k, v) {
           if (!v) return "";
@@ -772,7 +793,7 @@
                 '<p class="cal-ayuda">Toca una hora para cerrarla o abrirla. Las horas con cita no se tocan.</p>' : "") +
               '<div class="cal-bt">' + (ab2 ? '<button type="button" class="btn btn-peq cal-rojo" data-caldia="cerrar">⛔ Cerrar este día</button>' : '<button type="button" class="btn btn-peq cal-verde" data-caldia="abrir">✔ Abrir este día</button>') + "</div></div>";
           }
-          el.innerHTML = '<div class="cal-cab"><b>📅 Tu agenda del mes</b><span>Toca un día para verlo. Ábrelo o ciérralo con un toque.</span></div>' +
+          el.innerHTML = '<div class="cal-cab"><b>2 · 📅 Excepciones del mes</b><span>Feriados, vacaciones, una hora suelta o un sábado especial. Toca un día para verlo.</span></div>' +
             '<div class="cal-mes"><button type="button" data-calm="-1" aria-label="Mes anterior">‹</button><b>' + MES[v.getMonth()] + " " + v.getFullYear() + '</b><button type="button" data-calm="1" aria-label="Mes siguiente">›</button></div>' +
             '<div class="cal-g">' + g + '</div><div class="cal-ley"><span><i class="ab"></i>Abierto</span><span><i class="ce"></i>Cerrado</span><span><i class="ci"></i>Con citas</span><span><i class="pas"></i>Ya pasó</span></div>' + det;
         };
@@ -842,7 +863,7 @@
           var d = {}; d[k] = HORAS_AG.indexOf(k) >= 0 && /^\d{2}:\d{2}$/.test(v) ? "'" + v : v; /* hora como texto: Google no la vuelve «1899» */
           estado(k, "Guardando…", "cfg-est-guarda");
           api("guardarConfig", { datos: d }).then(function (x) {
-            if (x && x.ok) { S.cfgV[k] = v; if (!$("cfgRaiz")) return; estado(k, "✔ Guardado", "cfg-est-ok"); progreso(); pintarAbrir(k); turnos(); calendario(); ejemplos(); if (k.indexOf("ejemplo_") === 0 && !document.querySelector('[data-pk="' + k + '"].editando')) pintarPrueba(k); }
+            if (x && x.ok) { S.cfgV[k] = v; if (!$("cfgRaiz")) return; estado(k, "✔ Guardado", "cfg-est-ok"); if (CAL_OCULTO.indexOf(k) >= 0) aviso("✔ Guardado · tu página de citas ya lo muestra"); progreso(); pintarAbrir(k); turnos(); calendario(); ejemplos(); if (k.indexOf("ejemplo_") === 0 && !document.querySelector('[data-pk="' + k + '"].editando')) pintarPrueba(k); }
             else { estado(k, "No se guardó", "cfg-est-falta"); aviso((x && x.mensaje) || "No se guardó. Revisa tu internet e intenta otra vez.", "error"); }
           }).catch(function () { estado(k, "No se guardó", "cfg-est-falta"); aviso("No se guardó. Revisa tu internet e intenta otra vez.", "error"); });
         };

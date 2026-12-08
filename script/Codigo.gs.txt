@@ -5,7 +5,7 @@
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.10.4"; // 08/12 PLATAFORMA: 1.10.4 = calendario del mes del panel (días cerrados/abiertos, horas cerradas, almuerzo, sábado) públicos para la página de citas · 1.10.3: la hora de las citas ya no sale «1899-12-30 09:30» (se lee y se guarda como texto) y esa hora vuelve a contar como OCUPADA; modalidades de cita (agenda_linea/presencial/llamada) y dirección públicas · antes 1.10.2: 07/12 PLATAFORMA (orden del dueño): venta configurable desde el panel (venta_3a, venta_sv, venta_50), sin cuotas, 1 sistema por línea, Precios ordenados (las filas repetidas se apagan solas; migrarCatalogo ya no duplica) · antes: (06/12 19:20: +1 línea de Odontología en tipoLicencia; VERSION NO se sube a propósito: subirla vuelve a correr migrarCatalogo y duplica filas de Precios) · 1.10.0: panel único de licencias de TODOS los productos + consulta/instalación desde cada sistema
+var VERSION = "1.10.5"; // 08/12 PLATAFORMA: 1.10.5 = «🧹 Borrar compras de prueba» desde el panel (respaldo automático; solo Ventas/Clientes/Citas) y la cita rechaza días/horas cerrados · 1.10.4: 1.10.4 = calendario del mes del panel (días cerrados/abiertos, horas cerradas, almuerzo, sábado) públicos para la página de citas · 1.10.3: la hora de las citas ya no sale «1899-12-30 09:30» (se lee y se guarda como texto) y esa hora vuelve a contar como OCUPADA; modalidades de cita (agenda_linea/presencial/llamada) y dirección públicas · antes 1.10.2: 07/12 PLATAFORMA (orden del dueño): venta configurable desde el panel (venta_3a, venta_sv, venta_50), sin cuotas, 1 sistema por línea, Precios ordenados (las filas repetidas se apagan solas; migrarCatalogo ya no duplica) · antes: (06/12 19:20: +1 línea de Odontología en tipoLicencia; VERSION NO se sube a propósito: subirla vuelve a correr migrarCatalogo y duplica filas de Precios) · 1.10.0: panel único de licencias de TODOS los productos + consulta/instalación desde cada sistema
 var URL_PANEL = "https://iasyndigital.fyi/panel"; // 1.10.0: dominio propio
 var URL_TARJETAS = "https://iasyndigital.fyi/tarjetas/"; // 1.10.0: dominio propio
 var ESTADOS_TARJETA = ["Borrador", "Pago en revisión", "Publicada", "Suspendida"];
@@ -144,6 +144,7 @@ function doPost(e) {
       case "guardarContenido": return salida(guardarClaves("Contenido", "texto", d.datos, u));
       case "usuarios": return salida({ ok: true, datos: filas("Usuarios").map(function (x) { return { usuario: x.usuario, nombre: x.nombre, rol: x.rol, activo: x.activo }; }) });
       case "guardarUsuario": return salida(guardarUsuario(d, u));
+      case "limpiarPruebas": return salida(limpiarPruebas(d, u)); // 1.10.5
       case "bitacora": return salida({ ok: true, datos: filas("Bitacora").reverse().slice(0, 300) });
       case "cerrar": CacheService.getScriptCache().remove("t_" + d.token); return salida({ ok: true });
       case "tarjetas": return salida({ ok: true, datos: filas("Tarjetas").reverse().map(function (t) { delete t.pin; delete t.datos; return t; }), base: urlTarjetas() });
@@ -391,12 +392,41 @@ function crearCompra(d) {
     '<p><a href="' + urlCliente() + "?c=" + cod + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Seguir mi compra</a></p>');
   return { ok: true, codigo: cod, total: C.total, a_pagar: PP.a_pagar, saldo: PP.saldo, descuento: PP.descuento, items: I };
 }
+/* 1.10.5 · «🧹 Borrar compras de prueba» (pedido del dueño 08/12): primero una COPIA de toda la hoja, luego borra las filas
+   (deja la fila de títulos) SOLO de Ventas / Clientes / Citas. Licencias, Precios, Configuración, Contenido, Usuarios y Tarjetas NO se tocan. */
+function limpiarPruebas(d, u) {
+  if (u.rol !== "Administrador") return { ok: false, mensaje: "Solo el administrador puede borrar." };
+  if (String(d.confirmar || "") !== "BORRAR") return { ok: false, mensaje: "Escribe BORRAR para confirmar." };
+  var permitidas = ["Ventas", "Clientes", "Citas"], que = (d.que || []).filter(function (x) { return permitidas.indexOf(x) >= 0; });
+  if (!que.length) return { ok: false, mensaje: "Elige qué borrar." };
+  var lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    var nombre = "RESPALDO IASYN antes de borrar pruebas " + Utilities.formatDate(new Date(), "America/Guayaquil", "yyyy-MM-dd HH.mm");
+    var copia = libro().copy(nombre), cuantos = {};
+    que.forEach(function (n) { var h = hoja(n), ult = h.getLastRow(); cuantos[n] = Math.max(0, ult - 1); if (ult > 1) h.getRange(2, 1, ult - 1, Math.max(1, h.getLastColumn())).clearContent(); /* vaciar (no eliminar filas): Google no deja eliminar todas las filas si la 1.ª está fija */ });
+    borrarCachePublico(); bitacora(u.usuario, "borrar pruebas", JSON.stringify(cuantos) + " · respaldo: " + nombre);
+    return { ok: true, borrados: cuantos, respaldo: nombre, url: copia.getUrl() };
+  } finally { lock.releaseLock(); }
+}
+/* 1.10.5 · la cita respeta el calendario del panel también aquí (no solo en la página) */
+function citaPermitida(fecha, hora) {
+  var c = {}; filas("Configuracion").forEach(function (x) { c[x.clave] = x.valor; });
+  var L = function (k) { return String(c[k] || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean); };
+  if (L("agenda_cerrados").indexOf(fecha) >= 0) return false;
+  if (L("agenda_horas_cerradas").indexOf(fecha + " " + hora) >= 0) return false;
+  var w = new Date(fecha + "T12:00:00").getDay(), dias = String(c.agenda_dias || "1,2,3,4,5").split(",");
+  if (L("agenda_abiertos").indexOf(fecha) < 0 && dias.indexOf(String(w === 0 ? 7 : w)) < 0) return false;
+  var hm = function (v) { var m = /(\d{1,2}):(\d{2})/.exec(texto(v)); return m ? Number(m[1]) * 60 + Number(m[2]) : -1; }, x = hm(hora), ad = hm(c.agenda_almuerzo_desde), ah = hm(c.agenda_almuerzo_hasta);
+  if (ad >= 0 && ah > ad && x >= ad && x < ah) return false;
+  return true;
+}
 function crearCita(d) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.fecha || "") || !/^\d{2}:\d{2}$/.test(d.hora || "")) return { ok: false, mensaje: "Elige el día y la hora." };
   if (!String(d.nombre || "").trim() || String(d.celular || "").replace(/\D/g, "").length < 9) return { ok: false, mensaje: "Revisa tu nombre y celular." };
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     if (ocupados(d.fecha, d.fecha).datos.indexOf(d.fecha + " " + d.hora) >= 0) return { ok: false, mensaje: "Esa hora acaba de ocuparse. Elige otra." };
+    if (!citaPermitida(d.fecha, d.hora)) return { ok: false, mensaje: "Ese día u hora ya no está disponible. Elige otra." };
     var id = codigo("C");
     agregar("Citas", { id: id, creada: ahora(), fecha: d.fecha, hora: "'" + d.hora, estado: "Pendiente", nombre: limpio(d.nombre, 100), celular: limpio(d.celular, 20),
       interes: limpio(d.interes, 60), modalidad: limpio(d.modalidad, 40), nota: limpio(d.nota, 400) });
