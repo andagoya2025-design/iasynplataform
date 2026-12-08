@@ -128,7 +128,7 @@
   $("btnSalir").onclick = function () { salir(false); };
   /* 1.10.23 · VERSIONES siempre a la vista (pedido del dueño 08/12): panel + script que está corriendo en Google.
      Si el script es más viejo que el que este panel espera, avisa «Pega el script X». Subir SCRIPT_ESPERADO cada vez que se entrega un script nuevo. */
-  var PANEL_V = "1.10.24", SCRIPT_ESPERADO = "1.10.5";
+  var PANEL_V = "1.10.25", SCRIPT_ESPERADO = "1.10.5";
   function cmpV(a, b) { a = String(a || "0").split(".").map(Number); b = String(b || "0").split(".").map(Number); for (var i = 0; i < 3; i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
   function pintarVersiones() {
     var el = $("versiones"); if (!el) return;
@@ -267,13 +267,14 @@
         "<div><small>Instalación</small><b>" + (l.instalada ? "🔗 Instalada" : tipoLic(l) === "clinica" || tipoLic(l) === "asistente" || tipoLic(l) === "pedidos" || tipoLic(l) === "odontologia" || tipoLic(l) === "tienda" ? "Sin instalar" : "No aplica") + "</b>" + (l.gmail ? "<span>" + esc(l.gmail) + "</span>" : "") + "</div>" +
       "</div>" +
       '<div class="lic-datos"><span class="copiable" data-copiar="' + esc(l.codigo) + '" title="Copiar código">' + esc(l.codigo) + ' ⧉</span><span>' + vence + "</span>" +
-      (l.usuarios !== "" && l.usuarios != null ? "<span>👥 " + esc(l.usuarios) + (String(l.usuarios) === "1" ? " usuario" : " usuarios") + "</span>" : "") + (l.tarjeta_estado ? "<span>Tarjeta " + esc(l.tarjeta_estado === "Suspendida" ? "pausada" : l.tarjeta_estado.toLowerCase()) + "</span>" : "") +
+      (tipoLic(l) === "clinica" ? "<span>🖥️ " + (!Number(l.usuarios) ? "Firmas ilimitadas" : esc(l.usuarios) + (String(l.usuarios) === "1" ? " computadora que firma" : " computadoras que firman")) + "</span>" /* 1.10.25 · IASYN 2 */
+        : (l.usuarios !== "" && l.usuarios != null ? "<span>👥 " + esc(l.usuarios) + (String(l.usuarios) === "1" ? " usuario" : " usuarios") + "</span>" : "")) + (l.tarjeta_estado ? "<span>Tarjeta " + esc(l.tarjeta_estado === "Suspendida" ? "pausada" : l.tarjeta_estado.toLowerCase()) + "</span>" : "") +
       "<span>" + (l.instalada ? "🔗 Instalada" + (l.instalado ? " " + esc(fechaBonita(l.instalado)) : "") + " · " : "") + conex + "</span>" + (l.nota ? '<span class="lic-nota">📝 ' + esc(l.nota) + "</span>" : "") + "</div>" +
       '<div class="fila-btn">' + (anul ? "" :
         '<button class="interruptor' + (abierta ? " si" : "") + '" data-lic="' + esc(l.codigo) + '" data-que="' + (abierta ? "no" : "si") + '" aria-pressed="' + abierta + '" title="' + (abierta ? "Poner en pausa (No)" : "Activar (Sí)") + '"><i></i><span>' + (abierta ? "Activa" : "En pausa") + "</span></button>" +
         (sv ? "" : b("mes", "+1 mes") + b("anio", "+1 año"))) +
       (l.celular ? '<a class="btn btn-verde btn-peq" target="_blank" rel="noopener" href="' + wa(l.celular, "Hola " + String(l.cliente || "").split(" ")[0] + ", te escribe IASYN sobre tu licencia de " + l.sistema + " (" + l.codigo + ")" + (sv ? "." : ", válida hasta el " + fechaLarga(l.vence) + ".")) + '">WhatsApp</a>' : "") + "</div>" +
-      '<div class="fila-btn lic-mas">' + (anul ? "" : b("usuarios", "👥 Usuarios", ' data-val="' + esc(l.usuarios) + '"') + b("nivel", "⚙️ Nivel", ' data-val="' + esc(l.nivel || l.opcion) + '"') + b("nota", "📝 Nota", ' data-val="' + esc(l.nota) + '"') +
+      '<div class="fila-btn lic-mas">' + (anul ? "" : b("usuarios", tipoLic(l) === "clinica" ? "🖥️ Computadoras que firman" : "👥 Usuarios", ' data-val="' + esc(l.usuarios) + '"' + (tipoLic(l) === "clinica" ? ' data-firma="1"' : "")) + b("nivel", "⚙️ Nivel", ' data-val="' + esc(l.nivel || l.opcion) + '"') + b("nota", "📝 Nota", ' data-val="' + esc(l.nota) + '"') +
         (l.instalada ? b("liberar", "♻ Liberar") : "") + (inst ? '<button type="button" class="btn btn-gris btn-peq" data-copiar="' + esc(inst) + '">🔗 Enlace de instalación</button>' : "") +
         (tipoLic(l) === "pedidos" && l.instalada ? '<button type="button" class="btn btn-oro btn-peq" data-qrapps="' + esc(l.codigo) + '">📲 Ver QR de las apps</button>' : "") +
         (segUrl(l) ? '<button type="button" class="btn btn-oro btn-peq" data-seg="' + esc(l.codigo) + '">🔒 Revisar seguridad</button>' : "") +
@@ -411,7 +412,7 @@
           '<div class="campo oculto" id="nlOtroC"><label for="nlOtro">Nombre del producto</label><input id="nlOtro" placeholder="Asistente Personal Max"></div>' +
           '<div class="campo"><label for="nlNiv">Nivel o plan</label><input id="nlNiv" placeholder="Clínica · 2 a 5 médicos"></div>' +
           '<div class="campo"><label for="nlNeg">Negocio o clínica</label><input id="nlNeg" placeholder="Clínica San José"></div><div class="campo"><label for="nlCli">Responsable</label><input id="nlCli" placeholder="Dra. …"></div>' +
-          '<div class="campo"><label for="nlCel">WhatsApp</label><input id="nlCel" inputmode="tel" placeholder="09…"></div><div class="campo"><label for="nlUsu">Usuarios (computadoras)</label><input id="nlUsu" type="number" min="0" max="99" placeholder="3"></div>' +
+          '<div class="campo"><label for="nlCel">WhatsApp</label><input id="nlCel" inputmode="tel" placeholder="09…"></div><div class="campo"><label for="nlUsu">Usuarios · en IASYN Médico: computadoras que firman</label><input id="nlUsu" type="number" min="0" max="99" placeholder="0 = ilimitadas"></div>' +
           '<div class="campo"><label for="nlPla">Válida por</label><select id="nlPla"><option value="mes">1 mes</option><option value="anio" selected>1 año</option><option value="3a">3 años</option><option value="sv">Sin vencimiento</option></select></div>' +
           '<div class="campo"><label for="nlNota">Nota (solo la ves tú)</label><input id="nlNota" placeholder="Pagó por transferencia el…"></div></div>' +
           '<div class="fila-btn"><button class="btn btn-oro" id="btnCrearLic">Crear licencia</button><button class="btn btn-gris" id="btnCancLic">Cancelar</button></div></div>' +
@@ -443,7 +444,7 @@
             var que = b.dataset.que, datos = { codigo: b.dataset.lic, que: que };
             if (que === "no" && !confirm("¿Poner en pausa la licencia " + b.dataset.lic + "?\nEl cliente podrá VER y DESCARGAR, pero no trabajar, hasta que la actives otra vez.")) return;
             if (que === "liberar" && !confirm("¿Liberar la instalación de " + b.dataset.lic + "?\nSirve para reinstalar en otra cuenta. La instalación vieja deja de contar.")) return;
-            if (que === "usuarios") { var n = prompt("¿Cuántos usuarios (computadoras) tiene esta licencia?", b.dataset.val || "3"); if (n === null) return; datos.valor = n; }
+            if (que === "usuarios") { var n = prompt(b.dataset.firma ? "¿Cuántas computadoras pueden firmar?\n0 = ilimitadas." : "¿Cuántos usuarios (computadoras) tiene esta licencia?", b.dataset.val || (b.dataset.firma ? "0" : "3")); if (n === null) return; datos.valor = String(n).trim() === "" && b.dataset.firma ? "0" : n; }
             if (que === "nivel") { var nv = prompt("Nivel o plan de esta licencia:", b.dataset.val || ""); if (nv === null) return; datos.valor = nv; }
             if (que === "nota") { var nt = prompt("Nota (solo la ves tú):", b.dataset.val || ""); if (nt === null) return; datos.valor = nt; }
             b.disabled = true;
@@ -1192,6 +1193,15 @@
     if (e.key !== "Enter" || !e.target.classList || !e.target.classList.contains("con-url")) return;
     e.preventDefault(); var b = e.target.closest(".lic-con").querySelector("[data-conguardar]"); if (b && !b.disabled) b.click();
   });
+  /* 1.10.25 · SCRIB 37: guardados (POST) = lo único que el bloqueo agregaría; lecturas (GET) ya se rechazan. */
+  function segPost(ss) {
+    var po = ss.post || {}, ge = ss.get || {}, L = ss.post_pantallas || [];
+    var n = function (x) { return Number(x) || 0; };
+    return '<div class="seg-fila"><small>💾 Guardados sin sesión (POST)</small><b>' + (n(po.total) ? n(po.total) + (n(po.total) === 1 ? " guardado" : " guardados") : "✅ Ninguno") + "</b>" +
+      (n(po.total) ? "<span>" + n(po.sesion_vencida) + " con sesión vencida · " + n(po.sin_sesion) + " sin sesión</span>" : "") +
+      (L.length ? '<ul class="seg-lista">' + L.map(function (p) { return "<li><code>" + esc(p.accion) + "</code> <span>" + esc(p.veces) + (Number(p.veces) === 1 ? " vez" : " veces") + "</span></li>"; }).join("") + "</ul>" : "") + "</div>" +
+      '<div class="seg-fila"><small>👁️ Lecturas (GET) · ya rechazadas</small><b>' + n(ge.total) + "</b><span>" + n(ge.sesion_vencida) + " con sesión vencida · " + n(ge.sin_sesion) + " sin sesión · no cuentan para bloquear</span></div>";
+  }
   /* 1.10.18 · «🔒 Revisar seguridad» de una clínica: solo lee, nunca cambia nada. */
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-seg]"); if (!b) return;
@@ -1205,7 +1215,7 @@
       clearTimeout(reloj);
       if (!r || r.scrib == null) {
         if (r && r.success === false && r.message && !/sesi[oó]n/i.test(r.message)) return fin('<p class="nota">⚠️ ' + esc(r.message) + "</p>");
-        return fin('<p class="nota">⬜ Esta clínica todavía no tiene el <b>SCRIB 36</b>. Pégalo en su script y publica.</p>');
+        return fin('<p class="nota">⬜ Esta clínica todavía no tiene el <b>SCRIB 36 o más nuevo</b>. Pégalo en su script y publica.</p>');
       }
       var k = r.claves || {}, ss = r.sin_sesion || {}, P = ss.pantallas || [];
       var nuevas = Number(k.v2) || 0, viejas = Number(k.v1) || 0, tot = nuevas + viejas;
@@ -1214,7 +1224,8 @@
         '<div class="seg-fila"><small>🔑 Claves</small><b>' + nuevas + " de " + tot + " ya son nuevas</b>" + (viejas ? "<span>" + viejas + (viejas === 1 ? " pasa sola cuando ese usuario entre." : " pasan solas cuando esos usuarios entren.") + "</span>" : "<span>✅ Todas nuevas.</span>") + "</div>" +
         '<div class="seg-fila"><small>🚪 Pedidos sin sesión · ' + esc(ss.dias || 7) + " días</small>" +
           (P.length ? "<b>" + esc(ss.total) + (Number(ss.total) === 1 ? " pedido" : " pedidos") + '</b><ul class="seg-lista">' + P.map(function (p) { return "<li><code>" + esc(p.accion) + "</code> <span>" + esc(p.metodo) + " · " + esc(p.veces) + (Number(p.veces) === 1 ? " vez" : " veces") + "</span></li>"; }).join("") + "</ul>" : "<b>✅ Ninguno</b>") + "</div>" +
-        '<div class="seg-veredicto ' + (r.listo_para_bloquear ? "verde" : "oro") + '">' + (r.listo_para_bloquear ? "✅ Se podría bloquear sin romper nada." : "⬜ Todavía NO bloquear: primero se arreglan esas pantallas.") + "</div>" +
+        (r.veredicto_por === "POST" ? segPost(ss) : "") + /* 1.10.25 · SCRIB 37: decide solo por los guardados (POST) */
+        '<div class="seg-veredicto ' + (r.listo_para_bloquear ? "verde" : "oro") + '">' + (r.veredicto_por === "POST" ? (r.listo_para_bloquear ? "✅ Se podría bloquear: ningún guardado llegó sin sesión." : "⬜ Todavía NO bloquear: hay guardados sin sesión.") : (r.listo_para_bloquear ? "✅ Se podría bloquear sin romper nada." : "⬜ Todavía NO bloquear: primero se arreglan esas pantallas.")) + "</div>" +
         '<small class="nota">Revisado ' + esc(r.revisado || "") + ". Solo números: sin claves ni datos de pacientes.</small></div>");
     }).catch(function () { clearTimeout(reloj); fin('<p class="nota">⚠️ No respondió la clínica. Revisa que su script esté publicado e inténtalo otra vez.</p>'); });
   });
