@@ -11,17 +11,25 @@
   function conf() {
     var c = I.config;
     return { dias: String(c.agenda_dias || "1,2,3,4,5").split(",").map(Number), desde: hhmm(c.agenda_desde, "09:00"),
-      hasta: hhmm(c.agenda_hasta, "17:00"), min: Number(c.agenda_minutos || 30), adelante: Number(c.agenda_dias_adelante || 30) };
+      hasta: hhmm(c.agenda_hasta, "17:00"), min: Number(c.agenda_minutos || 30), adelante: Number(c.agenda_dias_adelante || 30),
+      sabD: hhmm(c.agenda_sab_desde, ""), sabH: hhmm(c.agenda_sab_hasta, ""), alD: hhmm(c.agenda_almuerzo_desde, ""), alH: hhmm(c.agenda_almuerzo_hasta, ""),
+      cerrados: lst(c.agenda_cerrados), abiertos: lst(c.agenda_abiertos), horasC: lst(c.agenda_horas_cerradas) };
   }
+  /* 1.10.0 · calendario del panel: días cerrados/abiertos, horas cerradas, almuerzo y sábado */
+  function lst(v) { return String(v || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean); }
+  function abierto(c, f, k) { if (c.cerrados.indexOf(k) >= 0) return false; if (c.abiertos.indexOf(k) >= 0) return true; return c.dias.indexOf(f.getDay() === 0 ? 7 : f.getDay()) >= 0; }
   function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   /* 1.1.3 · la hoja puede devolver la hora como «1899-12-30 09:00» o como fecha larga: se toma solo HH:MM */
   function hhmm(h, def) { var m = /(\d{1,2}):(\d{2})/.exec(String(h == null ? "" : h)); return m ? ("0" + m[1]).slice(-2) + ":" + m[2] : def; }
   function aMin(h) { var p = hhmm(h, "00:00").split(":"); return Number(p[0]) * 60 + Number(p[1]); }
   function aHora(m) { return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
   function horasDe(fecha) {
-    var c = conf(), out = [], ahora = new Date();
-    for (var m = aMin(c.desde); m + c.min <= aMin(c.hasta); m += c.min) {
+    var c = conf(), out = [], ahora = new Date(), sab = new Date(fecha + "T12:00").getDay() === 6;
+    var ini = aMin(sab && c.sabD ? c.sabD : c.desde), fin = aMin(sab && c.sabH ? c.sabH : c.hasta), ad = c.alD ? aMin(c.alD) : -1, ah = c.alH ? aMin(c.alH) : -1;
+    for (var m = ini; m + c.min <= fin; m += c.min) {
       var h = aHora(m);
+      if (ad >= 0 && ah > ad && m < ah && m + c.min > ad) continue;
+      if (c.horasC.indexOf(fecha + " " + h) >= 0) continue;
       if (fecha === iso(ahora) && m <= ahora.getHours() * 60 + ahora.getMinutes() + 60) continue;
       if (!ocupados[fecha + " " + h]) out.push(h);
     }
@@ -35,7 +43,7 @@
     for (var i = 0; i < primero; i++) h += "<div></div>";
     for (var d = 1; d <= dias; d++) {
       var f = new Date(vista.getFullYear(), vista.getMonth(), d), k = iso(f);
-      var ok = f >= hoy && f <= limite && c.dias.indexOf(f.getDay() === 0 ? 7 : f.getDay()) >= 0 && horasDe(k).length > 0;
+      var ok = f >= hoy && f <= limite && abierto(c, f, k) && horasDe(k).length > 0;
       h += '<button type="button" data-f="' + k + '" class="' + (ok ? "libre" : "") + (sel.fecha === k ? " sel" : "") + '"' + (ok ? "" : " disabled") + ">" + d + "</button>";
     }
     $("calendario").innerHTML = h;

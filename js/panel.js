@@ -27,7 +27,7 @@
     ["empresa", "🏢", "Tu empresa", "Así te encuentran tus clientes", ["empresa", "whatsapp", "correo"]],
     ["venta", "🛒", "Cómo vendo", "Licencias de 1 año, 3 años o para siempre, 50/50 y descuento", ["venta_3a", "mult_3a", "venta_sv", "mult_sv", "venta_50", "descuento_pago_completo"]],
     ["pagos", "💳", "Cobros y pagos", "Cuentas, Payphone, PayPal y Deuna", ["payphone", "paypal", "deuna_qr", "dias_historial_cliente"]],
-    ["citas", "📅", "Agenda de citas", "Días y horas en que te pueden agendar", ["agenda_dias", "agenda_desde", "agenda_hasta", "agenda_minutos", "agenda_dias_adelante", "agenda_linea", "agenda_presencial", "agenda_llamada", "agenda_direccion"]],
+    ["citas", "📅", "Agenda de citas", "Días y horas en que te pueden agendar", ["agenda_dias", "agenda_desde", "agenda_hasta", "agenda_minutos", "agenda_dias_adelante", "agenda_almuerzo_desde", "agenda_almuerzo_hasta", "agenda_sab_desde", "agenda_sab_hasta", "agenda_linea", "agenda_presencial", "agenda_llamada", "agenda_direccion", "agenda_cerrados", "agenda_abiertos", "agenda_horas_cerradas"]],
     ["redes", "📣", "Redes sociales", "Tus redes de IASYN · salen en el pie de la tienda", ["facebook", "instagram", "tiktok", "video_nosotros"]],
     ["pruebas", "▶️", "Míralo funcionando", "La prueba de cada sistema antes de comprar", "ejemplo_"],
     ["instal", "🛠️", "Instaladores", "Para instalar clínicas nuevas", ["url_instalador_medico", "url_molde_medico"]],
@@ -35,6 +35,7 @@
   ];
   var CFG_IMPORTANTES = ["empresa", "whatsapp", "correo"];
   /* 1.10.17 · PLATAFORMA: interruptores Sí/No de «🛒 Cómo vendo» (la tienda y el script 1.10.2 los respetan) */
+  var HORAS_AG = ["agenda_desde", "agenda_hasta", "agenda_almuerzo_desde", "agenda_almuerzo_hasta", "agenda_sab_desde", "agenda_sab_hasta"], CAL_OCULTO = ["agenda_cerrados", "agenda_abiertos", "agenda_horas_cerradas"];
   var CFG_SINO = ["venta_3a", "venta_sv", "venta_50", "agenda_linea", "agenda_presencial", "agenda_llamada"];
   var CFG_NUM = ["descuento_pago_completo", "mult_3a", "mult_sv", "agenda_minutos", "agenda_dias_adelante", "intentos_max", "intentos_minutos", "dias_historial_cliente"];
   /* clave: [paso, mínimo, máximo, texto después] */
@@ -43,7 +44,7 @@
   var CFG_URL = ["facebook", "instagram", "tiktok", "video_nosotros", "payphone", "paypal", "deuna_qr", "url_molde_medico"];
   var CFG_ETIQ = { empresa: "Nombre de tu empresa", whatsapp: "Tu WhatsApp", correo: "Tu correo", mult_3a: "La de 3 años cuesta lo mismo que", mult_sv: "La de «Para siempre» cuesta lo mismo que",
     venta_3a: "¿Vendes licencia de 3 años?", venta_sv: "¿Vendes licencia «Para siempre» (sin vencimiento)?", venta_50: "¿Aceptas 50 % para empezar y 50 % antes de la entrega?",
-    descuento_pago_completo: "Descuento si paga todo de una vez", agenda_dias: "Días que atiendes", agenda_desde: "Desde", agenda_hasta: "Hasta", agenda_minutos: "Cada cita dura", agenda_dias_adelante: "Pueden agendar con anticipación de hasta", agenda_linea: "💻 Cita en línea (videollamada)", agenda_presencial: "🏢 Cita presencial", agenda_llamada: "📞 Cita por llamada", agenda_direccion: "Dirección para la cita presencial",
+    descuento_pago_completo: "Descuento si paga todo de una vez", agenda_dias: "Días que atiendes", agenda_desde: "Desde", agenda_hasta: "Hasta", agenda_minutos: "Cada cita dura", agenda_dias_adelante: "Pueden agendar con anticipación de hasta", agenda_linea: "💻 Cita en línea (videollamada)", agenda_presencial: "🏢 Cita presencial", agenda_llamada: "📞 Cita por llamada", agenda_direccion: "Dirección para la cita presencial", agenda_almuerzo_desde: "🍽️ Almuerzo (sin citas) desde", agenda_almuerzo_hasta: "🍽️ Almuerzo hasta", agenda_sab_desde: "Sábado desde (si es distinto)", agenda_sab_hasta: "Sábado hasta",
     video_nosotros: "🎬 Video de «Nosotros»", url_instalador_medico: "Instalador de clínicas", url_molde_medico: "Molde de IASYN Médico (hoja MAESTRO en Drive)", intentos_max: "Intentos de ingreso antes de esperar",
     intentos_minutos: "Minutos de espera", dias_historial_cliente: "Tus clientes ven sus compras terminadas durante", deuna_qr: "Imagen de tu QR de Deuna (enlace)", paypal: "Tu PayPal.me (clientes del exterior)", payphone: "Enlace de pago Payphone",
     facebook: "📘 Facebook", instagram: "📸 Instagram", tiktok: "🎵 TikTok" };
@@ -629,13 +630,13 @@
         if (!filas.some(function (c) { return c.clave === "ejemplo_boutique"; })) filas.push({ clave: "ejemplo_boutique", valor: PRUEBA_TIENDA, descripcion: "Enlace «Míralo funcionando» Boutique (tienda de ropa)" });
         /* 1.10.12 · PLATAFORMA (orden del dueño): AUROSANAX ERP sale de la tienda y Toque Urbano ahora es Boutique (fila ejemplo_boutique) → sus filas vacías no se muestran; «Página Odontología» es la prueba del sistema Odontología (página odontologia.html) */
         /* 1.10.17 · «🛒 Cómo vendo»: si la clave aún no existe en la hoja, se muestra con su valor de fábrica (se guarda al tocarla) */
-        [["venta_3a", "sí"], ["mult_3a", "2"], ["venta_sv", "sí"], ["mult_sv", "3"], ["venta_50", "sí"], ["descuento_pago_completo", "0"], ["agenda_linea", "sí"], ["agenda_presencial", "sí"], ["agenda_llamada", "sí"], ["agenda_direccion", ""]].forEach(function (f) { if (!filas.some(function (c) { return c.clave === f[0]; })) filas.push({ clave: f[0], valor: f[1], descripcion: "" }); });
+        [["venta_3a", "sí"], ["mult_3a", "2"], ["venta_sv", "sí"], ["mult_sv", "3"], ["venta_50", "sí"], ["descuento_pago_completo", "0"], ["agenda_linea", "sí"], ["agenda_presencial", "sí"], ["agenda_llamada", "sí"], ["agenda_direccion", ""], ["agenda_almuerzo_desde", ""], ["agenda_almuerzo_hasta", ""], ["agenda_sab_desde", ""], ["agenda_sab_hasta", ""], ["agenda_cerrados", ""], ["agenda_abiertos", ""], ["agenda_horas_cerradas", ""]].forEach(function (f) { if (!filas.some(function (c) { return c.clave === f[0]; })) filas.push({ clave: f[0], valor: f[1], descripcion: "" }); });
         filas = filas.filter(function (c) { return !((c.clave === "ejemplo_aurosanax-erp" || c.clave === "ejemplo_toque-urbano") && !String(c.valor == null ? "" : c.valor).trim()); });
         filas.forEach(function (c) { if (c.clave === "ejemplo_pagina-odontologia") c.descripcion = "Enlace «Míralo funcionando» Odontología (consultorio)"; if (c.clave === "ejemplo_boutique" && !c.descripcion) c.descripcion = "Enlace «Míralo funcionando» Boutique (tienda de ropa)"; /* 1.10.14 */ });
         var V = {}, D = {};
         filas.forEach(function (c) { V[c.clave] = String(c.valor == null ? "" : c.valor); D[c.clave] = c.descripcion || ""; });
         var horaFix = {};
-        ["agenda_desde", "agenda_hasta"].forEach(function (k) { if (k in V) { var crudo = V[k].trim(), hm = /(\d{1,2}):(\d{2})/.exec(crudo); V[k] = hm ? ("0" + hm[1]).slice(-2) + ":" + hm[2] : ""; if (V[k] && crudo !== V[k]) horaFix[k] = "'" + V[k]; } });
+        HORAS_AG.forEach(function (k) { if (k in V && V[k].trim()) { var crudo = V[k].trim(), hm = /(\d{1,2}):(\d{2})/.exec(crudo); V[k] = hm ? ("0" + hm[1]).slice(-2) + ":" + hm[2] : ""; if (V[k] && crudo !== V[k]) horaFix[k] = "'" + V[k]; } });
         /* 1.10.15 · PLATAFORMA: si la hoja guardó la hora como fecha («1899-12-30 09:00»), el panel la vuelve a guardar sola como texto «09:00» (una vez, sin que el dueño toque nada) */
         if (Object.keys(horaFix).length) { try { if (!sessionStorage.getItem("iasyn_hora_fix")) { sessionStorage.setItem("iasyn_hora_fix", "1"); api("guardarConfig", { datos: horaFix }).catch(function () { try { sessionStorage.removeItem("iasyn_hora_fix"); } catch (e) {} }); } } catch (e) {} }
         /* si ya está en pantalla y el dueño está escribiendo, solo se actualizan los valores (no se borra lo que escribe) */
@@ -664,7 +665,8 @@
             var no = String(v).toLowerCase() === "no";
             return '<div class="campo cfg-ancho cfg-sino-campo"><label>' + esc(et(k)) + '</label><div class="cfg-sino" role="group"><button type="button" class="' + (no ? "" : "si") + '" data-sino="' + esc(k) + '" data-v="sí" aria-pressed="' + !no + '">✔ Sí</button><button type="button" class="' + (no ? "si" : "") + '" data-sino="' + esc(k) + '" data-v="no" aria-pressed="' + no + '">✕ No</button></div><input type="hidden" id="cf_' + esc(k) + '" data-k="' + esc(k) + '" value="' + esc(v) + '">' + ay(k) + "</div>";
           }
-          if (k === "agenda_desde" || k === "agenda_hasta") return '<div class="campo">' + lab(k) + inp(k, ' type="time" data-hora="1"') + "</div>";
+          if (CAL_OCULTO.indexOf(k) >= 0) return "";
+          if (HORAS_AG.indexOf(k) >= 0) return '<div class="campo">' + lab(k) + inp(k, ' type="time" data-hora="1"') + "</div>";
           if (CFG_PASO[k]) {
             var p = CFG_PASO[k];
             return '<div class="campo">' + lab(k) + '<div class="cfg-paso"><button type="button" class="cfg-menos" data-paso="' + esc(k) + '" data-d="-1" aria-label="Menos">–</button>' +
@@ -687,7 +689,7 @@
               '<div class="cfg-rejilla">' + ks.filter(function (k) { return !frase || (k !== "intentos_max" && k !== "intentos_minutos"); }).map(campo).join("") + "</div>";
           }
           return (g === "pagos" ? '<div class="cfg-cuentas"><div><b>🏦 Cuentas bancarias</b><div class="meta">Hasta 6 cuentas. Tus clientes las ven al pagar, con «Copiar».</div></div><button type="button" class="btn btn-oro btn-peq" data-ir="cuentas">Administrar cuentas →</button></div>' : "") +
-            '<div class="cfg-rejilla">' + ks.map(campo).join("") + "</div>" + (g === "citas" ? '<div class="cfg-turnos" id="cfgTurnos"></div>' : "") + (g === "venta" ? '<div class="cfg-turnos" id="cfgVenta"></div>' : "");
+            '<div class="cfg-rejilla">' + ks.map(campo).join("") + "</div>" + (g === "citas" ? '<div class="cfg-turnos" id="cfgTurnos"></div><div class="cal-ag" id="cfgCal"></div>' : "") + (g === "venta" ? '<div class="cfg-turnos" id="cfgVenta"></div>' : "");
         };
         $("sec").innerHTML = '<div id="cfgRaiz"><div class="cfg-progreso" id="cfgProg"></div>' +
           grupos.filter(function (x) { return x.k.length || x.g[0] === "pagos"; }).map(function (x) {
@@ -730,6 +732,63 @@
           t.innerHTML = '<b>👀 Así lo ve tu cliente:</b> ' + L.length + " turno" + (L.length === 1 ? "" : "s") + " por día" + (dias.length ? " · " + dias.length + " día" + (dias.length === 1 ? "" : "s") + " a la semana" : " · ⚠️ ningún día marcado") +
             '<div class="cfg-chips">' + ver.map(function (s) { return "<span>" + s + "</span>"; }).join("") + "</div>";
         };
+        /* 1.10.21 · CALENDARIO DEL MES (pedido del dueño 08/12): un toque abre/cierra un día; al tocar un día, sus horas (cerrar una suelta) */
+        var cal = S.cal || (S.cal = { vista: null, dia: "", citas: null });
+        var lista = function (k) { return String(S.cfgV[k] || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean); };
+        var isoD = function (d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); };
+        var hoyIso = isoD(new Date());
+        var guardarLista = function (k, L) { var nv = L.filter(function (x) { return x.slice(0, 10) >= hoyIso; }).sort().join(","); guardar(k, nv); S.cfgV[k] = nv; };
+        var horasDia = function (f) {
+          var aM = function (h) { var m = /^(\d{2}):(\d{2})$/.exec(h || ""); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+          var sab = new Date(f + "T12:00").getDay() === 6, d = aM(sab && S.cfgV.agenda_sab_desde ? S.cfgV.agenda_sab_desde : S.cfgV.agenda_desde), h = aM(sab && S.cfgV.agenda_sab_hasta ? S.cfgV.agenda_sab_hasta : S.cfgV.agenda_hasta);
+          var m = Number(String(S.cfgV.agenda_minutos || "").replace(",", ".")), ad = aM(S.cfgV.agenda_almuerzo_desde), ah = aM(S.cfgV.agenda_almuerzo_hasta), L = [];
+          if (d == null || h == null || !(m > 0)) return L;
+          for (var x = d; x + m <= h; x += m) { if (ad != null && ah != null && x < ah && x + m > ad) continue; L.push(("0" + Math.floor(x / 60)).slice(-2) + ":" + ("0" + (x % 60)).slice(-2)); }
+          return L;
+        };
+        var abierto = function (f) {
+          if (lista("agenda_cerrados").indexOf(f) >= 0) return false;
+          if (lista("agenda_abiertos").indexOf(f) >= 0) return true;
+          var w = new Date(f + "T12:00").getDay(); return String(S.cfgV.agenda_dias || "").split(",").indexOf(String(w === 0 ? 7 : w)) >= 0;
+        };
+        var calendario = function () {
+          var el = $("cfgCal"); if (!el) return;
+          if (!cal.vista) { var t = new Date(); cal.vista = new Date(t.getFullYear(), t.getMonth(), 1); }
+          if (!cal.citas) { cal.citas = {}; api("citas").then(function (r) { cal.citas = {}; ((r && r.datos) || []).forEach(function (c) { if (c.estado === "Cancelada") return; var hm = /(\d{1,2}):(\d{2})/.exec(c.hora || ""), h = hm ? ("0" + hm[1]).slice(-2) + ":" + hm[2] : c.hora; (cal.citas[c.fecha] = cal.citas[c.fecha] || []).push({ h: h, n: String(c.nombre || "").split(" ")[0] }); }); calendario(); }).catch(function () {}); }
+          var v = cal.vista, MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+          var pri = (v.getDay() + 6) % 7, n = new Date(v.getFullYear(), v.getMonth() + 1, 0).getDate(), g = "";
+          ["L", "M", "M", "J", "V", "S", "D"].forEach(function (x) { g += '<div class="cal-h">' + x + "</div>"; });
+          for (var i = 0; i < pri; i++) g += "<div></div>";
+          for (var d = 1; d <= n; d++) {
+            var f = isoD(new Date(v.getFullYear(), v.getMonth(), d)), pas = f < hoyIso, ab = abierto(f), nc = (cal.citas[f] || []).length;
+            g += '<button type="button" data-cal="' + f + '" class="cal-d ' + (pas ? "pas" : ab ? "ab" : "ce") + (cal.dia === f ? " sel" : "") + '"' + (pas ? " disabled" : "") + ">" + d + (nc ? '<span class="cal-n">' + nc + "</span>" : "") + "</button>";
+          }
+          var det = "";
+          if (cal.dia) {
+            var f2 = cal.dia, ab2 = abierto(f2), cit = cal.citas[f2] || [], hc = lista("agenda_horas_cerradas"), dt = new Date(f2 + "T12:00");
+            var nom = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"][dt.getDay()] + " " + dt.getDate() + " de " + MES[dt.getMonth()];
+            det = '<div class="cal-dia"><b>' + nom + "</b> · " + (ab2 ? (cit.length ? cit.length + " cita" + (cit.length > 1 ? "s" : "") : "sin citas") : "cerrado") +
+              (ab2 ? '<div class="cal-hs">' + horasDia(f2).map(function (h) { var c = cit.filter(function (x) { return x.h === h; })[0], ce = hc.indexOf(f2 + " " + h) >= 0; return '<button type="button" data-calh="' + h + '" class="' + (c ? "ci" : ce ? "ce" : "") + '"' + (c ? " disabled" : "") + ">" + h + (c ? " · " + esc(c.n) : "") + "</button>"; }).join("") + "</div>" +
+                '<p class="cal-ayuda">Toca una hora para cerrarla o abrirla. Las horas con cita no se tocan.</p>' : "") +
+              '<div class="cal-bt">' + (ab2 ? '<button type="button" class="btn btn-peq cal-rojo" data-caldia="cerrar">⛔ Cerrar este día</button>' : '<button type="button" class="btn btn-peq cal-verde" data-caldia="abrir">✔ Abrir este día</button>') + "</div></div>";
+          }
+          el.innerHTML = '<div class="cal-cab"><b>📅 Tu agenda del mes</b><span>Toca un día para verlo. Ábrelo o ciérralo con un toque.</span></div>' +
+            '<div class="cal-mes"><button type="button" data-calm="-1" aria-label="Mes anterior">‹</button><b>' + MES[v.getMonth()] + " " + v.getFullYear() + '</b><button type="button" data-calm="1" aria-label="Mes siguiente">›</button></div>' +
+            '<div class="cal-g">' + g + '</div><div class="cal-ley"><span><i class="ab"></i>Abierto</span><span><i class="ce"></i>Cerrado</span><span><i class="ci"></i>Con citas</span><span><i class="pas"></i>Ya pasó</span></div>' + det;
+        };
+        if (!S.calClick) S.calClick = 1, document.addEventListener("click", function (e) {
+          var t = e.target.closest && e.target.closest("[data-calm],[data-cal],[data-calh],[data-caldia]"); if (!t || !$("cfgCal") || !$("cfgCal").contains(t)) return;
+          if (t.dataset.calm) { cal.vista = new Date(cal.vista.getFullYear(), cal.vista.getMonth() + Number(t.dataset.calm), 1); calendario(); return; }
+          if (t.dataset.cal) { cal.dia = cal.dia === t.dataset.cal ? "" : t.dataset.cal; calendario(); return; }
+          var f = cal.dia; if (!f) return;
+          if (t.dataset.calh) { if (t.disabled) return; var L = lista("agenda_horas_cerradas"), k = f + " " + t.dataset.calh, i = L.indexOf(k); if (i >= 0) L.splice(i, 1); else L.push(k); calendario(); guardarLista("agenda_horas_cerradas", L); calendario(); return; }
+          if (t.dataset.caldia) {
+            var cer = lista("agenda_cerrados").filter(function (x) { return x !== f; }), abi = lista("agenda_abiertos").filter(function (x) { return x !== f; });
+            var w = new Date(f + "T12:00").getDay(), normal = String(S.cfgV.agenda_dias || "").split(",").indexOf(String(w === 0 ? 7 : w)) >= 0;
+            if (t.dataset.caldia === "cerrar" && normal) cer.push(f); if (t.dataset.caldia === "abrir" && !normal) abi.push(f);
+            guardarLista("agenda_cerrados", cer); guardarLista("agenda_abiertos", abi); calendario();
+          }
+        });
         var precioBase = function () {
           var s = ((window.IASYN_DATOS || {}).sistemas || []).filter(function (x) { return x.id === "iasyn-medico"; })[0] || ((window.IASYN_DATOS || {}).sistemas || [])[0];
           var o = s && (s.opciones || [])[0]; return o && Number(o.precio) ? { n: s.nombre, p: Number(o.precio) } : null;
@@ -780,17 +839,17 @@
           if (msg) return;
           if (CFG_PASO[k]) v = v.replace(",", ".");
           if (v === (S.cfgV[k] || "")) return;
-          var d = {}; d[k] = (k === "agenda_desde" || k === "agenda_hasta") && /^\d{2}:\d{2}$/.test(v) ? "'" + v : v; /* hora como texto: Google no la vuelve «1899» */
+          var d = {}; d[k] = HORAS_AG.indexOf(k) >= 0 && /^\d{2}:\d{2}$/.test(v) ? "'" + v : v; /* hora como texto: Google no la vuelve «1899» */
           estado(k, "Guardando…", "cfg-est-guarda");
           api("guardarConfig", { datos: d }).then(function (x) {
-            if (x && x.ok) { S.cfgV[k] = v; if (!$("cfgRaiz")) return; estado(k, "✔ Guardado", "cfg-est-ok"); progreso(); pintarAbrir(k); turnos(); ejemplos(); if (k.indexOf("ejemplo_") === 0 && !document.querySelector('[data-pk="' + k + '"].editando')) pintarPrueba(k); }
+            if (x && x.ok) { S.cfgV[k] = v; if (!$("cfgRaiz")) return; estado(k, "✔ Guardado", "cfg-est-ok"); progreso(); pintarAbrir(k); turnos(); calendario(); ejemplos(); if (k.indexOf("ejemplo_") === 0 && !document.querySelector('[data-pk="' + k + '"].editando')) pintarPrueba(k); }
             else { estado(k, "No se guardó", "cfg-est-falta"); aviso((x && x.mensaje) || "No se guardó. Revisa tu internet e intenta otra vez.", "error"); }
           }).catch(function () { estado(k, "No se guardó", "cfg-est-falta"); aviso("No se guardó. Revisa tu internet e intenta otra vez.", "error"); });
         };
         var tiempos = {};
         var enganchar = function (i) {
           var k = i.dataset.k;
-          var vivo = function () { if (k === "agenda_desde" || k === "agenda_hasta" || k === "agenda_minutos") { var o = S.cfgV[k]; S.cfgV[k] = i.value; turnos(); S.cfgV[k] = o; } };
+          var vivo = function () { if (HORAS_AG.indexOf(k) >= 0 || k === "agenda_minutos") { var o = S.cfgV[k]; S.cfgV[k] = i.value; turnos(); S.cfgV[k] = o; } };
           i.addEventListener("input", function () { vivo(); clearTimeout(tiempos[k]); tiempos[k] = setTimeout(function () { guardar(k, i.value.trim()); }, 1100); });
           i.addEventListener("change", function () { clearTimeout(tiempos[k]); guardar(k, i.value.trim()); });
         };
@@ -834,7 +893,7 @@
         if (db) db.onclick = function () { if (!confirm("Esta dirección ya está bien puesta.\n¿Seguro que quieres cambiarla? (solo si soporte te lo pidió)")) return; var i = $("cf_url_instalador_medico"); i.readOnly = false; i.classList.remove("cfg-bloq"); i.focus(); db.remove(); };
         grupos.forEach(function (x) { x.k.forEach(function (k) { if (k.indexOf("ejemplo_") === 0) pintarPrueba(k); }); });
         CFG_URL.concat(["whatsapp"]).forEach(pintarAbrir);
-        turnos(); ejemplos(); progreso();
+        turnos(); calendario(); ejemplos(); progreso();
         if (!Object.keys(S.cfgAbiertos).length) { var pri = document.querySelector(".cfg-grupo.cfg-grupo-falta") || document.querySelector(".cfg-grupo"); if (pri) pri.open = true; }
       }).catch(falla);
     },

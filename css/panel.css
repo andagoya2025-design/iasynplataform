@@ -249,3 +249,28 @@ section.columna-ven{padding:0}
 /* 1.10.19 · «🔗 Conectar clínica» */
 .lic-con{padding:0 16px 16px;display:grid;gap:8px}.lic-con .con-url{width:100%;min-height:44px;box-sizing:border-box;background:var(--fondo2);border:1px solid var(--linea);border-radius:12px;padding:10px 12px;color:var(--texto);font-size:.95rem}
 .lic-con .con-msj:empty{display:none}
+
+/* 1.10.21 · Calendario del mes en Agenda de citas */
+.cal-ag{margin-top:18px;background:linear-gradient(160deg,rgba(20,29,58,.9),rgba(15,22,48,.9));border:1px solid rgba(212,175,55,.35);border-radius:18px;padding:16px}
+.cal-cab b{display:block;font-size:1.05rem}.cal-cab span{color:#9aa4bd;font-size:.88rem}
+.cal-mes{display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px;font-size:1rem;text-transform:capitalize}
+.cal-mes button{background:rgba(255,255,255,.08);border:0;color:inherit;border-radius:10px;width:40px;height:36px;font-size:1.2rem;cursor:pointer}
+.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:520px}
+.cal-h{text-align:center;color:#9aa4bd;font-size:.78rem}
+.cal-d{position:relative;aspect-ratio:1;border-radius:12px;border:0;font-weight:700;font-size:.98rem;cursor:pointer;min-width:0;transition:transform .12s}
+.cal-d:active{transform:scale(.94)}
+.cal-d.ab{background:#d4af37;color:#1a1400}.cal-d.ce{background:rgba(255,255,255,.06);color:#6b7390;text-decoration:line-through}
+.cal-d.pas{background:transparent;color:#3b4360;cursor:default}.cal-d.sel{outline:3px solid #fff;outline-offset:1px}
+.cal-n{position:absolute;top:-6px;right:-5px;background:#3b82f6;color:#fff;font-size:.68rem;border-radius:9px;padding:1px 6px;text-decoration:none}
+.cal-ley{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:#c9cfe0;margin:12px 0 4px}
+.cal-ley i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-2px}
+.cal-ley i.ab{background:#d4af37}.cal-ley i.ce{background:rgba(255,255,255,.15)}.cal-ley i.ci{background:#3b82f6}.cal-ley i.pas{background:#3b4360}
+.cal-dia{margin-top:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px}
+.cal-hs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cal-hs button{padding:7px 11px;border-radius:999px;font-size:.85rem;background:rgba(212,175,55,.18);border:1px solid #d4af37;color:inherit;cursor:pointer}
+.cal-hs button.ce{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.18);color:#6b7390;text-decoration:line-through}
+.cal-hs button.ci{background:rgba(59,130,246,.2);border-color:#3b82f6;cursor:default}
+.cal-ayuda{color:#9aa4bd;font-size:.8rem;margin:8px 0 0}
+.cal-bt{display:flex;gap:8px;margin-top:10px}.cal-bt .btn{flex:1}
+.cal-rojo{background:rgba(239,68,68,.18)!important;border:1px solid #ef4444!important;color:#fff!important}
+.cal-verde{background:rgba(34,197,94,.18)!important;border:1px solid #22c55e!important;color:#fff!important}

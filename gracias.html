@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="iconos/favicon.png">
 <link rel="apple-touch-icon" href="iconos/icono-192.png"><link rel="manifest" href="manifest-cliente.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IASYN"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/iasyn.css?v=1.10.0">
+<link rel="stylesheet" href="css/iasyn.css?v=1.10.1">
 <meta name="robots" content="noindex">
 <style>.pago-espera{display:flex;gap:10px;text-align:left;margin:16px auto;max-width:560px;padding:12px 14px;border-radius:14px;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.35)}</style>
 </head>
@@ -49,8 +49,8 @@
 <a class="wa oculto" id="waFlotante" href="#" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg></a>
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 <script src="js/config.js?v=1.9.3"></script>
-<script src="js/datos.js?v=1.10.0"></script>
-<script src="js/iasyn.js?v=1.10.0"></script>
+<script src="js/datos.js?v=1.10.1"></script>
+<script src="js/iasyn.js?v=1.10.1"></script>
 <script src="js/app.js?v=1.8.0"></script>
 <script>const c=new URLSearchParams(location.search).get("c")||"";document.getElementById("codigo").textContent=c||"—";document.getElementById("btnAvisar").setAttribute("data-wa","Hola IASYN, acabo de enviar mi compra. Código: "+c);document.getElementById("btnSeguir").href="cliente.html?c="+encodeURIComponent(c);(function(){var q=new URLSearchParams(location.search);if(q.get("wa")!=="1")return;var b=document.getElementById("btnAvisar");b.textContent="📲 Enviar mi comprobante por WhatsApp";b.className="btn btn-verde";var msg="Hola IASYN 👋 Te envío el comprobante de mi compra "+c+(q.get("p")?" ("+q.get("p")+(q.get("t")?", $"+q.get("t"):"")+")":"")+". Adjunto la foto aquí:";b.removeAttribute("data-wa");var I=window.IASYN,go=function(){b.href=I.linkWa(msg,(I.config||{}).whatsapp||"0986535080");b.target="_blank";b.rel="noopener";};go();I.listo.then(go,go);b.parentNode.insertBefore(b,b.parentNode.firstChild);var h=document.querySelector("h1");if(h)h.innerHTML="¡Casi listo! <em>Envíanos tu comprobante</em>";var p=h&&h.nextElementSibling;if(p){p.textContent="Toca el botón verde: se abre WhatsApp con el mensaje listo. Solo adjunta la foto de tu comprobante y envía.";p.classList.remove("oculto");}})();(function(){var q=new URLSearchParams(location.search),t=q.get("t"),a=q.get("a"),h=document.querySelector("h1"),p=h&&h.nextElementSibling;if(!p)return;var d=document.createElement("div");d.className="pago-espera";var mon=t&&window.IASYN?IASYN.dinero(String(t).replace(/[^0-9.]/g,"")):(t?"$"+String(t).replace(/[^0-9.]/g,""):"");d.innerHTML="⏳ <span><b>Estamos verificando tu pago"+(mon?" de "+mon:"")+"</b> en nuestra cuenta"+(a?" ("+a.replace(/[<>&"]/g,"")+")":"")+". Te avisamos por WhatsApp y por correo, normalmente en menos de 24 horas. Si pagaste desde otro banco puede tardar un poco.</span>";p.parentNode.insertBefore(d,p.nextSibling);})();try{localStorage.setItem("iasyn_mis_compras",JSON.stringify([c].concat(JSON.parse(localStorage.getItem("iasyn_mis_compras")||"[]").filter(function(x){return x!==c})).slice(0,10)))}catch(e){}</script></body>
 </html>
