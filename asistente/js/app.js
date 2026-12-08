@@ -192,7 +192,7 @@
   function hoyA(hm) { var d = new Date(S.cfg.creado); var p = String(hm).split(':'); d.setHours(+p[0], +p[1] || 0, 0, 0); return d.toISOString(); }
   function delDia(dia) {
     var L = [];
-    var kD = F.iso(dia); rutina().concat(S.rec.filter(function (r) { return !r.hecho && r.saltar !== kD; })).forEach(function (r) { var h = F.ocurreEl(r, dia); if (h) L.push({ r: r, hora: h }); }); /* 1.8.0 · saltar una vez */
+    var kD = F.iso(dia); rutina().concat(S.rec.filter(function (r) { return !r.hecho && r.saltar !== kD; })).forEach(function (r) { var h = F.ocurreEl(r, dia); if (h) L.push({ r: r, hora: h, dia: kD }); }); /* 1.8.0 · saltar una vez */
     try { L = L.concat(MOD.delDia(S, dia)); } catch (e) {}
     try { if (EXT) L = L.concat(EXT.delDia(dia)); } catch (e) {} /* 1.3.0 · cumpleaños */
     return L.sort(function (a, b) { return a.hora.localeCompare(b.hora); });
@@ -903,7 +903,7 @@
     return k === 0 ? 'hoy' : k === 1 ? 'mañana' : k === 2 ? 'pasado mañana' : k === -1 ? 'ayer' : 'el ' + F.NDIA[x.getDay()] + ' ' + x.getDate() + (x.getMonth() !== h.getMonth() || Math.abs(k) > 31 ? ' de ' + F.MESES[x.getMonth()] : '') + (x.getFullYear() !== h.getFullYear() && Math.abs(k) > 300 ? ' de ' + x.getFullYear() : ''); } /* 1.10.0 · año */
   function sinEmoji(t) { return String(t || '').replace(/^[^\wÁÉÍÓÚÑáéíóúñ¿¡]+/, ''); }
   function minutos(hm) { var p = String(hm).split(':'); return +p[0] * 60 + (+p[1] || 0); }
-  function lista(L) { return '<ol class="lst num">' + L.map(function (x) { return '<li><b>' + x.hora + '</b> ' + ico(x.r) + esc(x.r.texto) + '</li>'; }).join('') + '</ol>'; } /* 1.8.1 · numerada: «borra la cuarta» */
+  function lista(L) { var kH = F.iso(new Date()), hA = new Date().toTimeString().slice(0, 5); return '<ol class="lst num">' + L.map(function (x) { var ya = x.dia === kH && x.hora < hA; return '<li' + (ya ? ' class="paso"' : '') + '><b>' + x.hora + '</b> ' + ico(x.r) + esc(x.r.texto) + (ya ? ' <small>· ya pasó</small>' : '') + '</li>'; }).join('') + '</ol>'; } /* 2.3 · lo que ya pasó se ve apagado */ /* 1.8.1 · numerada: «borra la cuarta» */
   function vozLista(L) { return L.slice(0, 4).map(function (x) { return sinEmoji(x.r.texto) + ' a las ' + x.hora; }).join(', '); }
   function consulta(texto, n) {
     var hoy = new Date(); hoy.setHours(0, 0, 0, 0);

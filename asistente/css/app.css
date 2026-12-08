@@ -323,3 +323,5 @@ body.sencillo .globo{font-size:17px}
 .sugs button{flex:none;border:1px dashed #c9a24a;background:#fffaf0;color:#8a6a1c;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 .calBtn{flex:none;border:1px solid #e3d6b8;background:#fffaf0;border-radius:50%;width:44px;height:44px;font-size:19px;cursor:pointer}
 .menu .menuTabla{font-weight:600}
+
+/* 2.3 */ .lst li.paso{opacity:.55}.lst li.paso small{font-size:11px}

@@ -62,6 +62,9 @@
     if (hh !== null && hh <= 24) {
       if (/ y media /.test(t)) mi = 30; else if (/ y cuarto /.test(t)) mi = 15; else if (/ menos cuarto /.test(t)) { hh -= 1; mi = 45; }
       if (pm && hh < 12) hh += 12; else if (!am && !pm && hh >= 1 && hh <= 5) hh += 12; /* «a las 3» = 15:00; «a las 6» = 06:00 */
+      /* 2.3 · «a las 6/7» sin decir mañana o tarde, para hoy: si esa hora de la mañana ya pasó, es de la tarde (salvo levantarse, gimnasio…) */
+      else if (!am && !pm && (hh === 6 || hh === 7) && !/ (de la|en la|por la) (manana|madrugada) | madrugada | temprano /.test(t) && !/ (levant|despert|gimnas|madrug|trot|corr|desayun|bus|transporte|alarma)/.test(t)
+        && !/ (manana|pasado|lunes|martes|miercoles|jueves|viernes|sabado|domingo|cada|todos|diario|semana|mes)\b|\d{1,2} de [a-z]/.test(t) && new Date().getHours() >= hh) hh += 12;
       o.hora = pad(hh % 24) + ':' + pad(mi);
     } else if (/ temprano /.test(t)) o.hora = '06:00'; /* 1.3.4 */
     else if (/ (en la manana|por la manana|de manana temprano) /.test(t)) o.hora = '08:00';
