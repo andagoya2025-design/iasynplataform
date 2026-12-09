@@ -44,6 +44,7 @@ button{font:inherit;cursor:pointer}
 <!-- 1.10.0 · cabecera y menú de la tienda IASYN + «← Volver a IASYN» -->
 <script src="../assets/iasyn-tienda.js?v=1.10.0" data-raiz="../../"></script>
 <script src="../assets/precios-tarjetas.js?v=1.10.4"></script>
+<script src="../assets/mis-tarjetas.js?v=1.10.8"></script>
 
 
 <style>
@@ -995,7 +996,7 @@ function guardar(extra) {
   const conGal = body.galeria !== undefined;
   if (G.id) Object.assign(body, { id: G.id, clave: G.clave });
   return api('guardarTarjeta', body).then(r => {
-    if (r && r.ok) { G = { id: r.id, clave: r.clave }; const galPend = conGal && r.galeria === undefined; Object.keys(pend).forEach(k => delete pend[k]); try { localStorage.setItem(GK, JSON.stringify(G)); } catch (e) {}
+    if (r && r.ok) { G = { id: r.id, clave: r.clave }; if (!EDITAR) try { window.IASYN_MIS_TARJETAS && IASYN_MIS_TARJETAS.agregar({ id: r.id, clave: r.clave, plan, estado: r.estado || '', datos: { nombre: D.nombre } }); } catch (e) {} const galPend = conGal && r.galeria === undefined; Object.keys(pend).forEach(k => delete pend[k]); try { localStorage.setItem(GK, JSON.stringify(G)); } catch (e) {}
       /* 1.10.2 · si la tienda todavía no guarda galería (script sin «galeria»), las fotos se quedan aquí y se vuelven a enviar en el próximo guardado */
       if (galPend) { pend.galeria = 1; r.galeriaPendiente = true; } else if (conGal && Array.isArray(r.galeria)) { D.galeria = r.galeria.slice(0, GAL_MAX); guardarAvance(); pintarGal(); } }
     return r;
@@ -1183,6 +1184,7 @@ function cargar(r) {
   ['logo', 'portada', 'fondoFoto'].forEach(k => { D[k] = d[k] || ''; });
   D.galeria = Array.isArray(d.galeria) ? d.galeria.filter(Boolean).slice(0, 6) : [];
   G = { id: r.id, clave: r.clave || q.get('k') }; try { localStorage.setItem(GK, JSON.stringify(G)); } catch (e) {}
+  if (!EDITAR) try { window.IASYN_MIS_TARJETAS && IASYN_MIS_TARJETAS.agregar(Object.assign({}, r, { clave: G.clave })); } catch (e) {} /* 1.10.8 · queda en «Mis tarjetas» de este teléfono (no cuando el dueño la abre desde el panel con ?id&k) */
   if (r.plan) plan = r.plan;
   pintar(); render();
 }

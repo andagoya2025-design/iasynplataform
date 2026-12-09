@@ -15,13 +15,15 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0b0d12
 </head>
 <body>
 <div id="msg"><h1>Mi Tarjeta</h1><p>Abriendo tu tarjeta…</p></div>
+<script src="../../js/config.js"></script>
+<script src="../assets/mis-tarjetas.js?v=1.10.8"></script>
 <script>
 {
   /* «Mi Tarjeta»: app propia del dueño (plan Elite). Recuerda su enlace y abre el editor. */
   const K = 'iasyn-mi-tarjeta', q = new URLSearchParams(location.search);
   let id = q.get('id'), k = q.get('k');
   try {
-    if (id && k) localStorage.setItem(K, JSON.stringify({ id, k }));
+    if (id && k) { localStorage.setItem(K, JSON.stringify({ id, k })); if (window.IASYN_MIS_TARJETAS) IASYN_MIS_TARJETAS.agregar({ id, k, plan: 'elite' }); }
     else { const g = JSON.parse(localStorage.getItem(K) || 'null'); if (g) { id = g.id; k = g.k; } }
   } catch (e) {}
   if (id && k) {

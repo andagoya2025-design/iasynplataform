@@ -74,7 +74,7 @@
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 <script src="js/config.js?v=1.9.3"></script>
 <script src="js/datos.js?v=1.10.2"></script>
-<script src="js/iasyn.js?v=1.10.2"></script>
+<script src="js/iasyn.js?v=1.10.3"></script>
 <script>
 (function () {
   var $ = function (i) { return document.getElementById(i); }, I = window.IASYN;
@@ -286,7 +286,22 @@
   I.listo.then(misCompras, misCompras);
   $("btnVer").addEventListener("click", function () { try { if (window.Notification && Notification.permission === "default") Notification.requestPermission(); } catch (e) {} ver(); });
   $("cod").addEventListener("keydown", function (e) { if (e.key === "Enter") ver(); });
-  var c0 = new URLSearchParams(location.search).get("c") || mias[0]; if (c0) { $("cod").value = c0; I.listo.then(ver, ver); }
+  /* 1.10.3 (tienda) · «📋 Todas tus compras» (como «Todos tus pedidos» de MiPedido): el enlace personal ?t= que llega en cada WhatsApp
+     trae TODAS las compras de ese cliente y las vuelve a guardar en este teléfono (aunque haya borrado el historial o cambiado de teléfono). */
+  var t0 = String(new URLSearchParams(location.search).get("t") || "").trim().toLowerCase();
+  var c0 = new URLSearchParams(location.search).get("c") || mias[0];
+  if (/^[a-f0-9]{16}$/.test(t0)) {
+    try { var u0 = new URL(location.href); u0.searchParams.delete("t"); history.replaceState(null, "", u0.toString()); } catch (e) {} /* el enlace es personal: no queda en la barra para compartir */
+    I.listo.then(todas, todas);
+  } else if (c0) { $("cod").value = c0; I.listo.then(ver, ver); }
+  function todas() {
+    I.api("todasMisCompras", { t: t0 }).then(function (r) {
+      if (!r || !r.ok || !r.codigos || !r.codigos.length) { I.aviso((r && /no reconocida/i.test(r.mensaje || "")) ? "Este enlace se activa en la próxima actualización. Escríbenos por WhatsApp." : (r && r.mensaje) || "No pudimos abrir tus compras.", "error"); if (c0) { $("cod").value = c0; ver(); } return; }
+      r.codigos.slice().reverse().forEach(function (c) { mias = [c].concat(mias.filter(function (x) { return x !== c; })); }); guardarMias();
+      I.aviso("¡Hola" + (r.nombre ? " " + r.nombre : "") + "! Aquí están todas tus compras (" + r.codigos.length + ").", "");
+      misCompras(); $("cod").value = r.codigos[0]; ver();
+    }).catch(function () { I.aviso("Sin conexión. Inténtalo otra vez.", "error"); });
+  }
 })();
 </script></body>
 </html>

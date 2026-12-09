@@ -5,7 +5,7 @@
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.10.6"; // 08/12 TARJETAS (orden del dueño): 1.10.6 = galería Premium Elite guardada en Drive (columna «galeria»), renovación Elite $24 y extras $5 como producto «tarjeta-servicio» (la renovación alarga la MISMA licencia; no crea otra), Básica/Pro sin vencimiento, Elite vencida = la tarjeta sigue en línea pero no se edita hasta renovar · antes 1.10.5: 08/12 PLATAFORMA: 1.10.5 = «🧹 Borrar compras de prueba» desde el panel (respaldo automático; solo Ventas/Clientes/Citas) y la cita rechaza días/horas cerrados · 1.10.4: 1.10.4 = calendario del mes del panel (días cerrados/abiertos, horas cerradas, almuerzo, sábado) públicos para la página de citas · 1.10.3: la hora de las citas ya no sale «1899-12-30 09:30» (se lee y se guarda como texto) y esa hora vuelve a contar como OCUPADA; modalidades de cita (agenda_linea/presencial/llamada) y dirección públicas · antes 1.10.2: 07/12 PLATAFORMA (orden del dueño): venta configurable desde el panel (venta_3a, venta_sv, venta_50), sin cuotas, 1 sistema por línea, Precios ordenados (las filas repetidas se apagan solas; migrarCatalogo ya no duplica) · antes: (06/12 19:20: +1 línea de Odontología en tipoLicencia; VERSION NO se sube a propósito: subirla vuelve a correr migrarCatalogo y duplica filas de Precios) · 1.10.0: panel único de licencias de TODOS los productos + consulta/instalación desde cada sistema
+var VERSION = "1.10.7"; // 08/12 20:50 TARJETAS (orden del dueño «que funcione para todas las compras»): 1.10.7 = «📋 Todas tus compras» como «Todos tus pedidos» de MiPedido: cada cliente tiene un enlace personal cliente.html?t=CLAVE (CLAVE = HMAC del celular con un secreto de la hoja; no se guarda en ninguna columna) que le devuelve TODAS sus compras en cualquier teléfono; acciones nuevas todasMisCompras (pública) y clavesClientes (panel). Nada más cambia · antes 1.10.6: 08/12 TARJETAS (orden del dueño): 1.10.6 = galería Premium Elite guardada en Drive (columna «galeria»), renovación Elite $24 y extras $5 como producto «tarjeta-servicio» (la renovación alarga la MISMA licencia; no crea otra), Básica/Pro sin vencimiento, Elite vencida = la tarjeta sigue en línea pero no se edita hasta renovar · antes 1.10.5: 08/12 PLATAFORMA: 1.10.5 = «🧹 Borrar compras de prueba» desde el panel (respaldo automático; solo Ventas/Clientes/Citas) y la cita rechaza días/horas cerrados · 1.10.4: 1.10.4 = calendario del mes del panel (días cerrados/abiertos, horas cerradas, almuerzo, sábado) públicos para la página de citas · 1.10.3: la hora de las citas ya no sale «1899-12-30 09:30» (se lee y se guarda como texto) y esa hora vuelve a contar como OCUPADA; modalidades de cita (agenda_linea/presencial/llamada) y dirección públicas · antes 1.10.2: 07/12 PLATAFORMA (orden del dueño): venta configurable desde el panel (venta_3a, venta_sv, venta_50), sin cuotas, 1 sistema por línea, Precios ordenados (las filas repetidas se apagan solas; migrarCatalogo ya no duplica) · antes: (06/12 19:20: +1 línea de Odontología en tipoLicencia; VERSION NO se sube a propósito: subirla vuelve a correr migrarCatalogo y duplica filas de Precios) · 1.10.0: panel único de licencias de TODOS los productos + consulta/instalación desde cada sistema
 var URL_PANEL = "https://iasyndigital.fyi/panel"; // 1.10.0: dominio propio
 var URL_TARJETAS = "https://iasyndigital.fyi/tarjetas/"; // 1.10.0: dominio propio
 var ESTADOS_TARJETA = ["Borrador", "Pago en revisión", "Publicada", "Suspendida"];
@@ -117,6 +117,7 @@ function doPost(e) {
       case "recuperarTarjeta": return salida(recuperarTarjeta(d));
       case "misCompras": return salida(misCompras(d.codigos)); // 1.5.0
       case "recuperarCompras": return salida(recuperarCompras(d)); // 1.6.0
+      case "todasMisCompras": return salida(todasMisCompras(d)); // 1.10.7: enlace personal «📋 Todas tus compras»
       case "estadoCompra": return salida(estadoCompra(d.codigo)); // 1.4.3
       case "pagarSaldo": return salida(pagarSaldo(d)); // 1.9.0
       case "validarLicencia": return salida(validarLicencia(d)); // 1.10.0: paso 1 del instalador
@@ -133,6 +134,7 @@ function doPost(e) {
       case "cobrarSaldo": return salida(cobrarSaldo(d, u)); // 1.9.0
       case "anularVenta": return salida(anularVenta(d, u)); // 1.5.0
       case "clientes": return salida({ ok: true, datos: filas("Clientes").reverse() });
+      case "clavesClientes": return salida(clavesClientes()); // 1.10.7: el panel arma «📋 Todas tus compras» en cada WhatsApp
       case "licencias": return salida(licenciasPanel()); // 1.10.0: con estado, color y producto de cada licencia
       case "licenciaAccion": return salida(licenciaAccion(d, u)); // 1.10.0
       case "nuevaLicencia": return salida(nuevaLicencia(d, u)); // 1.10.0
@@ -1067,6 +1069,34 @@ function recuperarCompras(d) {
   if (!mia || String(mia.celular).replace(/\D/g, "").slice(-9) !== cel) return { ok: false, mensaje: "No encontramos una compra con ese celular y ese código." };
   var cods = V.filter(function (x) { return String(x.celular).replace(/\D/g, "").slice(-9) === cel; }).map(function (x) { return x.codigo; }).reverse().slice(0, 10);
   return { ok: true, codigos: cods };
+}
+/* 1.10.7 · «📋 TODAS TUS COMPRAS» (como «Todos tus pedidos» de MiPedido).
+   Cada cliente (su celular, últimos 9 dígitos) tiene una clave de 16 letras = HMAC-SHA256(celular, secreto). El secreto se crea solo
+   una vez en las Propiedades del script; la clave NO se guarda en la hoja y no revela el celular. El panel la pone en cada WhatsApp:
+   cliente.html?t=CLAVE → el cliente ve y vuelve a guardar TODAS sus compras en cualquier teléfono, aunque haya borrado el historial. */
+function secretoClientes() {
+  var p = PropertiesService.getScriptProperties(), s = p.getProperty("CLAVE_CLIENTES");
+  if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); p.setProperty("CLAVE_CLIENTES", s); }
+  return s;
+}
+function claveCliente(cel, sec) {
+  cel = String(cel || "").replace(/\D/g, "").slice(-9); if (cel.length < 9) return "";
+  return Utilities.computeHmacSha256Signature(cel, sec || secretoClientes()).slice(0, 8).map(function (b) { return ("0" + ((b + 256) % 256).toString(16)).slice(-2); }).join("");
+}
+function clavesClientes() {
+  var sec = secretoClientes(), m = {};
+  filas("Ventas").forEach(function (v) { var c = String(v.celular || "").replace(/\D/g, "").slice(-9); if (c.length === 9 && !m[c]) m[c] = claveCliente(c, sec); });
+  return { ok: true, datos: m };
+}
+function todasMisCompras(d) {
+  var t = String(d.t || "").trim().toLowerCase();
+  if (!/^[a-f0-9]{16}$/.test(t)) return { ok: false, mensaje: "Este enlace no es válido." };
+  if (!limite("tc_todo", 300, 60) || !limite("tc_" + t, 30, 900)) return { ok: false, mensaje: "Muchos intentos seguidos. Espera unos minutos." };
+  var sec = secretoClientes(), V = filas("Ventas"), visto = {}, cel = "";
+  for (var i = 0; i < V.length && !cel; i++) { var c = String(V[i].celular || "").replace(/\D/g, "").slice(-9); if (c.length === 9 && !visto[c]) { visto[c] = 1; if (claveCliente(c, sec) === t) cel = c; } }
+  if (!cel) return { ok: false, mensaje: "Este enlace no es válido o ya no tiene compras. Escríbenos por WhatsApp." };
+  var suyas = V.filter(function (x) { return String(x.celular || "").replace(/\D/g, "").slice(-9) === cel; });
+  return { ok: true, codigos: suyas.map(function (x) { return x.codigo; }).reverse().slice(0, 10), nombre: String((suyas[suyas.length - 1] || {}).nombre || "").trim().split(/\s+/)[0] };
 }
 /* 1.5.0: «Mis compras» del teléfono del cliente (hasta 10 códigos) */
 function misCompras(codigos) {

@@ -88,14 +88,19 @@
   /* Como MiPedido: «¿Avisar al cliente?» con botón (el navegador no lo bloquea porque lo tocas tú) */
   function avisarCliente(titulo, cel, txt) {
     var v = document.createElement("div"); v.className = "dlg-avisar";
-    v.innerHTML = '<div class="dlg-caja"><h3>' + esc(titulo) + '</h3><p class="nota" style="white-space:pre-line;max-height:40vh;overflow:auto">' + esc(txt) + '</p><div class="fila-btn" style="margin-top:14px"><a class="btn btn-verde" target="_blank" rel="noopener" href="' + wa(cel, txt) + '">💬 Avisar al cliente</a><button class="btn btn-gris" type="button">Ahora no</button></div></div>';
+    v.innerHTML = '<div class="dlg-caja"><h3>' + esc(titulo) + '</h3><p class="nota" style="white-space:pre-line;max-height:40vh;overflow:auto">' + esc(conTodas(cel, txt)) + '</p><div class="fila-btn" style="margin-top:14px"><a class="btn btn-verde" target="_blank" rel="noopener" href="' + wa(cel, txt) + '">💬 Avisar al cliente</a><button class="btn btn-gris" type="button">Ahora no</button></div></div>';
     v.addEventListener("click", function (e) { if (e.target === v || e.target.closest("button") || e.target.closest("a")) setTimeout(function () { v.remove(); }, 50); });
     document.body.appendChild(v);
   }
   /* 24: las tarjetas viven dentro de la plataforma (misma dirección, cualquier alojamiento) */
   var TARJ = location.href.split("?")[0].replace(/[^/]*$/, "") + "tarjetas/";
   var SEG = location.href.split("?")[0].replace(/[^/]*$/, "") + "cliente.html?c=";
-  function wa(cel, txt) { var n = String(cel || "").replace(/\D/g, ""); if (n.charAt(0) === "0") n = "593" + n.slice(1); return "https://wa.me/" + n + "?text=" + encodeURIComponent(txt); }
+  /* 1.10.27 (TARJETAS, orden del dueño 08/12 20:50) · «📋 Todas tus compras» en CADA WhatsApp al cliente, como «Todos tus pedidos» de MiPedido:
+     enlace personal cliente.html?t=CLAVE (la clave la da el script 1.10.7, acción clavesClientes). Con el script viejo no sale nada (sin error). */
+  var TODAS = location.href.split("?")[0].replace(/[^/]*$/, "") + "cliente.html?t=", CT = {}, ctT = 0;
+  function cargarClaves() { if (!S.token || Date.now() - ctT < 60000) return; ctT = Date.now(); api("clavesClientes").then(function (r) { if (!r || !r.ok || !r.datos) return; var nuevo = JSON.stringify(r.datos) !== JSON.stringify(CT); CT = r.datos; /* los botones de WhatsApp ya pintados se rehacen una vez con el enlace */ if (nuevo && ["pagos", "ventas", "licencias", "tarjetas", "clientes"].indexOf(S.sec) >= 0 && !document.querySelector(".dlg-avisar")) ir(S.sec, true); }).catch(function () {}); }
+  function conTodas(cel, txt) { var k = CT[String(cel || "").replace(/\D/g, "").slice(-9)]; return !k || String(txt).indexOf("cliente.html?t=") >= 0 ? txt : txt + "\n\n📋 Todas tus compras: " + TODAS + k; }
+  function wa(cel, txt) { txt = conTodas(cel, txt); var n = String(cel || "").replace(/\D/g, ""); if (n.charAt(0) === "0") n = "593" + n.slice(1); return "https://wa.me/" + n + "?text=" + encodeURIComponent(txt); }
   function guardarSesion() { try { sessionStorage.setItem("iasyn_t", S.token); sessionStorage.setItem("iasyn_n", S.nombre); } catch (e) {} }
   function falla() { aviso("Sin conexión por ahora. Inténtalo otra vez.", "error"); }
 
@@ -128,7 +133,7 @@
   $("btnSalir").onclick = function () { salir(false); };
   /* 1.10.23 · VERSIONES siempre a la vista (pedido del dueño 08/12): panel + script que está corriendo en Google.
      Si el script es más viejo que el que este panel espera, avisa «Pega el script X». Subir SCRIPT_ESPERADO cada vez que se entrega un script nuevo. */
-  var PANEL_V = "1.10.26", SCRIPT_ESPERADO = "1.10.6";
+  var PANEL_V = "1.10.27", SCRIPT_ESPERADO = "1.10.7";
   function cmpV(a, b) { a = String(a || "0").split(".").map(Number); b = String(b || "0").split(".").map(Number); for (var i = 0; i < 3; i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
   function pintarVersiones() {
     var el = $("versiones"); if (!el) return;
@@ -160,6 +165,7 @@
   /* 1.10.5 · «← Volver» y el «atrás» del navegador se quedan dentro del panel (antes te sacaban del panel) */
   S.pila = [];
   function ir(sec, desdeAtras) {
+    cargarClaves(); /* 1.10.27 · claves de «📋 Todas tus compras» (máx. 1 vez por minuto) */
     if (sec !== S.sec && !desdeAtras && $("vApp") && !$("vApp").classList.contains("oculto")) { S.pila.push(S.sec); try { history.pushState({ sec: sec }, "", "#" + sec); } catch (e) {} }
     var bv = $("btnVolver"); if (bv) bv.classList.toggle("oculto", !S.pila.length);
     S.cfgPintado = false;

@@ -51,6 +51,19 @@ h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.01em}
 footer{text-align:center;color:var(--soft);font-size:14px;padding:24px;border-top:1px solid var(--linea)}
 footer a{color:var(--acc)}
 [hidden]{display:none!important}
+/* 1.10.8 · Mis tarjetas */
+.mis{padding-bottom:0}
+.mt-sub{color:var(--soft);margin:6px 0 0}
+.mt-row{margin-top:12px;gap:8px}.mt{min-height:44px;padding:0 14px;font-size:15px}
+.mt-quitar{margin-top:10px;background:none;border:0;color:var(--soft);font:14px inherit;text-decoration:underline;cursor:pointer;padding:6px 0;min-height:36px}
+.mt-rec{margin-top:16px;background:var(--tarj);border:1px solid var(--linea);border-radius:20px;padding:16px 18px}
+.mt-rec summary{cursor:pointer;font-size:17px;min-height:32px;list-style-position:inside}.mt-rec summary b{color:var(--acc)}
+.mt-rec p{color:var(--soft);margin:10px 0}
+.mt-f{display:grid;grid-template-columns:auto 1fr;gap:8px;margin-bottom:12px}
+.mt-f select,.mt-f input{min-height:48px;border-radius:12px;border:1px solid var(--linea);background:#0f1218;color:var(--ink);font:16px system-ui,sans-serif;padding:0 10px;width:100%}
+.mt-f #mtPin{grid-column:1/-1}
+@media(min-width:620px){.mt-f{grid-template-columns:auto 1fr 140px}.mt-f #mtPin{grid-column:auto}}
+.mt-err{color:#ffb4b4!important;min-height:1em}
 </style>
 </head>
 <body>
@@ -70,6 +83,9 @@ footer a{color:var(--acc)}
   </div>
 </div></header>
 
+<!-- 1.10.8 · «Mis tarjetas» del comprador (como «Mis pedidos» de MiPedido) -->
+<section class="band mis" id="misTarjetas" hidden></section>
+
 <section class="band"><div class="in">
   <h2>Planes</h2>
   <div class="grid" id="planes"></div>
@@ -85,6 +101,7 @@ footer a{color:var(--acc)}
   </ol>
 </div></section>
 
+<script src="assets/mis-tarjetas.js?v=1.10.8"></script>
 <footer>IASYN · Sistemas, páginas web e IA para negocios · <a href="../privacidad.html">Privacidad</a> · <a href="../terminos.html">Términos</a></footer>
 
 <script>
