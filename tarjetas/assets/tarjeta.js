@@ -1,10 +1,10 @@
-/* IASYN Tarjetas 1.10.2 - motor de dibujo comun. 1.10.2: baja solo las letras que usa la tarjeta. 1.10.0: «Guardar contacto» grande arriba, «▶ Escuchar la tarjeta» visible y 🎙️ en cada servicio (Pro/Elite). Lee window.DATOS y dibuja la tarjeta.
-   Disenos: ejecutiva, elegante, minimal, portada, vibrante.
+/* IASYN Tarjetas 1.10.7 - motor de dibujo comun. 1.10.7: diseño «profesional» (foto de la persona redonda y grande). 1.10.2: baja solo las letras que usa la tarjeta. 1.10.0: «Guardar contacto» grande arriba, «▶ Escuchar la tarjeta» visible y 🎙️ en cada servicio (Pro/Elite). Lee window.DATOS y dibuja la tarjeta.
+   Disenos: ejecutiva, elegante, minimal, portada, vibrante, profesional.
    Vista previa de otro diseno: agregar ?d=elegante al link. */
 (function () {
   const d = window.DATOS || {};
   const q = new URLSearchParams(location.search);
-  const DIS = ['ejecutiva', 'elegante', 'minimal', 'portada', 'vibrante'];
+  const DIS = ['ejecutiva', 'elegante', 'minimal', 'portada', 'vibrante', 'profesional'];
   const dis = DIS.includes(q.get('d')) ? q.get('d') : (DIS.includes(d.diseno) ? d.diseno : 'ejecutiva');
   const base = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/assets\/tarjeta\.js.*$/, '') : '';
 
@@ -28,7 +28,7 @@
     const F = { rh: 'Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;600', inter: 'Inter:wght@400;500;700', pf: 'Playfair+Display:wght@600;700',
       pop: 'Poppins:wght@500;700;800', nun: 'Nunito:wght@500;700;900', osw: 'Oswald:wght@500;700', lora: 'Lora:wght@500;700' };
     const porLetra = { moderna: ['inter'], elegante: ['inter', 'pf'], redonda: ['nun'], fuerte: ['inter', 'osw'], clasica: ['lora'] };
-    const porDiseno = { elegante: ['pf', 'inter'], minimal: ['inter'], vibrante: ['pop'] };
+    const porDiseno = { elegante: ['pf', 'inter'], minimal: ['inter'], vibrante: ['pop'], profesional: ['inter'] };
     const usa = porLetra[r.dataset.f] || porDiseno[dis] || ['rh'];
     if (document.querySelector('link[data-letras]')) return;
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.letras = usa.join(',');

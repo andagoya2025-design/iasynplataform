@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sticker QR para imprimir · Tarjetas IASYN</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="../../iconos/favicon.png">
+<!-- IASYN Tarjetas 1.10.7 · STICKER QR LISTO PARA IMPRIMIR (el «Extra $5: QR para imprimir en tu local").
+     Uso: sticker/?id=CODIGO-DE-LA-TARJETA → lee la tarjeta publicada (accion=tarjeta, la misma lectura pública de t/) y arma un sticker
+     A6 (10,5 × 14,8 cm) o una hoja A4 con 4 stickers. «Imprimir o guardar PDF» usa la impresión del navegador (en el teléfono: Compartir/Imprimir → Guardar como PDF).
+     No escribe nada en la hoja; no usa el script para nada más. -->
+<style id="pagina">@page{size:105mm 148mm;margin:0}</style>
+<style>
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+:root{--c1:#0f4c81;--c2:#14b8a6;--on:#fff}
+body{margin:0;background:#0b0d12;color:#ece8dc;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{max-width:980px;margin:0 auto;padding:18px max(4vw,14px) 6px}
+.top h1{font:900 clamp(24px,6vw,34px)/1.1 system-ui,sans-serif;margin:0 0 6px}
+.top h1 b{background:linear-gradient(90deg,#d4af37,#f0d77a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top p{margin:0;color:#9aa0ab}
+.panel{max-width:980px;margin:0 auto;padding:12px max(4vw,14px);display:grid;gap:12px}
+.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fila>span{color:#9aa0ab;font-size:14px;width:100%}
+.ch{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #2a303c;background:transparent;color:#ece8dc;font:600 14px system-ui,sans-serif;cursor:pointer}
+.ch[aria-pressed=true]{background:#d4af37;border-color:#d4af37;color:#14110a}
+.txt{display:grid;gap:4px;font-size:14px;color:#9aa0ab}
+.txt input{min-height:46px;padding:0 12px;border-radius:12px;border:1px solid #2a303c;background:#12151d;color:#ece8dc;font:16px system-ui,sans-serif;width:100%}
+.acc{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:14px;border:0;font:800 16px system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.p{background:linear-gradient(135deg,#d4af37,#b8922a);color:#14110a}
+.btn.g{background:transparent;border:1px solid #d4af37;color:#d4af37}
+.msg{min-height:22px;color:#f0d77a;font-size:14px}
+.err{background:#2a1212;border:1px solid #6b2121;color:#ffb4b4;border-radius:12px;padding:12px}
+.vista{max-width:980px;margin:0 auto;padding:8px max(4vw,14px) 40px;display:grid;justify-items:center}
+.hoja{background:#fff;box-shadow:0 30px 60px -30px #000;transform-origin:top center}
+/* ===== el sticker (medidas reales en mm) ===== */
+.st{width:105mm;height:148mm;padding:5mm;display:flex;flex-direction:column;align-items:center;color:#151a2d;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.st .in{width:100%;height:100%;border-radius:7mm;overflow:hidden;display:flex;flex-direction:column;align-items:center;background:#fff;border:.6mm solid var(--c1)}
+.st .cab{width:100%;flex:none;background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;text-align:center;padding:4mm 5mm 3.5mm;display:flex;flex-direction:column;align-items:center}
+.st .lg{width:18mm;height:18mm;border-radius:50%;background:#fff;color:var(--c1);display:grid;place-items:center;font:900 8mm system-ui,sans-serif;overflow:hidden;border:.8mm solid #fff;flex:none}
+.st .lg img{width:100%;height:100%;object-fit:contain}
+.st .lg.foto img{object-fit:cover}
+.st .nm{font:900 5.8mm/1.08 system-ui,sans-serif;margin-top:2mm;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.st .rb{font-size:3.4mm;opacity:.9;margin-top:1mm;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st .cuerpo{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2.5mm 5mm 2mm;width:100%}
+.st .grande{font:900 8.4mm/1 system-ui,sans-serif;letter-spacing:.06em;color:var(--c1);text-transform:uppercase}
+.st .sub{font-size:3.4mm;line-height:1.25;color:#5b6378;margin-top:1mm;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.st .qr{position:relative;flex:none;width:50mm;height:50mm;margin-top:2.5mm;padding:2.5mm;border-radius:4mm;border:.5mm solid #e1e5ef;background:#fff}
+.st .qr svg{width:100%;height:100%;display:block}
+.st.largo .qr{width:44mm;height:44mm}.st.largo .grande{font-size:7.4mm} /* nombre de 2 líneas: QR un poco más chico para que todo quepa */
+.st .ql{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:13mm;height:13mm;border-radius:2.5mm;background:#fff;box-shadow:0 0 0 1.2mm #fff;display:grid;place-items:center;overflow:hidden;color:var(--c1);font:900 4.5mm system-ui,sans-serif}
+.st .ql img{width:100%;height:100%;object-fit:contain}
+.st .ql.foto{border-radius:50%}.st .ql.foto img{object-fit:cover}
+.st .pie{width:100%;flex:none;background:var(--c2);color:var(--on);text-align:center;padding:2.6mm 4mm;font:700 3.5mm/1.25 system-ui,sans-serif;overflow-wrap:anywhere}
+.st .pie small{display:block;font-weight:500;font-size:2.9mm;opacity:.92}
+/* hoja A4 con 4 stickers (2 × 2) y líneas de corte */
+.a4{width:210mm;height:297mm;display:grid;grid-template-columns:105mm 105mm;grid-template-rows:148mm 148mm;position:relative}
+.a4::before,.a4::after{content:"";position:absolute;background:repeating-linear-gradient(90deg,#bbb 0 2mm,transparent 2mm 4mm)}
+.a4::before{left:0;right:0;top:148mm;height:.2mm}
+.a4::after{top:0;bottom:0;left:105mm;width:.2mm;background:repeating-linear-gradient(180deg,#bbb 0 2mm,transparent 2mm 4mm)}
+@media print{
+  body{background:#fff}
+  .top,.panel,.no-print{display:none!important}
+  .vista{padding:0;display:block}
+  .hoja{box-shadow:none;transform:none!important;margin:0!important}
+}
+</style>
+</head>
+<body>
+<header class="top no-print">
+  <h1>Sticker <b>QR para imprimir</b></h1>
+  <p>Para pegar en tu local, mostrador o carro. Lo escanean con la cámara del celular y abren tu tarjeta.</p>
+</header>
+
+<section class="panel" id="panel">
+  <div id="pideCodigo" class="txt" hidden>
+    <label class="txt">Código de la tarjeta <small>lo que va después de «?id=» en el enlace de la tarjeta</small>
+      <input id="codigo" autocomplete="off" autocapitalize="none" placeholder="Ej. panaderia-lucy"></label>
+    <div class="acc"><button class="btn p" id="abrir" type="button">Abrir</button></div>
+  </div>
+  <div class="fila" id="fDestino"><span>Al escanear, abre:</span>
+    <button class="ch" type="button" data-destino="tarjeta">📇 Mi tarjeta</button>
+    <button class="ch" type="button" data-destino="whatsapp">💬 Mi WhatsApp</button>
+  </div>
+  <div class="fila" id="fHoja"><span>Tamaño para imprimir:</span>
+    <button class="ch" type="button" data-hoja="a6">1 sticker A6 (10,5 × 14,8 cm)</button>
+    <button class="ch" type="button" data-hoja="a4">Hoja A4 con 4 stickers</button>
+  </div>
+  <label class="txt">Texto grande <input id="tGrande" maxlength="18"></label>
+  <label class="txt">Texto debajo <input id="tSub" maxlength="48"></label>
+  <div class="acc">
+    <button class="btn p" id="imprimir" type="button">🖨️ Imprimir o guardar PDF</button>
+  </div>
+  <div class="msg" id="msg" role="status"></div>
+</section>
+
+<main class="vista"><div class="hoja" id="hoja"></div></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="../../js/config.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const SCRIPT = (window.IASYN_CONFIG || {}).URL_SCRIPT || '';
+const q = new URLSearchParams(location.search);
+const id = (q.get('id') || '').trim();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lum = h => { const n = parseInt(String(h).slice(1), 16) || 0; const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(n >> 16) + .7152 * f((n >> 8) & 255) + .0722 * f(n & 255); };
+const color = (v, def) => /^#[0-9a-f]{6}$/i.test(String(v || '')) ? v : def;
+/* Ejemplo (sin código): datos inventados, marcados como «Ejemplo» */
+const EJEMPLO = { nombre: 'Ejemplo · Tu negocio', rubro: 'Así se verá tu sticker', iniciales: 'TN', colorPrincipal: '#0f4c81', colorAcento: '#14b8a6' };
+let D = null, op = { destino: q.get('qr') === 'whatsapp' ? 'whatsapp' : 'tarjeta', hoja: q.get('hoja') === 'a4' ? 'a4' : 'a6', grande: '', sub: '', subTocado: false };
+
+const numWa = d => { let n = String(d.whatsapp || '').replace(/\D/g, ''); if (n.startsWith('0') && n.length === 10) n = '593' + n.slice(1); return n; };
+const urlTarjeta = () => location.origin + location.pathname.replace(/sticker\/(index\.html)?$/, '') + 't/?id=' + encodeURIComponent(id || 'ejemplo');
+function destinoUrl() {
+  if (op.destino === 'whatsapp' && numWa(D)) return 'https://wa.me/' + numWa(D) + '?text=' + encodeURIComponent(D.mensaje || 'Hola, vi tu sticker');
+  return urlTarjeta();
+}
+const subPorDefecto = () => op.destino === 'whatsapp' ? 'y escríbeme por WhatsApp' : 'con la cámara de tu celular y guarda mi contacto';
+
+function sticker() {
+  const d = D, foto = d.diseno === 'profesional';
+  const ini = esc(d.iniciales || String(d.nombre || '?').slice(0, 2).toUpperCase());
+  const logo = d.logo ? `<img src="${esc(d.logo)}" alt="">` : ini;
+  let qr = '';
+  try { const k = qrcode(0, 'H'); k.addData(destinoUrl()); k.make(); qr = k.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) { qr = ''; }
+  const n = numWa(d);
+  const pie = op.destino === 'whatsapp' && n ? `WhatsApp +${esc(n)}` : esc(urlTarjeta().replace(/^https?:\/\//, ''));
+  const largo = String(d.nombre || '').length > 22 || (d.rubro && String(d.nombre || '').length > 18);
+  return `<div class="st${largo ? ' largo' : ''}"><div class="in">
+    <div class="cab"><div class="lg${foto ? ' foto' : ''}">${logo}</div><div class="nm">${esc(d.nombre || '')}</div>${d.rubro ? `<div class="rb">${esc(d.rubro)}</div>` : ''}</div>
+    <div class="cuerpo"><div class="grande">${esc(op.grande || 'Escanéame')}</div><div class="sub">${esc(op.sub)}</div>
+      <div class="qr">${qr}<span class="ql${foto ? ' foto' : ''}">${logo}</span></div></div>
+    <div class="pie">${pie}<small>${op.destino === 'whatsapp' ? 'Escanea y escríbeme' : 'Tarjeta digital'}</small></div>
+  </div></div>`;
+}
+function pintar() {
+  if (!D) return;
+  const r = document.documentElement;
+  const c1 = color(D.colorPrincipal, '#0f4c81'), c2 = color(D.colorAcento, '#14b8a6');
+  r.style.setProperty('--c1', lum(c1) > .6 ? '#151a2d' : c1); /* un color muy claro no se ve sobre blanco */
+  r.style.setProperty('--c2', c2); r.style.setProperty('--on', lum(c2) > .45 ? '#111' : '#fff');
+  document.querySelectorAll('[data-destino]').forEach(b => b.setAttribute('aria-pressed', b.dataset.destino === op.destino));
+  document.querySelectorAll('[data-hoja]').forEach(b => b.setAttribute('aria-pressed', b.dataset.hoja === op.hoja));
+  $('fDestino').querySelector('[data-destino=whatsapp]').hidden = !numWa(D);
+  if (!op.subTocado) { op.sub = subPorDefecto(); $('tSub').value = op.sub; }
+  const h = $('hoja'), s = sticker();
+  h.className = 'hoja' + (op.hoja === 'a4' ? ' a4' : '');
+  h.innerHTML = op.hoja === 'a4' ? s + s + s + s : s;
+  $('pagina').textContent = op.hoja === 'a4' ? '@page{size:A4;margin:0}' : '@page{size:105mm 148mm;margin:0}';
+  escalar();
+}
+/* en pantalla la hoja se achica para caber desde 320 px; al imprimir sale a tamaño real */
+function escalar() {
+  const h = $('hoja'); h.style.transform = ''; h.style.marginBottom = '';
+  const ancho = h.offsetWidth, cabe = Math.min(innerWidth - 28, 980);
+  if (ancho > cabe) { const k = cabe / ancho; h.style.transform = `scale(${k})`; h.style.marginBottom = -(h.offsetHeight * (1 - k)) + 'px'; }
+}
+addEventListener('resize', escalar);
+$('fDestino').addEventListener('click', e => { const b = e.target.closest('[data-destino]'); if (!b) return; op.destino = b.dataset.destino; pintar(); });
+$('fHoja').addEventListener('click', e => { const b = e.target.closest('[data-hoja]'); if (!b) return; op.hoja = b.dataset.hoja; pintar(); });
+$('tGrande').addEventListener('input', e => { op.grande = e.target.value; pintar(); });
+$('tSub').addEventListener('input', e => { op.sub = e.target.value; op.subTocado = true; pintar(); });
+$('imprimir').addEventListener('click', () => {
+  if (!D) return;
+  /* espera a que carguen el logo/foto antes de imprimir */
+  const imgs = Array.from(document.querySelectorAll('#hoja img')).filter(i => !i.complete);
+  $('msg').textContent = 'En el celular: elige «Guardar como PDF» o tu impresora. Imprime al 100 % (tamaño real).';
+  Promise.all(imgs.map(i => new Promise(ok => { i.onload = i.onerror = ok; setTimeout(ok, 4000); }))).then(() => window.print());
+});
+$('abrir').addEventListener('click', () => { const c = $('codigo').value.trim(); if (c) location.search = '?id=' + encodeURIComponent(c); });
+$('codigo').addEventListener('keydown', e => { if (e.key === 'Enter') $('abrir').click(); });
+
+function iniciar(datos, ejemplo) {
+  D = datos; $('tGrande').value = op.grande = 'Escanéame';
+  if (ejemplo) { $('pideCodigo').hidden = false; $('msg').textContent = 'Esto es un ejemplo. Escribe el código de la tarjeta para armar el sticker real.'; }
+  pintar();
+}
+if (!id) iniciar(Object.assign({}, EJEMPLO), true);
+else {
+  $('msg').textContent = 'Cargando la tarjeta…';
+  fetch(SCRIPT + '?' + new URLSearchParams({ accion: 'tarjeta', id }))
+    .then(r => r.json())
+    .then(r => {
+      if (!r || !r.ok || !r.datos) throw new Error((r && r.mensaje) || 'No encontramos esa tarjeta.');
+      $('msg').textContent = ''; iniciar(Object.assign({}, r.datos));
+    })
+    .catch(e => { $('pideCodigo').hidden = false; $('codigo').value = id;
+      $('hoja').innerHTML = `<div class="err">No se pudo abrir la tarjeta «${esc(id)}». ${esc(e.message === 'Failed to fetch' ? 'Revisa tu conexión a internet.' : e.message)}</div>`; $('hoja').style.background = 'transparent'; $('msg').textContent = ''; });
+}
+}
+</script>
+</body>
+</html>

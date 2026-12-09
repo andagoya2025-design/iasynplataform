@@ -16,7 +16,7 @@ const CONFIG = {
   script: (window.IASYN_CONFIG || {}).URL_SCRIPT || "", // 21: se toma de js/config.js
   comprar: "../../comprar.html?s=tarjeta-digital&o=",
   planes: [
-    ["basica", "Básica", "$15", "Para tener tu tarjeta ya. Pago único, sin voz.", "", ["Tu logo o tu foto, nombre y frase", "Foto grande de tu local (diseño Portada) y fondo con foto", "WhatsApp, llamar, redes y ubicación con GPS/Waze", "«Guardar contacto» con un toque", "Código QR para imprimir", "Cualquiera de los 5 diseños y tus colores"]],
+    ["basica", "Básica", "$15", "Para tener tu tarjeta ya. Pago único, sin voz.", "", ["Tu logo o tu foto, nombre y frase", "Foto grande de tu local (diseño Portada) y fondo con foto", "WhatsApp, llamar, redes y ubicación con GPS/Waze", "«Guardar contacto» con un toque", "Código QR para imprimir", "Cualquiera de los 6 diseños (también «Profesional» con tu foto grande) y tus colores"]],
     ["pro", "Pro", "$29", "La más completa para vender. Pago único.", "Recomendado", ["Todo lo de la Básica", "🎙️ Tu tarjeta habla y responde a tus clientes", "Lista de servicios o productos con botón «pedir»", "Horario de atención", "1 cambio gratis después de entregada (los demás, $5)"]],
     ["elite", "Premium Elite", "$59", "Incluye el primer año. Renovación $24/año.", "", ["Todo lo de la Pro", "🎙️ Voz completa y el diseño 3D «Tarjeta con voz»", "Tú la editas cuando quieras", "Galería de fotos", "Cambios ilimitados durante el año"]]
   ]
@@ -110,6 +110,7 @@ input:focus,textarea:focus{border-color:var(--blue);background:#fff;outline:none
 .logo-box .lt{display:block;font-size:15px;margin-bottom:8px}.logo-box .lt small{font-weight:400;color:var(--soft)}
 .subir-logo{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer;grid-template-columns:none}
 .logo-vista{width:72px!important;height:72px!important;object-fit:contain!important;background:#fff}
+.logo-vista.redonda{border-radius:50%!important;object-fit:cover!important} /* 1.10.7 · Profesional */
 .usar-col{margin-top:10px;border-color:var(--acc);color:var(--ink)}
 .pro{display:inline-block;margin-left:6px;font:700 12px/1 "Red Hat Text",sans-serif;padding:4px 8px;border-radius:99px;background:#fff4d6;color:#8a5a00;vertical-align:middle}
 .nota-pro{color:#8a5a00!important;background:#fff8e6;border:1px solid #f3dc9b;border-radius:12px;padding:8px 10px;margin:0 0 12px!important}
@@ -372,6 +373,7 @@ const DIS = [
   ['minimal','Minimal','Blanca y limpia','linear-gradient(160deg,#fff 60%,#111 60%)'],
   ['portada','Portada','Foto grande','linear-gradient(180deg,#14b8a6 0 45%,#fff 45%)'],
   ['vibrante','Vibrante','Degradado','linear-gradient(135deg,#7c3aed,#ff4d8d)'],
+  ['profesional','Profesional','Tu foto grande','radial-gradient(circle at 50% 50%,#fff 0 22%,#14b8a6 23% 27%,transparent 28%),linear-gradient(180deg,#0f4c81 0 50%,#f4f6fa 50%)'],
   ['voz','🎙️ Tarjeta con voz','Nuevo · Elite','radial-gradient(circle at 50% 62%,#14b8a6 0 16%,transparent 17%),linear-gradient(135deg,#0f4c81,#07090f 70%)']
 ];
 let LOGO = null;
@@ -388,11 +390,11 @@ const OPS = {
 };
 const RUB = [
   ['Dentista','portada',['#0f4c81','#14b8a6'],'Odontología general y estética','Sonrisas sanas, sin dolor y con precios claros',[['Limpieza dental','Revisión completa'],['Blanqueamiento','En una sesión'],['Ortodoncia','Brackets y alineadores']],'Lunes a viernes 9:00 a 18:00\nSábados 9:00 a 13:00'],
-  ['Médico','minimal',['#0f5257','#14b8a6'],'Medicina general','Atención cercana y a tiempo',[['Consulta general',''],['Certificados médicos',''],['Control de presión y glucosa','']],'Lunes a viernes 8:00 a 17:00'],
+  ['Médico','profesional',['#0f5257','#14b8a6'],'Medicina general','Atención cercana y a tiempo',[['Consulta general',''],['Certificados médicos',''],['Control de presión y glucosa','']],'Lunes a viernes 8:00 a 17:00'],
   ['Panadería','ejecutiva',['#3b2416','#e3a857'],'Pan artesanal y pasteles por encargo','Recién horneado todos los días',[['Pan de yuca','Caliente desde las 6:00'],['Tortas por encargo','Pide con 2 días'],['Bocaditos para eventos','']],'Todos los días 6:00 a 20:00'],
   ['Restaurante','portada',['#7a1f3d','#f2a541'],'Comida casera y a domicilio','Sabor de casa, listo en minutos',[['Almuerzo del día','Sopa, segundo y jugo'],['Platos a la carta',''],['Pedidos a domicilio','']],'Lunes a sábado 11:00 a 16:00'],
   ['Salón de belleza','vibrante',['#7a1f3d','#f4b6c2'],'Cortes, color y uñas','Sal sintiéndote increíble',[['Corte y peinado',''],['Tinte y mechas',''],['Manicure y pedicure','']],'Martes a domingo 9:00 a 19:00'],
-  ['Abogado','elegante',['#111111','#c9a45c'],'Abogado · Derecho civil y laboral','Asesoría clara para decisiones seguras',[['Consulta legal',''],['Contratos',''],['Trámites laborales','']],'Lunes a viernes 9:00 a 17:00'],
+  ['Abogado','profesional',['#111111','#c9a45c'],'Abogado · Derecho civil y laboral','Asesoría clara para decisiones seguras',[['Consulta legal',''],['Contratos',''],['Trámites laborales','']],'Lunes a viernes 9:00 a 17:00'],
   ['Gimnasio','vibrante',['#14532d','#facc15'],'Gimnasio y entrenamiento personal','Tu mejor versión empieza hoy',[['Mensualidad',''],['Entrenador personal',''],['Clases grupales','']],'Lunes a sábado 5:00 a 22:00'],
   ['Tienda de ropa','portada',['#111111','#e4002b'],'Moda para toda la familia','Lo nuevo de la temporada, a tu medida',[['Ropa de mujer',''],['Ropa de hombre',''],['Envíos a todo el país','']],'Lunes a domingo 10:00 a 20:00'],
   ['Mecánico','ejecutiva',['#1e3a5f','#ff7a59'],'Mecánica automotriz','Tu carro en buenas manos',[['Cambio de aceite',''],['Frenos y suspensión',''],['Diagnóstico por escáner','']],'Lunes a sábado 8:00 a 18:00'],
@@ -599,7 +601,7 @@ function render() {
       if ($('full').classList.contains('on')) $('frameFull').srcdoc = dv;
       guardarAvance(); return;
     }
-    const doc = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta.css?v=1.10.2"><style>.tc{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/tarjeta.js?v=1.10.2"><\/script></body></html>`;
+    const doc = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta.css?v=1.10.7"><style>.tc{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/tarjeta.js?v=1.10.7"><\/script></body></html>`;
     $('frame').srcdoc = doc; ultimo = doc;
     if ($('full').classList.contains('on')) $('frameFull').srcdoc = doc;
     guardarAvance();
@@ -646,7 +648,8 @@ function pintar() {
   const PL = LOGO ? LOGO.concat(PAL) : PAL, nL = LOGO ? LOGO.length : 0;
   $('pal').innerHTML = PL.map(([a, b], i) => `<button type="button" data-i="${i}"${i < nL ? ' class="de-logo"' : ''} aria-label="${i < nL ? 'Colores de tu logo' : 'Colores ' + (i + 1)}" aria-pressed="${a === D.colorPrincipal && b === D.colorAcento}"><i style="background:${a}"></i><i style="background:${b}"></i></button>`).join('');
   $('pLogo').hidden = $('xLogo').hidden = !D.logo; if (D.logo) $('pLogo').src = D.logo;
-  $('tLogo').textContent = D.logo ? 'Cambiar mi logo o foto' : 'Elegir o tomar mi logo o foto';
+  $('tLogo').textContent = D.diseno === 'profesional' ? (D.logo ? 'Cambiar mi foto' : 'Elegir o tomar mi foto') : D.logo ? 'Cambiar mi logo o foto' : 'Elegir o tomar mi logo o foto';
+  $('pLogo').classList.toggle('redonda', D.diseno === 'profesional');
   $('bColLogo').hidden = !(LOGO && LOGO.length);
   $('hDias').innerHTML = DIAS.map((x, i) => `<button type="button" data-d="${i}" aria-pressed="${HSEL.includes(i)}" aria-label="${x}">${x.slice(0, 2)}</button>`).join('');
   document.querySelectorAll('.nota-pro').forEach(n => { n.hidden = plan !== 'basica'; });
@@ -707,7 +710,7 @@ function guardarAvance() {
   if (!guardarAvance.a) { guardarAvance.a = 1; say('⚠ Este navegador no guarda tu avance. Termina tu diseño sin salir, o ábrelo en Chrome / Safari.'); }
 }
 fm.addEventListener('submit', e => e.preventDefault());
-$('dis').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; D.diseno = b.dataset.k; if (D.diseno === 'voz') plan = 'elite'; pintar(); render(); });
+$('dis').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const antes = D.diseno; D.diseno = b.dataset.k; if (D.diseno === 'voz') plan = 'elite'; logoParaDiseno(antes); pintar(); render(); });
 document.querySelectorAll('.chips[data-g]').forEach(c => c.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; D[c.dataset.g] = b.dataset.k; pintar(); render();
 }));
@@ -715,8 +718,10 @@ $('rub').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   RUBSEL = +b.dataset.i; const [t, dis, col, rubro, frase, serv, hor] = RUB[RUBSEL];
   /* 1.0.2 · si ya eligió la Tarjeta con voz, el ejemplo cambia datos y colores pero NO le quita la voz */
+  const antes = D.diseno;
   Object.assign(D, { diseno: D.diseno === 'voz' ? 'voz' : dis, colorPrincipal: col[0], colorAcento: col[1], rubro, frase, servicios: serv.map(x => x.slice()), horario: hor });
   if (!D.nombre) D.nombre = '';
+  logoParaDiseno(antes);
   pintar(); render(); say('✅ Ejemplo de ' + t + ' listo' + (D.diseno === 'voz' ? ' con voz 🎙️' : '') + '. Ahora escribe el nombre de tu negocio');
   const nb = fm.elements.nombre; setTimeout(() => { nb.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 250);
 });
@@ -817,23 +822,45 @@ function imagen(input, W, H, campo) {
     const f = input.files[0]; if (!f) return;
     const img = new Image();
     img.onload = () => {
+      if (campo === 'logo') FOTO0 = img; /* 1.10.7 · se guarda la foto original (en memoria) para recortarla si cambia a/desde «Profesional» */
+      if (campo === 'logo' && D.diseno === 'profesional') { fotoRedonda(img); say('📸 Tu foto quedó redonda y grande. Tus colores no cambian (puedes elegirlos en «Tus colores»).'); pintar(); render(); return; }
       const c = document.createElement('canvas'); c.width = W; c.height = H;
       const x = c.getContext('2d'), entero = campo === 'logo';
       const r = entero ? Math.min(W / img.width, H / img.height) * 0.9 : Math.max(W / img.width, H / img.height), w = img.width * r, h = img.height * r;
       x.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
       D[campo] = entero ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .85); pend[campo] = 1;
       if (entero) { const col = coloresDe(c); LOGO = col; if (col && col.length) { [D.colorPrincipal, D.colorAcento] = col[0]; say('🎨 Usamos los colores de tu logo. Puedes cambiarlos en «Tus colores».'); } else say('Logo listo. Elige tus colores en «Tus colores».'); }
-      URL.revokeObjectURL(img.src); pintar(); render();
+      if (campo !== 'logo') URL.revokeObjectURL(img.src);
+      pintar(); render();
     };
     img.onerror = () => say('No se pudo leer la imagen');
     img.src = URL.createObjectURL(f);
   });
 }
+/* 1.10.7 · diseño «Profesional»: la foto de la persona se recorta cuadrada (llena el círculo, sin bordes vacíos), 400×400 en JPEG.
+   Si cambia de diseño en la misma visita, se vuelve a preparar desde la foto original; si ya no la tenemos (recargó), le pedimos subirla otra vez. */
+let FOTO0 = null;
+function fotoRedonda(img) {
+  const S = 400, c = document.createElement('canvas'); c.width = c.height = S;
+  const x = c.getContext('2d'), r = Math.max(S / img.width, S / img.height), w = img.width * r, h = img.height * r;
+  x.fillStyle = '#fff'; x.fillRect(0, 0, S, S);
+  x.drawImage(img, (S - w) / 2, Math.max(S - h, Math.min(0, (S - h) * .25)), w, h); /* en fotos verticales deja la cara arriba */
+  D.logo = c.toDataURL('image/jpeg', .88); pend.logo = 1;
+  const col = coloresDe(c); LOGO = col;
+}
+function logoParaDiseno(antes) {
+  if (!D.logo || antes === D.diseno || (antes !== 'profesional' && D.diseno !== 'profesional')) return;
+  if (FOTO0) {
+    if (D.diseno === 'profesional') { fotoRedonda(FOTO0); say('📸 Preparamos tu foto redonda y grande para el diseño Profesional'); }
+    else { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), r = Math.min(256 / FOTO0.width, 256 / FOTO0.height) * .9;
+      x.drawImage(FOTO0, (256 - FOTO0.width * r) / 2, (256 - FOTO0.height * r) / 2, FOTO0.width * r, FOTO0.height * r); D.logo = c.toDataURL('image/png'); pend.logo = 1; }
+  } else if (D.diseno === 'profesional') say('📸 Para que tu foto llene el círculo, súbela otra vez en «Tu foto»');
+}
 imagen($('fLogo'), 256, 256, 'logo');
 imagen($('fLogoCam'), 256, 256, 'logo'); /* 1.10.3 · 📷 Tomar foto (cámara del teléfono, de frente) */
 imagen($('fPort'), 900, 450, 'portada');
 imagen($('fFondo'), 720, 1280, 'fondoFoto');
-$('xLogo').addEventListener('click', () => { D.logo = ''; pend.logo = 1; $('fLogo').value = ''; LOGO = null; pintar(); render(); });
+$('xLogo').addEventListener('click', () => { D.logo = ''; pend.logo = 1; FOTO0 = null; $('fLogo').value = ''; LOGO = null; pintar(); render(); });
 $('xPort').addEventListener('click', () => { D.portada = ''; pend.portada = 1; $('fPort').value = ''; pintar(); render(); });
 
 /* 1.10.2 · GALERÍA (Premium Elite): hasta 6 fotos, 1200×900 máx. en JPEG (~150 KB c/u); se muestran en la vista previa solo con Elite.
