@@ -133,7 +133,7 @@
   $("btnSalir").onclick = function () { salir(false); };
   /* 1.10.23 · VERSIONES siempre a la vista (pedido del dueño 08/12): panel + script que está corriendo en Google.
      Si el script es más viejo que el que este panel espera, avisa «Pega el script X». Subir SCRIPT_ESPERADO cada vez que se entrega un script nuevo. */
-  var PANEL_V = "1.10.27", SCRIPT_ESPERADO = "1.10.7";
+  var PANEL_V = "1.10.28", SCRIPT_ESPERADO = "1.10.8";
   function cmpV(a, b) { a = String(a || "0").split(".").map(Number); b = String(b || "0").split(".").map(Number); for (var i = 0; i < 3; i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
   function pintarVersiones() {
     var el = $("versiones"); if (!el) return;
@@ -1037,6 +1037,7 @@
     if (soloTarj && btnTar) { /* solo tarjeta: se entrega al publicar */ }
     else if ((col === "pagada" || col === "prep") && sig) btns += '<button class="btn ' + (sig === "Entregado" ? "btn-verde" : "btn-oro") + ' btn-peq' + (sig === "Entregado" && sal > 0 ? " apagado" : "") + '" data-av="' + esc(envia) + '" data-paso="' + esc(sig) + '" data-cod="' + esc(x.codigo) + '" data-tipo="' + tipo + '">' + esc(PASOS.texto(tipo, sig).boton) + '</button>';
     btns += '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + wa(x.celular, "Hola " + x.nombre + ", te escribe IASYN sobre tu compra " + x.codigo + ".\n📦 Síguela aquí: " + SEG + encodeURIComponent(x.codigo)) + '">💬 WhatsApp</a>';
+    if (/@/.test(String(x.correo || "")) && !/rechaz|anulad/i.test(String(x.estado))) btns += '<button class="btn btn-borde btn-peq" data-reenviar="' + esc(x.codigo) + '" data-correo="' + esc(x.correo) + '">📧 Reenviar correo</button>'; /* 1.10.28 */
     /* 1.8.0 (48): «Anular» separado, abajo y en rojo, para no tocarlo por error */
     var peligro = (col === "pagada" || col === "prep" || col === "entregada") && x.estado === "Confirmada" ? '<div class="zona-peligro"><button class="btn btn-peq btn-rojo" data-anular="' + esc(x.codigo) + '">⛔ Anular venta</button></div>' : "";
     return '<div class="item ven' + (pend ? " pend" : "") + '" data-col="' + col + '" data-cod="' + esc(x.codigo) + '" data-nom="' + esc(x.nombre) + '" data-cel="' + esc(x.celular) + '" data-tot="' + esc(dinero(x.total)) + '">' +
@@ -1135,6 +1136,18 @@
               avisarCliente("¿Enviar su tarjeta a " + it.dataset.nom + "?", it.dataset.cel, msg);
             });
           }).catch(function () { b.disabled = false; b.textContent = "🚀 Publicar y enviar al cliente"; falla(); });
+        };
+      });
+      /* 1.10.28 · «📧 Reenviar correo» (script 1.10.8: reenviarCorreo) */
+      document.querySelectorAll("[data-reenviar]").forEach(function (b) {
+        b.onclick = function () {
+          if (!confirm("¿Reenviar el correo de la compra " + b.dataset.reenviar + " a " + b.dataset.correo + "?")) return;
+          b.disabled = true; b.textContent = "Enviando…";
+          api("reenviarCorreo", { codigo: b.dataset.reenviar }).then(function (r) {
+            b.disabled = false; b.textContent = "📧 Reenviar correo";
+            if (r && r.ok) aviso("📧 Correo enviado a " + r.correo + ". Que revise también «Correo no deseado».");
+            else aviso((r && /no reconocida/i.test(r.mensaje || "")) ? "Pega el script 1.10.8 para reenviar correos." : (r && r.mensaje) || "No se pudo enviar.", "error");
+          }).catch(function () { b.disabled = false; b.textContent = "📧 Reenviar correo"; aviso("Sin conexión. Inténtalo otra vez.", "error"); });
         };
       });
       document.querySelectorAll("[data-anular]").forEach(function (b) {

@@ -5,7 +5,7 @@
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.10.7"; // 08/12 20:50 TARJETAS (orden del dueño «que funcione para todas las compras»): 1.10.7 = «📋 Todas tus compras» como «Todos tus pedidos» de MiPedido: cada cliente tiene un enlace personal cliente.html?t=CLAVE (CLAVE = HMAC del celular con un secreto de la hoja; no se guarda en ninguna columna) que le devuelve TODAS sus compras en cualquier teléfono; acciones nuevas todasMisCompras (pública) y clavesClientes (panel). Nada más cambia · antes 1.10.6: 08/12 TARJETAS (orden del dueño): 1.10.6 = galería Premium Elite guardada en Drive (columna «galeria»), renovación Elite $24 y extras $5 como producto «tarjeta-servicio» (la renovación alarga la MISMA licencia; no crea otra), Básica/Pro sin vencimiento, Elite vencida = la tarjeta sigue en línea pero no se edita hasta renovar · antes 1.10.5: 08/12 PLATAFORMA: 1.10.5 = «🧹 Borrar compras de prueba» desde el panel (respaldo automático; solo Ventas/Clientes/Citas) y la cita rechaza días/horas cerrados · 1.10.4: 1.10.4 = calendario del mes del panel (días cerrados/abiertos, horas cerradas, almuerzo, sábado) públicos para la página de citas · 1.10.3: la hora de las citas ya no sale «1899-12-30 09:30» (se lee y se guarda como texto) y esa hora vuelve a contar como OCUPADA; modalidades de cita (agenda_linea/presencial/llamada) y dirección públicas · antes 1.10.2: 07/12 PLATAFORMA (orden del dueño): venta configurable desde el panel (venta_3a, venta_sv, venta_50), sin cuotas, 1 sistema por línea, Precios ordenados (las filas repetidas se apagan solas; migrarCatalogo ya no duplica) · antes: (06/12 19:20: +1 línea de Odontología en tipoLicencia; VERSION NO se sube a propósito: subirla vuelve a correr migrarCatalogo y duplica filas de Precios) · 1.10.0: panel único de licencias de TODOS los productos + consulta/instalación desde cada sistema
+var VERSION = "1.10.8"; // 08/12 22:50 TARJETAS (orden del dueño «súbelo»): 1.10.8 = «📧 Reenviar correo» (acción reenviarCorreo, solo panel) + todos los correos al cliente llevan también «📋 Ver todas mis compras». Nada más cambia · antes 1.10.7: 08/12 20:50 TARJETAS (orden del dueño «que funcione para todas las compras»): 1.10.7 = «📋 Todas tus compras» como «Todos tus pedidos» de MiPedido: cada cliente tiene un enlace personal cliente.html?t=CLAVE (CLAVE = HMAC del celular con un secreto de la hoja; no se guarda en ninguna columna) que le devuelve TODAS sus compras en cualquier teléfono; acciones nuevas todasMisCompras (pública) y clavesClientes (panel). Nada más cambia · antes 1.10.6: 08/12 TARJETAS (orden del dueño): 1.10.6 = galería Premium Elite guardada en Drive (columna «galeria»), renovación Elite $24 y extras $5 como producto «tarjeta-servicio» (la renovación alarga la MISMA licencia; no crea otra), Básica/Pro sin vencimiento, Elite vencida = la tarjeta sigue en línea pero no se edita hasta renovar · antes 1.10.5: 08/12 PLATAFORMA: 1.10.5 = «🧹 Borrar compras de prueba» desde el panel (respaldo automático; solo Ventas/Clientes/Citas) y la cita rechaza días/horas cerrados · 1.10.4: 1.10.4 = calendario del mes del panel (días cerrados/abiertos, horas cerradas, almuerzo, sábado) públicos para la página de citas · 1.10.3: la hora de las citas ya no sale «1899-12-30 09:30» (se lee y se guarda como texto) y esa hora vuelve a contar como OCUPADA; modalidades de cita (agenda_linea/presencial/llamada) y dirección públicas · antes 1.10.2: 07/12 PLATAFORMA (orden del dueño): venta configurable desde el panel (venta_3a, venta_sv, venta_50), sin cuotas, 1 sistema por línea, Precios ordenados (las filas repetidas se apagan solas; migrarCatalogo ya no duplica) · antes: (06/12 19:20: +1 línea de Odontología en tipoLicencia; VERSION NO se sube a propósito: subirla vuelve a correr migrarCatalogo y duplica filas de Precios) · 1.10.0: panel único de licencias de TODOS los productos + consulta/instalación desde cada sistema
 var URL_PANEL = "https://iasyndigital.fyi/panel"; // 1.10.0: dominio propio
 var URL_TARJETAS = "https://iasyndigital.fyi/tarjetas/"; // 1.10.0: dominio propio
 var ESTADOS_TARJETA = ["Borrador", "Pago en revisión", "Publicada", "Suspendida"];
@@ -135,6 +135,7 @@ function doPost(e) {
       case "anularVenta": return salida(anularVenta(d, u)); // 1.5.0
       case "clientes": return salida({ ok: true, datos: filas("Clientes").reverse() });
       case "clavesClientes": return salida(clavesClientes()); // 1.10.7: el panel arma «📋 Todas tus compras» en cada WhatsApp
+      case "reenviarCorreo": return salida(reenviarCorreo(d, u)); // 1.10.8: «📧 Reenviar correo» de una venta
       case "licencias": return salida(licenciasPanel()); // 1.10.0: con estado, color y producto de cada licencia
       case "licenciaAccion": return salida(licenciaAccion(d, u)); // 1.10.0
       case "nuevaLicencia": return salida(nuevaLicencia(d, u)); // 1.10.0
@@ -395,7 +396,7 @@ function crearCompra(d) {
     "<h2>¡Gracias, " + limpio(String(d.nombre).split(" ")[0], 40) + "!</h2><p>Recibimos tu compra <b>" + cod + "</b>.</p>" + tablaItems(I, C.total) + (PP.descuento > 0 ? "<p>Incluye tu descuento por pago completo: <b>$" + PP.descuento + "</b>.</p>" : "") +
     (PP.saldo > 0 ? "<p>Pagas ahora <b>$" + PP.a_pagar + "</b>. El saldo de <b>$" + PP.saldo + "</b> se paga al entregarte tu sistema.</p>" : "") +
     "<p>⏳ <b>Estamos verificando tu pago.</b> Apenas lo veamos en nuestra cuenta, te avisamos y activamos tu compra.</p>" +
-    '<p><a href="' + urlCliente() + "?c=" + cod + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Seguir mi compra</a></p>');
+    '<p><a href="' + urlCliente() + "?c=" + cod + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Seguir mi compra</a></p>', d.celular);
   return { ok: true, codigo: cod, total: C.total, a_pagar: PP.a_pagar, saldo: PP.saldo, descuento: PP.descuento, items: I };
 }
 /* 1.10.5 · «🧹 Borrar compras de prueba» (pedido del dueño 08/12): primero una COPIA de toda la hoja, luego borra las filas
@@ -587,7 +588,7 @@ function confirmarVenta(d, u) {
     correoCliente(V.correo, "Tu pago fue confirmado · " + V.codigo,
       "<h2>✅ ¡Pago confirmado!</h2><p>Hola " + String(V.nombre).split(" ")[0] + ", ya vimos tu pago de <b>$" + pag + "</b> en nuestra cuenta.</p>" + (sal > 0 ? "<p>Saldo pendiente: <b>$" + sal + "</b>, se paga al entregarte tu sistema.</p>" : "") + tablaItems(itemsDeVenta(V).map(function (x) { x.cantidad = Number(x.cantidad) || 1; return x; }), V.total) +
       (lics.some(function (l) { return !/tarjeta/i.test(l.sistema); }) ? "<p><b>Tus licencias:</b><br>" + lics.filter(function (l) { return !/tarjeta/i.test(l.sistema); }).map(function (l) { return l.sistema + " · " + l.opcion + " — código <b>" + l.codigo + "</b> · vigencia " + l.vence; }).join("<br>") + "</p>" : "") +
-      '<p><a href="' + urlCliente() + "?c=" + V.codigo + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Ver mi compra</a></p>');
+      '<p><a href="' + urlCliente() + "?c=" + V.codigo + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Ver mi compra</a></p>', V.celular);
     return { ok: true, licencia: primero ? primero.codigo : "", vence: primero ? primero.vence : "", licencias: lics, celular: V.celular, nombre: V.nombre, sistema: V.sistema, total: V.total, pagado: pag, saldo: sal > 0 ? sal : 0,
       tarjeta: itemsDeVenta(V).some(function (x) { return x.sistema_id === "tarjeta-digital"; }), servicio: serv };
   } finally { lock.releaseLock(); }
@@ -608,7 +609,7 @@ function avanceVenta(d, u) {
     if (av === "Entregado") correoCliente(V.correo, "Tu compra fue entregada · " + V.codigo,
       "<h2>🎉 ¡Listo, " + limpio(String(V.nombre).split(" ")[0], 40) + "!</h2><p>Tu compra <b>" + V.codigo + "</b> ya está entregada y funcionando.</p>" + tablaItems(itemsDeVenta(V).map(function (x) { x.cantidad = Number(x.cantidad) || 1; return x; }), V.total) +
       "<p>Cualquier duda, escríbenos por WhatsApp. ¡Gracias por confiar en nosotros!</p>" +
-      '<p><a href="' + urlCliente() + "?c=" + V.codigo + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Ver mi compra</a></p>');
+      '<p><a href="' + urlCliente() + "?c=" + V.codigo + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Ver mi compra</a></p>', V.celular);
     return { ok: true, avance: av, tipo: tipoVenta(V), celular: V.celular, nombre: V.nombre, total: V.total };
   } finally { lock.releaseLock(); }
 }
@@ -648,7 +649,7 @@ function cobrarSaldo(d, u) {
     historial(r, V, "Saldo cobrado $" + m + " (" + u.usuario + ")" + (nuevo > 0 ? " · falta $" + nuevo : " · pagado completo"));
     bitacora(u.usuario, "saldo cobrado", V.codigo + " · $" + m);
     correoCliente(V.correo, "Recibimos tu pago · " + V.codigo, "<h2>✅ Recibimos tu pago de $" + m + "</h2><p>" + (nuevo > 0 ? "Te queda un saldo de <b>$" + nuevo + "</b>." : "Tu compra <b>" + V.codigo + "</b> está pagada completa. ¡Gracias!") + "</p>" +
-      '<p><a href="' + urlCliente() + "?c=" + V.codigo + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Ver mi compra</a></p>');
+      '<p><a href="' + urlCliente() + "?c=" + V.codigo + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Ver mi compra</a></p>', V.celular);
     return { ok: true, saldo: nuevo, pagado: pag, monto: m, celular: V.celular, nombre: V.nombre };
   } finally { lock.releaseLock(); }
 }
@@ -910,14 +911,17 @@ function avisar(asunto, html) {
 }
 /* 1.6.0: comprobante por correo para el CLIENTE (como las tiendas grandes): al comprar y al confirmar su pago */
 function urlCliente() { return String(urlPanel()).replace(/panel(\.html)?([?#].*)?$/, function (m, h) { return "cliente" + (h || ""); }); } // 1.10.0: también con /panel (dominio)
-function correoCliente(to, asunto, html) {
+function correoCliente(to, asunto, html, cel) { // 1.10.8: cel (opcional) → botón «📋 Ver todas mis compras»; devuelve true si salió
   try {
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(to || ""))) return;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(to || ""))) return false;
+    var ct = cel ? claveCliente(cel) : "";
+    if (ct) html += '<p><a href="' + urlCliente() + "?t=" + ct + '" style="display:inline-block;background:#1f2937;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">📋 Ver todas mis compras</a></p><p style="color:#777;font-size:12px">Guarda este correo: con estos botones ves tus compras desde cualquier teléfono, aunque borres el historial.</p>';
     var cfg = mapa("Configuracion", "clave", "valor"), emp = cfg.empresa || "IASYN";
     MailApp.sendEmail({ to: String(to), subject: emp + " · " + asunto, name: emp, replyTo: cfg.correo || undefined,
       htmlBody: '<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#1a1a1a">' + html +
         '<p style="color:#777;font-size:12px;margin-top:24px">' + emp + (cfg.whatsapp ? " · WhatsApp " + cfg.whatsapp : "") + "</p></div>" });
-  } catch (e) { try { bitacora("sistema", "correo", "No se pudo enviar al cliente: " + String(e).slice(0, 200)); } catch (x) {} }
+    return true;
+  } catch (e) { try { bitacora("sistema", "correo", "No se pudo enviar al cliente: " + String(e).slice(0, 200)); } catch (x) {} return false; }
 }
 function tablaItems(items, total) {
   return '<table style="width:100%;border-collapse:collapse;margin:10px 0">' + items.map(function (x) {
@@ -1097,6 +1101,29 @@ function todasMisCompras(d) {
   if (!cel) return { ok: false, mensaje: "Este enlace no es válido o ya no tiene compras. Escríbenos por WhatsApp." };
   var suyas = V.filter(function (x) { return String(x.celular || "").replace(/\D/g, "").slice(-9) === cel; });
   return { ok: true, codigos: suyas.map(function (x) { return x.codigo; }).reverse().slice(0, 10), nombre: String((suyas[suyas.length - 1] || {}).nombre || "").trim().split(/\s+/)[0] };
+}
+/* 1.10.8 · «📧 REENVIAR CORREO» (panel): vuelve a mandar al cliente el correo de su compra según cómo va
+   (verificando pago / confirmada / entregada), con «Ver mi compra» y «📋 Ver todas mis compras». Sirve para las compras
+   cuyo correo no salió (p. ej. antes de dar el permiso de correo al script). */
+function reenviarCorreo(d, u) {
+  var r = buscarFila("Ventas", "codigo", String(d.codigo || "")); if (!r) return { ok: false, mensaje: "No encontramos esa venta." };
+  var V = r.o, to = String(V.correo || "").trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return { ok: false, mensaje: "Esta compra no tiene un correo válido." };
+  if (/rechaz|anulad/i.test(String(V.estado))) return { ok: false, mensaje: "Esta compra está " + String(V.estado).toLowerCase() + ": no se reenvía." };
+  try { if (MailApp.getRemainingDailyQuota() < 1) return { ok: false, mensaje: "Hoy ya se usó el límite de correos de Google. Inténtalo mañana." }; }
+  catch (e) { return { ok: false, mensaje: "El script no tiene permiso de correo: en Apps Script ejecuta «autorizar»." }; }
+  var nom = limpio(String(V.nombre || "").split(" ")[0], 40), items = tablaItems(itemsDeVenta(V).map(function (x) { x.cantidad = Number(x.cantidad) || 1; return x; }), V.total);
+  var lics = filas("Licencias").filter(function (l) { return String(l.venta) === String(V.codigo) && !/tarjeta/i.test(String(l.sistema)) && !/anulad/i.test(String(l.estado)); });
+  var cuerpo, asunto;
+  if (V.estado === "Por confirmar") { asunto = "Tu compra " + V.codigo; cuerpo = "<p>⏳ <b>Estamos verificando tu pago.</b> Apenas lo veamos en nuestra cuenta, te avisamos y activamos tu compra.</p>"; }
+  else if (V.avance === "Entregado") { asunto = "Tu compra " + V.codigo + " · entregada"; cuerpo = "<p>🎉 Tu compra ya está <b>entregada y funcionando</b>.</p>"; }
+  else { asunto = "Tu compra " + V.codigo + " · pago confirmado"; cuerpo = "<p>✅ <b>Tu pago está confirmado.</b>" + (V.avance ? " Estado: " + limpio(V.avance, 60) + "." : "") + "</p>" + (saldoDe(V) > 0 ? "<p>Saldo pendiente: <b>$" + saldoDe(V) + "</b>.</p>" : ""); }
+  var html = "<h2>Hola " + nom + ", aquí está tu compra " + V.codigo + "</h2>" + items + cuerpo +
+    (lics.length ? "<p><b>Tus licencias:</b><br>" + lics.map(function (l) { return l.sistema + " · " + l.opcion + " — código <b>" + l.codigo + "</b> · vigencia " + l.vence; }).join("<br>") + "</p>" : "") +
+    '<p><a href="' + urlCliente() + "?c=" + V.codigo + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Ver mi compra</a></p>';
+  if (!correoCliente(to, asunto, html, V.celular)) return { ok: false, mensaje: "Google no dejó enviar el correo. Mira la Bitácora." };
+  bitacora(u.usuario, "correo reenviado", V.codigo + " → " + to);
+  return { ok: true, correo: to };
 }
 /* 1.5.0: «Mis compras» del teléfono del cliente (hasta 10 códigos) */
 function misCompras(codigos) {
