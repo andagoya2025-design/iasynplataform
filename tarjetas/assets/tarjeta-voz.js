@@ -1,4 +1,4 @@
-/* IASYN · TARJETA CON VOZ 1.0.6 (08/12/2026) · 1.0.6: si el teléfono NO tiene voz instalada (p. ej. Huawei sin servicios de Google), la tarjeta lo dice en vez de quedarse callada · 1.0.5 (05/12/2026) · 1.0.5: «Guardar contacto» grande debajo de WhatsApp (como los otros 5 diseños) · 1.0.4 (05/12/2026) · 1.0.4: «▶ Escuchar la tarjeta» primero y resaltado (antes era el último botón y quedaba escondido) · 1.0.3 (05/12/2026) · 1.0.3: modo «solo asistente» (window.TARJETA_SOLO_ASISTENTE) para poner la voz en los otros 5 diseños; voz 1.2.6 · 1.0.2: iPhone igual que el Asistente Personal 1.2.3 y Aura: el micrófono se abre en el MISMO toque («Te escucho» y escucha); el saludo va en letras · 1.0.1: voz 1.2.3
+/* IASYN · TARJETA CON VOZ 1.0.7 (08/12/2026) · 1.0.7: libera la voz trabada al abrir · 1.0.6 (08/12/2026) · 1.0.6: si el teléfono NO tiene voz instalada (p. ej. Huawei sin servicios de Google), la tarjeta lo dice en vez de quedarse callada · 1.0.5 (05/12/2026) · 1.0.5: «Guardar contacto» grande debajo de WhatsApp (como los otros 5 diseños) · 1.0.4 (05/12/2026) · 1.0.4: «▶ Escuchar la tarjeta» primero y resaltado (antes era el último botón y quedaba escondido) · 1.0.3 (05/12/2026) · 1.0.3: modo «solo asistente» (window.TARJETA_SOLO_ASISTENTE) para poner la voz en los otros 5 diseños; voz 1.2.6 · 1.0.2: iPhone igual que el Asistente Personal 1.2.3 y Aura: el micrófono se abre en el MISMO toque («Te escucho» y escucha); el saludo va en letras · 1.0.1: voz 1.2.3
    Lee window.DATOS (mismos campos que las tarjetas de siempre + voz, asistente) y dibuja la tarjeta «Voz Premium».
    El asistente responde SOLO con los datos de la tarjeta. Sin IA, sin memoria, sin base de datos: no guarda ni escribe nada.
    Usa AsisMotor (entendimiento) y AsisVoz (hablar y escuchar, receta iPhone de Aura) sin cambios. */
@@ -384,6 +384,8 @@
       e.className = 'ab ' + (EHs.abierto ? 'si' : 'no'); e.innerHTML = '<i></i>' + esc(id === 'tcEstado' ? (EHs.abierto ? 'Abierto ahora' : 'Cerrado ahora') : EHs.txt); e.hidden = false; }); }
   window.__tarjetaVoz = { resp: resp, estadoHoy: estadoHoy, leerHorario: leerHorario };
 })();
+/* 1.0.7 · si al abrir la tarjeta la voz quedó «ocupada» por una página anterior (Chrome Android), se libera para que hable */
+(function () { try { var s = window.speechSynthesis; if (s && (s.speaking || s.pending)) s.cancel(); } catch (e) {} })();
 /* 1.0.6 · AVISO «este teléfono no tiene voz». asis-voz.js (copia fija) no se toca: aquí solo se mira, 1,8 s después de tocar
    «Escuchar» o una pregunta, si el teléfono tiene voces en español. Si no tiene ninguna (o no tiene motor de voz), sale un aviso
    una sola vez por visita. Si el dueño de la tarjeta apagó el sonido (AsisVoz.silencio) o la voz suena, no sale nada. */

@@ -193,7 +193,7 @@ ${d.firma ? `<footer class="f">${esc(d.firma)}</footer>` : ''}
   if (conVoz && document.getElementById('tvoz')) {
     window.TARJETA_SOLO_ASISTENTE = true;
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'assets/tarjeta-asistente.css?v=1.10.0'; document.head.appendChild(l);
-    const cola = ['assets/asis-motor.js?v=1.0.1', 'assets/asis-voz.js?v=1.2.6', 'assets/tarjeta-voz.js?v=1.0.6'];
+    const cola = ['assets/asis-motor.js?v=1.0.1', 'assets/asis-voz.js?v=1.2.6', 'assets/tarjeta-voz.js?v=1.0.7'];
     const sig = () => { const u = cola.shift(); if (!u) return; const s = document.createElement('script'); s.src = base + u; s.onload = sig; document.body.appendChild(s); };
     sig();
   }

@@ -16,7 +16,7 @@ const CONFIG = {
   script: (window.IASYN_CONFIG || {}).URL_SCRIPT || "", // 21: se toma de js/config.js
   comprar: "../../comprar.html?s=tarjeta-digital&o=",
   planes: [
-    ["basica", "Básica", "$15", "Para tener tu tarjeta ya. Pago único, sin voz.", "", ["Tu logo, nombre y frase", "WhatsApp, llamar, redes y ubicación", "Código QR para imprimir", "Cualquiera de los 5 diseños"]],
+    ["basica", "Básica", "$15", "Para tener tu tarjeta ya. Pago único, sin voz.", "", ["Tu logo o tu foto, nombre y frase", "Foto grande de tu local (diseño Portada) y fondo con foto", "WhatsApp, llamar, redes y ubicación con GPS/Waze", "«Guardar contacto» con un toque", "Código QR para imprimir", "Cualquiera de los 5 diseños y tus colores"]],
     ["pro", "Pro", "$29", "La más completa para vender. Pago único.", "Recomendado", ["Todo lo de la Básica", "🎙️ Tu tarjeta habla y responde a tus clientes", "Lista de servicios o productos con botón «pedir»", "Horario de atención", "1 cambio gratis después de entregada (los demás, $5)"]],
     ["elite", "Premium Elite", "$59", "Incluye el primer año. Renovación $24/año.", "", ["Todo lo de la Pro", "🎙️ Voz completa y el diseño 3D «Tarjeta con voz»", "Tú la editas cuando quieras", "Galería de fotos", "Cambios ilimitados durante el año"]]
   ]
@@ -489,6 +489,17 @@ try { D = Object.assign({}, VACIO, JSON.parse(localStorage.getItem(KEY)) || {});
 const q = new URLSearchParams(location.search);
 if (DIS.some(x => x[0] === q.get('d'))) D.diseno = q.get('d');
 let plan = ['basica', 'pro', 'elite'].includes(new URLSearchParams(location.search).get('plan')) ? new URLSearchParams(location.search).get('plan') : 'pro';
+/* 1.10.7 · el plan elegido se RECUERDA: antes, al recargar la página volvía al plan del enlace (p. ej. Básica) aunque el
+   cliente hubiera elegido otro. Ahora gana el último plan que tocó (se guarda en el teléfono y en la dirección de la página). */
+const PLAN_KEY = 'iasyn-crear-plan';
+try { const pg = localStorage.getItem(PLAN_KEY); if (['basica', 'pro', 'elite'].includes(pg) && localStorage.getItem(KEY) && !new URLSearchParams(location.search).get('plan')) plan = pg; /* si el enlace trae ?plan, manda el enlace (al cambiar de plan la dirección se actualiza sola, así recargar no lo pierde) */ } catch (e) {}
+let planVisto = plan;
+function recordarPlan() {
+  if (plan === planVisto) return; planVisto = plan;
+  if (new URLSearchParams(location.search).get('id')) return; // «Mi Tarjeta»: manda el plan comprado
+  try { localStorage.setItem(PLAN_KEY, plan); } catch (e) {}
+  try { const u = new URL(location.href); u.searchParams.set('plan', plan); u.searchParams.delete('nuevo'); history.replaceState(null, '', u); } catch (e) {}
+}
 if (!Array.isArray(D.galeria)) D.galeria = [];
 if (D.diseno === 'voz') plan = 'elite'; // la tarjeta con voz es Premium Elite
 const GK = 'iasyn-crear-id';
@@ -568,13 +579,22 @@ function datosTarjeta() {
     redesIconos: D.redesIconos === 'si', mapa: D.mapa || coordsDe(D.mapaUrl), mapaUrl: mapaValido(D.mapaUrl)
   });
 }
-let tm, ultimo = '';
+let tm, ultimo = '', ultimoJson = '';
+/* 1.10.7 · la voz se trababa después de muchos cambios: al redibujar la vista previa MIENTRAS hablaba, Chrome (Android)
+   dejaba la voz «ocupada» y ya no hablaba hasta cerrar la página. Ahora: se calla la voz ANTES de redibujar, y si el
+   diseño no cambió, la vista previa no se vuelve a cargar (así no se corta lo que está diciendo). */
+function callarVistas() {
+  ['frame', 'frameFull', 'frameRev'].forEach(id => { try { const w = $(id) && $(id).contentWindow; if (w && w.speechSynthesis) w.speechSynthesis.cancel(); } catch (e) {} });
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+}
 function render() {
   clearTimeout(tm);
   tm = setTimeout(() => {
     const json = JSON.stringify(datosTarjeta()).replace(/</g, '\\u003c');
+    if (json + D.diseno === ultimoJson && ultimo) { guardarAvance(); return; }
+    ultimoJson = json + D.diseno; callarVistas();
     if (D.diseno === 'voz') { /* Tarjeta con voz: su propio diseño y asistente */
-      const dv = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta-voz.css?v=1.0.5"><style>.tv{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/asis-motor.js?v=1.0.1"><\/script><script src="../assets/asis-voz.js?v=1.2.6"><\/script><script src="../assets/tarjeta-voz.js?v=1.0.6"><\/script></body></html>`;
+      const dv = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta-voz.css?v=1.0.5"><style>.tv{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/asis-motor.js?v=1.0.1"><\/script><script src="../assets/asis-voz.js?v=1.2.6"><\/script><script src="../assets/tarjeta-voz.js?v=1.0.7"><\/script></body></html>`;
       $('frame').srcdoc = dv; ultimo = dv;
       if ($('full').classList.contains('on')) $('frameFull').srcdoc = dv;
       guardarAvance(); return;
@@ -589,11 +609,12 @@ function render() {
 /* 1.10.5 · «0 · Elige tu plan» AL PRINCIPIO: el cliente diseña viendo lo que de verdad compra (antes arrancaba en Pro y
    el plan se elegía recién al final: quien terminaba en Básica sentía que «perdía» servicios, horario y voz). */
 const PLAN0_TXT = {
-  basica: '✓ Logo, WhatsApp, llamar, redes, ubicación y QR. ✗ Sin voz, sin servicios ni horario.',
+  basica: '✓ Tu logo o foto, foto del local (diseño Portada), WhatsApp, llamar, redes, ubicación con GPS, QR y «Guardar contacto». ✗ Sin voz, sin servicios ni horario.',
   pro: '✓ Todo lo de la Básica + 🎙️ tu tarjeta habla, servicios con botón «pedir» y horario.',
   elite: '✓ Todo lo de la Pro + diseño 3D con voz, galería de fotos y la editas tú cuando quieras.'
 };
 function pintarPlan0() {
+  recordarPlan();
   if (!$('plan0')) return;
   $('plan0').innerHTML = CONFIG.planes.map(([k, t, p, d, tag]) => `<button type="button" role="radio" data-k="${k}" aria-checked="${plan === k}" aria-pressed="${plan === k}">${tag ? `<em>${tag}</em>` : ''}<b>${t}</b><span>${p}</span></button>`).join('');
   $('plan0Txt').textContent = PLAN0_TXT[plan] || '';
@@ -886,7 +907,7 @@ if (D.fuente) letrasMuestra();
 const vista = v => { $('grid').dataset.v = v; $('tE').setAttribute('aria-pressed', v === 'E'); $('tV').setAttribute('aria-pressed', v === 'V'); window.scrollTo({ top: 0 }); };
 $('tE').addEventListener('click', () => vista('E'));
 function abrirFull() {
-  clearTimeout(tm); render(); setTimeout(() => { $('frameFull').srcdoc = ultimo; }, 200);
+  clearTimeout(tm); render(); setTimeout(() => { callarVistas(); $('frameFull').srcdoc = ultimo; }, 200);
   $('full').classList.add('on'); $('fbar').hidden = false; $('fCerrar').hidden = false; document.body.style.overflow = 'hidden';
   try { history.pushState({ full: 1 }, ''); } catch (e) {}
   $('tV').setAttribute('aria-pressed', 'true'); $('tE').setAttribute('aria-pressed', 'false');
@@ -1020,7 +1041,7 @@ function irAPagar(conDiseno) {
   if (conDiseno) $('okId').textContent = G.id;
   /* Antes de pagar: ver cómo quedó y probarla (la tarjeta real guardada, con su voz si es «Tarjeta con voz») */
   $('revisa').hidden = !(conDiseno && G.id);
-  if (conDiseno && G.id) { $('frameRev').srcdoc = ultimo; $('aProbar').href = '../t/?id=' + encodeURIComponent(G.id) + '&k=' + encodeURIComponent(G.clave || ''); }
+  if (conDiseno && G.id) { callarVistas(); $('frameRev').srcdoc = ultimo; $('aProbar').href = '../t/?id=' + encodeURIComponent(G.id) + '&k=' + encodeURIComponent(G.clave || ''); }
   $('paso2').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 /* 1.10.2 · la tienda aún no guarda la galería: se pide enviar las fotos por WhatsApp (no se pierde nada) */
