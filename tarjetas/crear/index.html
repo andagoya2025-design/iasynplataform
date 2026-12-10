@@ -991,12 +991,38 @@ function imgEnvio(k) {
   if (!v.startsWith('data:')) return undefined;
   const [h, b64] = v.split(','); return { tipo: h.slice(5, h.indexOf(';')), b64 };
 }
+/* F01: conserva el token de una operación ambigua, no el PIN ni las imágenes.
+ * El servidor antiguo sigue utilizando su flujo habitual. */
+async function f01Enviar(body) {
+  let capability;
+  try { capability = await api('version', {}, true); } catch(e) { return {ok:false,reintentar:true,mensaje:'No se pudo verificar el servicio de guardado. Inténtalo otra vez.'}; }
+  if (!capability || !capability.ok) return {ok:false,reintentar:true,mensaje:'No se pudo verificar el servicio de guardado. Inténtalo otra vez.'};
+  if (!capability.f01_guardado) return api('guardarTarjeta', body);
+  if (!window.crypto || !crypto.subtle) return {ok:false,reintentar:true,mensaje:'No se puede confirmar el guardado seguro en este navegador.'};
+  const raw = new TextEncoder().encode(JSON.stringify(body));
+  const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', raw)), x=>x.toString(16).padStart(2,'0')).join('');
+  const storageKey = 'iasyn-f01-op-'+hash;
+  let op;
+  try {
+    op=localStorage.getItem(storageKey);
+    if(!/^[a-f0-9]{32}$/.test(op||'')){
+      op=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+      localStorage.setItem(storageKey,op);
+    }
+  } catch(e) { return {ok:false,reintentar:true,mensaje:'No se pudo conservar la operación. Revisa el almacenamiento del navegador.'}; }
+  try {
+    const r=await api('guardarTarjeta',Object.assign({},body,{f01_op:op}));
+    if(r&&r.ok){Object.defineProperty(r,'f01StorageKey',{value:storageKey,enumerable:false});return r;}
+    return r;
+  } catch(e) { return {ok:false,reintentar:true,mensaje:'No se confirmó el guardado. Conserva tu diseño e inténtalo otra vez.'}; }
+}
+
 function guardar(extra) {
   const body = Object.assign({ datos: JSON.stringify(paraGuardar()), plan, logo: imgEnvio('logo'), portada: imgEnvio('portada'), fondo: imgEnvio('fondoFoto'), galeria: galEnvio() }, extra || {});
   const conGal = body.galeria !== undefined;
   if (G.id) Object.assign(body, { id: G.id, clave: G.clave });
-  return api('guardarTarjeta', body).then(r => {
-    if (r && r.ok) { G = { id: r.id, clave: r.clave }; if (!EDITAR) try { window.IASYN_MIS_TARJETAS && IASYN_MIS_TARJETAS.agregar({ id: r.id, clave: r.clave, plan, estado: r.estado || '', datos: { nombre: D.nombre } }); } catch (e) {} const galPend = conGal && r.galeria === undefined; Object.keys(pend).forEach(k => delete pend[k]); try { localStorage.setItem(GK, JSON.stringify(G)); } catch (e) {}
+  return f01Enviar(body).then(r => {
+    if (r && r.ok) { G = { id: r.id, clave: r.clave }; if (!EDITAR) try { window.IASYN_MIS_TARJETAS && IASYN_MIS_TARJETAS.agregar({ id: r.id, clave: r.clave, plan, estado: r.estado || '', datos: { nombre: D.nombre } }); } catch (e) {} const galPend = conGal && r.galeria === undefined; Object.keys(pend).forEach(k => delete pend[k]); try { localStorage.setItem(GK, JSON.stringify(G)); if (r.f01StorageKey) localStorage.removeItem(r.f01StorageKey); } catch (e) {}
       /* 1.10.2 · si la tienda todavía no guarda galería (script sin «galeria»), las fotos se quedan aquí y se vuelven a enviar en el próximo guardado */
       if (galPend) { pend.galeria = 1; r.galeriaPendiente = true; } else if (conGal && Array.isArray(r.galeria)) { D.galeria = r.galeria.slice(0, GAL_MAX); guardarAvance(); pintarGal(); } }
     return r;
@@ -1099,6 +1125,7 @@ $('bGuardar').addEventListener('click', () => {
     fin();
     if (r && r.ok) { irAPagar(true); if (r.galeriaPendiente) avisoGaleria(); return; }
     const m = (r && r.mensaje) || '';
+    if (r && (r.reintentar || r.conflicto)) { errorEn('err1', m); return; }
     if (r && r.sesion === false || /no reconocida|no pudimos guardar|sesión/i.test(m) || !m) { sinSistema(); return; }
     if (/no encontramos tu dise/i.test(m) && G.id && !EDITAR) { disenoPerdido(); return; }
     errorEn('err1', m);
