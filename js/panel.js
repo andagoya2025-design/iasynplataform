@@ -14,7 +14,7 @@
   var TEXTOS = [
     ["inicio_lineas", "Inicio · línea superior", "Sistemas · Páginas web · Marketing digital · Inteligencia artificial · Capacitación"],
     ["inicio_titulo", "Inicio · título grande", "Tu negocio, digital de verdad"],
-    ["inicio_subtitulo", "Inicio · texto bajo el título", "Sistemas listos para usar, páginas web, marketing digital e inteligencia artificial. Instalados con tu marca, en tu propio Google Drive y con soporte en Ecuador."],
+    ["inicio_subtitulo", "Inicio · texto bajo el título", "Sistemas listos para usar, páginas web, marketing digital e inteligencia artificial. Implementación personalizada, integración con servicios en la nube según la solución y soporte en Ecuador."],
     ["nosotros_intro", "Nosotros · introducción", ""], ["nosotros_mision", "Nosotros · misión", ""], ["nosotros_compromiso", "Nosotros · compromiso", ""], ["nosotros_equipo", "Nosotros · equipo", ""],
     ["contacto_horario", "Contacto · horario", "Lunes a viernes de 09:00 a 18:00 · Sábados de 09:00 a 13:00"], ["contacto_ciudad", "Contacto · ciudad", "Guayaquil, Ecuador · Atención en todo el país y en línea."],
     ["pie_texto", "Pie de página · texto", ""], ["pie_ciudad", "Pie de página · ciudad (todas las páginas)", "Guayaquil, Ecuador"], ["terminos_fecha", "Términos · fecha de vigencia", "Vigente desde diciembre de 2026."]

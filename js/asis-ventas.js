@@ -18,7 +18,7 @@
   var DESC = { /* de la descripción de cada página */
     'iasyn-medico': 'el sistema médico para consultorios y especialistas: trabajas rápido, con documentos firmados electrónicamente y todo disponible en cualquier equipo.',
     'odontologia': 'el sistema para consultorios odontológicos: tus pacientes agendan su cita en línea, tú llevas pacientes, historial y recordatorios por WhatsApp desde tu panel. El precio se consulta por WhatsApp.',
-    'asistente-personal': 'Max, tu asistente personal con voz: le hablas y te recuerda citas, pagos y tareas, anota tus gastos y listas, y te saluda cada mañana con tu día. Se instala en tu Google Drive. Pruébalo ahora mismo sin instalar nada.',
+    'asistente-personal': 'Max, tu asistente personal con voz: le hablas y te recuerda citas, pagos y tareas, anota tus gastos y listas, y te saluda cada mañana con tu día. La versión contratada se implementa en una cuenta de Google compatible administrada por el cliente. Puedes explorar la demostración sin instalar.',
     'mipedido': 'el sistema de pedidos a domicilio para restaurantes y comida rápida: tus clientes piden desde el celular, tu caja confirma y tus motorizados entregan con seguimiento.',
     'toque-urbano': 'la tienda virtual para tiendas de ropa, calzado, accesorios y cualquier negocio que vende productos: catálogo elegante y pedidos directos a tu WhatsApp.',
     'tarjeta-digital': 'tu tarjeta de presentación en el celular, con tu logo, tus colores, WhatsApp y redes. La diseñas tú mismo en minutos. En Premium Elite es una tarjeta con voz: habla y responde a tus clientes.',
