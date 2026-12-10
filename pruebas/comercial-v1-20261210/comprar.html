@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'none'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'"><style>.demo-banner{padding:12px 16px;background:#e6c775;color:#17130a;text-align:center;font-weight:700;font:600 14px/1.5 system-ui}.demo-banner a{color:#17130a;text-decoration:underline;margin:0 7px}.demo-banner small{display:block;font-weight:400}a[aria-disabled=true]{cursor:default} @media(max-width:760px){.cabecera .menu{display:none!important}.demo-banner{font-size:13px}}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Comprar | IASYN</title>
+<meta name="description" content="Tu carrito IASYN: revisa tus productos, deja tus datos y paga por transferencia o Payphone.">
+<meta name="theme-color" content="#0b0d12">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IASYN">
+<meta property="og:title" content="Comprar | IASYN">
+<meta property="og:description" content="Compra tu licencia IASYN: elige tu sistema, paga por transferencia o Payphone y sube la foto del comprobante.">
+<meta property="og:image" content="https://iasyndigital.fyi/img/compartir.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../iconos/favicon.png">
+<link rel="apple-touch-icon" href="../../iconos/icono-192.png">
+<link rel="stylesheet" href="../../css/iasyn.css?v=1.10.1">
+</head>
+<body>
+<div class="demo-banner" id="demo-aviso">IASYN · VISTA PREVIA COMERCIAL V1 <small>Solo revisión visual · Sin datos ni pagos</small><a href="index.html">Inicio</a><a href="sistemas.html">Catálogo</a><a href="preguntas.html">Preguntas</a><a href="comprar.html">Compra (aviso)</a></div>
+<header class="cabecera"><div class="contenedor">
+<a class="marca" href="index.html" aria-label="IASYN, inicio"><svg viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d77a"/><stop offset="1" stop-color="#b8922a"/></linearGradient></defs><path d="M16 2l12 14-12 14L4 16z" fill="url(#g)"/><path d="M16 8l6 8-6 8-6-8z" fill="#0b0d12"/></svg><b>IA<span>SYN</span></b></a>
+<nav class="menu" id="menu"><a href="index.html">Inicio</a><a href="sistemas.html">Sistemas</a><a href="#demo-aviso" aria-disabled="true">Tarjetas digitales</a><a href="#demo-aviso" aria-disabled="true">Servicios</a><a href="#demo-aviso" aria-disabled="true">Precios</a><a href="#demo-aviso" aria-disabled="true">Agenda una cita</a><a href="#demo-aviso" aria-disabled="true">Contacto</a><a class="btn btn-oro btn-peq" href="comprar.html">Comprar</a></nav>
+<button disabled type="button"  class="btn-menu" id="btnMenu" aria-label="Abrir menú">☰</button>
+</div></header>
+<main>
+
+<section class="portada portada-mini"><div class="contenedor"><span class="etiqueta">Comprar</span><h1>Tu compra en <em>3 pasos</em></h1><p>Revisa tu orden, completa tus datos y selecciona el medio de pago. Los sistemas con almacenamiento en la nube del cliente requieren una cuenta de Google compatible. Consulta las condiciones de licencia y privacidad antes de contratar.</p></div></section>
+<section style="padding-top:0"><div class="contenedor" style="max-width:760px">
+<ol class="pasos-compra" id="pasosCompra"><li data-p="1"><i>1</i><span>Carrito</span></li><li data-p="2"><i>2</i><span>Tus datos</span></li><li data-p="3"><i>3</i><span>Pago</span></li></ol>
+<div class="tarjeta"><h3>Demostración de compra</h3><p>En esta vista solo se revisa el nuevo aviso comercial. No se solicitan datos, no se genera una orden y no se realizan pagos.</p><a class="btn btn-oro" href="sistemas.html">Volver al catálogo</a></div></div></section>
+</main>
+<div class="velo-compra oculto" id="veloResumen" role="dialog" aria-modal="true" aria-labelledby="tResumen"><div class="caja-resumen"><h3 id="tResumen">Revisa tu compra</h3><div id="resumenCompra"></div>
+<div class="fila-pasos"><button disabled type="button"  class="btn btn-gris" type="button" id="btnCorregir">Corregir</button><button disabled type="button"  class="btn btn-oro" type="button" id="btnConfirmar">Enviar compra</button></div></div></div>
+
+<style>
+.pasos-compra{list-style:none;display:flex;gap:8px;padding:0;margin:0 0 14px;justify-content:center}
+.pasos-compra li{display:flex;align-items:center;gap:6px;opacity:.5;font-weight:600;font-size:.92rem}
+.pasos-compra li i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;border:2px solid var(--linea)}
+.pasos-compra li.hecho,.pasos-compra li.ahora{opacity:1}.pasos-compra li.ahora i{border-color:var(--oro);color:var(--oro)}.pasos-compra li.hecho i{background:var(--oro);border-color:var(--oro);color:#14110a}
+.pasos-compra li+li:before{content:"";width:22px;height:2px;background:var(--linea);margin-right:2px}
+.lineas{display:grid;gap:10px;margin-top:12px}
+.linea{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:14px;border:1px solid var(--linea);border-radius:14px;background:rgba(255,255,255,.03)}
+.linea h4{margin:0;font-size:1rem}.linea small{opacity:.75;display:block}.linea .sub{font-weight:800;color:var(--oro);text-align:right;font-size:1.05rem}
+.linea .ctl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cant{display:inline-flex;align-items:center;border:1px solid var(--linea);border-radius:12px;overflow:hidden}.cant button{width:40px;height:38px;border:0;background:transparent;color:inherit;font-size:1.2rem;cursor:pointer}.cant b{min-width:28px;text-align:center}
+.chip-d{border:1px solid var(--linea);background:transparent;color:inherit;border-radius:999px;padding:7px 12px;font:inherit;font-size:.85rem;cursor:pointer}.chip-d.sel{border-color:var(--oro);color:var(--oro);font-weight:700}
+.quitar{margin-left:auto;border:0;background:transparent;color:#ff8a80;font:inherit;font-size:.9rem;cursor:pointer;padding:8px}
+.vacio{text-align:center;padding:26px 10px}
+.agregar-mas{margin-top:14px;border:1px dashed var(--linea);border-radius:14px;padding:12px 14px}.agregar-mas summary{cursor:pointer;font-weight:700;color:var(--oro)}
+.fila-pasos{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:16px}.fila-pasos .btn{flex:1;min-width:140px;text-align:center}
+.velo-compra{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:120;display:grid;place-items:center;padding:16px}
+.caja-resumen{background:var(--fondo2,#151922);border:1px solid var(--oro);border-radius:18px;padding:20px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.res-fila{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--linea);font-size:.93rem}.res-fila b{text-align:right}
+.confianza{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 14px;margin:14px 0 12px;padding:12px 14px;border-radius:14px;border:1px solid var(--linea);font-size:.86rem;opacity:.92}
+.formas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:4px 0 14px}
+.forma{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 10px;text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid var(--linea);background:transparent;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+.forma span{font-size:1.15rem;grid-row:span 2;line-height:1}.forma b{font-size:.98rem}.forma small{opacity:.7;font-size:.8rem}
+.forma.sel{border-color:var(--oro);box-shadow:0 0 0 2px rgba(212,175,55,.25)}
+.cuentas{display:grid;gap:10px}
+#datosPago .cuenta-banco{padding:14px 16px}#datosPago .cb-monto{padding:10px 12px}#datosPago .cuentas{padding:0}#datosPago .cb-cabeza,#datosPago .cb-numero{padding:0}
+.cuenta-banco{border-radius:18px;padding:14px 16px;color:var(--banco-texto,#fff);background:linear-gradient(135deg,var(--banco,#2b2b2b),color-mix(in srgb,var(--banco,#2b2b2b) 70%,#000));box-shadow:0 8px 22px rgba(0,0,0,.25);text-align:left;min-width:0}
+.cuenta-banco.elegida{outline:3px solid var(--oro);outline-offset:2px}
+.cb-cabeza{display:flex;align-items:center;gap:10px;margin-bottom:10px}.cb-cabeza b{display:block;font-size:16px}.cb-cabeza small{opacity:.85;font-size:12px}
+.banco-marca{position:relative;display:grid;place-items:center;flex:none;width:72px;height:40px;border-radius:10px;overflow:hidden;background:#fff;color:#334155}.banco-marca img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:4px}.banco-inicial{font-weight:800;font-size:18px}@media(max-width:360px){.banco-marca{width:60px;height:34px}}
+.cb-logo{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.cb-numero{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:22px;font-weight:800;letter-spacing:1.5px;font-variant-numeric:tabular-nums;margin-bottom:8px}
+.cb-dato{display:flex;align-items:center;gap:8px;font-size:13px;padding:2px 0}.cb-dato span{opacity:.8;min-width:56px}.cb-dato b{flex:1;min-width:0;overflow-wrap:anywhere}.cb-dato b.num{white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums}
+.cb-copiar{border:0;background:rgba(255,255,255,.22);color:inherit;border-radius:10px;min-width:40px;min-height:36px;padding:0 12px;font-weight:700;font-size:13px;letter-spacing:0;cursor:pointer;white-space:nowrap}
+.cb-elegir{display:block;width:100%;margin-top:10px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.5);background:transparent;color:inherit;font:700 15px inherit;cursor:pointer}
+.cuenta-banco.elegida .cb-elegir{background:#fff;color:#111}
+.cb-monto{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--linea)}
+.cb-monto span{opacity:.75;font-size:13px}.cb-monto b{font-size:20px;flex:1}.cb-monto .cb-copiar{background:rgba(255,255,255,.1)}
+.politica{display:flex;gap:8px;margin-top:12px;font-size:.9rem;opacity:.9}
+.cta{display:block;border:1px solid var(--linea);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;position:relative}
+.cta.sel{border-color:var(--oro);box-shadow:0 0 0 2px rgba(212,175,55,.25)}
+.cta input[type=radio]{position:absolute;top:16px;right:16px;width:20px;height:20px;accent-color:var(--oro)}
+.cta-b{display:flex;gap:8px;align-items:baseline;margin-bottom:8px;padding-right:30px}.cta-b small{opacity:.7}
+.cta-f{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--linea)}
+.cta-f span{font-size:.85rem;opacity:.7}.cta-f b{overflow-wrap:anywhere}
+</style>
+<footer class="pie"><div class="contenedor">
+<div class="rejilla">
+<div><a class="marca" href="index.html"><svg viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d77a"/><stop offset="1" stop-color="#b8922a"/></linearGradient></defs><path d="M16 2l12 14-12 14L4 16z" fill="url(#g)"/><path d="M16 8l6 8-6 8-6-8z" fill="#0b0d12"/></svg><b>IA<span>SYN</span></b></a>
+<p class="nota" style="margin-top:12px" data-k="pie_texto">Tu negocio, digital de verdad. Sistemas, páginas web, marketing digital, inteligencia artificial y capacitación. Hecho en Ecuador.</p>
+<div class="redes"><a data-red="facebook" href="#" aria-label="Facebook" class="oculto"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v8h4v-8h3l1-4h-4V8z"/></svg></a><a data-red="instagram" href="#" aria-label="Instagram" class="oculto"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 2c-2.7 0-3 0-4.1.1C4.4 2.3 2.3 4.4 2.1 7.9 2 9 2 9.3 2 12s0 3 .1 4.1c.2 3.5 2.3 5.6 5.8 5.8 1.1.1 1.4.1 4.1.1s3 0 4.1-.1c3.5-.2 5.6-2.3 5.8-5.8.1-1.1.1-1.4.1-4.1s0-3-.1-4.1c-.2-3.5-2.3-5.6-5.8-5.8C15 2 14.7 2 12 2z"/></svg></a><a data-red="tiktok" href="#" aria-label="TikTok" class="oculto"><svg viewBox="0 0 24 24"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.5V9.7a5.7 5.7 0 1 0 4.9 5.7V9a7.4 7.4 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/></svg></a></div></div>
+<div><h4>Sistemas</h4><a href="iasyn-medico.html">IASYN Médico</a><a href="odontologia.html">Odontología</a><a href="mipedido.html">MiPedido</a><a href="toque-urbano.html">Boutique</a><a href="agenda-de-citas.html">Agenda de citas</a></div>
+<div><h4>Servicios</h4><a href="#demo-aviso" aria-disabled="true">Páginas web</a><a href="#demo-aviso" aria-disabled="true">Marketing digital</a><a href="#demo-aviso" aria-disabled="true">Inteligencia artificial</a><a href="#demo-aviso" aria-disabled="true">Capacitación</a></div>
+<div><h4>IASYN</h4><a href="#demo-aviso" aria-disabled="true">Nosotros</a><a href="#demo-aviso" aria-disabled="true">Precios</a><a href="preguntas.html">Preguntas frecuentes</a><a href="#demo-aviso" aria-disabled="true">Contacto</a><a href="#demo-aviso" aria-disabled="true">Términos de licencia</a><a href="#demo-aviso" aria-disabled="true">Privacidad</a></div>
+</div>
+<div class="legal"><span>© <span id="anio"></span> IASYN. Todos los derechos reservados.</span><span data-k="pie_ciudad">Guayaquil, Ecuador</span></div>
+</div></footer>
+<a class="wa oculto" id="waFlotante" href="#" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg></a>
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+
+
+
+</body>
+</html>
