@@ -18,7 +18,7 @@
   var DESC = { /* de la descripción de cada página */
     'iasyn-medico': 'el sistema médico para consultorios y especialistas: trabajas rápido, con documentos firmados electrónicamente y todo disponible en cualquier equipo.',
     'odontologia': 'el sistema para consultorios odontológicos: tus pacientes agendan su cita en línea, tú llevas pacientes, historial y recordatorios por WhatsApp desde tu panel. El precio se consulta por WhatsApp.',
-    'asistente-personal': 'Max, tu asistente personal con voz: le hablas y te recuerda citas, pagos y tareas, anota tus gastos y listas, y te saluda cada mañana con tu día. Se instala en tu Google Drive. Pruébalo ahora mismo sin instalar nada.',
+    'asistente-personal': 'Max, tu asistente personal con voz: le hablas y te recuerda citas, pagos y tareas, anota tus gastos y listas, y te saluda cada mañana con tu día. La versión contratada se implementa en una cuenta de Google compatible administrada por el cliente. Puedes explorar la demostración sin instalar.',
     'mipedido': 'el sistema de pedidos a domicilio para restaurantes y comida rápida: tus clientes piden desde el celular, tu caja confirma y tus motorizados entregan con seguimiento.',
     'toque-urbano': 'la tienda virtual para tiendas de ropa, calzado, accesorios y cualquier negocio que vende productos: catálogo elegante y pedidos directos a tu WhatsApp.',
     'tarjeta-digital': 'tu tarjeta de presentación en el celular, con tu logo, tus colores, WhatsApp y redes. La diseñas tú mismo en minutos. En Premium Elite es una tarjeta con voz: habla y responde a tus clientes.',
@@ -71,7 +71,7 @@
     if (prep) return prep;
     prep = cargar('asistente/js/voz.js?v=1.0.0').catch(function () {})
       .then(function () { return cargar('asistente/js/motor.js?v=1.0.0'); })
-      .then(function () { return cargar('js/asis-ventas-base.js?v=' + V + '.1'); })
+      .then(function () { return cargar('js/asis-ventas-base.js?v=' + V + '.1-p4'); })
       .then(function () { M = window.AsisMotor(window.ASIS_VENTAS_BASE, [], window.ASIS_VENTAS_SIN); armarVoz(); });
     return prep;
   }
@@ -170,12 +170,12 @@
       var d = (D.duracion || []).map(function (x) { return '• ' + x.nombre + (x.nota ? ' (' + x.nota.toLowerCase() + ')' : ''); }).join('\n');
       decir('La licencia es de pago único, sin mensualidad:\n' + d + '\nSi no renuevas, tu sistema queda en modo consulta: ves toda tu información y no pierdes nada.');
     },
-    instalacion: function () { decir('Normalmente en pocos días después de confirmar el pago. Te acompañamos en cada paso: instalamos, te capacitamos (2 horas incluidas) y te entregamos. Lo sigues en «Mis compras».', acc([{ t: '📦 Mis compras', href: RAIZ + 'cliente.html' }])); },
+    instalacion: function () { decir('Normalmente en pocos días después de confirmar el pago. Te acompañamos en cada paso: instalamos, te orientamos en el uso del sistema (2 horas incluidas según licencia) y te entregamos. Lo sigues en «Mis compras».', acc([{ t: '📦 Mis compras', href: RAIZ + 'cliente.html' }])); },
     humano: function () { decir('Claro, te atiende una persona por WhatsApp.', acc([{ t: '💬 Escribir por WhatsApp', href: wa('Hola IASYN, quiero hablar con un asesor.'), c: 'w' }])); },
     'mis-compras': function (r) { decir(r.r, acc([{ t: '📦 Abrir Mis compras', href: RAIZ + 'cliente.html', c: 'p' }])); },
     'instalar-app': function (r) { decir(r.r, acc([{ t: '📲 Cómo instalar', href: RAIZ + 'instalar.html', c: 'p' }])); },
     comprar: function (r) { decir(r.r, acc([{ t: '✨ Ayúdame a elegir', q: 'ayudame a elegir', c: 'p' }, { t: '🛍️ Ver sistemas', href: RAIZ + 'sistemas.html' }])); },
-    servicios: function () { decir('También hacemos páginas web, marketing digital, inteligencia artificial para tu negocio y capacitación. Estos servicios se cotizan a tu medida por WhatsApp.', acc([{ t: '🧩 Ver servicios', href: RAIZ + 'servicios.html' }, { t: '💬 Cotizar por WhatsApp', href: wa('Hola IASYN, quiero cotizar un servicio.'), c: 'w' }])); },
+    servicios: function () { decir('Ofrecemos desarrollo de páginas web, integraciones técnicas, aplicaciones con inteligencia artificial e inducción técnica al uso de los sistemas IASYN. No ofrecemos cursos independientes ni gestión de campañas publicitarias en esta oferta.', acc([{ t: '🧩 Ver servicios', href: RAIZ + 'servicios.html' }, { t: '💬 Cotizar por WhatsApp', href: wa('Hola IASYN, quiero cotizar un servicio.'), c: 'w' }])); },
     'ver-funcionando': function () {
       var b = ['iasyn-medico', 'odontologia', 'mipedido', 'toque-urbano', 'agenda-de-citas'].map(function (id) { var u = cfg('ejemplo_' + (EJ[id] || id)), s = sist(id), n = s ? s.nombre : OTROS[id]; return u && n && /^https:\/\//.test(u) ? { t: '▶️ ' + n, href: u } : null; }).filter(Boolean);
       b.push({ t: '🎙️ Max (háblale ahora)', href: cfg('ejemplo_asistente-personal') || RAIZ + 'asistente/?ahora' });
