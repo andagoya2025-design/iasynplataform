@@ -1,10 +1,14 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; worker-src 'none'; object-src 'none'; base-uri 'self'; frame-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' data: blob:">
+<script src="../../js/escudo.js?v=2"></script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crea tu tarjeta digital · IASYN</title>
-<link rel="manifest" href="../../manifest-cliente.json"><meta name="theme-color" content="#0b0d12"><meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0d12"><meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="../assets/iasyn-tienda.css?v=1.10.0">
 <link rel="apple-touch-icon" href="../../iconos/icono-192.png"><meta name="apple-mobile-web-app-title" content="IASYN">
 <meta name="description" content="Diseña tu tarjeta digital gratis, mírala en vivo y cómprala solo si te gusta.">
@@ -12,7 +16,7 @@
 <script>
 /* ===== CONFIGURACION (cambia solo lo que esta entre comillas) ===== */
 const CONFIG = {
-  whatsapp: (window.IASYN_CONFIG || {}).WHATSAPP || "0986535080",
+  whatsapp: (window.IASYN_CONFIG || {}).WHATSAPP || "",
   script: (window.IASYN_CONFIG || {}).URL_SCRIPT || "", // 21: se toma de js/config.js
   comprar: "../../comprar.html?s=tarjeta-digital&o=",
   planes: [
@@ -44,7 +48,7 @@ button{font:inherit;cursor:pointer}
 <!-- 1.10.0 · cabecera y menú de la tienda IASYN + «← Volver a IASYN» -->
 <script src="../assets/iasyn-tienda.js?v=1.10.0" data-raiz="../../"></script>
 <script src="../assets/precios-tarjetas.js?v=1.10.4"></script>
-<script src="../assets/mis-tarjetas.js?v=1.10.8"></script>
+
 
 
 <style>
@@ -230,7 +234,7 @@ details.mas[open]>summary{margin-bottom:14px}
 @media(max-width:899px){.pv{position:static}.phone{max-width:420px;margin:0 auto}.phone iframe{height:calc(100vh - 230px);min-height:480px}}
 </style>
 <aside class="pv" aria-label="Tu tarjeta en vivo">
-  <div class="phone"><iframe id="frame" title="Tu tarjeta en vivo" allow="microphone; autoplay"></iframe></div>
+  <div class="phone"><iframe id="frame" title="Tu tarjeta en vivo" allow="microphone; autoplay" sandbox="allow-scripts allow-same-origin"></iframe></div>
   <p class="tip">Así la verán tus clientes. Toca los botones: funcionan de verdad.</p>
   <button class="vfull" id="vFull" type="button">⤢ Ver en pantalla completa</button>
 </aside>
@@ -246,7 +250,7 @@ details.mas[open]>summary{margin-bottom:14px}
 .fbar .e{background:rgba(255,255,255,.14);color:#fff}.fbar .k{background:var(--acc);color:#fff}
 .vfull{display:block;margin:12px auto 0;min-height:46px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700}
 </style>
-<div class="full" id="full" role="dialog" aria-label="Tu tarjeta en pantalla completa"><iframe id="frameFull" title="Tu tarjeta en pantalla completa" allow="microphone; autoplay"></iframe></div>
+<div class="full" id="full" role="dialog" aria-label="Tu tarjeta en pantalla completa"><iframe id="frameFull" title="Tu tarjeta en pantalla completa" allow="microphone; autoplay" sandbox="allow-scripts allow-same-origin"></iframe></div>
 <div class="fbar" id="fbar" hidden><button class="e" id="fEdit" type="button">✎ Seguir editando</button><button class="k" id="fBuy" type="button">¡La quiero!</button></div>
 <button class="fcerrar" id="fCerrar" type="button" hidden>✕ Volver a editar</button>
 
@@ -322,7 +326,7 @@ dialog:not([open]){display:none}dialog[open]{display:block}
   <div class="fin" id="paso2" hidden>
     <div class="okbox">✓ <b>Tu diseño quedó guardado</b><br><small>Código: <b id="okId"></b> · vuelve a él con tu WhatsApp y tu clave</small></div>
     <div class="revisa" id="revisa" hidden><b>👀 Revisa y prueba tu tarjeta antes de pagar</b>
-      <div class="mtel"><iframe id="frameRev" title="Así quedó tu tarjeta" allow="microphone; autoplay"></iframe></div>
+      <div class="mtel"><iframe id="frameRev" title="Así quedó tu tarjeta" allow="microphone; autoplay" sandbox="allow-scripts allow-same-origin"></iframe></div>
       <div class="rfila"><a id="aProbar" target="_blank" rel="noopener">▶ Probar mi tarjeta</a><button type="button" id="bCambiar">✏️ Cambiar algo</button></div></div>
     <a class="pay" id="aPay" target="_blank" rel="noopener">Pagar y subir mi comprobante →</a>
     <button class="pay otra" id="bOtra" type="button" hidden>➕ Diseñar otra tarjeta con el mismo diseño</button>
@@ -508,9 +512,7 @@ if (D.diseno === 'voz') plan = 'elite'; // la tarjeta con voz es Premium Elite
 const GK = 'iasyn-crear-id';
 let G = {}; try { G = JSON.parse(localStorage.getItem(GK)) || {}; } catch (e) {}
 const pend = {};
-const api = (accion, datos, get) => get
-  ? fetch(CONFIG.script + '?' + new URLSearchParams(Object.assign({ accion }, datos))).then(r => r.json())
-  : fetch(CONFIG.script, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ accion }, datos)) }).then(r => r.json());
+const api = () => Promise.resolve({ok:false,mensaje:'ESCUDO: publicación y recuperación deshabilitadas. El diseño se conserva únicamente en este navegador de prueba.'});
 const EDITAR = q.get('id') && q.get('k');
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -597,12 +599,12 @@ function render() {
     if (json + D.diseno === ultimoJson && ultimo) { guardarAvance(); return; }
     ultimoJson = json + D.diseno; callarVistas();
     if (D.diseno === 'voz') { /* Tarjeta con voz: su propio diseño y asistente */
-      const dv = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta-voz.css?v=1.0.5"><style>.tv{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/asis-motor.js?v=1.0.1"><\/script><script src="../assets/asis-voz.js?v=1.2.6"><\/script><script src="../assets/tarjeta-voz.js?v=1.0.7"><\/script></body></html>`;
+      const dv = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta-voz.css?v=1.0.5"><style>.tv{padding-bottom:100px}</style></head><body><script src="../../js/escudo.js?v=2"><\/script><script src="../assets/asis-motor.js?v=1.0.1"><\/script><script src="../assets/asis-voz.js?v=1.2.6"><\/script><script src="../assets/tarjeta-voz.js?v=1.0.7"><\/script></body></html>`;
       $('frame').srcdoc = dv; ultimo = dv;
       if ($('full').classList.contains('on')) $('frameFull').srcdoc = dv;
       guardarAvance(); return;
     }
-    const doc = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta.css?v=1.10.7"><style>.tc{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/tarjeta.js?v=1.10.7"><\/script></body></html>`;
+    const doc = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta.css?v=1.10.7"><style>.tc{padding-bottom:100px}</style></head><body><script src="../../js/escudo.js?v=2"><\/script><script src="../assets/tarjeta.js?v=1.10.7"><\/script></body></html>`;
     $('frame').srcdoc = doc; ultimo = doc;
     if ($('full').classList.contains('on')) $('frameFull').srcdoc = doc;
     guardarAvance();
@@ -1236,7 +1238,7 @@ if (window.preciosTarjetas) preciosTarjetas(P => {
 })();
 }
 </script>
-<script src="../../js/app.js?v=1.8.0"></script>
+
 <!-- 1.10.0 · COLORES DE LA TIENDA IASYN (oscuro + dorado). Va al final para mandar sobre los estilos de arriba.
      Solo cambia el diseñador; la tarjeta que se ve en el teléfono conserva los colores que elige el cliente. -->
 <style>
