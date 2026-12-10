@@ -24,6 +24,39 @@
 .fase4-portada .fase4-visual figcaption{position:absolute;bottom:8px;right:8px;padding:4px 8px;border-radius:6px;color:#fff;background:rgba(11,13,18,.9);font-size:.72rem}
 .fase4-portada.portada-mini .fase4-visual{margin:0}
 @media(max-width:900px){.fase4-portada .ficha-cabeza{gap:24px}.fase4-portada{padding:48px 0 36px}}
+
+/* DOM-WEB-01 · independiente del estilo y compra de otros productos */
+.ia-domweb{color:#e9edf4;--dw-gold:#e3cb92;--dw-muted:#b8c1d0}
+.ia-domweb *{box-sizing:border-box}
+.ia-domweb .dw-shell{border:1px solid #34404d;border-radius:26px;background:radial-gradient(ellipse at 100% 0%,#263445 0%,#141b25 42%,#0e141d 90%);padding:clamp(20px,4vw,42px);box-shadow:0 18px 55px #0004}
+.ia-domweb .dw-eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.16em;color:var(--dw-gold);font-weight:700}
+.ia-domweb h2{font-size:clamp(1.65rem,3vw,2.5rem);line-height:1.14;margin:10px 0;color:#fff}
+.ia-domweb .dw-intro{max-width:65ch;color:var(--dw-muted);margin:0 0 22px}
+.ia-domweb .dw-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;border:0;padding:0;margin:0;min-width:0}
+.ia-domweb legend{font-weight:700;margin-bottom:10px}
+.ia-domweb .dw-option{position:relative;min-width:0}
+.ia-domweb .dw-radio{position:absolute;opacity:0;width:1px;height:1px}
+.ia-domweb .dw-card{position:relative;display:flex;flex-direction:column;gap:7px;min-height:175px;height:100%;padding:20px;border:1px solid #3c4757;border-radius:18px;background:linear-gradient(145deg,#273241,#1a222e);box-shadow:0 8px 18px #0002;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.ia-domweb .dw-card:hover{transform:translateY(-3px);border-color:#c5ad78}
+.ia-domweb .dw-radio:checked+.dw-card{border-color:#e7cb8c;background:linear-gradient(145deg,#403a2c,#242a32 70%);box-shadow:0 0 0 1px #e7cb8c,0 10px 28px #0004}
+.ia-domweb .dw-radio:focus-visible+.dw-card{outline:3px solid #f2d693;outline-offset:4px}
+.ia-domweb .dw-tick{position:absolute;top:17px;right:16px;border:1px solid #8591a2;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:transparent}
+.ia-domweb .dw-radio:checked+.dw-card .dw-tick{color:#101722;background:#e3cb92;border-color:#e3cb92}
+.ia-domweb .dw-icon{display:grid;place-items:center;border:1px solid #c1a77266;width:40px;height:40px;border-radius:12px;color:var(--dw-gold);background:linear-gradient(145deg,#c1a77222,#131923);font-size:.88rem;font-weight:800}
+.ia-domweb .dw-card strong{font-size:1.06rem;color:#fff}
+.ia-domweb .dw-card small{color:var(--dw-muted);line-height:1.45}
+.ia-domweb .dw-price{color:var(--dw-gold);font-weight:800;margin-top:auto;font-size:1.15rem}
+.ia-domweb .dw-summary{margin-top:18px;padding:21px;border:1px solid #465163;border-radius:18px;background:#101721;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.ia-domweb .dw-summary label{display:block;font-size:.86rem;font-weight:700;margin:0 0 8px;color:#e9edf4}
+.ia-domweb .dw-summary input{display:block;width:100%;padding:13px 12px;background:#1d2633;border:1px solid #5b6879;color:#fff;border-radius:10px;font:inherit;min-width:0}
+.ia-domweb .dw-summary p{font-size:.82rem;line-height:1.5;color:var(--dw-muted);margin:8px 0}
+.ia-domweb .dw-total{display:block;font-size:clamp(1.8rem,4vw,2.6rem);font-weight:750;color:var(--dw-gold);line-height:1.2}
+.ia-domweb .dw-line{display:flex;justify-content:space-between;gap:8px;color:#c9d1dc;font-size:.89rem;margin:6px 0}
+.ia-domweb .dw-action{display:flex;align-items:center;justify-content:center;padding:13px 18px;width:100%;text-decoration:none;border:0;border-radius:11px;background:linear-gradient(130deg,#eddaaa,#c7a562);color:#141821;font:inherit;font-weight:800;cursor:pointer;margin-top:12px;min-height:48px}
+.ia-domweb .dw-action:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.ia-domweb .dw-status{min-height:1.2em;margin-top:8px;color:var(--dw-gold);font-size:.83rem}
+@media(max-width:620px){.ia-domweb .dw-shell{padding:17px;border-radius:20px}.ia-domweb .dw-choices,.ia-domweb .dw-summary{grid-template-columns:1fr}.ia-domweb .dw-card{min-height:148px;padding:17px}.ia-domweb .dw-summary{padding:16px;gap:14px}}
+@media(prefers-reduced-motion:reduce){.ia-domweb .dw-card{transition:none}.ia-domweb .dw-card:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -35,9 +68,22 @@
 <main>
 
 <section class="portada fase4-portada"><div class="contenedor ficha-cabeza"><div><span class="etiqueta">Servicios</span><h1>Páginas web</h1><p><b style="color:var(--texto)">Páginas rápidas, elegantes y hechas para vender.</b> Diseñamos tu página web con tu marca, lista para celular, con WhatsApp, mapa y formulario. Rápida, segura y bien posicionada en Google.</p>
-<div class="acciones"><a class="btn btn-oro" data-wa="Hola IASYN, quiero cotizar Páginas web.">Cotizar por WhatsApp</a><a class="btn btn-borde" href="agenda.html">Agenda una cita</a><a class="btn btn-borde" href="asistentes-web.html">🤖 Agrégale un asistente</a></div></div>
-<div class="tarjeta"><figure class="fase4-visual"><img src="img/premium/fase4-paginas-web.webp" alt="Profesionales revisando un diseño web adaptable" width="640" height="480" decoding="async" fetchpriority="high"><figcaption>Imagen ilustrativa</figcaption></figure><h3>Qué incluye</h3><ul class="lista"><li>Diseño premium a tu medida</li><li>Lista para celular y computadora</li><li>WhatsApp, mapa, redes y formularios</li><li>Bien posicionada en Google</li><li>Tu propio dominio</li></ul><div class="precio-desde">Desde $300</div></div></div></section>
-<section style="padding-top:10px"><div class="contenedor"><span class="etiqueta">Qué incluye</span><h2 class="titulo">Todo para vender en internet</h2><div class="rejilla r3"><div class="tarjeta"><div class="icono"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></div><h3>Diseño premium</h3><p>A tu medida, con tu logo, tus colores y tus fotos.</p></div><div class="tarjeta"><div class="icono"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div><h3>Lista para celular</h3><p>Se ve perfecta en celular, tableta y computadora.</p></div><div class="tarjeta"><div class="icono"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg></div><h3>WhatsApp directo</h3><p>Tus clientes te escriben con un toque.</p></div><div class="tarjeta"><div class="icono"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div><h3>Mapa y redes</h3><p>Cómo llegar, tus redes sociales y formulario de contacto.</p></div><div class="tarjeta"><div class="icono"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div><h3>Bien posicionada en Google</h3><p>Hecha para que te encuentren cuando te buscan.</p></div><div class="tarjeta"><div class="icono"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div><h3>Tu propio dominio</h3><p>Tu dirección web con el nombre de tu negocio.</p></div></div></div></section>
+<div class="acciones"><a class="btn btn-oro" href="#dominio-web">Configurar mi página y dominio</a><a class="btn btn-borde" data-wa="Hola IASYN, quiero cotizar Páginas web.">Cotizar por WhatsApp</a><a class="btn btn-borde" href="agenda.html">Agenda una cita</a><a class="btn btn-borde" href="asistentes-web.html">🤖 Agrégale un asistente</a></div></div>
+<div class="tarjeta"><figure class="fase4-visual"><img src="img/premium/fase4-paginas-web.webp" alt="Profesionales revisando un diseño web adaptable" width="640" height="480" decoding="async" fetchpriority="high"><figcaption>Imagen ilustrativa</figcaption></figure><h3>Qué incluye</h3><ul class="lista"><li>Diseño premium a tu medida</li><li>Lista para celular y computadora</li><li>WhatsApp, mapa, redes y formularios</li><li>Bien posicionada en Google</li><li>Opción de dominio propio</li></ul><div class="precio-desde">Desde $300</div></div></div></section>
+<section style="padding-top:10px"><div class="contenedor"><span class="etiqueta">Qué incluye</span><h2 class="titulo">Todo para vender en internet</h2><div class="rejilla r3"><div class="tarjeta"><div class="icono"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></div><h3>Diseño premium</h3><p>A tu medida, con tu logo, tus colores y tus fotos.</p></div><div class="tarjeta"><div class="icono"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div><h3>Lista para celular</h3><p>Se ve perfecta en celular, tableta y computadora.</p></div><div class="tarjeta"><div class="icono"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg></div><h3>WhatsApp directo</h3><p>Tus clientes te escriben con un toque.</p></div><div class="tarjeta"><div class="icono"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div><h3>Mapa y redes</h3><p>Cómo llegar, tus redes sociales y formulario de contacto.</p></div><div class="tarjeta"><div class="icono"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div><h3>Bien posicionada en Google</h3><p>Hecha para que te encuentren cuando te buscan.</p></div><div class="tarjeta"><div class="icono"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div><h3>Tu propio dominio</h3><p>Elige tu dirección personalizada como servicio adicional, o conecta un dominio existente.</p></div></div></div></section>
+<section id="dominio-web" class="ia-domweb"><div class="contenedor"><div class="dw-shell">
+<div class="dw-eyebrow">IASYN Digital · Presencia web Premium</div>
+<h2>Tu negocio. Tu dirección en internet.</h2><p class="dw-intro">Personaliza tu página web con una dirección propia. Selecciona una tarjeta para ver la inversión estimada. Puedes conservar un dominio que ya posees.</p>
+<fieldset class="dw-choices"><legend>1. Elige el tipo de dominio</legend>
+<div class="dw-option"><input class="dw-radio" id="dw-iasyn" type="radio" name="dw-dominio" value="iasyn" ><label for="dw-iasyn" class="dw-card"><span class="dw-tick" aria-hidden="true">✓</span><span class="dw-icon" aria-hidden="true">IASYN</span><strong>Subdominio corporativo</strong><small>Dirección bajo iasyndigital.fyi; sin compra de dominio independiente.</small><span class="dw-price">Incluido</span></label></div>
+<div class="dw-option"><input class="dw-radio" id="dw-propio" type="radio" name="dw-dominio" value="propio" ><label for="dw-propio" class="dw-card"><span class="dw-tick" aria-hidden="true">✓</span><span class="dw-icon" aria-hidden="true">WWW</span><strong>Ya tengo un dominio</strong><small>Vinculación de tu dominio existente; tú mantienes su renovación.</small><span class="dw-price">$50 · único</span></label></div>
+<div class="dw-option"><input class="dw-radio" id="dw-com" type="radio" name="dw-dominio" value="com" checked><label for="dw-com" class="dw-card"><span class="dw-tick" aria-hidden="true">✓</span><span class="dw-icon" aria-hidden="true">.COM</span><strong>Dominio comercial .com</strong><small>Registro sujeto a disponibilidad y administración del primer año.</small><span class="dw-price">$75 · año</span></label></div>
+<div class="dw-option"><input class="dw-radio" id="dw-ec" type="radio" name="dw-dominio" value="ec" ><label for="dw-ec" class="dw-card"><span class="dw-tick" aria-hidden="true">✓</span><span class="dw-icon" aria-hidden="true">.EC</span><strong>Dominio ecuatoriano .ec</strong><small>Identidad local; registro sujeto a disponibilidad y requisitos.</small><span class="dw-price">$100 · año</span></label></div>
+</fieldset>
+<div class="dw-summary"><div><label for="dw-nombre">2. Nombre de dominio deseado (opcional)</label><input id="dw-nombre" type="text" maxlength="253" placeholder="minegocio.com" autocomplete="off" autocapitalize="none" spellcheck="false"><p id="dw-ayuda">La disponibilidad y la titularidad se verifican antes de contratar. No se reserva el nombre automáticamente.</p></div>
+<div aria-live="polite"><div class="dw-line"><span>Diseño web desde</span><b>$300</b></div><div class="dw-line"><span id="dw-concepto">Dominio .com · primer año</span><b id="dw-costo">$75</b></div><small>Inversión de referencia desde</small><output class="dw-total" id="dw-total">$375</output><p id="dw-renovacion">Renovación del dominio: $75/año de referencia, independiente del diseño web.</p><a class="dw-action" id="dw-cotizar" href="#dominio-web">Solicitar cotización personalizada</a><div class="dw-status" id="dw-estado" role="status"></div></div></div>
+<p class="dw-intro" style="font-size:.79rem;margin:16px 0 0">Tarifas orientativas de servicios de dominio, sujetas a confirmación. El diseño final, alojamiento, mantenimiento, renovaciones e impuestos aplicables se detallan en la cotización. No se realiza ningún cobro desde esta sección.</p>
+</div></div></section>
 <section><div class="contenedor"><div class="llamada">
 <h2 class="titulo">¿No sabes qué necesitas?</h2><p class="subtitulo" style="margin:0 auto 24px">Escríbenos y te ayudamos a elegir el sistema o servicio ideal para tu negocio.</p>
 <div class="acciones" style="justify-content:center"><a class="btn btn-verde" data-wa="Hola IASYN, quiero información.">Hablar por WhatsApp</a><a class="btn btn-borde" href="agenda.html">Agenda una cita</a></div>
@@ -61,5 +107,6 @@
 <script src="js/iasyn.js?v=1.10.3"></script>
 <script src="js/app.js?v=1.8.0"></script>
 <script src="js/asis-ventas.js?v=1.10.1-p4" defer></script>
+<script src="js/dominios-web.js?v=1.0.0"></script>
 </body>
 </html>

@@ -1,0 +1,70 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>IASYN · Vista de prueba de dominio web</title><style>body{font-family:system-ui,sans-serif;background:#0b0d12;color:#fff;margin:0;padding:20px 0}.contenedor{max-width:1060px;margin:0 auto;padding:0 18px}header{max-width:1060px;margin:0 auto;padding:12px 18px 22px;color:#e3cb92;letter-spacing:.1em;font-weight:800}header small{display:block;color:#c2cbd7;letter-spacing:0;font-weight:400;margin-top:8px}
+/* DOM-WEB-01 · independiente del estilo y compra de otros productos */
+.ia-domweb{color:#e9edf4;--dw-gold:#e3cb92;--dw-muted:#b8c1d0}
+.ia-domweb *{box-sizing:border-box}
+.ia-domweb .dw-shell{border:1px solid #34404d;border-radius:26px;background:radial-gradient(ellipse at 100% 0%,#263445 0%,#141b25 42%,#0e141d 90%);padding:clamp(20px,4vw,42px);box-shadow:0 18px 55px #0004}
+.ia-domweb .dw-eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.16em;color:var(--dw-gold);font-weight:700}
+.ia-domweb h2{font-size:clamp(1.65rem,3vw,2.5rem);line-height:1.14;margin:10px 0;color:#fff}
+.ia-domweb .dw-intro{max-width:65ch;color:var(--dw-muted);margin:0 0 22px}
+.ia-domweb .dw-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;border:0;padding:0;margin:0;min-width:0}
+.ia-domweb legend{font-weight:700;margin-bottom:10px}
+.ia-domweb .dw-option{position:relative;min-width:0}
+.ia-domweb .dw-radio{position:absolute;opacity:0;width:1px;height:1px}
+.ia-domweb .dw-card{position:relative;display:flex;flex-direction:column;gap:7px;min-height:175px;height:100%;padding:20px;border:1px solid #3c4757;border-radius:18px;background:linear-gradient(145deg,#273241,#1a222e);box-shadow:0 8px 18px #0002;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.ia-domweb .dw-card:hover{transform:translateY(-3px);border-color:#c5ad78}
+.ia-domweb .dw-radio:checked+.dw-card{border-color:#e7cb8c;background:linear-gradient(145deg,#403a2c,#242a32 70%);box-shadow:0 0 0 1px #e7cb8c,0 10px 28px #0004}
+.ia-domweb .dw-radio:focus-visible+.dw-card{outline:3px solid #f2d693;outline-offset:4px}
+.ia-domweb .dw-tick{position:absolute;top:17px;right:16px;border:1px solid #8591a2;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:transparent}
+.ia-domweb .dw-radio:checked+.dw-card .dw-tick{color:#101722;background:#e3cb92;border-color:#e3cb92}
+.ia-domweb .dw-icon{display:grid;place-items:center;border:1px solid #c1a77266;width:40px;height:40px;border-radius:12px;color:var(--dw-gold);background:linear-gradient(145deg,#c1a77222,#131923);font-size:.88rem;font-weight:800}
+.ia-domweb .dw-card strong{font-size:1.06rem;color:#fff}
+.ia-domweb .dw-card small{color:var(--dw-muted);line-height:1.45}
+.ia-domweb .dw-price{color:var(--dw-gold);font-weight:800;margin-top:auto;font-size:1.15rem}
+.ia-domweb .dw-summary{margin-top:18px;padding:21px;border:1px solid #465163;border-radius:18px;background:#101721;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.ia-domweb .dw-summary label{display:block;font-size:.86rem;font-weight:700;margin:0 0 8px;color:#e9edf4}
+.ia-domweb .dw-summary input{display:block;width:100%;padding:13px 12px;background:#1d2633;border:1px solid #5b6879;color:#fff;border-radius:10px;font:inherit;min-width:0}
+.ia-domweb .dw-summary p{font-size:.82rem;line-height:1.5;color:var(--dw-muted);margin:8px 0}
+.ia-domweb .dw-total{display:block;font-size:clamp(1.8rem,4vw,2.6rem);font-weight:750;color:var(--dw-gold);line-height:1.2}
+.ia-domweb .dw-line{display:flex;justify-content:space-between;gap:8px;color:#c9d1dc;font-size:.89rem;margin:6px 0}
+.ia-domweb .dw-action{display:flex;align-items:center;justify-content:center;padding:13px 18px;width:100%;text-decoration:none;border:0;border-radius:11px;background:linear-gradient(130deg,#eddaaa,#c7a562);color:#141821;font:inherit;font-weight:800;cursor:pointer;margin-top:12px;min-height:48px}
+.ia-domweb .dw-action:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.ia-domweb .dw-status{min-height:1.2em;margin-top:8px;color:var(--dw-gold);font-size:.83rem}
+@media(max-width:620px){.ia-domweb .dw-shell{padding:17px;border-radius:20px}.ia-domweb .dw-choices,.ia-domweb .dw-summary{grid-template-columns:1fr}.ia-domweb .dw-card{min-height:148px;padding:17px}.ia-domweb .dw-summary{padding:16px;gap:14px}}
+@media(prefers-reduced-motion:reduce){.ia-domweb .dw-card{transition:none}.ia-domweb .dw-card:hover{transform:none}}
+</style></head><body><header>IASYN DIGITAL<small>Vista previa aislada · sin conexión a la base real ni a pagos</small></header><section id="dominio-web" data-preview="si" class="ia-domweb"><div class="contenedor"><div class="dw-shell">
+<div class="dw-eyebrow">IASYN Digital · Presencia web Premium</div>
+<h2>Tu negocio. Tu dirección en internet.</h2><p class="dw-intro">Personaliza tu página web con una dirección propia. Selecciona una tarjeta para ver la inversión estimada. Puedes conservar un dominio que ya posees.</p>
+<fieldset class="dw-choices"><legend>1. Elige el tipo de dominio</legend>
+<div class="dw-option"><input class="dw-radio" id="dw-iasyn" type="radio" name="dw-dominio" value="iasyn" ><label for="dw-iasyn" class="dw-card"><span class="dw-tick" aria-hidden="true">✓</span><span class="dw-icon" aria-hidden="true">IASYN</span><strong>Subdominio corporativo</strong><small>Dirección bajo iasyndigital.fyi; sin compra de dominio independiente.</small><span class="dw-price">Incluido</span></label></div>
+<div class="dw-option"><input class="dw-radio" id="dw-propio" type="radio" name="dw-dominio" value="propio" ><label for="dw-propio" class="dw-card"><span class="dw-tick" aria-hidden="true">✓</span><span class="dw-icon" aria-hidden="true">WWW</span><strong>Ya tengo un dominio</strong><small>Vinculación de tu dominio existente; tú mantienes su renovación.</small><span class="dw-price">$50 · único</span></label></div>
+<div class="dw-option"><input class="dw-radio" id="dw-com" type="radio" name="dw-dominio" value="com" checked><label for="dw-com" class="dw-card"><span class="dw-tick" aria-hidden="true">✓</span><span class="dw-icon" aria-hidden="true">.COM</span><strong>Dominio comercial .com</strong><small>Registro sujeto a disponibilidad y administración del primer año.</small><span class="dw-price">$75 · año</span></label></div>
+<div class="dw-option"><input class="dw-radio" id="dw-ec" type="radio" name="dw-dominio" value="ec" ><label for="dw-ec" class="dw-card"><span class="dw-tick" aria-hidden="true">✓</span><span class="dw-icon" aria-hidden="true">.EC</span><strong>Dominio ecuatoriano .ec</strong><small>Identidad local; registro sujeto a disponibilidad y requisitos.</small><span class="dw-price">$100 · año</span></label></div>
+</fieldset>
+<div class="dw-summary"><div><label for="dw-nombre">2. Nombre de dominio deseado (opcional)</label><input id="dw-nombre" type="text" maxlength="253" placeholder="minegocio.com" autocomplete="off" autocapitalize="none" spellcheck="false"><p id="dw-ayuda">La disponibilidad y la titularidad se verifican antes de contratar. No se reserva el nombre automáticamente.</p></div>
+<div aria-live="polite"><div class="dw-line"><span>Diseño web desde</span><b>$300</b></div><div class="dw-line"><span id="dw-concepto">Dominio .com · primer año</span><b id="dw-costo">$75</b></div><small>Inversión de referencia desde</small><output class="dw-total" id="dw-total">$375</output><p id="dw-renovacion">Renovación del dominio: $75/año de referencia, independiente del diseño web.</p><a class="dw-action" id="dw-cotizar" href="#dominio-web">Solicitar cotización personalizada</a><div class="dw-status" id="dw-estado" role="status"></div></div></div>
+<p class="dw-intro" style="font-size:.79rem;margin:16px 0 0">Tarifas orientativas de servicios de dominio, sujetas a confirmación. El diseño final, alojamiento, mantenimiento, renovaciones e impuestos aplicables se detallan en la cotización. No se realiza ningún cobro desde esta sección.</p>
+</div></div></section><script>/* DOM-WEB-01 · solo cotización de páginas web, sin carrito ni operaciones de escritura. */
+(function(){
+"use strict";
+var root=document.getElementById("dominio-web");if(!root)return;
+var $=function(id){return root.querySelector("#"+id);};
+var servicios={
+ iasyn:{precio:0,concepto:"Subdominio IASYN",renovacion:"Sin costo adicional por dominio independiente; condiciones de alojamiento según cotización.",placeholder:"minegocio.iasyndigital.fyi"},
+ propio:{precio:50,concepto:"Configuración de dominio · pago único",renovacion:"El cliente conserva el dominio y gestiona su renovación con el registrador.",placeholder:"minegocio.com"},
+ com:{precio:75,concepto:"Dominio .com · primer año",renovacion:"Renovación del dominio: $75/año de referencia, independiente del diseño web.",placeholder:"minegocio.com"},
+ ec:{precio:100,concepto:"Dominio .ec · primer año",renovacion:"Renovación del dominio: $100/año de referencia, independiente del diseño web.",placeholder:"minegocio.ec"}
+};
+function calcular(id){var d=servicios[id];return {extra:d.precio,total:300+d.precio,concepto:d.concepto,renovacion:d.renovacion,placeholder:d.placeholder};}
+function seleccionado(){return root.querySelector('input[name="dw-dominio"]:checked').value;}
+function pintar(){var d=calcular(seleccionado());$("dw-concepto").textContent=d.concepto;$("dw-costo").textContent=d.extra?"$"+d.extra:"Incluido";$("dw-total").textContent="$"+d.total;$("dw-renovacion").textContent=d.renovacion;$("dw-nombre").placeholder=d.placeholder;$("dw-estado").textContent="";}
+root.querySelectorAll('input[name="dw-dominio"]').forEach(function(el){el.addEventListener("change",pintar);});
+$("dw-cotizar").addEventListener("click",function(e){
+ e.preventDefault();
+ if(root.dataset.preview==="si"){$("dw-estado").textContent="Vista de prueba: no envía mensajes ni registra pedidos.";return;}
+ var d=calcular(seleccionado()), nombre=$("dw-nombre").value.trim();
+ if(nombre && !/^[a-zA-Z0-9.-]+$/.test(nombre)){$("dw-estado").textContent="Escribe solo el nombre del dominio, sin https:// ni rutas."; $("dw-nombre").focus();return;}
+ var mensaje="Hola IASYN, quiero cotizar una página web. Modalidad: "+d.concepto+". Dominio deseado: "+(nombre||"Por definir")+". Inversión estimada desde $"+d.total+". Por favor confirmar disponibilidad, precio final y condiciones.";
+ if(window.IASYN && typeof window.IASYN.linkWa==="function"){window.location.href=window.IASYN.linkWa(mensaje);}else{$("dw-estado").textContent="No se pudo cargar el contacto. Usa la sección de contacto de IASYN.";}
+});
+pintar();
+})();</script></body></html>
