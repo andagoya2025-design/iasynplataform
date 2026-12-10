@@ -71,7 +71,7 @@
     if (prep) return prep;
     prep = cargar('asistente/js/voz.js?v=1.0.0').catch(function () {})
       .then(function () { return cargar('asistente/js/motor.js?v=1.0.0'); })
-      .then(function () { return cargar('js/asis-ventas-base.js?v=' + V + '.1'); })
+      .then(function () { return cargar('js/asis-ventas-base.js?v=' + V + '.1-p4'); })
       .then(function () { M = window.AsisMotor(window.ASIS_VENTAS_BASE, [], window.ASIS_VENTAS_SIN); armarVoz(); });
     return prep;
   }
