@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tarjetas digitales IASYN</title>
+<title>Tarjetas digitales con identidad premium | IASYN</title>
 <meta name="color-scheme" content="dark"><meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="../iconos/favicon.png"><link rel="apple-touch-icon" href="../iconos/icono-192.png"><link rel="manifest" href="../manifest-cliente.json">
 <link rel="stylesheet" href="assets/iasyn-tienda.css?v=1.10.0">
@@ -64,6 +64,23 @@ footer a{color:var(--acc)}
 .mt-f #mtPin{grid-column:1/-1}
 @media(min-width:620px){.mt-f{grid-template-columns:auto 1fr 140px}.mt-f #mtPin{grid-column:auto}}
 .mt-err{color:#ffb4b4!important;min-height:1em}
+
+/* Premium V4 · solo presentación comercial de tarjetas */
+.hero .in,.band .in{max-width:1180px}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:clamp(20px,4vw,48px);align-items:center;z-index:1}
+.hero h1{font-size:clamp(2.15rem,4.2vw,3.6rem);line-height:1.1;text-wrap:balance;overflow-wrap:break-word}
+.hero p{font-size:clamp(1rem,1.5vw,1.125rem);line-height:1.65}
+.hero .row .btn{max-width:100%;white-space:normal;padding:12px 18px;line-height:1.35}
+.hero-visual{position:relative;margin:0;min-width:0;border:1px solid #d4af3755;border-radius:24px;overflow:hidden;box-shadow:0 24px 65px #0006;background:#12151c}
+.hero-visual img,.voice-visual img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+.hero-visual figcaption,.voice-visual figcaption{font-size:.72rem;color:var(--soft);padding:8px 12px;line-height:1.4}
+#planes .card{display:flex;flex-direction:column;min-width:0;overflow-wrap:break-word}
+#planes .card p{flex:1;margin-bottom:12px}#planes .card .cb{align-self:flex-start}
+.voice-feature{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:center;gap:clamp(18px,4vw,40px);border:1px solid #d4af373d;background:linear-gradient(125deg,#181c25,#12151c);border-radius:24px;padding:clamp(18px,3vw,30px)}
+.voice-visual{margin:0;overflow:hidden;border-radius:16px;border:1px solid var(--linea)}
+.voice-feature p{color:var(--soft);line-height:1.65;margin:10px 0 0}
+@media(max-width:860px){.hero .in,.voice-feature{grid-template-columns:minmax(0,1fr)}.hero-visual{max-width:680px}.hero h1{font-size:clamp(2.05rem,7vw,3.1rem)}}
+@media(max-width:480px){.hero .row .btn{width:100%}.hero .in{gap:24px}.hero-visual,.voice-feature{border-radius:18px}.hero h1{font-size:clamp(1.95rem,8vw,2.6rem)}}
 </style>
 </head>
 <body>
@@ -71,33 +88,34 @@ footer a{color:var(--acc)}
 <script src="assets/iasyn-tienda.js?v=1.10.0" data-raiz="../"></script>
 <script src="assets/precios-tarjetas.js?v=1.10.4"></script>
 
-<header class="hero"><div class="in">
+<header class="hero"><div class="in"><div class="hero-copy">
   <span class="eti">Tarjetas digitales IASYN</span>
-  <h1>Tu tarjeta digital<br><b>lista hoy mismo</b></h1>
-  <p>Un link y un QR con tu WhatsApp, redes, ubicación y servicios. Sin apps ni mensualidades.</p>
+  <h1>Tu identidad profesional,<br><b>en una tarjeta inteligente</b></h1>
+  <p>Proyecta tu marca con una presentación interactiva. Comparte tus servicios, canales de contacto y ubicación mediante un enlace único y un código QR, sin instalar aplicaciones.</p>
   <div class="row">
     <a class="btn p" href="crear/">Diseña tu tarjeta gratis</a>
     <a class="btn g" id="pedir" target="_blank" rel="noopener">Pedir por WhatsApp</a>
-    <a class="btn g" href="disenos/">Ver los 7 diseños</a>
-    <a class="btn g" href="voz/">🎙️ Escucha la tarjeta con voz</a>
+    <a class="btn g" href="disenos/">Explorar los 7 diseños</a>
+    <a class="btn g" href="voz/">🎙️ Descubre la tarjeta con voz</a>
   </div>
-</div></header>
+</div><figure class="hero-visual"><img src="../img/premium/catalogo-tarjeta-digital.webp" width="800" height="450" alt="Vista ilustrativa de una tarjeta digital en un teléfono sobre un escritorio elegante" decoding="async" fetchpriority="high"><figcaption>Imagen ilustrativa de una tarjeta IASYN</figcaption></figure></div></header>
 
 <!-- 1.10.8 · «Mis tarjetas» del comprador (como «Mis pedidos» de MiPedido) -->
 <section class="band mis" id="misTarjetas" hidden></section>
 
 <section class="band"><div class="in">
-  <h2>Planes</h2>
+  <h2>Elige tu experiencia digital</h2>
   <div class="grid" id="planes"></div>
 </div></section>
 
+<section class="band" style="padding-top:0"><div class="in"><div class="voice-feature"><figure class="voice-visual"><img src="../img/premium/inicio-tarjeta-voz.webp" width="800" height="450" alt="Profesional mostrando una tarjeta digital con funciones de voz, imagen ilustrativa" loading="lazy" decoding="async"><figcaption>Imagen ilustrativa · función de voz</figcaption></figure><div><span class="eti">Experiencia Premium Elite</span><h2>Una identidad digital que cobra voz</h2><p>Una presentación interactiva que responde consultas sobre tus servicios, ubicación y horarios. Personaliza tu marca y convierte cada contacto en una oportunidad.</p></div></div></div></section>
 <section class="band" style="padding-top:0"><div class="in">
-  <h2>Cómo funciona</h2>
+  <h2>De tu identidad a una presencia digital</h2>
   <ol class="steps">
-    <li>Eliges tu plan y diseño, y tocas Comprar.</li>
-    <li>Pagas por transferencia o Payphone y subes la foto del comprobante en la plataforma IASYN.</li>
-    <li>Nos mandas tus datos, logo y colores.</li>
-    <li>Recibes tu link y tu QR, listos para compartir.</li>
+    <li>Selecciona tu plan y personaliza el diseño de tu tarjeta.</li>
+    <li>Confirma la compra mediante un medio de pago disponible y carga el comprobante para validación.</li>
+    <li>Completa la identidad de tu marca, los datos de contacto y los servicios.</li>
+    <li>Recibe tu enlace y código QR para compartir tu presentación digital.</li>
   </ol>
 </div></section>
 
