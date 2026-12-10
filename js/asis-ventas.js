@@ -71,7 +71,7 @@
     if (prep) return prep;
     prep = cargar('asistente/js/voz.js?v=1.0.0').catch(function () {})
       .then(function () { return cargar('asistente/js/motor.js?v=1.0.0'); })
-      .then(function () { return cargar('js/asis-ventas-base.js?v=' + V + '.1'); })
+      .then(function () { return cargar('js/asis-ventas-base.js?v=' + V + '.1-p4'); })
       .then(function () { M = window.AsisMotor(window.ASIS_VENTAS_BASE, [], window.ASIS_VENTAS_SIN); armarVoz(); });
     return prep;
   }
@@ -175,7 +175,7 @@
     'mis-compras': function (r) { decir(r.r, acc([{ t: '📦 Abrir Mis compras', href: RAIZ + 'cliente.html', c: 'p' }])); },
     'instalar-app': function (r) { decir(r.r, acc([{ t: '📲 Cómo instalar', href: RAIZ + 'instalar.html', c: 'p' }])); },
     comprar: function (r) { decir(r.r, acc([{ t: '✨ Ayúdame a elegir', q: 'ayudame a elegir', c: 'p' }, { t: '🛍️ Ver sistemas', href: RAIZ + 'sistemas.html' }])); },
-    servicios: function () { decir('Ofrecemos desarrollo de páginas web, integraciones técnicas, aplicaciones con inteligencia artificial y acompañamiento operativo para utilizar los sistemas IASYN. No ofrecemos cursos independientes ni gestión de campañas publicitarias en esta oferta.', acc([{ t: '🧩 Ver servicios', href: RAIZ + 'servicios.html' }, { t: '💬 Cotizar por WhatsApp', href: wa('Hola IASYN, quiero cotizar un servicio.'), c: 'w' }])); },
+    servicios: function () { decir('Ofrecemos desarrollo de páginas web, integraciones técnicas, aplicaciones con inteligencia artificial e inducción técnica al uso de los sistemas IASYN. No ofrecemos cursos independientes ni gestión de campañas publicitarias en esta oferta.', acc([{ t: '🧩 Ver servicios', href: RAIZ + 'servicios.html' }, { t: '💬 Cotizar por WhatsApp', href: wa('Hola IASYN, quiero cotizar un servicio.'), c: 'w' }])); },
     'ver-funcionando': function () {
       var b = ['iasyn-medico', 'odontologia', 'mipedido', 'toque-urbano', 'agenda-de-citas'].map(function (id) { var u = cfg('ejemplo_' + (EJ[id] || id)), s = sist(id), n = s ? s.nombre : OTROS[id]; return u && n && /^https:\/\//.test(u) ? { t: '▶️ ' + n, href: u } : null; }).filter(Boolean);
       b.push({ t: '🎙️ Max (háblale ahora)', href: cfg('ejemplo_asistente-personal') || RAIZ + 'asistente/?ahora' });
