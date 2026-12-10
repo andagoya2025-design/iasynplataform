@@ -12,9 +12,9 @@
     ["cuentas", "Cuentas bancarias"], ["config", "Configuración"], ["usuarios", "Usuarios"], ["bitacora", "Bitácora"]
   ];
   var TEXTOS = [
-    ["inicio_lineas", "Inicio · línea superior", "Sistemas · Páginas web · Integraciones web · Inteligencia artificial · Acompañamiento operativo"],
-    ["inicio_titulo", "Inicio · título grande", "Tu negocio, digital de verdad"],
-    ["inicio_subtitulo", "Inicio · texto bajo el título", "Sistemas listos para usar, páginas web, integraciones web e inteligencia artificial. Implementación personalizada, integración con servicios en la nube según la solución y soporte en Ecuador."],
+    ["inicio_lineas", "Inicio · línea superior", "Sistemas de gestión · Desarrollo web · Automatización · Inteligencia artificial"],
+    ["inicio_titulo", "Inicio · título grande", "Tecnología premium para negocios en evolución"],
+    ["inicio_subtitulo", "Inicio · texto bajo el título", "Sistemas de gestión, desarrollo web y automatización inteligente. Tecnología especializada, implementación personalizada y soporte técnico en Ecuador."],
     ["nosotros_intro", "Nosotros · introducción", ""], ["nosotros_mision", "Nosotros · misión", ""], ["nosotros_compromiso", "Nosotros · compromiso", ""], ["nosotros_equipo", "Nosotros · equipo", ""],
     ["contacto_horario", "Contacto · horario", "Lunes a viernes de 09:00 a 18:00 · Sábados de 09:00 a 13:00"], ["contacto_ciudad", "Contacto · ciudad", "Guayaquil, Ecuador · Atención en todo el país y en línea."],
     ["pie_texto", "Pie de página · texto", ""], ["pie_ciudad", "Pie de página · ciudad (todas las páginas)", "Guayaquil, Ecuador"], ["terminos_fecha", "Términos · fecha de vigencia", "Vigente desde diciembre de 2026."]
