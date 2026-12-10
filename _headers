@@ -1,5 +1,8 @@
 # IASYN · Cloudflare Pages y Netlify (GitHub Pages lo ignora)
 /*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Content-Security-Policy: default-src 'self'; connect-src 'none'; form-action 'none'; worker-src 'none'; object-src 'none'; base-uri 'self'; frame-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' data: blob:
+  Cache-Control: no-store
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(self), microphone=(self), geolocation=(self)
