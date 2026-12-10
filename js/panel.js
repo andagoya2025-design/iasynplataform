@@ -8,7 +8,7 @@
 
   var SECCIONES = [
     ["resumen", "Resumen"], ["mipagina", "🌐 Mi página"], ["pagos", "💰 Pagos por revisar"], ["tarjetas", "Tarjetas"], ["ventas", "Ventas"], ["clientes", "Clientes"],
-    ["licencias", "🔑 Licencias"], ["instalar", "🏥 Instalar clínica nueva"], ["instalarrest", "🍔 Instalar restaurante nuevo"], ["instalarmax", "🤖 Instalar asistente Max"], ["instalarodo", "🦷 Instalar consultorio nuevo"], ["instalartienda", "👗 Instalar tienda nueva"], ["citas", "Citas"], ["precios", "Precios"], ["contenido", "Textos de la página"],
+    ["licencias", "🔑 Licencias"], ["dominios", "🌐 Dominios"], ["instalar", "🏥 Instalar clínica nueva"], ["instalarrest", "🍔 Instalar restaurante nuevo"], ["instalarmax", "🤖 Instalar asistente Max"], ["instalarodo", "🦷 Instalar consultorio nuevo"], ["instalartienda", "👗 Instalar tienda nueva"], ["citas", "Citas"], ["precios", "Precios"], ["contenido", "Textos de la página"],
     ["cuentas", "Cuentas bancarias"], ["config", "Configuración"], ["usuarios", "Usuarios"], ["bitacora", "Bitácora"]
   ];
   var TEXTOS = [
@@ -66,7 +66,7 @@
       .then(function (r) { if (r && r.sesion === false) { salir(true); throw new Error("sesion"); } return r; });
   }
   /* Lecturas rápidas: muestra al instante lo último que se vio y actualiza por detrás */
-  var LECTURAS = ["resumen", "tarjetas", "ventas", "clientes", "licencias", "citas", "precios", "contenido", "config", "usuarios", "bitacora"];
+  var LECTURAS = ["resumen", "dominios", "tarjetas", "ventas", "clientes", "licencias", "citas", "precios", "contenido", "config", "usuarios", "bitacora"];
   var CACHE = {};
   function leer(accion) {
     var h = {}, sec = S.sec, obj = { then: function (fn) { h.fn = fn; return obj; }, catch: function (f) { h.err = f; return obj; } };
@@ -294,7 +294,77 @@
       "</div></div>";
   }
 
+
+  /* DOM-01 · Vista independiente, sin caché de formulario. No altera el checkout ni Licencias. */
+  function vistaDominios() {
+    var sec = $("sec");
+    sec.innerHTML = '<p class="nota">Cargando registro de dominios…</p>';
+    api("dominios").then(function (r) {
+      if (S.sec !== "dominios") return;
+      if (!r || !r.ok) {
+        sec.innerHTML = '<div class="item"><h3>Registro de dominios</h3><p class="nota">' + esc((r && r.mensaje === "Acción no reconocida.") ? "El registro aún no está habilitado en el Apps Script conectado." : (r && r.mensaje || "No se pudo cargar el registro.")) + '</p></div>';
+        return;
+      }
+      var D = r.datos || [], L = r.licencias || [], hoy = r.hoy;
+      function dias(d) { return d.vence && hoy ? Math.round((Date.parse(d.vence + "T12:00:00Z") - Date.parse(hoy + "T12:00:00Z")) / 864e5) : null; }
+      function estado(d) { var n = dias(d); return d.estado !== "Activo" ? d.estado : n !== null && n < 0 ? "Vencido" : n !== null && n <= 30 ? "Por vencer" : "Activo"; }
+      function importe(v) { return v === "" || v == null ? "Sin registrar" : dinero(v); }
+      function opcion(v, t, actual) { return '<option value="' + esc(v) + '"' + (String(v) === String(actual) ? ' selected' : '') + '>' + esc(t) + '</option>'; }
+      var urg = D.filter(function (d) { return ["Por vencer", "Vencido"].indexOf(estado(d)) >= 0; }).length;
+      sec.innerHTML = '<p class="nota">Registro independiente de dominios y renovaciones. Cambiar aquí un dominio no cambia DNS, instalaciones, licencias ni fechas del ERP. Costos y tarifas en USD.</p>' +
+        '<div class="cifras" style="margin:14px 0"><div class="cifra"><b>' + D.length + '</b><span>Registrados</span></div><div class="cifra"><b>' + D.filter(function(d){return d.estado==="Activo";}).length + '</b><span>Marcados activos</span></div><div class="cifra"><b style="color:#e0763b">' + urg + '</b><span>Por vencer o vencidos</span></div></div>' +
+        '<div class="fila-btn"><button class="btn btn-oro" id="domNuevo">+ Registrar dominio</button></div><div id="domForm"></div>' +
+        '<div class="campo" style="margin-top:12px"><label for="domBuscar">Buscar dominio, titular o licencia</label><input id="domBuscar" type="search" placeholder="Ej. clinicagarcia.com"></div><div id="domLista"></div>';
+      function pintarLista(q) {
+        var a = D.filter(function (d) { return [d.dominio,d.titular,d.licencia,d.proveedor,d.estado,estado(d)].join(" ").toLowerCase().indexOf(q) >= 0; });
+        $("domLista").innerHTML = a.length ? a.map(function (d) {
+          var st = estado(d), color = st === "Activo" ? "verde" : st === "Vencido" ? "rojo" : "oro";
+          var host = /^[a-z0-9.-]+$/.test(String(d.dominio || "")) ? String(d.dominio) : "";
+          return '<div class="item" style="margin-top:10px"><div class="fila-btn"><span class="chip ' + color + '">' + esc(st) + '</span><span class="meta">' + esc(d.tipo) + '</span></div><h3 style="overflow-wrap:anywhere;margin-top:9px">' + esc(d.dominio) + '</h3><p class="meta">' + esc(d.titular) + (d.proveedor ? " · " + esc(d.proveedor) : "") + '</p><div class="lic-info" style="margin:12px 0"><div><small>Licencia asociada</small><b>' + esc(d.licencia || "Sin vincular") + '</b></div><div><small>Vence dominio</small><b>' + esc(d.vence ? fechaBonita(d.vence) : "Sin fecha") + '</b></div><div><small>Costo / tarifa anual</small><b>' + esc(importe(d.costo)) + ' / ' + esc(importe(d.tarifa)) + '</b></div></div>' +
+            (d.nota ? '<p class="nota">' + esc(d.nota) + '</p>' : '') + '<div class="fila-btn"><button class="btn btn-gris btn-peq" data-dom-editar="' + esc(d.id) + '">Editar / renovar</button>' +
+            (host ? '<a class="btn btn-borde btn-peq" href="https://' + esc(host) + '/" target="_blank" rel="noopener noreferrer">Abrir dominio</a>' : '') + '</div></div>';
+        }).join("") : '<p class="vacio">No hay dominios para mostrar.</p>';
+        $("domLista").querySelectorAll("[data-dom-editar]").forEach(function(b){b.onclick=function(){var d=D.filter(function(x){return x.id===b.dataset.domEditar;})[0];if(d) editar(d);};});
+      }
+      function editar(d) {
+        d = d || {};
+        var opciones = opcion("", "Sin vincular", d.licencia) + L.map(function(l){return opcion(l.codigo, (l.nombre || "Sin nombre") + " · " + l.producto + " · " + l.codigo, d.licencia);}).join("");
+        if (d.licencia && !L.some(function(l){return l.codigo===d.licencia;})) opciones += opcion(d.licencia, d.licencia + " (no encontrada)", d.licencia);
+        function campo(k,t,attrs){return '<div class="campo"><label for="dom_' + k + '">' + t + '</label><input id="dom_' + k + '" name="' + k + '" value="' + esc(d[k] == null ? "" : d[k]) + '" ' + (attrs || "") + '></div>';}
+        $("domForm").innerHTML = '<div class="item" style="margin-top:14px"><h3>' + (d.id ? "Editar dominio / registrar renovación" : "Nuevo dominio") + '</h3><form id="domRegistro" class="form" style="margin-top:10px">' +
+          campo("dominio","Dominio",'required maxlength="253" autocapitalize="none" spellcheck="false" placeholder="clinica.com"') +
+          campo("titular","Titular o negocio",'maxlength="120" placeholder="Se puede tomar de la licencia"') +
+          '<div class="campo"><label for="dom_licencia">Licencia asociada (opcional)</label><select id="dom_licencia" name="licencia">' + opciones + '</select></div>' +
+          '<div class="campo"><label for="dom_tipo">Tipo</label><select id="dom_tipo" name="tipo">' + ["Subdominio IASYN","Dominio del cliente","Dominio administrado"].map(function(v){return opcion(v,v,d.tipo || "Dominio administrado");}).join("") + '</select></div>' +
+          campo("proveedor","Proveedor / registrador",'maxlength="80" placeholder="Cloudflare u otro"') +
+          campo("vence","Vencimiento del dominio",'type="date"') +
+          campo("costo","Costo anual (USD)",'type="number" min="0" max="1000000" step="0.01"') +
+          campo("tarifa","Tarifa anual al cliente (USD)",'type="number" min="0" max="1000000" step="0.01"') +
+          '<div class="campo"><label for="dom_estado">Estado administrativo</label><select id="dom_estado" name="estado">' + ["Pendiente","Activo","Retirado"].map(function(v){return opcion(v,v,d.estado || "Pendiente");}).join("") + '</select></div>' +
+          '<div class="campo"><label for="dom_nota">Observaciones</label><textarea id="dom_nota" name="nota" maxlength="500" rows="3">' + esc(d.nota || "") + '</textarea></div><p class="nota">Para registrar una renovación, actualiza la fecha de vencimiento después de verificar el pago y la renovación en el proveedor. No realiza cobros ni cambios DNS.</p><div class="fila-btn"><button class="btn btn-oro" type="submit" id="domGuardar">Guardar registro</button><button class="btn btn-gris" type="button" id="domCancelar">Cancelar</button></div></form></div>';
+        $("domCancelar").onclick = function(){$("domForm").innerHTML="";};
+        $("domRegistro").onsubmit = function(e) {
+          e.preventDefault();
+          var f = this, b = $("domGuardar"), v = { id:d.id||"", revision:d.revision||"" };
+          ["dominio","titular","licencia","tipo","proveedor","vence","costo","tarifa","estado","nota"].forEach(function(k){v[k]=f.elements[k].value;});
+          b.disabled = true;
+          api("guardarDominio",{dominioDatos:v}).then(function(x){
+            if(S.sec!=="dominios" || $("domRegistro")!==f) return;
+            if(!x || !x.ok){b.disabled=false;aviso(x && x.mensaje || "No se pudo guardar.", "error");return;}
+            aviso("Dominio registrado correctamente."); vistaDominios();
+          }).catch(function(){if(S.sec==="dominios" && $("domRegistro")===f){b.disabled=false;falla();}});
+        };
+        $("domForm").scrollIntoView({behavior:"smooth",block:"start"});
+        $("dom_dominio").focus();
+      }
+      $("domNuevo").onclick = function(){editar({});};
+      $("domBuscar").oninput = function(){pintarLista(this.value.trim().toLowerCase());};
+      pintarLista("");
+    }).catch(function(){if(S.sec==="dominios"){sec.innerHTML='<p class="nota">No se pudo cargar el registro. Usa Actualizar.</p>';falla();}});
+  }
+
   var VISTAS = {
+    dominios: vistaDominios,
     resumen: function () {
       leer("resumen").then(function (r) {
         var d = r.datos || {}; if (d.version) S.verScript = d.version; marcarPagos(Number(d.por_confirmar || 0) + Number(d.saldos_revision || 0)); marcarTar(d.tarjetas_pendientes);

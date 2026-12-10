@@ -15,6 +15,7 @@ var HOJAS = {
   Precios: ["sistema_id", "opcion_id", "sistema", "opcion", "precio", "activo"],
   Ventas: ["codigo", "fecha", "estado", "sistema_id", "sistema", "opcion_id", "opcion", "duracion_id", "duracion", "total", "medio", "modalidad", "nombre", "celular", "correo", "negocio", "ruc", "ciudad", "nota", "comprobante", "revisado_por", "fecha_revision", "motivo", "licencia", "items", "avance", "historial", "a_pagar", "pagado", "saldo", "comprobante2", "saldo_revision"],
   Clientes: ["id", "fecha", "nombre", "celular", "correo", "negocio", "ruc", "ciudad"],
+  Dominios: ["id", "dominio", "licencia", "titular", "tipo", "proveedor", "costo", "tarifa", "vence", "estado", "nota", "creado", "actualizado", "usuario", "revision"],
   Licencias: ["codigo", "fecha", "cliente", "negocio", "celular", "sistema", "opcion", "duracion", "inicio", "vence", "estado", "venta", "total",
     "activa", "producto_tipo", "nivel", "usuarios", "gmail", "url_exec", "instalado", "ultima_conexion", "version", "nota"], // 1.10.0: columnas nuevas (se agregan solas, por nombre)
   Citas: ["id", "creada", "fecha", "hora", "estado", "nombre", "celular", "interes", "modalidad", "nota"],
@@ -136,6 +137,8 @@ function doPost(e) {
       case "clientes": return salida({ ok: true, datos: filas("Clientes").reverse() });
       case "clavesClientes": return salida(clavesClientes()); // 1.10.7: el panel arma «📋 Todas tus compras» en cada WhatsApp
       case "reenviarCorreo": return salida(reenviarCorreo(d, u)); // 1.10.8: «📧 Reenviar correo» de una venta
+      case "dominios": return salida(dominiosPanel(u));
+      case "guardarDominio": return salida(guardarDominio(d, u));
       case "licencias": return salida(licenciasPanel()); // 1.10.0: con estado, color y producto de cada licencia
       case "licenciaAccion": return salida(licenciaAccion(d, u)); // 1.10.0
       case "nuevaLicencia": return salida(nuevaLicencia(d, u)); // 1.10.0
@@ -1142,4 +1145,78 @@ function estadoTarjeta(d, u) {
   var T = filaTarjeta(String(d.id || "")); if (!T) return { ok: false, mensaje: "No encontramos esa tarjeta." };
   poner(T._r, "Tarjetas", "estado", d.estado); CacheService.getScriptCache().remove("tj_" + T.id); bitacora(u.usuario, "tarjeta", T.id + " → " + d.estado);
   return { ok: true };
+}
+
+
+/* DOM-01 · Registro independiente de dominios. No modifica Ventas, Licencias ni instalaciones.
+   Solo administradores vigentes; el estado de dominio es informativo y nunca bloquea un ERP. */
+function dominioPermiso(u) {
+  if (!u || u.rol !== "Administrador") return false;
+  var r = buscarFila("Usuarios", "usuario", u.usuario);
+  return !!r && r.o.rol === "Administrador" && String(r.o.activo).toLowerCase() !== "no";
+}
+function dominioNormalizado(v) {
+  var d = String(v || "").trim().toLowerCase().replace(/^https:\/\//, "").replace(/\/$/, "").replace(/\.$/, "");
+  if (d.length > 253 || !/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(d)) return "";
+  return d;
+}
+function dominioFecha(v) {
+  var s = String(v || "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return "";
+  var t = new Date(s + "T12:00:00Z");
+  return !isNaN(t.getTime()) && t.toISOString().slice(0, 10) === s ? s : "";
+}
+function dominioMonto(v) {
+  var s = String(v == null ? "" : v).trim();
+  if (s === "") return "";
+  if (!/^\d{1,7}(?:[.,]\d{1,2})?$/.test(s)) return null;
+  var n = Number(s.replace(",", "."));
+  return isFinite(n) && n <= 1000000 ? n : null;
+}
+function dominiosPanel(u) {
+  if (!dominioPermiso(u)) return { ok: false, mensaje: "Solo el administrador puede gestionar dominios." };
+  var D = libro().getSheetByName("Dominios") ? filas("Dominios") : [];
+  var L = filas("Licencias").map(function (l) {
+    return { codigo: l.codigo, nombre: l.negocio || l.cliente, producto: l.sistema, estado: l.estado };
+  });
+  return { ok: true, datos: D.reverse(), licencias: L, hoy: hoyTxt() };
+}
+function guardarDominio(d, u) {
+  if (!dominioPermiso(u)) return { ok: false, mensaje: "Solo el administrador puede gestionar dominios." };
+  d = d.dominioDatos || {};
+  var host = dominioNormalizado(d.dominio), tipo = String(d.tipo || ""), estado = String(d.estado || "");
+  var vence = dominioFecha(d.vence), costo = dominioMonto(d.costo), tarifa = dominioMonto(d.tarifa);
+  var licencia = String(d.licencia || "").trim(), titular = limpio(d.titular, 120);
+  if (!host) return { ok: false, mensaje: "Escribe un dominio válido, sin rutas ni parámetros (ej. clinica.com)." };
+  if (["Subdominio IASYN", "Dominio del cliente", "Dominio administrado"].indexOf(tipo) < 0 || ["Pendiente", "Activo", "Retirado"].indexOf(estado) < 0) return { ok: false, mensaje: "Selecciona el tipo y el estado." };
+  if (tipo === "Subdominio IASYN" && !/\.iasyndigital\.fyi$/.test(host)) return { ok: false, mensaje: "El subdominio debe pertenecer a iasyndigital.fyi." };
+  if ((d.vence && !vence) || (tipo === "Dominio administrado" && estado === "Activo" && !vence)) return { ok: false, mensaje: "Indica una fecha de vencimiento válida para el dominio." };
+  if (costo === null || tarifa === null) return { ok: false, mensaje: "Revisa el costo y la tarifa en USD (máximo dos decimales)." };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    if (!dominioPermiso(u)) return { ok: false, mensaje: "Permiso no vigente." };
+    if (licencia) {
+      var l = buscarFila("Licencias", "codigo", licencia);
+      if (!l) return { ok: false, mensaje: "La licencia seleccionada ya no existe." };
+      if (!titular) titular = limpio(l.o.negocio || l.o.cliente, 120);
+    }
+    if (!titular) return { ok: false, mensaje: "Indica el titular o negocio." };
+    var id = String(d.id || "").trim(), h = hoja("Dominios");
+    var r = id ? buscarFila("Dominios", "id", id) : null;
+    if (id && !r) return { ok: false, mensaje: "El registro ya no existe." };
+    if (r && String(d.revision || "") !== String(r.o.revision || "")) return { ok: false, mensaje: "El registro cambió. Actualiza la lista antes de editar." };
+    var repetido = filas("Dominios").some(function (x) { return dominioNormalizado(x.dominio) === host && x.id !== id; });
+    if (repetido) return { ok: false, mensaje: "Ese dominio ya está registrado. Edita su ficha existente." };
+    var obj = { id: id || Utilities.getUuid(), dominio: host, licencia: licencia, titular: titular, tipo: tipo,
+      proveedor: limpio(d.proveedor, 80), costo: costo, tarifa: tarifa, vence: vence, estado: estado,
+      nota: limpio(d.nota, 500), creado: r ? r.o.creado : ahora(), actualizado: ahora(), usuario: u.usuario, revision: Utilities.getUuid() };
+    if (r) {
+      var cab = cabecera("Dominios");
+      h.getRange(r.fila, 1, 1, cab.length).setValues([cab.map(function (k, i) {
+        return Object.prototype.hasOwnProperty.call(obj, k) ? obj[k] : (r.datos[i] == null ? "" : r.datos[i]);
+      })]);
+    } else agregar("Dominios", obj);
+    bitacora(u.usuario, r ? "dominio actualizado" : "dominio registrado", (r && r.o.dominio !== host ? r.o.dominio + " → " : "") + host + " · " + estado + " · licencia " + (licencia || "sin vincular") + " · vence " + (vence || "sin fecha") + " · costo " + costo + " · tarifa " + tarifa);
+    return { ok: true, id: obj.id };
+  } finally { lock.releaseLock(); }
 }
