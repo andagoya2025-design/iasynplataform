@@ -9,3 +9,9 @@
 
 ## Revisión tarjetas
 - Se habilita navegación de Tarjetas, diseños, muestras y editor local. Sin recuperar tarjetas de clientes ni publicar. Las vistas QR de terceros permanecen deshabilitadas.
+
+## V5 · fidelidad comercial
+- Instantánea de precios activos, multiplicadores y URLs de demostración configuradas. Sin acceso al servidor comercial.
+- Los enlaces de demostraciones externas requieren confirmación; no equivalen a un backend aislado. No ingresar datos ni registrar pedidos reales.
+- Agenda de citas no tiene URL de demostración registrada y no se inventa una.
+- Pruebas integrales de compra, correo, instalación y persistencia requieren un Apps Script independiente con datos ficticios.

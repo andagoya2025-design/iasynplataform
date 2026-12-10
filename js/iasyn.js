@@ -133,6 +133,7 @@
   }
   /* Rápido: usa al instante lo último guardado y actualiza por detrás (1.9.6: máx. cada 30 segundos) */
   I.listo = new Promise(function (res) {
+    if (window.IASYN_ESCUDO_PUBLICO) { cargar(JSON.parse(JSON.stringify(window.IASYN_ESCUDO_PUBLICO))); return res(); }
     var cache = leer(CLAVE);
     if (cache && cache.d) { cargar(cache.d); res(); }
     if (!I.conectado()) { if (!cache) aplicar(); return res(); }
