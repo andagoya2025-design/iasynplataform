@@ -1,7 +1,7 @@
 /* ESCUDO: solo entorno de pruebas. No fusionar a producción. */
 (function(){
 "use strict";
-var allowed=new Set(["/index.html","/sistemas.html","/iasyn-medico.html","/odontologia.html","/mipedido.html","/toque-urbano.html","/agenda-de-citas.html","/preguntas.html","/comprar.html","/precios.html","/servicios.html","/terminos.html","/privacidad.html","/tarjetas/index.html","/tarjetas/disenos/index.html","/tarjetas/plantilla/index.html","/tarjetas/voz/index.html","/tarjetas/crear/index.html"]);
+var allowed=new Set(["/index.html","/sistemas.html","/iasyn-medico.html","/odontologia.html","/mipedido.html","/toque-urbano.html","/agenda-de-citas.html","/preguntas.html","/comprar.html","/precios.html","/servicios.html","/terminos.html","/privacidad.html","/marketing-digital.html","/capacitacion.html","/paginas-web.html","/inteligencia-artificial.html","/asistentes-web.html","/nosotros.html","/contacto.html","/agenda.html","/tarjetas/index.html","/tarjetas/disenos/index.html","/tarjetas/plantilla/index.html","/tarjetas/voz/index.html","/tarjetas/crear/index.html"]);
 function aviso(t){var a=document.getElementById("escudo-aviso");if(a){a.textContent=t;a.focus();}}
 document.addEventListener("DOMContentLoaded",function(){
 if(window.top!==window.self)return;

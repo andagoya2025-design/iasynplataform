@@ -161,7 +161,7 @@ window.IASYN_DATOS = {
   },
   {
    "id": "marketing-digital",
-   "nombre": "Marketing digital"
+   "nombre": "Integraciones web"
   },
   {
    "id": "inteligencia-artificial",
@@ -169,7 +169,7 @@ window.IASYN_DATOS = {
   },
   {
    "id": "capacitacion",
-   "nombre": "Capacitación"
+   "nombre": "Acompañamiento operativo"
   }
  ],
  "duracion": [
@@ -212,7 +212,7 @@ window.IASYN_PASOS = (function () {
       "Pago verificado": ["✅", "¡Pago confirmado!", "En breve empezamos con " + q + ".", "", "Tu pago ya se confirmó en nuestra cuenta ✅"],
       "Instalando": ["🔧", "Estamos instalando " + q, tipo === "mipedido" ? "Cargamos tus locales, tu menú, cajeros y motorizados." : "Creamos tu hoja, tus usuarios y los datos de tu negocio.", "🔧 Empezar instalación", "Ya empezamos a instalar " + q + " 🔧. Te escribimos si necesitamos algún dato."],
       "Configurando": ["🔧", "Estamos configurando " + q, "Ponemos tus días, horas y servicios.", "🔧 Empezar configuración", "Ya empezamos a configurar " + q + " 🔧."],
-      "Capacitación": ["🎓", "Capacitación", "Te enseñamos a usarlo paso a paso. Coordinamos el día por WhatsApp.", "🎓 Pasar a capacitación", q.charAt(0).toUpperCase() + q.slice(1) + " ya está lista 🎓. Coordinemos el día de tu capacitación."],
+      "Capacitación": ["🎓", "Acompañamiento operativo", "Te orientamos en el uso del sistema. Coordinamos el día por WhatsApp.", "🎓 Pasar a acompañamiento operativo", q.charAt(0).toUpperCase() + q.slice(1) + " ya está lista 🎓. Coordinemos el día de tu acompañamiento operativo."],
       "Armando tu tienda": ["🎨", "Armando tu tienda", "Subimos tu catálogo, tus fotos y tus colores.", "🎨 Empezar a armar la tienda", "Ya empezamos a armar tu tienda 🎨."],
       "Diseñando": ["🎨", "Diseñando tu página", "Armamos tu página con tu marca, fotos y textos.", "🎨 Empezar diseño", "Ya empezamos a diseñar tu página 🎨."],
       "Revisión contigo": ["👀", "Revísala con nosotros", "Mírala y dinos si quieres cambiar algo antes de publicarla.", "👀 Enviar a revisión del cliente", q.charAt(0).toUpperCase() + q.slice(1) + " está lista para que la revises 👀. Dinos si quieres cambiar algo."],
