@@ -95,8 +95,8 @@
     if ($("volverCompra")) { $("volverCompra").href = pv1 || "sistemas.html"; $("volverCompra").textContent = "← Volver a " + (pv1 && vs ? vs.nombre : "los sistemas"); }
     $("lineas").innerHTML = L.length ? L.map(function (x, i) {
       var l = K.linea(x), s = sistemaDe(x.s), pv = x.t ? verTarjeta(x.t) : "";
-      return '<div class="linea"><div><h4>' + esc(l.sistema) + "</h4><small>" + esc(l.opcion) + (l.unico ? " · pago único" : " · licencia " + esc(durNombre(x.d || "1a")).toLowerCase()) + (x.t ? " · diseño «" + esc(x.t) + "»" : x.wa ? " · diseño por WhatsApp" : "") + "</small>" +
-        (pv ? '<small><a href="' + esc(pv) + '" target="_blank" rel="noopener" style="font-weight:700">👀 Ver y probar mi tarjeta</a></small>' : "") + '</div><div class="sub">' + I.dinero(l.subtotal) + (l.unico ? "" : "<small class=\"nota\" style=\"display:block;font-weight:500;font-size:.75rem\">pago único</small>") + "</div>" +
+      return '<div class="linea"><div><h4>' + esc(l.sistema) + "</h4><small>" + esc(l.opcion) + (l.unico ? (esElite(x) ? " · incluye 1 año" : " · pago único") : " · licencia " + esc(durNombre(x.d || "1a")).toLowerCase()) + (x.t ? " · diseño «" + esc(x.t) + "»" : x.wa ? " · diseño por WhatsApp" : "") + "</small>" +
+        (pv ? '<small><a href="' + esc(pv) + '" target="_blank" rel="noopener" style="font-weight:700">👀 Ver y probar mi tarjeta</a></small>' : "") + '</div><div class="sub">' + I.dinero(l.subtotal) + (l.unico ? (esElite(x) ? "<small class=\"nota\" style=\"display:block;font-weight:500;font-size:.75rem\">1 año incluido</small>" : "") : "<small class=\"nota\" style=\"display:block;font-weight:500;font-size:.75rem\">pago único</small>") + "</div>" +
         (l.unico ? "" : tarjetasDur(x, i, s)) +
         '<div class="ctl"><button type="button" class="quitar" data-quitar="' + i + '">🗑 Quitar</button></div>' + (K.disponible(x) ? "" : '<p class="nota" style="grid-column:1/-1;color:#ffb4a8;margin:0">⚠️ Esta opción no está a la venta en línea por ahora. Quítala para continuar o <a target="_blank" rel="noopener" style="color:#57d896;font-weight:700" href="' + linkConsulta(s, x.o) + '">consúltala por WhatsApp</a>.</p>') + "</div>";
     }).join("") + (L.length > 1 ? '<button type="button" class="quitar" id="btnVaciar" style="justify-self:end">Vaciar carrito</button>' : "") :
@@ -192,6 +192,8 @@
     if (!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' .-]{3,}$/.test(v("nombre")) || !/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}/.test(v("nombre"))) return falta("nombre", "Escribe tu nombre y apellido (solo letras).");
     if (I.soloNumeros(v("celular")).length < 9) return falta("celular", "Revisa tu número de celular.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("correo"))) return falta("correo", "Revisa tu correo.");
+    var pc = v("correo").toLowerCase().split("@"), TIPO = { "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gmail.con": "gmail.com", "gmail.co": "gmail.com", "hotmial.com": "hotmail.com", "hotmal.com": "hotmail.com", "hotmail.con": "hotmail.com", "outlok.com": "outlook.com", "yahoo.con": "yahoo.com", "yaho.com": "yahoo.com" };
+    if (TIPO[pc[1]]) return falta("correo", "¿Quisiste escribir " + pc[0] + "@" + TIPO[pc[1]] + "?");
     if (!v("negocio")) return falta("negocio", "Escribe el nombre de tu negocio.");
     if (I.soloNumeros(v("ruc")).length < 10) return falta("ruc", "Escribe tu cédula o RUC (10 o 13 números).");
     if (!v("ciudad")) return falta("ciudad", "Escribe tu ciudad.");
@@ -253,20 +255,20 @@
         var t = tonoBanco(c), sel = estado.cta === i, doc = String(c.cedula || "");
         return '<div class="cuenta-banco' + (sel ? " elegida" : "") + '" style="--banco:' + t.fondo + ";--banco-texto:" + t.texto + '">' +
           '<div class="cb-cabeza">' + logoBanco(c) + '<div><b>' + esc(c.banco) + "</b><small>Cuenta " + (c.tipo === "Corriente" ? "corriente" : "de ahorros") + "</small></div></div>" +
-          '<div class="cb-numero"><span>' + esc(c.numero) + '</span><button type="button" class="cb-copiar" data-copia="' + esc(String(c.numero).replace(/[ -]/g, "")) + '" aria-label="Copiar número de cuenta">📋 Copiar</button></div>' +
+          '<div class="cb-numero"><span>' + esc(c.numero) + '</span><button type="button" class="cb-copiar" data-copia="' + esc(String(c.numero).replace(/[ -]/g, "")) + '" aria-label="Copiar número de cuenta">Copiar</button></div>' +
           '<div class="cb-dato"><span>Titular</span><b>' + esc(c.titular) + "</b></div>" +
-          (doc ? '<div class="cb-dato"><span>' + (doc.length === 13 ? "RUC" : "Cédula") + "</span><b class=\"num\">" + esc(doc) + '</b><button type="button" class="cb-copiar" data-copia="' + esc(doc) + '" aria-label="Copiar documento">📋 Copiar</button></div>' : "") +
+          (doc ? '<div class="cb-dato"><span>' + (doc.length === 13 ? "RUC" : "Cédula") + "</span><b class=\"num\">" + esc(doc) + '</b><button type="button" class="cb-copiar" data-copia="' + esc(doc) + '" aria-label="Copiar documento">Copiar</button></div>' : "") +
           (c.correo ? '<div class="cb-dato"><span>Correo</span><b>' + esc(c.correo) + "</b></div>" : "") +
           (L.length > 1 ? '<button type="button" class="cb-elegir" data-cta="' + i + '">' + (sel ? "✓ Pagaré a esta cuenta" : "Pagaré a esta cuenta") + "</button>" : "") + "</div>";
       }).join("") + "</div>" +
-        '<div class="cb-monto"><span>Monto exacto</span><b>' + I.dinero(tot) + '</b><button type="button" class="cb-copiar" data-copia="' + Number(tot).toFixed(2) + '" aria-label="Copiar monto">📋 Copiar</button></div>' +
+        '<div class="cb-monto"><span>Monto exacto</span><b>' + I.dinero(tot) + '</b><button type="button" class="cb-copiar" data-copia="' + Number(tot).toFixed(2) + '" aria-label="Copiar monto">Copiar</button></div>' +
         (L.length > 1 ? '<p class="nota" style="margin:6px 0 0">💡 Si pagas desde el mismo banco, se acredita al instante.</p>' : "");
     } else if (estado.medio === "Payphone") {
       h = '<div class="cb-monto"><span>Monto exacto</span><b>' + I.dinero(tot) + '</b></div>' + (pay
         ? '<a class="btn btn-verde" style="margin-top:10px" target="_blank" rel="noopener" href="' + esc(c0.payphone) + '">💳 Pagar con tarjeta (Payphone)</a><p class="nota" style="margin-top:8px">Escribe el monto exacto. Al terminar, toma captura del pago y súbela abajo.</p>'
         : '<a class="btn btn-verde" style="margin-top:10px" target="_blank" rel="noopener" href="' + I.linkWa("Hola IASYN 👋 Quiero pagar con tarjeta mi compra de " + I.dinero(tot) + ". ¿Me envían el link de pago de Payphone?") + '">💳 Pedir mi link de pago por WhatsApp</a><p class="nota" style="margin-top:8px">Te enviamos un link de Payphone por el monto exacto. Pagas con tu tarjeta de crédito o débito (también tarjetas de otros países) y subes la captura abajo.</p>');
     } else if (estado.medio === "Deuna" && dq) {
-      h = '<div class="cb-monto"><span>Monto exacto</span><b>' + I.dinero(tot) + '</b><button type="button" class="cb-copiar" data-copia="' + Number(tot).toFixed(2) + '">📋 Copiar</button></div><img class="qr-pago" alt="QR de Deuna" src="' + esc(c0.deuna_qr) + '" referrerpolicy="no-referrer"><p class="nota">Abre Deuna, escanea el código y paga el monto exacto. Luego sube la captura abajo.</p>';
+      h = '<div class="cb-monto"><span>Monto exacto</span><b>' + I.dinero(tot) + '</b><button type="button" class="cb-copiar" data-copia="' + Number(tot).toFixed(2) + '">Copiar</button></div><img class="qr-pago" alt="QR de Deuna" src="' + esc(c0.deuna_qr) + '" referrerpolicy="no-referrer"><p class="nota">Abre Deuna, escanea el código y paga el monto exacto. Luego sube la captura abajo.</p>';
     } else if (estado.medio === "PayPal" && pp) {
       var ppu = (/^https?:\/\//.test(c0.paypal) ? c0.paypal : "https://" + c0.paypal).replace(/\/+$/, "") + "/" + Number(tot).toFixed(2);
       h = '<div class="cb-monto"><span>Monto exacto</span><b>' + I.dinero(tot) + ' USD</b></div><a class="btn btn-verde" style="margin-top:10px" target="_blank" rel="noopener" href="' + esc(ppu) + '">🌎 Pagar con PayPal</a><p class="nota" style="margin-top:8px">Ideal si estás fuera de Ecuador. Al terminar, toma captura del pago y súbela abajo.</p>';
@@ -291,6 +293,10 @@
     if (filas.length && (estado.medio === "Transferencia" || estado.medio === "Depósito")) $("datosPago").innerHTML = filas.join("") + '<div class="cb-monto"><span>Monto exacto</span><b>' + I.dinero(total()) + "</b></div>";
   }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
+  /* 1.10.16 · Premium Elite incluye 1 año (no es «pago único») y después se renueva */
+  function esElite(x) { return !!x && x.s === "tarjeta-digital" && x.o === "elite"; }
+  function renovTxt() { var q = 0; try { q = Number(I.precio("tarjeta-servicio", "renovacion")) || 0; } catch (e) {} return q ? " (" + I.dinero(q) + " al año)" : ""; }
+  function maskDoc(d) { d = String(d || "").replace(/\D/g, ""); return d.length > 4 ? "****" + d.slice(-4) : d; }
 
   $("formas").addEventListener("click", function (e) { var b = e.target.closest("[data-forma]"); if (!b) return; estado.medio = b.dataset.forma; estado.medioUsuario = true; pintarPago(); });
 
@@ -347,7 +353,11 @@
       '<div class="res-fila"><span>Nombre</span><b>' + esc(v("nombre")) + "</b></div>" +
       '<div class="res-fila"><span>Negocio</span><b>' + esc(v("negocio")) + "</b></div>" +
       '<div class="res-fila"><span>WhatsApp</span><b>' + esc(v("celular")) + "</b></div>" +
-      '<p class="nota" style="margin-top:10px">🔒 Tu compra se activa cuando confirmemos el pago en nuestra cuenta.</p>';
+      '<div class="res-fila"><span>Correo</span><b>' + esc(v("correo")) + "</b></div>" +
+      '<div class="res-fila"><span>Cédula / RUC</span><b>' + esc(maskDoc(v("ruc"))) + "</b></div>" +
+      '<div class="res-fila"><span>Ciudad</span><b>' + esc(v("ciudad")) + "</b></div>" +
+      (L.some(esElite) ? '<p class="nota" style="margin-top:10px">⭐ Premium Elite incluye 1 año de edición. Después, si quieres seguir editándola tú, renuévala' + renovTxt() + ".</p>" : "") +
+      '<p class="nota" style="margin-top:10px">🔒 Tu compra se activa cuando confirmemos el pago en nuestra cuenta. Te avisamos por WhatsApp apenas lo verifiquemos.</p>';
     $("veloResumen").classList.remove("oculto");
   });
   $("btnCorregir").addEventListener("click", function () { $("veloResumen").classList.add("oculto"); });

@@ -284,3 +284,10 @@ section.columna-ven{padding:0}
 /* 1.10.23 · versiones a la vista */
 .versiones{display:flex;flex-direction:column;gap:3px;margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);font-size:.78rem;color:#9aa4bd}
 .versiones b{color:#e8ecf5}.versiones.vieja{border-color:#f59e0b;background:rgba(245,158,11,.1)}.v-alerta{color:#fbbf24;font-weight:700}
+
+/* 1.10.33 · ✅ dibujado, «Anular» más separado */
+.tilde{display:inline-block;width:1.05em;height:1.05em;border-radius:50%;background:#2fb872;vertical-align:-.18em;position:relative;margin-right:.1em}
+.tilde::after{content:"";position:absolute;left:31%;top:14%;width:26%;height:47%;border:solid #fff;border-width:0 .15em .15em 0;transform:rotate(45deg);box-sizing:border-box}
+.zona-peligro{margin-top:16px;padding-top:14px}
+.dlg-caja input[type=text],.dlg-caja input[type=number]{width:100%;min-height:44px;border-radius:12px;border:1px solid rgba(217,182,88,.45);background:#0e1a2c;color:#f4f1e8;padding:0 12px;font:inherit}
+.dlg-caja .btn-rojo{border-color:#e05a4f}

@@ -85,10 +85,53 @@
   /* 1.8.0 (69): «2029-12-04» → «4 de diciembre de 2029» en los mensajes al cliente */
   function fechaLarga(f) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(f || "")); if (!m) return String(f || ""); return Number(m[3]) + " de " + ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"][Number(m[2]) - 1] + " de " + m[1]; }
   function dinero(n) { return "$" + Number(String(n).replace(/[^0-9.]/g, "") || 0).toLocaleString("es-EC", { maximumFractionDigits: 2 }); }
+  /* 1.10.33 · el ✅ se dibuja (en algunos celulares sale como un cuadrito claro) */
+  function tilde(h) { return String(h).replace(/✅/g, '<i class="tilde" aria-hidden="true"></i>'); }
+  /* 1.10.33 · cuadro propio azul y dorado en vez del «iasyndigital.fyi dice» del navegador.
+     preguntar(o) → Promise de { valor, casilla } o null si cancela. o = { titulo, texto, ok, no, peligro, casilla, campo:{etiqueta, valor, tipo, minimo, aviso} } */
+  function preguntar(o) {
+    return new Promise(function (res) {
+      var v = document.createElement("div"); v.className = "dlg-avisar"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true");
+      v.innerHTML = '<div class="dlg-caja"><h3>' + esc(o.titulo || "¿Seguro?") + "</h3>" + (o.texto ? '<p class="nota" style="white-space:pre-line;max-height:40vh;overflow:auto">' + tilde(esc(o.texto)) + "</p>" : "") +
+        (o.campo ? '<div class="campo" style="margin-top:10px"><label for="pqC">' + esc(o.campo.etiqueta || "") + '</label><input id="pqC" type="' + esc(o.campo.tipo || "text") + '" autocomplete="off" style="width:100%"></div><p class="nota" id="pqAv" style="color:#f0b35a;margin:6px 0 0" role="alert"></p>' : "") +
+        (o.casilla ? '<label class="nota" style="display:flex;gap:8px;margin-top:10px;align-items:center"><input type="checkbox" id="pqK"> ' + esc(o.casilla) + "</label>" : "") +
+        '<div class="fila-btn" style="margin-top:14px"><button class="btn ' + (o.peligro ? "btn-rojo" : "btn-verde") + '" type="button" id="pqOk">' + esc(o.ok || "Sí, seguir") + '</button><button class="btn btn-gris" type="button" id="pqNo">' + esc(o.no || "Cancelar") + "</button></div></div>";
+      document.body.appendChild(v);
+      var ok = v.querySelector("#pqOk"), no = v.querySelector("#pqNo"), c = v.querySelector("#pqC"), k = v.querySelector("#pqK"), av = v.querySelector("#pqAv");
+      if (c) c.value = o.campo.valor == null ? "" : o.campo.valor;
+      function tecla(e) { if (e.key === "Escape") fin(null); }
+      function fin(r) { document.removeEventListener("keydown", tecla); v.remove(); res(r); }
+      document.addEventListener("keydown", tecla);
+      v.addEventListener("click", function (e) { if (e.target === v) fin(null); });
+      no.addEventListener("click", function () { fin(null); });
+      ok.addEventListener("click", function () {
+        var val = c ? c.value.trim() : "";
+        if (o.campo && o.campo.minimo && val.length < o.campo.minimo) { av.textContent = o.campo.aviso || "Escribe un poco más."; c.focus(); return; }
+        fin({ valor: val, casilla: !!(k && k.checked) });
+      });
+      setTimeout(function () { try { (c || no).focus(); } catch (e) {} }, 50);
+    });
+  }
+  /* Para botones: la 1.ª vez abre el cuadro y devuelve false; si el usuario acepta, el botón se toca solo y la 2.ª vez devuelve true
+     (así el resto del código del botón queda igual que antes). El texto escrito queda en b.dataset.pqv y la casilla en b.dataset.pqk. */
+  function pedirOk(b, o) {
+    if (b.dataset.okc === "1") { b.dataset.okc = ""; return true; }
+    if (b.dataset.pq === "1") return false;
+    b.dataset.pq = "1";
+    preguntar(o).then(function (r) { b.dataset.pq = ""; if (r) { b.dataset.okc = "1"; b.dataset.pqv = r.valor || ""; b.dataset.pqk = r.casilla ? "1" : ""; b.click(); } });
+    return false;
+  }
+  /* Mensaje de WhatsApp con el enlace de una tarjeta ya publicada (botón «Enviar enlace») */
+  function msgTarjeta(nom, T, cod) {
+    var link = TARJ + "t/?id=" + encodeURIComponent(T.id);
+    return "¡Hola " + nom + "! 🎉 Tu tarjeta digital «" + T.nombre + "» está en línea.\n\n👉 " + link + "\n\nCompártela con tus clientes y ponla en tu Instagram." +
+      (T.plan === "elite" && T.clave ? "\n\n✏️ Para editarla cuando quieras (guarda este enlace, es privado: no lo compartas con nadie):\n" + TARJ + "editar/?id=" + encodeURIComponent(T.id) + "&k=" + encodeURIComponent(T.clave) : "") +
+      (cod ? "\n\n📦 Tu compra: " + SEG + encodeURIComponent(cod) : "") + "\n\n¡Gracias por confiar en IASYN!";
+  }
   /* Como MiPedido: «¿Avisar al cliente?» con botón (el navegador no lo bloquea porque lo tocas tú) */
   function avisarCliente(titulo, cel, txt) {
     var v = document.createElement("div"); v.className = "dlg-avisar";
-    v.innerHTML = '<div class="dlg-caja"><h3>' + esc(titulo) + '</h3><p class="nota" style="white-space:pre-line;max-height:40vh;overflow:auto">' + esc(conTodas(cel, txt)) + '</p><div class="fila-btn" style="margin-top:14px"><a class="btn btn-verde" target="_blank" rel="noopener" href="' + wa(cel, txt) + '">💬 Avisar al cliente</a><button class="btn btn-gris" type="button">Ahora no</button></div></div>';
+    v.innerHTML = '<div class="dlg-caja"><h3>' + esc(titulo) + '</h3><p class="nota" style="white-space:pre-line;max-height:40vh;overflow:auto">' + tilde(esc(conTodas(cel, txt))) + '</p><div class="fila-btn" style="margin-top:14px"><a class="btn btn-verde" target="_blank" rel="noopener" href="' + wa(cel, txt) + '">💬 Avisar al cliente</a><button class="btn btn-gris" type="button">Ahora no</button></div></div>';
     v.addEventListener("click", function (e) { if (e.target === v || e.target.closest("button") || e.target.closest("a")) setTimeout(function () { v.remove(); }, 50); });
     document.body.appendChild(v);
   }
@@ -155,7 +198,7 @@
   $("btnSalir").onclick = function () { salir(false); };
   /* 1.10.23 · VERSIONES siempre a la vista (pedido del dueño 08/12): panel + script que está corriendo en Google.
      Si el script es más viejo que el que este panel espera, avisa «Pega el script X». Subir SCRIPT_ESPERADO cada vez que se entrega un script nuevo. */
-  var PANEL_V = "1.10.32", SCRIPT_ESPERADO = "1.10.15";
+  var PANEL_V = "1.10.33", SCRIPT_ESPERADO = "1.10.16";
   function cmpV(a, b) { a = String(a || "0").split(".").map(Number); b = String(b || "0").split(".").map(Number); for (var i = 0; i < 3; i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
   function pintarVersiones() {
     var el = $("versiones"); if (!el) return;
@@ -279,8 +322,15 @@
     var chip = anul ? ["Anulada", "rojo"] : !abierta ? ["En pausa", "rojo"] : { vigente: ["Al día", "verde"], aviso: ["Vence pronto", "oro"], gracia: ["En gracia", "naranja"], cerrada: ["Cerrada", "rojo"] }[calc] || ["—", ""];
     var vence = anul ? "Venta anulada" : sv ? "Sin vencimiento" : (d < 0 ? "Venció el " : "Vence el ") + fechaBonita(l.vence) + (d == null ? "" : d === 0 ? " · hoy" : d > 0 ? " · faltan " + d + (d === 1 ? " día" : " días") : " · hace " + -d + (d === -1 ? " día" : " días"));
     var tipo = (TIPOS_LIC.filter(function (t) { return t[0] === tipoLic(l); })[0] || ["", "📦"])[1].split(" ")[0];
-    var inst = enlaceInstalacion(l, r), conex = l.ultima_conexion ? "Última conexión " + esc(fechaBonita(l.ultima_conexion)) + (l.version ? " · versión " + esc(l.version) : "") : "Aún no se conecta";
+    var esT = tipoLic(l) === "tarjeta", inst = enlaceInstalacion(l, r), conex = l.ultima_conexion ? "Última conexión " + esc(fechaBonita(l.ultima_conexion)) + (l.version ? " · versión " + esc(l.version) : "") : "Aún no se conecta";
     var b = function (que, txt, extra) { return '<button class="btn btn-gris btn-peq" data-lic="' + esc(l.codigo) + '" data-que="' + que + '"' + (extra || "") + ">" + txt + "</button>"; };
+    var tarjBtns = ""; /* 1.10.33 · botones propios de una tarjeta */
+    if (esT && l.tarjeta_id) {
+      var pubT = l.tarjeta_estado === "Publicada", linkT = TARJ + "t/?id=" + encodeURIComponent(l.tarjeta_id);
+      tarjBtns = (pubT ? '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(linkT) + '">🔗 Abrir tarjeta</a><button type="button" class="btn btn-borde btn-peq" data-copiar="' + esc(linkT) + '">Copiar enlace</button>' +
+        (l.celular ? '<a class="btn btn-verde btn-peq" target="_blank" rel="noopener" href="' + wa(l.celular, "Hola " + String(l.cliente || "").split(" ")[0] + " 👋 Aquí está el enlace de tu tarjeta digital:\n👉 " + linkT + "\n\n¡Gracias por confiar en IASYN!") + '">📲 Enviar enlace</a>' : "") : "") +
+        (pubT ? '<button type="button" class="btn btn-gris btn-peq" data-ltar="' + esc(l.tarjeta_id) + '" data-v="Suspendida">⏸️ Suspender tarjeta</button>' : l.tarjeta_estado === "Suspendida" && !anul ? '<button type="button" class="btn btn-gris btn-peq" data-ltar="' + esc(l.tarjeta_id) + '" data-v="Publicada">▶️ Reactivar tarjeta</button>' : "");
+    }
     var corto = anul ? "Anulada" : sv ? "Sin vencimiento" : d == null ? fechaBonita(l.vence) : d < 0 ? "Venció hace " + -d + (d === -1 ? " día" : " días") : d === 0 ? "Vence hoy" : "Faltan " + d + (d === 1 ? " día" : " días");
     var abiertaVista = !!(S.licAbiertas || {})[l.codigo], est = anul || !abierta ? "cerrada" : calc;
     /* 1.10.1 · desplegable: una línea sencilla; al tocarla se abren el código y los botones */
@@ -292,22 +342,22 @@
       '<div class="lic-info">' +
         "<div><small>Cliente</small><b>" + esc(l.cliente || l.negocio || "—") + "</b>" + (l.celular ? '<span>📱 ' + esc(l.celular) + "</span>" : "") + "</div>" +
         "<div><small>Compra</small><b>" + (l.venta ? esc(l.venta) : "Sin venta") + "</b><span>" + (l.total !== "" && l.total != null ? dinero(l.total) + " · " : "") + "desde " + esc(fechaBonita(l.inicio)) + "</span></div>" +
-        "<div><small>Instalación</small><b>" + (l.instalada ? "🔗 Instalada" : tipoLic(l) === "clinica" || tipoLic(l) === "asistente" || tipoLic(l) === "pedidos" || tipoLic(l) === "odontologia" || tipoLic(l) === "tienda" ? "Sin instalar" : "No aplica") + "</b>" + (l.gmail ? "<span>" + esc(l.gmail) + "</span>" : "") + "</div>" +
+        "<div><small>Instalación</small><b>" + (l.instalada ? "🔗 Instalada" : tipoLic(l) === "clinica" || tipoLic(l) === "asistente" || tipoLic(l) === "pedidos" || tipoLic(l) === "odontologia" || tipoLic(l) === "tienda" ? "Sin instalar" : "No aplica") + "</b>" + (esT ? "<span>Vive en IASYN: no hay que instalar nada</span>" : l.gmail ? "<span>" + esc(l.gmail) + "</span>" : "") + "</div>" +
       "</div>" +
       '<div class="lic-datos"><span class="copiable" data-copiar="' + esc(l.codigo) + '" title="Copiar código">' + esc(l.codigo) + ' ⧉</span><span>' + vence + "</span>" +
       (tipoLic(l) === "clinica" ? "<span>🖥️ " + (!Number(l.usuarios) ? "Firmas ilimitadas" : esc(l.usuarios) + (String(l.usuarios) === "1" ? " computadora que firma" : " computadoras que firman")) + "</span>" /* 1.10.25 · IASYN 2 */
         : (l.usuarios !== "" && l.usuarios != null ? "<span>👥 " + esc(l.usuarios) + (String(l.usuarios) === "1" ? " usuario" : " usuarios") + "</span>" : "")) + (l.tarjeta_estado ? "<span>Tarjeta " + esc(l.tarjeta_estado === "Suspendida" ? "pausada" : l.tarjeta_estado.toLowerCase()) + "</span>" : "") +
-      "<span>" + (l.instalada ? "🔗 Instalada" + (l.instalado ? " " + esc(fechaBonita(l.instalado)) : "") + " · " : "") + conex + "</span>" + (l.nota ? '<span class="lic-nota">📝 ' + esc(l.nota) + "</span>" : "") + "</div>" +
+      (esT ? "" : "<span>" + (l.instalada ? "🔗 Instalada" + (l.instalado ? " " + esc(fechaBonita(l.instalado)) : "") + " · " : "") + conex + "</span>") + (l.nota ? '<span class="lic-nota">📝 ' + esc(l.nota) + "</span>" : "") + "</div>" +
       '<div class="fila-btn">' + (anul ? "" :
         '<button class="interruptor' + (abierta ? " si" : "") + '" data-lic="' + esc(l.codigo) + '" data-que="' + (abierta ? "no" : "si") + '" aria-pressed="' + abierta + '" title="' + (abierta ? "Poner en pausa (No)" : "Activar (Sí)") + '"><i></i><span>' + (abierta ? "Activa" : "En pausa") + "</span></button>" +
         (sv ? "" : b("mes", "+1 mes") + b("anio", "+1 año"))) +
       (l.celular ? '<a class="btn btn-verde btn-peq" target="_blank" rel="noopener" href="' + wa(l.celular, "Hola " + String(l.cliente || "").split(" ")[0] + ", te escribe IASYN sobre tu licencia de " + l.sistema + " (" + l.codigo + ")" + (sv ? "." : ", válida hasta el " + fechaLarga(l.vence) + ".")) + '">WhatsApp</a>' : "") + "</div>" +
-      '<div class="fila-btn lic-mas">' + (anul ? "" : b("usuarios", tipoLic(l) === "clinica" ? "🖥️ Computadoras que firman" : "👥 Usuarios", ' data-val="' + esc(l.usuarios) + '"' + (tipoLic(l) === "clinica" ? ' data-firma="1"' : "")) + b("nivel", "⚙️ Nivel", ' data-val="' + esc(l.nivel || l.opcion) + '"') + b("nota", "📝 Nota", ' data-val="' + esc(l.nota) + '"') +
+      '<div class="fila-btn lic-mas">' + (anul ? "" : (esT ? "" : b("usuarios", tipoLic(l) === "clinica" ? "🖥️ Computadoras que firman" : "👥 Usuarios", ' data-val="' + esc(l.usuarios) + '"' + (tipoLic(l) === "clinica" ? ' data-firma="1"' : "")) + b("nivel", "⚙️ Nivel", ' data-val="' + esc(l.nivel || l.opcion) + '"')) + b("nota", "📝 Nota", ' data-val="' + esc(l.nota) + '"') +
         (l.instalada ? b("liberar", "♻ Liberar") : "") + (inst ? '<button type="button" class="btn btn-gris btn-peq" data-copiar="' + esc(inst) + '">🔗 Enlace de instalación</button>' : "") +
         (tipoLic(l) === "pedidos" && l.instalada ? '<button type="button" class="btn btn-oro btn-peq" data-qrapps="' + esc(l.codigo) + '">📲 Ver QR de las apps</button>' : "") +
         (segUrl(l) ? '<button type="button" class="btn btn-oro btn-peq" data-seg="' + esc(l.codigo) + '">🔒 Revisar seguridad</button>' : "") +
         (conectable(l) ? '<button type="button" class="btn btn-oro btn-peq" data-conectar="' + esc(l.codigo) + '">🔗 Conectar clínica</button>' : "")) +
-      '<a class="btn btn-gris btn-peq" href="' + esc(paginaProducto(l)) + '" target="_blank" rel="noopener">Ver producto</a></div>' +
+      tarjBtns + (esT && l.tarjeta_estado === "Publicada" ? "" : '<a class="btn btn-gris btn-peq" href="' + esc(paginaProducto(l)) + '" target="_blank" rel="noopener">Ver producto</a>') + "</div>" +
       (tipoLic(l) === "pedidos" && l.instalada ? '<div class="lic-qrs oculto" data-apps="' + esc(JSON.stringify(appsPedidos(l))) + '"></div>' : "") +
       (segUrl(l) ? '<div class="lic-seg oculto" data-url="' + esc(segUrl(l)) + '"></div>' : "") +
       (conectable(l) ? '<div class="lic-con oculto"><p class="nota">Pega la dirección de esta clínica (la que termina en <b>/exec</b>). Está en su script: <b>Implementar › Gestionar implementaciones › URL de la aplicación web</b>. Se pone una sola vez.</p>' +
@@ -374,8 +424,8 @@
             (t.celular ? '<a class="btn btn-borde btn-peq" href="tel:+' + esc(String(t.celular).replace(/\D/g, "")) + '">📞 Llamar</a>' : "") +
             (!pub && t.celular ? '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + wa(t.celular, "Hola " + t.nombre + " 👋 Te escribe IASYN sobre tu tarjeta digital. Antes de publicarla, ¿me confirmas estos datos o quieres cambiar algo (nombre, teléfono, servicios, horario, colores o logo)?\n\n👀 Mírala aquí: " + ver) + '">💬 Pedir cambios</a>' : "") +
             /* 1.8.0 (43): sin pago verificado el botón se ve apagado y avisa (se puede publicar igual si te pagaron por otro lado) */
-            (!pub ? (EV[t.venta] === "Confirmada" || t.estado === "Suspendida" ? '<button class="btn btn-verde btn-peq" data-pub="' + esc(t.id) + '" data-venta="' + esc(t.venta) + '" data-ev="' + esc(EV[t.venta] || "") + '" title="Pone la tarjeta en internet con su enlace y te da el mensaje para enviárselo">🚀 ' + (t.estado === "Suspendida" ? "Volver a publicar" : "Publicar") + '</button>' :
-              '<button class="btn btn-gris btn-peq apagado" data-pub="' + esc(t.id) + '" data-venta="' + esc(t.venta) + '" data-ev="' + esc(EV[t.venta] || "") + '" title="Primero verifica el pago en Ventas">🔒 ' + (t.venta ? "Primero verifica el pago" : "Sin compra · no publicar") + '</button>') : "") +
+            (!pub ? (EV[t.venta] !== "Anulada" && (EV[t.venta] === "Confirmada" || t.estado === "Suspendida") ? '<button class="btn btn-verde btn-peq" data-pub="' + esc(t.id) + '" data-venta="' + esc(t.venta) + '" data-ev="' + esc(EV[t.venta] || "") + '" title="Pone la tarjeta en internet con su enlace y te da el mensaje para enviárselo">🚀 ' + (t.estado === "Suspendida" ? "Volver a publicar" : "Publicar") + '</button>' :
+              '<button class="btn btn-gris btn-peq apagado" data-pub="' + esc(t.id) + '" data-venta="' + esc(t.venta) + '" data-ev="' + esc(EV[t.venta] || "") + '" title="Primero verifica el pago en Ventas">🔒 ' + (EV[t.venta] === "Anulada" ? "Venta anulada" : t.venta ? "Primero verifica el pago" : "Sin compra · no publicar") + '</button>') : "") +
             (pub ? '<button class="btn btn-gris btn-peq" data-tes="' + esc(t.id) + '" data-v="Suspendida" title="La tarjeta deja de verse hasta que la publiques otra vez (p. ej. si no renovó)">⏸️ Suspender</button>' : "") +
             (t.estado === "Suspendida" ? "" : "") +
             '<a class="btn btn-gris btn-peq" target="_blank" rel="noopener" href="' + wa(t.celular, "Hola, te escribe IASYN sobre tu tarjeta digital «" + t.nombre + "»." + (t.venta ? "\n📦 Sigue tu compra: " + SEG + encodeURIComponent(t.venta) : "")) + '">💬 WhatsApp</a>' + (pub ? '<button type="button" class="btn btn-borde btn-peq" data-copiar="' + esc(base + "t/?id=" + encodeURIComponent(t.id)) + '">🔗 Copiar enlace</button>' : "") + "</div></div>";
@@ -384,25 +434,26 @@
         document.querySelectorAll("[data-pub]").forEach(function (b) {
           b.onclick = function () {
             var ev = b.dataset.ev;
-            if (!confirm(!b.dataset.venta ? "Este diseño no tiene compra registrada. ¿Publicarlo igual?" : ev === "Confirmada" ? "La tarjeta quedará en línea y la venta " + b.dataset.venta + " pasará a Entregado. ¿Publicar?" : "⚠️ Aún no verificaste el pago de " + b.dataset.venta + " en Ventas.\n\n¿Publicarla igual?")) return;
+            if (!pedirOk(b, { titulo: "Publicar tarjeta", ok: "Publicar", texto: !b.dataset.venta ? "Este diseño no tiene compra registrada.\n¿Publicarlo igual?" : ev === "Confirmada" ? "La tarjeta quedará en línea y la venta " + b.dataset.venta + " pasará a Entregado." : ev === "Anulada" ? "⚠️ La venta " + b.dataset.venta + " fue ANULADA (devolución).\n¿Publicarla igual?" : "⚠️ Aún no verificaste el pago de " + b.dataset.venta + " en Ventas.\n¿Publicarla igual?", casilla: ev === "Confirmada" ? "Es una prueba (no avisar al cliente)" : "" })) return;
+            var esPrueba = b.dataset.pqk === "1"; b.dataset.pqk = "";
             b.disabled = true;
             api("publicarTarjeta", { id: b.dataset.pub }).then(function (x) {
               if (!x.ok) { b.disabled = false; return aviso(x.mensaje, "error"); }
               var B = base, link = B + "t/?id=" + encodeURIComponent(x.id);
               var msg = "¡Hola! Tu tarjeta digital «" + x.nombre + "» ya está en línea 🎉\n\n👉 " + link + "\n\nCompártela con tus clientes y ponla en tu Instagram. Para tener tu QR, ábrela y haz una captura del código." +
-                (x.plan === "elite" ? "\n\n✏️ Para editarla cuando quieras (guarda este enlace, es privado):\n" + B + "editar/?id=" + encodeURIComponent(x.id) + "&k=" + encodeURIComponent(x.clave) : "") +
+                (x.plan === "elite" ? "\n\n✏️ Para editarla cuando quieras (guarda este enlace, es privado: no lo compartas con nadie):\n" + B + "editar/?id=" + encodeURIComponent(x.id) + "&k=" + encodeURIComponent(x.clave) : "") +
                 (x.venta ? "\n\n📦 Tu pedido: " + seg + "?c=" + encodeURIComponent(x.venta) : "") + "\n\n¡Gracias por confiar en IASYN!";
-              aviso("Tarjeta publicada.");
+              aviso(esPrueba ? "Tarjeta publicada de prueba: no se avisó al cliente." : "Tarjeta publicada.");
               /* La venta de la tarjeta queda «Entregado» sola (si el pago ya estaba verificado) */
-              if (x.venta && ev === "Confirmada") api("avanceVenta", { codigo: x.venta, avance: "Entregado" }).then(function () { delete CACHE.ventas; }).catch(function () {});
+              if (x.venta && ev === "Confirmada") api("avanceVenta", { codigo: x.venta, avance: "Entregado", prueba: esPrueba }).then(function () { delete CACHE.ventas; }).catch(function () {});
               ir("tarjetas");
-              avisarCliente("¿Avisar a " + x.nombre + "?", x.celular, msg);
+              if (!esPrueba) avisarCliente("¿Avisar a " + x.nombre + "?", x.celular, msg);
             }).catch(function () { b.disabled = false; falla(); });
           };
         });
         document.querySelectorAll("[data-tes]").forEach(function (b) {
           b.onclick = function () {
-            if (!confirm("¿Suspender esta tarjeta? Dejará de verse hasta que toques «Volver a publicar».")) return;
+            if (!pedirOk(b, { titulo: "Suspender tarjeta", ok: "Suspender", peligro: true, texto: "Dejará de verse en internet hasta que toques «Volver a publicar»." })) return;
             api("estadoTarjeta", { id: b.dataset.tes, estado: b.dataset.v }).then(function (x) { aviso(x.ok ? "Tarjeta suspendida. Para que vuelva a verse toca «Volver a publicar»." : x.mensaje, x.ok ? "" : "error"); if (x.ok) ir("tarjetas"); }).catch(falla);
           };
         });
@@ -499,14 +550,25 @@
             b.disabled = false; aviso(x.ok ? "Licencia " + x.codigo + " creada." : x.mensaje, x.ok ? "" : "error"); if (x.ok) { delete CACHE.licencias; VISTAS.licencias(); }
           }).catch(function () { b.disabled = false; falla(); });
         };
+        document.querySelectorAll("[data-ltar]").forEach(function (b) {
+          b.onclick = function () {
+            var susp = b.dataset.v === "Suspendida";
+            if (!pedirOk(b, { titulo: susp ? "Suspender tarjeta" : "Reactivar tarjeta", ok: susp ? "Suspender" : "Reactivar", peligro: susp, texto: susp ? "Dejará de verse en internet hasta que la reactives." : "La tarjeta volverá a verse en internet." })) return;
+            b.disabled = true;
+            api("estadoTarjeta", { id: b.dataset.ltar, estado: b.dataset.v }).then(function (x) { b.disabled = false; aviso(x.ok ? (susp ? "Tarjeta pausada." : "Tarjeta activa otra vez.") : x.mensaje, x.ok ? "" : "error"); if (x.ok) { delete CACHE.licencias; delete CACHE.tarjetas; VISTAS.licencias(); } }).catch(function () { b.disabled = false; falla(); });
+          };
+        });
         document.querySelectorAll("[data-lic]").forEach(function (b) {
           b.onclick = function () {
-            var que = b.dataset.que, datos = { codigo: b.dataset.lic, que: que };
-            if (que === "no" && !confirm("¿Poner en pausa la licencia " + b.dataset.lic + "?\nEl cliente podrá VER y DESCARGAR, pero no trabajar, hasta que la actives otra vez.")) return;
-            if (que === "liberar" && !confirm("¿Liberar la instalación de " + b.dataset.lic + "?\nSirve para reinstalar en otra cuenta. La instalación vieja deja de contar.")) return;
-            if (que === "usuarios") { var n = prompt(b.dataset.firma ? "¿Cuántas computadoras pueden firmar?\n0 = ilimitadas." : "¿Cuántos usuarios (computadoras) tiene esta licencia?", b.dataset.val || (b.dataset.firma ? "0" : "3")); if (n === null) return; datos.valor = String(n).trim() === "" && b.dataset.firma ? "0" : n; }
-            if (que === "nivel") { var nv = prompt("Nivel o plan de esta licencia:", b.dataset.val || ""); if (nv === null) return; datos.valor = nv; }
-            if (que === "nota") { var nt = prompt("Nota (solo la ves tú):", b.dataset.val || ""); if (nt === null) return; datos.valor = nt; }
+            var que = b.dataset.que, datos = { codigo: b.dataset.lic, que: que }, L1 = b.dataset.lic;
+            var Q = { no: { titulo: "Pausar licencia", ok: "Pausar", peligro: true, texto: "¿Poner en pausa la licencia " + L1 + "?\nEl cliente podrá VER y DESCARGAR, pero no trabajar, hasta que la actives otra vez." },
+              liberar: { titulo: "Liberar instalación", ok: "Liberar", peligro: true, texto: "¿Liberar la instalación de " + L1 + "?\nSirve para reinstalar en otra cuenta. La instalación vieja deja de contar." },
+              mes: { titulo: "Alargar 1 mes", ok: "Sí, +1 mes", texto: "Se alarga la licencia " + L1 + " un mes más.\nÚsalo solo si el cliente ya pagó." },
+              anio: { titulo: "Alargar 1 año", ok: "Sí, +1 año", texto: "Se alarga la licencia " + L1 + " un año más.\nÚsalo solo si el cliente ya pagó." },
+              usuarios: { titulo: "Usuarios", ok: "Guardar", texto: b.dataset.firma ? "0 = ilimitadas." : "", campo: { etiqueta: b.dataset.firma ? "¿Cuántas computadoras pueden firmar?" : "¿Cuántos usuarios (computadoras) tiene esta licencia?", valor: b.dataset.val || (b.dataset.firma ? "0" : "3"), tipo: "number" } },
+              nivel: { titulo: "Nivel o plan", ok: "Guardar", campo: { etiqueta: "Nivel o plan de esta licencia", valor: b.dataset.val || "" } },
+              nota: { titulo: "Nota", ok: "Guardar", texto: "Solo la ves tú.", campo: { etiqueta: "Nota", valor: b.dataset.val || "" } } };
+            if (Q[que]) { if (!pedirOk(b, Q[que])) return; if (Q[que].campo) { var vv = b.dataset.pqv; datos.valor = que === "usuarios" && String(vv).trim() === "" && b.dataset.firma ? "0" : vv; } }
             b.disabled = true;
             api("licenciaAccion", datos).then(function (x) {
               b.disabled = false;
@@ -662,10 +724,10 @@
             '<div class="fila-btn" style="margin-top:6px">' + (C.length < 6 ? '<button class="btn btn-borde" id="addCta">+ Agregar cuenta</button>' : "") + '<button class="btn btn-gris" id="demoCtas">🧪 Cargar cuentas de prueba</button></div><div class="guardar"><button class="btn btn-oro" id="gCtas">Guardar cuentas</button></div>';
           document.querySelectorAll("#sec [data-k]").forEach(function (el) { el.oninput = el.onchange = function () { C[+el.dataset.i][el.dataset.k] = el.value; }; });
           document.querySelectorAll("[data-onoff]").forEach(function (b) { b.onclick = function () { var c = C[+b.dataset.onoff]; c.activa = c.activa === "no" ? "si" : "no"; pintar(); }; });
-          document.querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () { if (confirm("¿Quitar esta cuenta?")) { C.splice(+b.dataset.del, 1); if (!C.length) C.push(Object.assign({}, vacia)); pintar(); } }; });
+          document.querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () { if (pedirOk(b, { titulo: "Quitar cuenta", ok: "Quitar", peligro: true, texto: "¿Quitar esta cuenta de la lista?" })) { C.splice(+b.dataset.del, 1); if (!C.length) C.push(Object.assign({}, vacia)); pintar(); } }; });
           if ($("actTodas")) $("actTodas").onclick = function () { C.forEach(function (c) { c.activa = "si"; }); pintar(); aviso("Listo. Ahora toca «Guardar cuentas».", ""); };
           $("demoCtas").onclick = function () {
-            if (C.some(function (c) { return String(c.numero).trim(); }) && !confirm("Esto reemplaza las cuentas que ves por cuentas de PRUEBA. ¿Seguir?")) return;
+            if (C.some(function (c) { return String(c.numero).trim(); }) && !pedirOk(this, { titulo: "Cuentas de prueba", ok: "Sí, reemplazar", texto: "Esto reemplaza las cuentas que ves por cuentas de PRUEBA. ¿Seguir?" })) return;
             C = [
               { banco: "Banco Pichincha", tipo: "Ahorros", numero: "2200000000", titular: "PRUEBA IASYN", cedula: "0900000000", correo: "", activa: "si" },
               { banco: "Banco Guayaquil", tipo: "Corriente", numero: "0000000000", titular: "PRUEBA IASYN", cedula: "", correo: "", activa: "si" },
@@ -682,7 +744,7 @@
               if (String(q.titular).trim().length < 3) return aviso("Cuenta " + (j + 1) + ": escribe el titular como sale en el banco.", "error");
               var dc = String(q.cedula || "").replace(/\D/g, ""); if (dc && dc.length !== 10 && dc.length !== 13) return aviso("Cuenta " + (j + 1) + ": la cédula tiene 10 dígitos y el RUC 13.", "error");
               if (q.correo && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(q.correo)) return aviso("Cuenta " + (j + 1) + ": revisa el correo.", "error"); }
-            if (C.some(function (c) { return String(c.numero).trim(); }) && !C.some(function (c) { return String(c.numero).trim() && c.activa !== "no"; }) && !confirm("Todas las cuentas están INACTIVAS: tus clientes no verán ninguna. ¿Guardar así de todos modos?")) return;
+            if (C.some(function (c) { return String(c.numero).trim(); }) && !C.some(function (c) { return String(c.numero).trim() && c.activa !== "no"; }) && !pedirOk(this, { titulo: "Cuentas inactivas", ok: "Guardar así", texto: "Todas las cuentas están INACTIVAS: tus clientes no verán ninguna.\n¿Guardar así de todos modos?" })) return;
             var L = C.filter(function (c) { return String(c.banco).trim() && String(c.numero).trim(); }).map(function (c) {
               return { banco: c.banco.trim().slice(0, 40), tipo: c.tipo === "Corriente" ? "Corriente" : "Ahorros", numero: String(c.numero).replace(/[^0-9-]/g, "").slice(0, 20), titular: String(c.titular).trim().slice(0, 60), cedula: String(c.cedula).replace(/\D/g, "").slice(0, 13), correo: String(c.correo || "").trim().slice(0, 60), activa: c.activa === "no" ? "no" : "si" };
             });
@@ -781,7 +843,7 @@
           var que = [].slice.call(document.querySelectorAll("[data-limpiar]:checked")).map(function (c) { return c.dataset.limpiar; }), conf = ($("cfgBorrar").value || "").trim().toUpperCase();
           if (!que.length) return aviso("Marca qué quieres borrar.", "error");
           if (conf !== "BORRAR") { $("cfgBorrar").focus(); return aviso("Escribe BORRAR para confirmar.", "error"); }
-          if (!window.confirm("¿Seguro? Se vacía: " + que.join(", ") + ". Antes se guarda una copia de tu hoja.")) return;
+          if (!pedirOk(bl, { titulo: "Borrar datos", ok: "Sí, borrar", peligro: true, texto: "¿Seguro? Se vacía: " + que.join(", ") + ".\nAntes se guarda una copia de tu hoja." })) return;
           bl.disabled = true; bl.textContent = "Guardando copia y borrando…";
           api("limpiarPruebas", { que: que, confirmar: "BORRAR" }).then(function (r) {
             bl.disabled = false; bl.textContent = "🧹 Borrar ahora";
@@ -985,7 +1047,7 @@
           }
         });
         var db = $("cfgDesbloq");
-        if (db) db.onclick = function () { if (!confirm("Esta dirección ya está bien puesta.\n¿Seguro que quieres cambiarla? (solo si soporte te lo pidió)")) return; var i = $("cf_url_instalador_medico"); i.readOnly = false; i.classList.remove("cfg-bloq"); i.focus(); db.remove(); };
+        if (db) db.onclick = function () { if (!pedirOk(db, { titulo: "Cambiar dirección", ok: "Sí, cambiarla", texto: "Esta dirección ya está bien puesta.\n¿Seguro que quieres cambiarla? (solo si soporte te lo pidió)" })) return; var i = $("cf_url_instalador_medico"); i.readOnly = false; i.classList.remove("cfg-bloq"); i.focus(); db.remove(); };
         grupos.forEach(function (x) { x.k.forEach(function (k) { if (k.indexOf("ejemplo_") === 0) pintarPrueba(k); }); });
         CFG_URL.concat(["whatsapp"]).forEach(pintarAbrir);
         turnos(); calendario(); ejemplos(); progreso();
@@ -1019,7 +1081,7 @@
     b.disabled = true;
     if (a === "fijar") api("cotFijar", { codigo: cod, precio_pagina: v("pp"), precio_dominio: v("pd"), nota: v("nt") }).then(function (r) { if (r && r.ok) { aviso("✓ Precio guardado: $" + r.total); CACHE = {}; ir("cotizaciones"); } else otra((r && r.mensaje) || "No se pudo guardar.", "error"); }).catch(function () { otra("Sin conexión.", "error"); });
     else if (a === "enviar") api("cotEnviar", { codigo: cod }).then(function (r) { if (r && r.ok) { aviso(r.enviado ? "✓ Cotización enviada por correo" : "El correo no salió: usa WhatsApp o copia el enlace.", r.enviado ? "" : "error"); CACHE = {}; ir("cotizaciones"); } else otra((r && r.mensaje) || "No se pudo enviar.", "error"); }).catch(function () { otra("Sin conexión.", "error"); });
-    else if (a === "cerrar") { if (!confirm("¿Cerrar esta cotización? El cliente ya no podrá pagarla.")) { b.disabled = false; return; } api("cotCerrar", { codigo: cod }).then(function (r) { if (r && r.ok) { aviso("Cotización cerrada"); CACHE = {}; ir("cotizaciones"); } else otra((r && r.mensaje) || "No se pudo cerrar.", "error"); }).catch(function () { otra("Sin conexión.", "error"); }); }
+    else if (a === "cerrar") { b.disabled = false; preguntar({ titulo: "Cerrar cotización", ok: "Cerrar", peligro: true, texto: "El cliente ya no podrá pagarla." }).then(function (q) { if (!q) return; b.disabled = true; api("cotCerrar", { codigo: cod }).then(function (r) { if (r && r.ok) { aviso("Cotización cerrada"); CACHE = {}; ir("cotizaciones"); } else otra((r && r.mensaje) || "No se pudo cerrar.", "error"); }).catch(function () { otra("Sin conexión.", "error"); }); }); }
   });
   document.addEventListener("change", function (e) {
     var s = e.target; if (!s.matches || !s.matches('.item.cot select[data-f="de"]')) return;
@@ -1145,20 +1207,23 @@
     if (soloTarj && btnTar) { /* solo tarjeta: se entrega al publicar */ }
     else if ((col === "pagada" || col === "prep") && sig) btns += '<button class="btn ' + (sig === "Entregado" ? "btn-verde" : "btn-oro") + ' btn-peq' + (sig === "Entregado" && sal > 0 ? " apagado" : "") + '" data-av="' + esc(envia) + '" data-paso="' + esc(sig) + '" data-cod="' + esc(x.codigo) + '" data-tipo="' + tipo + '">' + esc(PASOS.texto(tipo, sig).boton) + '</button>';
     if (col === "entregada" && x.estado === "Confirmada" && (tipo === "tienda" || tipo === "pagina")) btns += '<button class="btn btn-borde btn-peq" data-enlace="' + esc(x.codigo) + '" data-tipo="' + tipo + '" data-actual="' + esc(/^https:\/\//.test(x.url_entrega || "") ? x.url_entrega : "") + '">🔗 ' + (x.url_entrega ? "Cambiar enlace" : "Agregar enlace") + "</button>"; /* 1.10.32 */
+    /* 1.10.33 · tarjeta ya publicada: abrir, copiar y reenviar su enlace por WhatsApp */
+    if (x.estado === "Confirmada" && tarj.length) btns += tarj.map(function (i) { var T = TJ[i.tarjeta_id] || {}; if (T.estado !== "Publicada") return ""; var N = tarj.length > 1 ? " «" + esc(T.nombre || i.tarjeta_id) + "»" : "", link = TARJ + "t/?id=" + encodeURIComponent(i.tarjeta_id);
+      return '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(link) + '">🔗 Abrir' + (N || " tarjeta") + '</a><button type="button" class="btn btn-borde btn-peq" data-copiar="' + esc(link) + '">Copiar enlace' + N + '</button><a class="btn btn-verde btn-peq" target="_blank" rel="noopener" href="' + wa(x.celular, msgTarjeta(String(x.nombre || "").split(" ")[0], T, x.codigo)) + '">📲 Enviar enlace' + N + "</a>"; }).join("");
     btns += '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + wa(x.celular, "Hola " + x.nombre + ", te escribe IASYN sobre tu compra " + x.codigo + ".\n📦 Síguela aquí: " + SEG + encodeURIComponent(x.codigo)) + '">💬 WhatsApp</a>';
     if (/@/.test(String(x.correo || "")) && !/rechaz|anulad/i.test(String(x.estado))) btns += '<button class="btn btn-borde btn-peq" data-reenviar="' + esc(x.codigo) + '" data-correo="' + esc(x.correo) + '">📧 Reenviar correo</button>'; /* 1.10.28 */
     /* 1.8.0 (48): «Anular» separado, abajo y en rojo, para no tocarlo por error */
-    var peligro = (col === "pagada" || col === "prep" || col === "entregada") && x.estado === "Confirmada" ? '<div class="zona-peligro"><button class="btn btn-peq btn-rojo" data-anular="' + esc(x.codigo) + '">⛔ Anular venta</button></div>' : "";
+    var peligro = (col === "pagada" || col === "prep" || col === "entregada") && x.estado === "Confirmada" ? '<div class="zona-peligro"><button class="btn btn-peq btn-rojo" data-anular="' + esc(x.codigo) + '" data-tarj="' + tarj.length + '">⛔ Anular venta</button></div>' : "";
     return '<div class="item ven' + (pend ? " pend" : "") + '" data-col="' + col + '" data-cod="' + esc(x.codigo) + '" data-nom="' + esc(x.nombre) + '" data-cel="' + esc(x.celular) + '" data-tot="' + esc(dinero(x.total)) + '">' +
       '<div class="cab"><div><h3>' + esc(x.nombre) + " · " + esc(x.negocio) + '</h3><div class="meta"><b style="color:var(--oro)">' + dinero(x.total) + "</b> · " + esc(x.codigo) + " · " + esc(fechaBonita(x.fecha)) + "</div></div>" + chipEstado(x.estado === "Confirmada" ? pasoV(x) : x.estado) + "</div>" +
-      '<ul class="its">' + its.map(function (i) { return "<li><span>" + ((i.cantidad || 1) > 1 ? i.cantidad + " × " : "") + esc(i.sistema) + (i.opcion && i.opcion !== i.sistema ? " · " + esc(i.opcion) : "") + (i.duracion && i.duracion !== "1 año" ? " · " + esc(i.duracion) : "") + (i.tarjeta_id ? " · tarjeta «" + esc((TJ[i.tarjeta_id] || {}).nombre || i.tarjeta_id) + "»" : "") + "</span><b>" + dinero(i.subtotal) + "</b></li>"; }).join("") + "</ul>" +
+      '<ul class="its">' + its.map(function (i) { return "<li><span>" + ((i.cantidad || 1) > 1 ? i.cantidad + " × " : "") + esc(i.sistema) + (i.opcion && i.opcion !== i.sistema ? " · " + esc(i.opcion) : "") + (i.duracion && i.duracion !== "1 año" ? " · " + esc(duracionVista(i)) : "") + (i.tarjeta_id ? " · tarjeta «" + esc((TJ[i.tarjeta_id] || {}).nombre || i.tarjeta_id) + "»" : "") + "</span><b>" + dinero(i.subtotal) + "</b></li>"; }).join("") + "</ul>" +
       '<div class="meta">' + esc(x.medio) + (x.modalidad && x.modalidad !== "Pago completo" ? " · " + esc(x.modalidad) : "") + " · " + esc(x.celular) + " · " + esc(x.correo) + (x.ruc ? " · RUC/CI " + esc(x.ruc) : "") + (x.ciudad ? " · " + esc(x.ciudad) : "") + "</div>" +
       (pa ? '<div class="meta pago-a">🏦 Dijo que pagó a: <b>' + esc(pa[1]) + "</b></div>" : "") +
       (porWa && !x.comprobante && pend ? '<div class="meta pago-wa">📲 Envía el comprobante por WhatsApp · revisa tu chat</div>' : "") +
       (pend ? '<div class="meta pago-bloq">⛔ <b>No actives nada hasta ver el dinero en tu cuenta.</b></div>' : "") +
       (num(x.a_pagar) && num(x.a_pagar) < num(x.total) && pend ? '<div class="meta pago-a">💵 Paga ahora <b>' + dinero(x.a_pagar) + '</b> · saldo ' + dinero(num(x.total) - num(x.a_pagar)) + ' antes de entregar (' + esc(x.modalidad) + ')</div>' : "") +
       (x.estado === "Confirmada" && num(x.saldo) > 0 ? '<div class="meta pago-a">💵 Pagado <b>' + dinero(x.pagado) + '</b> · Saldo pendiente <b>' + dinero(x.saldo) + '</b>' + (x.saldo_revision === "sí" ? ' · <b style="color:#57d896">📲 El cliente envió el pago del saldo</b>' + (x.comprobante2 ? ' · <a target="_blank" rel="noopener" style="color:#57d896" href="https://drive.google.com/file/d/' + encodeURIComponent(x.comprobante2) + '/view">ver foto</a>' : "") : "") + "</div>" : "") +
-      (x.revision_cliente === "ok" ? '<div class="meta" style="color:#57d896">✅ <b>El cliente dice: todo bien, publícala</b></div>' : x.revision_cliente === "cambios" ? '<div class="meta" style="color:#f0b35a">✏️ <b>El cliente pide cambios:</b> ' + esc(x.revision_nota) + "</div>" : "") + /* 1.10.14 */
+      (x.revision_cliente === "ok" ? '<div class="meta" style="color:#57d896"><i class="tilde" aria-hidden="true"></i> <b>El cliente dice: todo bien, publícala</b></div>' : x.revision_cliente === "cambios" ? '<div class="meta" style="color:#f0b35a">✏️ <b>El cliente pide cambios:</b> ' + esc(x.revision_nota) + "</div>" : "") + /* 1.10.14 */
       (x.estado === "Confirmada" && /^https:\/\//.test(x.url_entrega || "") ? '<div class="meta">🔗 Enlace entregado: <a target="_blank" rel="noopener" style="color:#57d896" href="' + esc(x.url_entrega) + '">' + esc(String(x.url_entrega).replace(/^https:\/\//, "").slice(0, 60)) + "</a></div>" : "") +
       (x.entrega_prueba === "sí" ? '<div class="meta" style="color:#f0b35a">🧪 <b>Entrega de prueba</b> · el cliente no fue avisado</div>' : "") + /* 1.10.32 */
       (notaLimpia ? '<div class="meta">Nota: ' + esc(notaLimpia) + "</div>" : "") + (x.licencia && !(tarj.length && tarj.length === its.length) ? '<div class="meta">Licencia: <b>' + esc(x.licencia) + "</b></div>" : "") + (x.motivo ? '<div class="meta">Motivo: ' + esc(x.motivo) + "</div>" : "") +
@@ -1166,6 +1231,8 @@
       '<div class="comp">' + (x.comprobante ? '<a target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + encodeURIComponent(x.comprobante) + '/view"><img loading="lazy" alt="Comprobante" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(x.comprobante) + '&sz=w400" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'btn btn-gris btn-peq\',textContent:\'Ver comprobante\'}))"></a>' : "") +
       '<div class="fila-btn btns-venta">' + btns + "</div>" + peligro + "</div></div>";
   }
+  /* 1.10.33 · Premium Elite no es «pago único»: incluye 1 año y después se renueva (el dato guardado no cambia) */
+  function duracionVista(i) { return i.duracion === "Pago único" && /elite/i.test(String(i.opcion || "") + " " + String(i.opcion_id || "")) && /tarjeta/i.test(String(i.sistema || "")) ? "incluye 1 año · luego se renueva" : i.duracion; }
   var TJ = {};
   function ventas(soloPend) {
     if (S.verScript == null && S.token) { S.verScript = ""; api("resumen").then(function (r) { if (r && r.ok && r.datos && r.datos.version) { S.verScript = r.datos.version; if (S.sec === "ventas" || S.sec === "pagos") ir(S.sec); } }).catch(function () {}); }
@@ -1178,10 +1245,10 @@
         S.colVen = S.colVen || (todas.some(function (x) { return colDe(x) === "pend"; }) ? "pend" : "pagada");
         var cuenta = {}; todas.forEach(function (x) { var c = colDe(x); cuenta[c] = (cuenta[c] || 0) + 1; }); marcarPagos(cuenta.pend || 0);
         $("sec").innerHTML = buscador("qVen", "Buscar por nombre, negocio, tarjeta, celular o código…") +
-          '<div class="cols-ven">' + COLS_VENTA.map(function (c) { return '<button type="button" class="col-ven' + (S.colVen === c[0] ? " sel" : "") + '" data-colven="' + c[0] + '">' + c[1] + ' <b>' + (cuenta[c[0]] || 0) + "</b></button>"; }).join("") + "</div>" +
+          '<div class="cols-ven">' + COLS_VENTA.map(function (c) { return '<button type="button" class="col-ven' + (S.colVen === c[0] ? " sel" : "") + '" data-colven="' + c[0] + '">' + tilde(c[1]) + ' <b>' + (cuenta[c[0]] || 0) + "</b></button>"; }).join("") + "</div>" +
           '<div class="tablero">' + COLS_VENTA.map(function (c) {
             var L = todas.filter(function (x) { return colDe(x) === c[0]; });
-            return '<section class="columna-ven' + (S.colVen === c[0] ? " sel" : "") + '" data-colsec="' + c[0] + '"><h4>' + c[1] + " <span>" + L.length + "</span></h4>" + lista(L, tarjetaVenta, "Nada aquí.") + "</section>";
+            return '<section class="columna-ven' + (S.colVen === c[0] ? " sel" : "") + '" data-colsec="' + c[0] + '"><h4>' + tilde(c[1]) + " <span>" + L.length + "</span></h4>" + lista(L, tarjetaVenta, "Nada aquí.") + "</section>";
           }).join("") + "</div>";
         document.querySelectorAll("[data-colven]").forEach(function (b) { b.onclick = function () { S.colVen = b.dataset.colven; document.querySelectorAll("[data-colven]").forEach(function (y) { y.classList.toggle("sel", y === b); }); document.querySelectorAll("[data-colsec]").forEach(function (y) { y.classList.toggle("sel", y.dataset.colsec === S.colVen); }); }; });
       }
@@ -1189,7 +1256,7 @@
       document.querySelectorAll("[data-conf]").forEach(function (b) {
         b.onclick = function () {
           var it = b.closest(".ven"), tot = it ? it.dataset.tot : "", pa = it && it.querySelector(".pago-a b"); /* 1.10.13: antes leía todo el texto de la tarjeta */
-          if (!confirm("Abre la app de tu banco y confirma que llegaron " + (tot || "el pago") + (pa ? " a " + String(pa.textContent || "").trim() : "") + ".\n\n¿Ya verificaste el ingreso real en tu cuenta? Al confirmar se activa la compra.")) return;
+          if (!pedirOk(b, { titulo: "Verificar pago", ok: "Sí, ya lo vi en mi cuenta", texto: "Abre la app de tu banco y confirma que llegaron " + (tot || "el pago") + (pa ? " a " + String(pa.textContent || "").trim() : "") + ".\n\n¿Ya verificaste el ingreso real en tu cuenta? Al confirmar se activa la compra." })) return;
           b.disabled = true;
           api("confirmarVenta", { codigo: b.dataset.conf }).then(function (x) {
             if (!x.ok) { b.disabled = false; return aviso(x.mensaje, "error"); }
@@ -1197,7 +1264,7 @@
             var lics = (x.licencias || [{ codigo: x.licencia, sistema: x.sistema, vence: x.vence }]).filter(function (l) { return !/tarjeta/i.test(l.sistema || ""); });
             var msg = "Hola " + x.nombre + " 👋 Tu pago de " + (x.pagado ? dinero(x.pagado) : (tot || "tu compra")) + " ya se confirmó en nuestra cuenta ✅" + (x.saldo > 0 ? "\n💵 Saldo pendiente: " + dinero(x.saldo) + " (se paga al entregarte tu sistema)." : "") +
               (lics.length ? "\n\n" + lics.map(function (l) { return "🔑 " + l.sistema + (l.opcion ? " · " + l.opcion : "") + "\nCódigo: " + l.codigo + " · Válida hasta: " + fechaLarga(l.vence); }).join("\n") + "\nEn breve coordinamos tu instalación." : "") +
-              (x.tarjeta || (/tarjeta/i.test(x.sistema || "") && !/servicio/i.test(x.sistema || "")) ? "\n\n📇 Estamos publicando tu tarjeta digital; en un momento te enviamos el enlace." : "") +
+              (x.tarjeta || (/tarjeta/i.test(x.sistema || "") && !/servicio/i.test(x.sistema || "")) ? "\n\n📇 Estamos preparando tu tarjeta digital; apenas esté publicada te enviamos el enlace." : "") +
               /* 1.10.26 (TARJETAS) · servicios de tarjeta: renovación Elite y extras */
               (x.servicio && x.servicio.renovada ? "\n\n⭐ Tu Premium Elite quedó renovada hasta el " + fechaLarga(x.servicio.renovada) + ". Ya puedes seguir editando tu tarjeta." : "") +
               (x.servicio && x.servicio.extra ? "\n\n🛠️ Cuéntanos por aquí qué cambio quieres en tu tarjeta (o te enviamos tu QR listo para imprimir)." : "") +
@@ -1235,7 +1302,7 @@
       document.querySelectorAll("[data-saldo]").forEach(function (b) {
         b.onclick = function () {
           var it = b.closest(".ven"), m = b.dataset.monto;
-          if (!confirm("Abre la app de tu banco y confirma que llegó el saldo de " + dinero(m) + ".\n\n¿Ya lo viste en tu cuenta?")) return;
+          if (!pedirOk(b, { titulo: "Cobrar saldo", ok: "Sí, ya lo vi", texto: "Abre la app de tu banco y confirma que llegó el saldo de " + dinero(m) + ".\n\n¿Ya lo viste en tu cuenta?" })) return;
           b.disabled = true;
           api("cobrarSaldo", { codigo: b.dataset.saldo }).then(function (x) {
             if (!x.ok) { b.disabled = false; return aviso(x.mensaje, "error"); }
@@ -1260,17 +1327,18 @@
       document.querySelectorAll("[data-publicar]").forEach(function (b) {
         b.onclick = function () {
           var it = b.closest(".ven");
-          if (!confirm("Publicar = poner la tarjeta en internet con su enlace.\n\nRevisaste que los datos estén bien (👀 Ver tarjeta)?\nAl publicar, la compra queda como Entregada y te ofrezco el mensaje para el cliente.")) return;
+          if (!pedirOk(b, { titulo: "Publicar tarjeta", ok: "Publicar", texto: "Publicar = poner la tarjeta en internet con su enlace.\n\n¿Revisaste que los datos estén bien (👀 Ver tarjeta)?\nAl publicar, la compra queda como Entregada y te ofrezco el mensaje para el cliente.", casilla: b.dataset.solo ? "Es una prueba (no avisar al cliente)" : "" })) return;
+          var esPrueba = b.dataset.pqk === "1"; b.dataset.pqk = "";
           b.disabled = true; b.textContent = "Publicando…";
           api("publicarTarjeta", { id: b.dataset.publicar }).then(function (x) {
             if (!x.ok) { b.disabled = false; b.textContent = "🚀 Publicar y enviar al cliente"; return aviso(x.mensaje, "error"); }
             var B = TARJ, link = B + "t/?id=" + encodeURIComponent(x.id);
             var msg = "¡Hola " + it.dataset.nom + "! 🎉 Tu tarjeta digital «" + x.nombre + "» ya está en línea.\n\n👉 " + link + "\n\nCompártela con tus clientes y ponla en tu Instagram. Para tener tu QR, ábrela y haz una captura del código." +
-              (x.plan === "elite" ? "\n\n✏️ Para editarla cuando quieras (guarda este enlace, es privado):\n" + B + "editar/?id=" + encodeURIComponent(x.id) + "&k=" + encodeURIComponent(x.clave) : "") +
+              (x.plan === "elite" ? "\n\n✏️ Para editarla cuando quieras (guarda este enlace, es privado: no lo compartas con nadie):\n" + B + "editar/?id=" + encodeURIComponent(x.id) + "&k=" + encodeURIComponent(x.clave) : "") +
               "\n\n📦 Tu compra: " + SEG + encodeURIComponent(b.dataset.cod) + "\n\n¡Gracias por confiar en IASYN!";
-            (b.dataset.solo ? api("avanceVenta", { codigo: b.dataset.cod, avance: "Entregado" }).catch(function () {}) : Promise.resolve()).then(function () {
-              CACHE = {}; aviso(b.dataset.solo ? "Tarjeta publicada y compra entregada." : "Tarjeta publicada. Falta publicar las demás de esta compra."); if (b.dataset.solo) S.colVen = "entregada"; ir(S.sec);
-              avisarCliente("¿Enviar su tarjeta a " + it.dataset.nom + "?", it.dataset.cel, msg);
+            (b.dataset.solo ? api("avanceVenta", { codigo: b.dataset.cod, avance: "Entregado", prueba: esPrueba }).catch(function () {}) : Promise.resolve()).then(function () {
+              CACHE = {}; aviso(b.dataset.solo ? (esPrueba ? "Tarjeta publicada de prueba: no se avisó al cliente." : "Tarjeta publicada y compra entregada.") : "Tarjeta publicada. Falta publicar las demás de esta compra."); if (b.dataset.solo) S.colVen = "entregada"; ir(S.sec);
+              if (!(esPrueba && b.dataset.solo)) avisarCliente("¿Enviar su tarjeta a " + it.dataset.nom + "?", it.dataset.cel, msg);
             });
           }).catch(function () { b.disabled = false; b.textContent = "🚀 Publicar y enviar al cliente"; falla(); });
         };
@@ -1278,7 +1346,7 @@
       /* 1.10.28 · «📧 Reenviar correo» (script 1.10.8: reenviarCorreo) */
       document.querySelectorAll("[data-reenviar]").forEach(function (b) {
         b.onclick = function () {
-          if (!confirm("¿Reenviar el correo de la compra " + b.dataset.reenviar + " a " + b.dataset.correo + "?")) return;
+          if (!pedirOk(b, { titulo: "Reenviar correo", ok: "Reenviar", texto: "Se enviará el correo de la compra " + b.dataset.reenviar + " a " + b.dataset.correo + "." })) return;
           b.disabled = true; b.textContent = "Enviando…";
           api("reenviarCorreo", { codigo: b.dataset.reenviar }).then(function (r) {
             b.disabled = false; b.textContent = "📧 Reenviar correo";
@@ -1289,19 +1357,21 @@
       });
       document.querySelectorAll("[data-anular]").forEach(function (b) {
         b.onclick = function () {
-          var it = b.closest(".ven"), m = prompt("¿Por qué anulas esta venta ya pagada? (devolución, error…). Sus licencias quedan anuladas.", "");
-          if (m === null) return; if (m.trim().length < 3) return aviso("Escribe el motivo.", "error");
+          var it = b.closest(".ven");
+          if (!pedirOk(b, { titulo: "Anular venta", ok: "Anular venta", peligro: true, texto: "Se anula la venta y sus licencias. Si la tarjeta ya está publicada, se pausa (deja de verse).\nNo se puede deshacer.", campo: { etiqueta: "Motivo (devolución, error…)", valor: "", minimo: 3, aviso: "Escribe el motivo." } })) return;
+          var m = b.dataset.pqv;
           api("anularVenta", { codigo: b.dataset.anular, motivo: m }).then(function (x) {
             if (!x.ok) return aviso(x.mensaje, "error");
-            CACHE = {}; aviso("Venta anulada."); S.colVen = "cerrada"; ir(S.sec);
+            CACHE = {}; var nT = Number(b.dataset.tarj) || 0, pz = (x.tarjetas_pausadas || []).length, falto = nT && x.tarjetas_pausadas === undefined, fallo = (x.tarjetas_fallaron || []).length;
+            aviso("Venta anulada." + (pz ? " Tarjeta pausada." : "") + (falto ? " ⚠️ Pausa la tarjeta a mano en Tarjetas (pega el script 1.10.16)." : "") + (fallo ? " ⚠️ No pude pausar la tarjeta: hazlo en Tarjetas › Suspender." : ""), falto || fallo ? "error" : ""); S.colVen = "cerrada"; ir(S.sec);
             avisarCliente("¿Avisar a " + it.dataset.nom + "?", it.dataset.cel, "Hola " + it.dataset.nom + ", tu compra " + b.dataset.anular + " fue anulada.\nMotivo: " + m + "\nCualquier duda, escríbenos por aquí.\n\n📦 Detalle: " + SEG + encodeURIComponent(b.dataset.anular));
           }).catch(falla);
         };
       });
       document.querySelectorAll("[data-rech]").forEach(function (b) {
         b.onclick = function () {
-          var m = prompt("Motivo del rechazo (lo verá el cliente):", "No pudimos validar el comprobante.");
-          if (m === null) return;
+          if (!pedirOk(b, { titulo: "Rechazar pago", ok: "Rechazar", peligro: true, texto: "El cliente verá este motivo.", campo: { etiqueta: "Motivo del rechazo", valor: "No pudimos validar el comprobante.", minimo: 3, aviso: "Escribe el motivo." } })) return;
+          var m = b.dataset.pqv;
           api("rechazarVenta", { codigo: b.dataset.rech, motivo: m }).then(function (x) {
             if (!x.ok) return aviso(x.mensaje, "error");
             aviso("Venta rechazada."); CACHE = {};
@@ -1342,10 +1412,10 @@
         if (r && /no corresponde/i.test(r.message || "")) { gu.disabled = false; msj.textContent = "⚠️ Esa dirección es de OTRA clínica (su licencia es distinta). Revisa que copiaste la de esta clínica."; return; }
         var porque = r && /no tiene licencia/i.test(r.message || "") ? "Esa clínica todavía no tiene guardada su licencia (Configuración › Licencia)." : "Esa clínica no tiene el SCRIB 36, así que no pude comprobar que sea ella.";
         gu.disabled = false;
-        if (confirm(porque + "\n\n¿Conectarla igual?")) { gu.disabled = true; guardar("sin comprobar"); } else msj.textContent = porque;
+        preguntar({ titulo: "Conectar igual", ok: "Conectarla igual", texto: porque + "\n\n¿Conectarla igual?" }).then(function (q) { if (q) { gu.disabled = true; guardar("sin comprobar"); } else msj.textContent = porque; });
       }).catch(function () {
         clearTimeout(reloj); gu.disabled = false;
-        if (confirm("La clínica no respondió (puede ser que esa dirección no esté publicada).\n\n¿Conectarla igual?")) { gu.disabled = true; guardar("sin comprobar"); } else msj.textContent = "⚠️ No respondió. Revisa la dirección y que el script esté implementado.";
+        preguntar({ titulo: "Conectar igual", ok: "Conectarla igual", texto: "La clínica no respondió (puede ser que esa dirección no esté publicada).\n\n¿Conectarla igual?" }).then(function (q) { if (q) { gu.disabled = true; guardar("sin comprobar"); } else msj.textContent = "⚠️ No respondió. Revisa la dirección y que el script esté implementado."; });
       });
   });
   document.addEventListener("keydown", function (e) {

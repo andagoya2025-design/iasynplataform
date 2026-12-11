@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="iconos/favicon.png">
 <link rel="apple-touch-icon" href="iconos/icono-192.png">
-<link rel="stylesheet" href="css/iasyn.css?v=1.10.15">
+<link rel="stylesheet" href="css/iasyn.css?v=1.10.16">
 <meta name="robots" content="noindex">
 </head>
 <body>
@@ -57,6 +57,7 @@
 #mias button{margin:6px 6px 0 0}
 .saldo-box{margin-top:14px;padding:14px;border-radius:14px;border:1px solid var(--oro);background:rgba(212,175,55,.08)}.saldo-box .nota{margin:6px 0 10px}
 .toca-voz{display:flex;flex-direction:column;gap:6px;margin-top:14px;padding:12px;border:1px solid var(--oro);border-radius:14px;background:rgba(212,175,55,.08)}.toca-voz.oculto{display:none}.toca-voz small{color:#d8dce4}
+.tilde{display:inline-block;width:1.05em;height:1.05em;border-radius:50%;background:#2fb872;vertical-align:-.18em;position:relative;margin-right:.1em}.tilde::after{content:"";position:absolute;left:31%;top:14%;width:26%;height:47%;border:solid #fff;border-width:0 .15em .15em 0;transform:rotate(45deg);box-sizing:border-box}.estado-grande>span .tilde{width:1em;height:1em}main{padding-bottom:84px}
 .como-usar{margin-bottom:12px}.como-usar ol{margin:8px 0 0;padding-left:20px;display:grid;gap:8px;color:#d8dce4}.como-usar h3{font-size:1.05rem}
 </style>
 <footer class="pie"><div class="contenedor">
@@ -73,14 +74,15 @@
 <a class="wa oculto" id="waFlotante" href="#" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg></a>
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 <script src="js/config.js?v=1.9.3"></script>
-<script src="js/datos.js?v=1.10.15"></script>
-<script src="js/iasyn.js?v=1.10.15"></script>
+<script src="js/datos.js?v=1.10.16"></script>
+<script src="js/iasyn.js?v=1.10.16"></script>
 <script>
 (function () {
   var $ = function (i) { return document.getElementById(i); }, I = window.IASYN;
   var esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); };
+  var TIL = '<i class="tilde" aria-hidden="true"></i>';
   var mias = []; try { mias = JSON.parse(localStorage.getItem("iasyn_mis_compras") || "[]"); } catch (e) {}
-  function chipEstado(x) { return x.estado === "Rechazada" ? "❌ No validado" : x.estado === "Anulada" ? "⛔ Anulada" : x.estado === "Por confirmar" ? "⏳ Verificando pago" : x.avance === "Entregado" ? "✅ Entregado" : x.avance === "Revisión contigo" ? "👀 En revisión" : x.avance && x.avance !== "Pago verificado" ? "🛠️ " + x.avance : "✅ Pagado"; } /* 1.10.15: según el avance real */
+  function chipEstado(x) { return x.estado === "Rechazada" ? "❌ No validado" : x.estado === "Anulada" ? "⛔ Anulada" : x.estado === "Por confirmar" ? "⏳ Verificando pago" : x.avance === "Entregado" ? TIL + " Entregado" : x.avance === "Revisión contigo" ? "👀 En revisión" : x.avance && x.avance !== "Pago verificado" ? "🛠️ " + x.avance : TIL + " Pagado"; } /* 1.10.15: según el avance real */
   function guardarMias() { try { localStorage.setItem("iasyn_mis_compras", JSON.stringify(mias.slice(0, 10))); } catch (e) {} }
   function terminada(x) { var T = x.tarjetas || []; return x.estado === "Rechazada" || x.estado === "Anulada" || x.avance === "Entregado" && (!T.length || T.every(function (t) { return t.estado === "Publicada"; })); }
   var MIS = [];
@@ -201,8 +203,8 @@
       var EG = rech ? ["❌", "No pudimos confirmar tu pago", r.motivo || "Escríbenos y lo revisamos juntos."] : anul ? ["⛔", "Tu compra fue anulada", r.motivo || "Escríbenos si tienes dudas."] :
         entregado ? (soloTarjeta ? (T.length > 1 ? ["🎉", "¡Tus " + T.length + " tarjetas están listas!", "Ya están en línea. Compártelas con tus clientes."] : ["🎉", "¡Tu tarjeta está lista!", "Ya está en línea. Compártela con tus clientes."]) : ["🎉", "¡Tu compra fue entregada!", "Tu sistema ya está instalado y funcionando."]) :
         av === "En preparación" || (soloTarjeta && av === "Entregado") ? ["🛠️", soloTarjeta ? "Estamos preparando tu tarjeta" : "Estamos preparando tu compra", soloTarjeta ? "La publicamos en breve y te enviamos el enlace por WhatsApp." : "Te escribimos por WhatsApp para coordinar la instalación."] :
-        conf ? ["✅", "¡Pago confirmado!", soloTarjeta ? "En breve empezamos a preparar tu tarjeta." : "En breve empezamos a preparar tu compra."] :
-        ["⏳", "Estamos verificando tu pago", "Revisamos que tu transferencia haya llegado a nuestra cuenta. Te avisamos aquí y por WhatsApp, normalmente en menos de 24 horas."];
+        conf ? [TIL, "¡Pago confirmado!", soloTarjeta ? "En breve empezamos a preparar tu tarjeta." : "En breve empezamos a preparar tu compra."] :
+        ["⏳", "Estamos verificando tu pago", "Revisamos que tu transferencia haya llegado a nuestra cuenta. Te avisamos aquí y por WhatsApp apenas lo verifiquemos."];
       /* 1.9.0 · pasos según el producto (si el script ya es 1.9.0 trae r.flujo; si no, queda como antes) */
       var PX = window.IASYN_PASOS, PASOS_HTML = "", saldo = Number(r.saldo) || 0, aPagar = Number(String(r.a_pagar || "").replace(/[^0-9.]/g, "")) || 0,
         QN = { tienda: "tu tienda", pagina: "tu página", agenda: "tu agenda", tarjeta: "tu tarjeta" }[r.tipo] || "tu sistema", parcial = saldo > 0 || (aPagar && aPagar < Number(r.total)); /* 1.10.13 */
@@ -212,7 +214,7 @@
           if (act === "Entregado" && (r.tipo === "tienda" || r.tipo === "pagina") && !/^https:\/\//.test(r.url_entrega || "")) EG = [EG[0], EG[1], "Te escribimos por WhatsApp con el enlace de " + QN + "."]; /* 1.10.15: sin enlace, mensaje neutro */ }
         PASOS_HTML = paso(1, "Recibimos tu compra", "Total: " + esc(I.dinero(r.total)), "hecho") + F.map(function (pz, i) {
           var tx = PX.texto(r.tipo, pz), est = !conf ? (i === 0 ? "ahora" : "") : i < ix || (i === ix && (i === 0 || i === F.length - 1)) ? "hecho" : i === ix ? "ahora" : "";
-          if (i === 0) return paso(2, conf ? "Pago verificado" : "Verificando tu pago", conf ? (parcial ? "Recibimos tu primer pago de " + esc(I.dinero(aPagar || r.pagado)) + ". ¡Gracias!" : "Tu pago ya llegó a nuestra cuenta. ¡Gracias!") : "Revisamos que llegó a nuestra cuenta (menos de 24 horas).", est);
+          if (i === 0) return paso(2, conf ? "Pago verificado" : "Verificando tu pago", conf ? (parcial ? "Recibimos tu primer pago de " + esc(I.dinero(aPagar || r.pagado)) + ". ¡Gracias!" : "Tu pago ya llegó a nuestra cuenta. ¡Gracias!") : "Revisamos que llegó a nuestra cuenta.", est);
           /* 1.10.15 · el último paso no dice «publicada/entregado» hasta que de verdad lo esté */
           if (i === F.length - 1 && est !== "hecho") return paso(i + 2, r.tipo === "tienda" || r.tipo === "pagina" || r.tipo === "tarjeta" ? "Publicación" : "Entrega", r.tipo === "tienda" || r.tipo === "pagina" ? "Publicamos " + QN + " y te damos tu enlace." : r.tipo === "tarjeta" ? "La publicamos y te avisamos." : "Te la entregamos funcionando y te avisamos.", est);
           return paso(i + 2, tx.titulo, est === "hecho" && i < F.length - 1 ? "Listo." : tx.detalle, est);
@@ -228,7 +230,7 @@
           '<label class="subir" for="sFoto"><b>📷 Elegir foto del comprobante</b><small>Del pago del saldo: ' + esc(I.dinero(saldo)) + '</small></label><input type="file" id="sFoto" accept="image/*,application/pdf" class="oculto">' +
           '<label class="nota" style="display:flex;gap:8px;margin-top:8px"><input type="checkbox" id="sWa"> Prefiero enviar el comprobante por WhatsApp</label>' +
           '<button type="button" class="btn btn-verde" id="btnEnviarSaldo" style="margin-top:10px">Enviar pago del saldo</button></div></div>';
-        else if (conf) SALDO_HTML = '<div class="pago-estado ok">✅ <span><b>Pagado completo</b> (' + esc(I.dinero(r.pagado || r.total)) + ").</span></div>";
+        else if (conf) SALDO_HTML = '<div class="pago-estado ok">' + TIL + ' <span><b>Pagado completo</b> (' + esc(I.dinero(r.pagado || r.total)) + ").</span></div>";
       }
       if (r.vence && conf) {
         var dv = Math.round((Date.parse(r.vence + "T00:00:00") - Date.now()) / 864e5), fl = (function (f) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(f); return m ? Number(m[3]) + " de " + ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"][Number(m[2]) - 1] + " de " + m[1] : f; })(r.vence);
@@ -237,16 +239,16 @@
       if (conf && !r.vence && r.licencia_dur) SALDO_HTML += '<div class="pago-estado ok">🔑 <span>Tu licencia de <b>' + esc(r.licencia_dur) + "</b> empieza el día que te entreguemos " + QN + ".</span></div>"; /* 1.10.14 */
       /* 1.10.14 · revisión contigo: «todo bien, publícala» o «quiero cambios» */
       if (conf && !rech && !anul && r.avance === "Revisión contigo") {
-        if (r.revision === "ok") SALDO_HTML += '<div class="pago-estado ok">✅ <span><b>Nos dijiste que todo está bien.</b> ' + (saldo > 0 ? "Cuando paguemos el saldo la publicamos y te la entregamos." : "Ya la estamos publicando y te la entregamos.") + "</span></div>";
+        if (r.revision === "ok") SALDO_HTML += '<div class="pago-estado ok">' + TIL + ' <span><b>Nos dijiste que todo está bien.</b> ' + (saldo > 0 ? "Cuando paguemos el saldo la publicamos y te la entregamos." : "Ya la estamos publicando y te la entregamos.") + "</span></div>";
         else SALDO_HTML += '<div class="saldo-box"><b>👀 ' + (r.revision === "cambios" ? "Recibimos tus cambios. Cuando los hagamos, vuelve a revisar." : saldo <= 0 ? "Solo falta tu visto bueno" : "Revísala y dinos qué te parece") + '</b><p class="nota">Te escribimos por WhatsApp con el enlace para que la veas.</p>' +
-          '<div class="acciones"><button type="button" class="btn btn-verde btn-peq" id="btnRevOk">✅ Todo bien, publícala</button><button type="button" class="btn btn-oro btn-peq" id="btnRevCam">✏️ Quiero cambios</button></div>' +
+          '<div class="acciones"><button type="button" class="btn btn-verde btn-peq" id="btnRevOk">' + TIL + ' Todo bien, publícala</button><button type="button" class="btn btn-oro btn-peq" id="btnRevCam">✏️ Quiero cambios</button></div>' +
           '<div class="form oculto" id="formRev" style="margin-top:10px"><div class="campo"><label for="rCel">Tu celular (el de tu compra)</label><input id="rCel" type="tel" inputmode="tel"></div>' +
           '<div class="campo oculto" id="cRevNota"><label for="rNota">¿Qué quieres cambiar?</label><textarea id="rNota" rows="3" maxlength="400"></textarea></div>' +
           '<button type="button" class="btn btn-verde" id="btnRevEnv" style="margin-top:10px">Enviar</button></div></div>';
       }
       var urls = T.filter(function (x) { return x.estado === "Publicada" && x.url; });
       var ENL = conf && !rech && !anul && r.avance === "Entregado" && /^https:\/\//.test(r.url_entrega || "") ? r.url_entrega : ""; /* 1.10.15: enlace de la tienda/página entregada */
-      var h = '<div class="estado-grande"><span>' + EG[0] + "</span><div>" + (nom ? "<small>Hola " + esc(nom) + " 👋</small>" : "") + "<b>" + esc(EG[1]) + "</b><p>" + esc(EG[2]) + "</p>" +
+      var h = '<div class="estado-grande"><span>' + (EG[0] === "✅" ? TIL : EG[0]) + "</span><div>" + (nom ? "<small>Hola " + esc(nom) + " 👋</small>" : "") + "<b>" + esc(EG[1]) + "</b><p>" + esc(EG[2]) + "</p>" +
         (ENL ? '<div class="ver-tarjetas"><a class="btn btn-oro" target="_blank" rel="noopener" href="' + esc(ENL) + '">🌐 ' + (r.tipo === "pagina" ? "Ver mi página" : r.tipo === "tienda" ? "Ver mi tienda" : "Abrir") + "</a></div>" : "") +
         (urls.length ? '<div class="ver-tarjetas">' + urls.map(function (x) { return '<a class="btn btn-oro" target="_blank" rel="noopener" href="' + esc(x.url) + '">📇 ' + (urls.length > 1 ? "Ver «" + esc(x.nombre || x.id) + "»" : "Ver mi tarjeta") + "</a>"; }).join("") + "</div>" : "") + "</div></div>" +
         (urls.length && conf ? '<div class="tarjeta como-usar"><h3>📇 ¿Cómo uso mi tarjeta?</h3><ol>' +
@@ -261,14 +263,13 @@
         '<ul class="pasos">' + (PASOS_HTML ? PASOS_HTML + "</ul>" + SALDO_HTML + '<ul class="oculto">' : "") +
         paso(1, "Recibimos tu compra", "Total: " + esc(I.dinero(r.total)), "hecho") +
         (rech || anul ? paso(2, rech ? "Pago no validado" : "Compra anulada", esc(r.motivo || "Escríbenos para revisarlo juntos."), "ahora") :
-          paso(2, conf ? "Pago verificado" : "Verificando tu pago", conf ? "Tu pago ya llegó a nuestra cuenta. ¡Gracias!" : "Revisamos que llegó a nuestra cuenta (menos de 24 horas).", conf ? "hecho" : "ahora") +
+          paso(2, conf ? "Pago verificado" : "Verificando tu pago", conf ? "Tu pago ya llegó a nuestra cuenta. ¡Gracias!" : "Revisamos que llegó a nuestra cuenta.", conf ? "hecho" : "ahora") +
           paso(3, entregado ? (soloTarjeta ? "Tarjeta preparada" : "Preparada") : prep ? (soloTarjeta ? "Preparando tu tarjeta" : "En preparación") : (soloTarjeta ? "Preparación de tu tarjeta" : "Preparación"),
             entregado ? "Listo." : prep ? (soloTarjeta ? "Estamos preparando tu tarjeta para publicarla." : "Estamos preparando tu sistema y coordinamos la instalación por WhatsApp.") : conf ? "Empezamos en breve." : "Empezamos apenas confirmemos tu pago.",
             entregado ? "hecho" : prep ? "ahora" : "") +
           paso(4, soloTarjeta ? (entregado ? "¡Tu tarjeta está lista!" : "Publicación") : (entregado ? "¡Entregado!" : "Entrega"), entregado ? (soloTarjeta ? "Ya está en línea. Compártela con tus clientes." : "Tu sistema ya está instalado y funcionando.") : "Te avisamos por WhatsApp.", entregado ? "hecho" : "")) + "</ul>" +
-        (conf ? (SALDO_HTML ? "" : '<div class="pago-estado ok">✅ <span><b>Pago confirmado en nuestra cuenta.</b></span></div>') : rech || anul ? "" :
-          '<div class="pago-estado espera">⏳ <span><b>Verificando tu pago.</b> Apenas veamos tu pago de <b>' + esc(I.dinero(aPagar || r.total)) + '</b> en nuestra cuenta, activamos tu compra. Si pagaste desde otro banco puede tardar un poco.</span></div>') +
-        '<div class="acciones" style="margin-top:16px">' + (!conf && !rech && !anul ? '<a class="btn btn-verde" target="_blank" rel="noopener" href="' + I.linkWa("Hola IASYN 👋 Envío el comprobante de mi compra " + r.codigo + " por " + I.dinero(aPagar || r.total) + ". Adjunto la foto 👇") + '">📲 Enviar comprobante por WhatsApp</a>' : "") +
+        (conf ? (SALDO_HTML ? "" : '<div class="pago-estado ok">' + TIL + ' <span><b>Pago confirmado en nuestra cuenta.</b></span></div>') : "") +
+        '<div class="acciones" style="margin-top:16px">' + (!conf && !rech && !anul ? '<a class="btn ' + (r.comprobante === "adjunto" ? "btn-borde" : "btn-verde") + '" target="_blank" rel="noopener" href="' + I.linkWa("Hola IASYN 👋 Envío el comprobante de mi compra " + r.codigo + " por " + I.dinero(aPagar || r.total) + ". Adjunto la foto 👇") + '">' + (r.comprobante === "adjunto" ? "📲 Enviar otra foto por WhatsApp (opcional)" : "📲 Enviar comprobante por WhatsApp") + "</a>" : "") +
         T.filter(function (x) { return x.estado === "Publicada" && x.url; }).map(function (x) { return '<a class="btn btn-oro" target="_blank" rel="noopener" href="' + esc(x.url) + '">Ver mi tarjeta</a>'; }).join("") +
         '<a class="btn btn-verde" target="_blank" rel="noopener" href="' + I.linkWa("Hola IASYN, consulto por mi compra " + r.codigo) + '">Escribir por WhatsApp</a></div></div>';
       R.innerHTML = h;

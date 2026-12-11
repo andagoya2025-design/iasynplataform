@@ -5,7 +5,7 @@
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.10.15";
+var VERSION = "1.10.16";
 var VERSION_CATALOGO = "1.10.11"; // 1.10.11: IASYN Médico 1/2/3 médicos y licencia de 2 años (una sola migración, no toca precios que ya cambiaste).
 // 1.10.12 · Multiplicadores de 2/3 años leídos con cuidado (si la hoja guarda 1,6 como fecha o texto, usa el valor de fábrica y no cobra $0). Cotizaciones: freno general contra abuso del formulario (máx. 20 solicitudes por hora en total y 3 por correo) para no gastar la cuota de correo ni escribir a terceros. Nada más cambia.
 // 1.10.11 · IASYN Médico: 1, 2 y 3 médicos y licencia de 2 años; «Para siempre» ya no se vende; COTIZACIONES de páginas web (crear, ver, fijar precio, enviar por correo, aceptar y pagar, dominio); respaldo privado en la raíz de Mi unidad. El código de correo de compras NO cambia.
@@ -147,7 +147,7 @@ function doPost(e) {
       case "avanceVenta": return salida(avanceVenta(d, u)); // 1.5.0
       case "enlaceEntrega": return salida(enlaceEntrega(d, u)); // 1.10.15
       case "cobrarSaldo": return salida(f01DespuesVenta(cobrarSaldo(d, u), d.codigo)); // 1.9.0
-      case "anularVenta": return salida(f01DespuesVenta(cotDespues(anularVenta(d, u), d.codigo, "liberar"), d.codigo)); // 1.5.0
+      case "anularVenta": return salida(f01DespuesVenta(cotDespues(pausarTarjetasAnuladas(anularVenta(d, u), u), d.codigo, "liberar"), d.codigo)); // 1.5.0
       case "clientes": return salida({ ok: true, datos: filas("Clientes").reverse() });
       case "clavesClientes": return salida(clavesClientes()); // 1.10.7: el panel arma «📋 Todas tus compras» en cada WhatsApp
       case "reenviarCorreo": return salida(reenviarCorreo(d, u)); // 1.10.8: «📧 Reenviar correo» de una venta
@@ -918,8 +918,17 @@ function anularVenta(d, u) {
     var h = hoja("Licencias"), v = h.getDataRange().getValues(), iv = col("Licencias", "venta"), ie = col("Licencias", "estado");
     for (var k = 1; k < v.length; k++) if (texto(v[k][iv]) === V.codigo) h.getRange(k + 1, ie + 1).setValue("Anulada");
     bitacora(u.usuario, "venta anulada", V.codigo + " · " + (d.motivo || ""));
-    return { ok: true, celular: V.celular, nombre: V.nombre };
+    var tj = filas("Tarjetas").filter(function (t) { return t.venta === V.codigo && t.estado === "Publicada"; }).map(function (t) { return t.id; }); // 1.10.16
+    return { ok: true, celular: V.celular, nombre: V.nombre, tarjetas: tj };
   } finally { lock.releaseLock(); }
+}
+/* 1.10.16 · anular una venta también PAUSA la tarjeta que ya estaba publicada (antes seguía en internet). Mismo camino que «Suspender». */
+function pausarTarjetasAnuladas(r, u) {
+  if (!r || !r.ok) return r;
+  var ids = r.tarjetas || [], pausadas = [], fallaron = [];
+  ids.forEach(function (id) { try { var x = estadoTarjeta({ id: id, estado: "Suspendida" }, u); (x && x.ok ? pausadas : fallaron).push(id); } catch (e) { fallaron.push(id); } });
+  delete r.tarjetas; r.tarjetas_pausadas = pausadas; r.tarjetas_fallaron = fallaron;
+  return r;
 }
 function rechazarVenta(d, u) {
   var r = buscarFila("Ventas", "codigo", d.codigo); if (!r) return { ok: false, mensaje: "No encontramos esa venta." };
@@ -1732,7 +1741,7 @@ function estadoCompra(c, filasT) {
   var out = { ok: true, codigo: c, estado: V.estado, sistema: V.sistema, opcion: V.opcion, total: V.total, fecha: String(V.fecha), medio: V.medio,
     avance: V.estado === "Confirmada" ? avanceReal(V) : "", tipo: tipoVenta(V), flujo: flujoDe(V), modalidad: V.modalidad || "",
     a_pagar: V.a_pagar || "", pagado: V.pagado || "", saldo: V.estado === "Confirmada" ? saldoDe(V) : (V.a_pagar !== "" && V.a_pagar != null ? r2(Number(String(V.total).replace(/[^0-9.]/g, "")) - Number(String(V.a_pagar).replace(/[^0-9.]/g, ""))) : 0),
-    saldo_revision: V.saldo_revision === "sí", vence: V.estado === "Confirmada" && avanceReal(V) === "Entregado" ? venceDe(V) : "", licencia_dur: licDurDe(V), revision: V.revision_cliente || "", url_entrega: V.estado === "Confirmada" && avanceReal(V) === "Entregado" ? String(V.url_entrega || "") : "", motivo: V.estado === "Rechazada" || V.estado === "Anulada" ? V.motivo : "",
+    comprobante: V.comprobante ? "adjunto" : (/Comprobante por WhatsApp/.test(String(V.nota || "")) ? "whatsapp" : ""), saldo_revision: V.saldo_revision === "sí", vence: V.estado === "Confirmada" && avanceReal(V) === "Entregado" ? venceDe(V) : "", licencia_dur: licDurDe(V), revision: V.revision_cliente || "", url_entrega: V.estado === "Confirmada" && avanceReal(V) === "Entregado" ? String(V.url_entrega || "") : "", motivo: V.estado === "Rechazada" || V.estado === "Anulada" ? V.motivo : "",
     items: itemsDeVenta(V).map(function (x) { return { sistema: x.sistema, opcion: x.opcion, duracion: x.duracion, cantidad: x.cantidad || 1, subtotal: x.subtotal }; }) };
   var T = (filasT || filas("Tarjetas")).filter(function (x) { return x.venta === c; });
   out.tarjetas = T.map(function (t) { return { id: t.id, nombre: t.nombre, estado: t.estado, url: t.estado === "Publicada" ? urlTarjetas() + "t/?id=" + t.id : "" }; });
