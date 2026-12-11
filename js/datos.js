@@ -230,10 +230,10 @@ window.IASYN_PASOS = (function () {
       "Diseñando": ["🎨", "Diseñando tu página", "Armamos tu página con tu marca, fotos y textos.", "🎨 Empezar diseño", "Ya empezamos a diseñar tu página 🎨."],
       "Revisión contigo": ["👀", "Revísala con nosotros", "Mírala y dinos si quieres cambiar algo antes de publicarla.", "👀 Enviar a revisión del cliente", q.charAt(0).toUpperCase() + q.slice(1) + " está lista para que la revises 👀. Dinos si quieres cambiar algo."],
       "Revisando tu diseño": ["✏️", "Revisando tu diseño", "Revisamos que todo esté bien antes de publicarla.", "✏️ Revisar diseño", "Estamos revisando tu diseño ✏️. En breve la publicamos."],
-      "Entregado": ["🎉", tipo === "tarjeta" ? "¡Tu tarjeta está lista!" : tipo === "tienda" ? "¡Tu tienda está publicada!" : tipo === "pagina" ? "¡Tu página está publicada!" : "¡Tu sistema fue entregado!",
-        tipo === "tarjeta" ? "Ya está en línea. Compártela con tus clientes." : tipo === "tienda" || tipo === "pagina" ? "Ya está en internet. Compártela con tus clientes." : "Ya está instalado y funcionando.",
-        tipo === "tienda" ? "🌐 Marcar tienda publicada" : tipo === "pagina" ? "🌐 Marcar página publicada" : "✅ Marcar entregado",
-        tipo === "tarjeta" ? "Tu tarjeta ya está en línea 🎉" : tipo === "tienda" || tipo === "pagina" ? q.charAt(0).toUpperCase() + q.slice(1) + " ya está publicada 🎉" : "Tu sistema ya está entregado y funcionando 🎉. Cualquier duda, escríbenos por aquí."]
+      "Entregado": ["🎉", tipo === "tarjeta" ? "¡Tu tarjeta está lista!" : tipo === "tienda" ? "¡Tu tienda fue entregada!" : tipo === "pagina" ? "¡Tu página fue entregada!" : "¡Tu sistema fue entregado!",
+        tipo === "tarjeta" ? "Ya está en línea. Compártela con tus clientes." : tipo === "tienda" || tipo === "pagina" ? "Ya está lista en internet. Compártela con tus clientes." : "Ya está instalado y funcionando.",
+        tipo === "tienda" || tipo === "pagina" ? "🌐 Marcar como entregada" : "✅ Marcar entregado",
+        tipo === "tarjeta" ? "Tu tarjeta ya está en línea 🎉" : tipo === "tienda" || tipo === "pagina" ? q.charAt(0).toUpperCase() + q.slice(1) + " ya fue entregada 🎉" : "Tu sistema ya está entregado y funcionando 🎉. Cualquier duda, escríbenos por aquí."]
     };
     var x = T[paso] || T["Instalando"];
     return { ico: x[0], titulo: x[1], detalle: x[2], boton: x[3], wa: x[4] };

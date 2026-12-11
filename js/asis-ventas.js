@@ -170,7 +170,7 @@
       var d = (D.duracion || []).map(function (x) { return '• ' + x.nombre + (x.nota ? ' (' + x.nota.toLowerCase() + ')' : ''); }).join('\n');
       decir('La licencia es de pago único, sin mensualidad:\n' + d + '\nCuenta desde el día que te entregamos tu sistema. Si no renuevas, tu sistema queda en modo consulta: ves toda tu información y no pierdes nada.');
     },
-    instalacion: function () { decir('Normalmente en pocos días después de confirmar el pago. Pasos: pago verificado → lo armamos o instalamos → lo revisas con nosotros (en tiendas y páginas puedes decir «todo bien, publícala» o «quiero cambios») → te orientamos en el uso (2 horas incluidas según licencia) → te lo entregamos. Lo sigues en «Mis compras».', acc([{ t: '📦 Mis compras', href: RAIZ + 'cliente.html' }])); },
+    instalacion: function () { decir('Normalmente en pocos días después de confirmar el pago. Pasos: pago verificado → lo armamos o instalamos → lo revisas con nosotros (en tiendas y páginas puedes decir «todo bien, publícala» o «quiero cambios») → te orientamos en el uso (2 horas incluidas según licencia) → te lo entregamos (en tiendas y páginas, con su enlace). Lo sigues en «Mis compras».', acc([{ t: '📦 Mis compras', href: RAIZ + 'cliente.html' }])); },
     humano: function () { decir('Claro, te atiende una persona por WhatsApp.', acc([{ t: '💬 Escribir por WhatsApp', href: wa('Hola IASYN, quiero hablar con un asesor.'), c: 'w' }])); },
     'mis-compras': function (r) { decir(r.r, acc([{ t: '📦 Abrir Mis compras', href: RAIZ + 'cliente.html', c: 'p' }])); },
     'instalar-app': function (r) { decir(r.r, acc([{ t: '📲 Cómo instalar', href: RAIZ + 'instalar.html', c: 'p' }])); },

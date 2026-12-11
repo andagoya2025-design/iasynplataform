@@ -5,7 +5,7 @@
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.10.14";
+var VERSION = "1.10.15";
 var VERSION_CATALOGO = "1.10.11"; // 1.10.11: IASYN Médico 1/2/3 médicos y licencia de 2 años (una sola migración, no toca precios que ya cambiaste).
 // 1.10.12 · Multiplicadores de 2/3 años leídos con cuidado (si la hoja guarda 1,6 como fecha o texto, usa el valor de fábrica y no cobra $0). Cotizaciones: freno general contra abuso del formulario (máx. 20 solicitudes por hora en total y 3 por correo) para no gastar la cuota de correo ni escribir a terceros. Nada más cambia.
 // 1.10.11 · IASYN Médico: 1, 2 y 3 médicos y licencia de 2 años; «Para siempre» ya no se vende; COTIZACIONES de páginas web (crear, ver, fijar precio, enviar por correo, aceptar y pagar, dominio); respaldo privado en la raíz de Mi unidad. El código de correo de compras NO cambia.
@@ -19,7 +19,7 @@ var HOJAS = {
   Configuracion: ["clave", "valor", "descripcion"],
   Contenido: ["clave", "texto"],
   Precios: ["sistema_id", "opcion_id", "sistema", "opcion", "precio", "activo"],
-  Ventas: ["codigo", "fecha", "estado", "sistema_id", "sistema", "opcion_id", "opcion", "duracion_id", "duracion", "total", "medio", "modalidad", "nombre", "celular", "correo", "negocio", "ruc", "ciudad", "nota", "comprobante", "revisado_por", "fecha_revision", "motivo", "licencia", "items", "avance", "historial", "a_pagar", "pagado", "saldo", "comprobante2", "saldo_revision", "enlaces_tarjetas", "revision_cliente", "revision_nota", "revision_fecha"], // 1.10.14: revisión del cliente (columnas nuevas, se agregan solas)
+  Ventas: ["codigo", "fecha", "estado", "sistema_id", "sistema", "opcion_id", "opcion", "duracion_id", "duracion", "total", "medio", "modalidad", "nombre", "celular", "correo", "negocio", "ruc", "ciudad", "nota", "comprobante", "revisado_por", "fecha_revision", "motivo", "licencia", "items", "avance", "historial", "a_pagar", "pagado", "saldo", "comprobante2", "saldo_revision", "enlaces_tarjetas", "revision_cliente", "revision_nota", "revision_fecha", "url_entrega", "entrega_prueba", "fecha_entrega"], // 1.10.14: revisión del cliente · 1.10.15: enlace de entrega y entrega de prueba (columnas nuevas, se agregan solas)
   Clientes: ["id", "fecha", "nombre", "celular", "correo", "negocio", "ruc", "ciudad"],
   Licencias: ["codigo", "fecha", "cliente", "negocio", "celular", "sistema", "opcion", "duracion", "inicio", "vence", "estado", "venta", "total",
     "activa", "producto_tipo", "nivel", "usuarios", "gmail", "url_exec", "instalado", "ultima_conexion", "version", "nota"], // 1.10.0: columnas nuevas (se agregan solas, por nombre)
@@ -145,6 +145,7 @@ function doPost(e) {
       case "confirmarVenta": return salida(f01DespuesVenta(cotDespues(confirmarVenta(d, u), d.codigo, "pagada"), d.codigo));
       case "rechazarVenta": return salida(cotDespues(rechazarVenta(d, u), d.codigo, "liberar"));
       case "avanceVenta": return salida(avanceVenta(d, u)); // 1.5.0
+      case "enlaceEntrega": return salida(enlaceEntrega(d, u)); // 1.10.15
       case "cobrarSaldo": return salida(f01DespuesVenta(cobrarSaldo(d, u), d.codigo)); // 1.9.0
       case "anularVenta": return salida(f01DespuesVenta(cotDespues(anularVenta(d, u), d.codigo, "liberar"), d.codigo)); // 1.5.0
       case "clientes": return salida({ ok: true, datos: filas("Clientes").reverse() });
@@ -636,6 +637,12 @@ function licenciasDesdeEntrega(V, u) {
 }
 /* 1.5.0 → 1.9.0: avance de una venta pagada según su producto (FLUJOS). «En preparación» (panel viejo) = primer paso del medio.
    No se entrega con saldo pendiente. Al entregar se envía un correo al cliente. */
+/* 1.10.15 · enlace de la tienda/página entregada: solo https://, sin espacios ni comillas, hasta 300 letras. "" = sin enlace (válido). null = inválido. */
+function urlEntregaOk(x) {
+  x = String(x == null ? "" : x).trim(); if (!x) return "";
+  if (x.length > 300 || !/^https:\/\/[A-Za-z0-9][A-Za-z0-9.\-]*\.[A-Za-z]{2,}(:\d+)?([\/?#][^\s<>"'\\]*)?$/.test(x)) return null;
+  return x;
+}
 function avanceVenta(d, u) {
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
@@ -644,19 +651,38 @@ function avanceVenta(d, u) {
     if (F.indexOf(av) < 1) return { ok: false, mensaje: "Estado no válido." };
     if (V.estado !== "Confirmada") return { ok: false, mensaje: "Primero confirma el pago de esta venta." };
     if (av === "Entregado" && saldoDe(V) > 0) return { ok: false, mensaje: "Primero cobra el saldo de $" + saldoDe(V) + " (botón «💵 Cobrar saldo»)." };
+    var enl = av === "Entregado" && tipoVenta(V) !== "tarjeta" ? urlEntregaOk(d.url_entrega) : "", prueba = av === "Entregado" && d.prueba === true; // 1.10.15
+    if (enl === null) return { ok: false, mensaje: "El enlace debe empezar con https:// (por ejemplo https://mitienda.com)." };
     if (V.avance === av) return { ok: true, repetida: true, avance: av, celular: V.celular, nombre: V.nombre };
-    poner(r, "Ventas", "avance", av); historial(r, V, av + " (" + u.usuario + ")");
-    bitacora(u.usuario, "venta", V.codigo + " → " + av);
+    poner(r, "Ventas", "avance", av); historial(r, V, av + " (" + u.usuario + ")" + (av === "Entregado" ? (enl ? " · con enlace" : "") + (prueba ? " · entrega de prueba" : "") : ""));
+    bitacora(u.usuario, "venta", V.codigo + " → " + av + (prueba ? " (prueba)" : ""));
+    if (av === "Entregado") { poner(r, "Ventas", "fecha_entrega", ahora()); if (enl) poner(r, "Ventas", "url_entrega", enl); if (prueba) poner(r, "Ventas", "entrega_prueba", "sí"); } // 1.10.15
     if (av === "Entregado") licenciasDesdeEntrega(V, u); // 1.10.14
     if (av === "Revisión contigo" && saldoDe(V) > 0) correoCliente(V.correo, "Tu compra está lista para revisar · " + V.codigo, // 1.10.14: aquí se pide el saldo
       "<h2>👀 ¡Ya puedes revisar, " + limpio(String(V.nombre).split(" ")[0], 40) + "!</h2><p>Tu compra <b>" + V.codigo + "</b> está lista para que la revises con nosotros.</p>" +
       "<p>Para entregártela falta el saldo de <b>$" + saldoDe(V) + "</b>. Entra a «Ver mi compra», sube la foto del pago y dinos si todo está bien o si quieres cambios.</p>" +
       '<p><a href="' + urlCliente() + "?c=" + V.codigo + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Ver mi compra</a></p>', V.celular);
-    if (av === "Entregado") correoCliente(V.correo, "Tu compra fue entregada · " + V.codigo,
+    if (av === "Entregado" && !prueba) correoCliente(V.correo, "Tu compra fue entregada · " + V.codigo,
       "<h2>🎉 ¡Listo, " + limpio(String(V.nombre).split(" ")[0], 40) + "!</h2><p>Tu compra <b>" + V.codigo + "</b> ya está entregada y funcionando.</p>" + tablaItems(itemsDeVenta(V).map(function (x) { x.cantidad = Number(x.cantidad) || 1; return x; }), V.total) +
       "<p>Cualquier duda, escríbenos por WhatsApp. ¡Gracias por confiar en nosotros!</p>" +
       '<p><a href="' + urlCliente() + "?c=" + V.codigo + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Ver mi compra</a></p>', V.celular);
-    return { ok: true, avance: av, tipo: tipoVenta(V), celular: V.celular, nombre: V.nombre, total: V.total };
+    return { ok: true, avance: av, tipo: tipoVenta(V), celular: V.celular, nombre: V.nombre, total: V.total, url_entrega: enl || "", prueba: prueba };
+  } finally { lock.releaseLock(); }
+}
+/* 1.10.15 · agregar, cambiar o quitar el enlace de una compra YA entregada (tienda/página/sistema; no tarjetas). url vacía = quitar. */
+function enlaceEntrega(d, u) {
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var r = buscarFila("Ventas", "codigo", d.codigo); if (!r) return { ok: false, mensaje: "No encontramos esa venta." };
+    var V = r.o;
+    if (V.estado !== "Confirmada" || avanceReal(V) !== "Entregado") return { ok: false, mensaje: "El enlace se agrega cuando la compra ya está entregada." };
+    if (tipoVenta(V) === "tarjeta") return { ok: false, mensaje: "Las tarjetas se publican solas: no llevan este enlace." };
+    var enl = urlEntregaOk(d.url_entrega); if (enl === null) return { ok: false, mensaje: "El enlace debe empezar con https:// (por ejemplo https://mitienda.com)." };
+    var antes = String(V.url_entrega || "");
+    if (enl === antes) return { ok: true, repetida: true, url_entrega: enl, celular: V.celular, nombre: V.nombre, tipo: tipoVenta(V) };
+    poner(r, "Ventas", "url_entrega", enl); historial(r, V, (enl ? (antes ? "Enlace de entrega cambiado" : "Enlace de entrega agregado") : "Enlace de entrega quitado") + " (" + u.usuario + ")");
+    bitacora(u.usuario, "enlace de entrega", V.codigo + (enl ? " · " + enl : " · quitado"));
+    return { ok: true, url_entrega: enl, celular: V.celular, nombre: V.nombre, tipo: tipoVenta(V), prueba: V.entrega_prueba === "sí" };
   } finally { lock.releaseLock(); }
 }
 /* 1.9.0 · Saldo: el cliente sube la foto del segundo pago (o avisa que la manda por WhatsApp) y el dueño lo cobra en el panel */
@@ -820,9 +846,10 @@ function amarrarLicencia(d) {
 }
 /* Panel › Licencias: todas, con su estado calculado y el estado de la tarjeta (sin tocar la pestaña «Tarjetas») */
 function licenciasPanel() {
-  var hoy = hoyTxt(), T = filas("Tarjetas"), porVenta = {};
-  T.forEach(function (t) { if (t.venta && !porVenta[t.venta]) porVenta[t.venta] = t; });
-  var datos = filas("Licencias").reverse().map(function (L) {
+  var t0 = Date.now(), hoy = hoyTxt(), LL = filas("Licencias"), porVenta = {}; // 1.10.15: mide el tiempo y lee Tarjetas solo si hay licencias de tarjeta
+  var hayT = LL.some(function (L) { return (L.producto_tipo || tipoLicencia("", L.sistema)) === "tarjeta"; });
+  (hayT ? filas("Tarjetas") : []).forEach(function (t) { if (t.venta && !porVenta[t.venta]) porVenta[t.venta] = t; });
+  var datos = LL.reverse().map(function (L) {
     var tipo = L.producto_tipo || tipoLicencia("", L.sistema), tj = tipo === "tarjeta" ? porVenta[L.venta] : null, e = estadoLicencia(L, hoy, tj && tj.estado);
     L.producto_tipo = tipo; L.activa = licenciaAbierta(L) ? "Sí" : "No"; L.calc = e.estado; L.color = e.color; L.dias = e.dias;
     L.instalada = !!L.url_exec; if (tj) { L.tarjeta_id = tj.id; L.tarjeta_estado = tj.estado; }
@@ -831,7 +858,7 @@ function licenciasPanel() {
   var vistos = {}, productos = [];
   filas("Precios").forEach(function (p) { if (!vistos[p.sistema_id]) { vistos[p.sistema_id] = 1; productos.push({ id: p.sistema_id, nombre: p.sistema, tipo: tipoLicencia(p.sistema_id, p.sistema) }); } });
   var cfg = mapa("Configuracion", "clave", "valor");
-  return { ok: true, datos: datos, hoy: hoy, productos: productos, instalador: cfg.url_instalador_medico || "https://medico.iasyndigital.fyi/instalacion.html", molde: cfg.url_molde_medico || "" };
+  return { ok: true, datos: datos, hoy: hoy, productos: productos, instalador: cfg.url_instalador_medico || "https://medico.iasyndigital.fyi/instalacion.html", molde: cfg.url_molde_medico || "", ms: Date.now() - t0 };
 }
 function licenciaAccion(d, u) {
   if (u.rol !== "Administrador") return { ok: false, mensaje: "Solo el administrador puede cambiar licencias." };
@@ -1705,7 +1732,7 @@ function estadoCompra(c, filasT) {
   var out = { ok: true, codigo: c, estado: V.estado, sistema: V.sistema, opcion: V.opcion, total: V.total, fecha: String(V.fecha), medio: V.medio,
     avance: V.estado === "Confirmada" ? avanceReal(V) : "", tipo: tipoVenta(V), flujo: flujoDe(V), modalidad: V.modalidad || "",
     a_pagar: V.a_pagar || "", pagado: V.pagado || "", saldo: V.estado === "Confirmada" ? saldoDe(V) : (V.a_pagar !== "" && V.a_pagar != null ? r2(Number(String(V.total).replace(/[^0-9.]/g, "")) - Number(String(V.a_pagar).replace(/[^0-9.]/g, ""))) : 0),
-    saldo_revision: V.saldo_revision === "sí", vence: V.estado === "Confirmada" && avanceReal(V) === "Entregado" ? venceDe(V) : "", licencia_dur: licDurDe(V), revision: V.revision_cliente || "", motivo: V.estado === "Rechazada" || V.estado === "Anulada" ? V.motivo : "",
+    saldo_revision: V.saldo_revision === "sí", vence: V.estado === "Confirmada" && avanceReal(V) === "Entregado" ? venceDe(V) : "", licencia_dur: licDurDe(V), revision: V.revision_cliente || "", url_entrega: V.estado === "Confirmada" && avanceReal(V) === "Entregado" ? String(V.url_entrega || "") : "", motivo: V.estado === "Rechazada" || V.estado === "Anulada" ? V.motivo : "",
     items: itemsDeVenta(V).map(function (x) { return { sistema: x.sistema, opcion: x.opcion, duracion: x.duracion, cantidad: x.cantidad || 1, subtotal: x.subtotal }; }) };
   var T = (filasT || filas("Tarjetas")).filter(function (x) { return x.venta === c; });
   out.tarjetas = T.map(function (t) { return { id: t.id, nombre: t.nombre, estado: t.estado, url: t.estado === "Publicada" ? urlTarjetas() + "t/?id=" + t.id : "" }; });
