@@ -133,7 +133,7 @@
   $("btnSalir").onclick = function () { salir(false); };
   /* 1.10.23 · VERSIONES siempre a la vista (pedido del dueño 08/12): panel + script que está corriendo en Google.
      Si el script es más viejo que el que este panel espera, avisa «Pega el script X». Subir SCRIPT_ESPERADO cada vez que se entrega un script nuevo. */
-  var PANEL_V = "1.10.29", SCRIPT_ESPERADO = "1.10.12";
+  var PANEL_V = "1.10.30", SCRIPT_ESPERADO = "1.10.12";
   function cmpV(a, b) { a = String(a || "0").split(".").map(Number); b = String(b || "0").split(".").map(Number); for (var i = 0; i < 3; i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
   function pintarVersiones() {
     var el = $("versiones"); if (!el) return;
@@ -148,7 +148,7 @@
   /* ----- App ----- */
   function abrirApp() {
     $("vAcceso").classList.add("oculto"); $("vApp").classList.remove("oculto"); $("quien").textContent = S.nombre; if (S.verScript == null) { S.verScript = ""; api("resumen").then(function (r) { if (r && r.ok && r.datos && r.datos.version) { S.verScript = r.datos.version; if (S.sec === "ventas" || S.sec === "pagos") ir(S.sec); } pintarVersiones(); }).catch(function () {}); }
-    $("nav").innerHTML = SECCIONES.map(function (s) { return '<a data-s="' + s[0] + '">' + s[1] + (s[0] === "pagos" ? ' <span class="num oculto" id="numPagos"></span>' : s[0] === "tarjetas" ? ' <span class="num oculto" id="numTar"></span>' : "") + "</a>"; }).join("");
+    $("nav").innerHTML = SECCIONES.map(function (s) { return '<a data-s="' + s[0] + '">' + s[1] + (s[0] === "pagos" ? ' <span class="num oculto" id="numPagos"></span>' : s[0] === "tarjetas" ? ' <span class="num oculto" id="numTar"></span>' : s[0] === "cotizaciones" ? ' <span class="num oculto" id="numCot"></span>' : "") + "</a>"; }).join("");
     var h0 = (location.hash || "").slice(1); if (h0 && VISTAS[h0] && SECCIONES.some(function (x) { return x[0] === h0; })) S.sec = h0;
     try { history.replaceState({ sec: S.sec }, "", "#" + S.sec); } catch (e) {}
     ir(S.sec);
@@ -396,7 +396,7 @@
           var cel = String(c.celular || "").replace(/\D/g, ""); if (cel.charAt(0) === "0") cel = "593" + cel.slice(1);
           var msg = "Hola " + String(c.nombre || "").split(" ")[0] + ", esta es tu cotización de página web de IASYN (" + c.codigo + "): " + (c.total ? "total $" + c.total + ". " : "") + "Míranla y acéptala aquí: " + c.url;
           return '<div class="item cot' + (c.estado === "Nueva" ? " pend" : "") + '" data-cod="' + esc(c.codigo) + '"><div class="cab"><div><h3>' + esc(c.negocio) + '</h3><div class="meta">' + esc(c.nombre) + " · " + esc(c.celular) + " · " + esc(c.correo) + '</div><div class="meta">' + esc(c.codigo) + " · " + esc(String(c.fecha || "").slice(0, 10)) + (c.ciudad ? " · " + esc(c.ciudad) : "") + " · " + (dom ? "🌐 con dominio propio" : "⚡ económica") + "</div></div>" + chipEstado(c.estado) + "</div>" +
-            (c.necesidades ? '<p class="nota" style="margin-top:8px">Necesita: ' + esc(c.necesidades) + "</p>" : "") +
+            '<p class="nota" style="margin-top:8px"><b>Pidió:</b> página web ' + (dom ? "con dominio propio" : "económica") + "</p>" + '<p class="nota">' + (c.necesidades ? "Necesita: " + esc(c.necesidades) : "<i>No escribió qué necesita.</i>") + "</p>" +
             (dom && c.dominio_deseado ? '<p class="nota">Dominio deseado: <b>' + esc(c.dominio_deseado) + "</b> · " + (c.tiene_dominio === "sí" ? "ya lo tiene" : "todavía no lo compra") + "</p>" : "") +
             (c.estado === "Rechazada" ? "" :
             '<div class="campos-2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><div class="campo"><label>Precio de la página ($)</label><input data-f="pp" inputmode="decimal" value="' + esc(c.precio_pagina) + '"' + (pag ? " disabled" : "") + '></div>' +
@@ -1000,6 +1000,7 @@
     var s = e.target; if (!s.matches || !s.matches('.item.cot select[data-f="de"]')) return;
     api("cotDominio", { codigo: s.closest(".item.cot").dataset.cod, estado: s.value }).then(function (r) { if (r && r.ok) { aviso("✓ Dominio: " + s.value); CACHE = {}; } else aviso((r && r.mensaje) || "No se pudo guardar.", "error"); }).catch(function () { aviso("Sin conexión.", "error"); });
   });
+  function marcarCot(n) { var e = $("numCot"); if (!e) return; e.textContent = n; e.classList.toggle("oculto", !n); } /* 1.10.13 */
   function marcarTar(n) { var e = $("numTar"); if (!e) return; e.textContent = n; e.classList.toggle("oculto", !n); }
   /* ----- Avisos de voz: cada 30 s revisa si llegó una compra nueva ----- */
   var V = { ult: null, voz: true, t: 0 };
@@ -1060,7 +1061,8 @@
       api("resumen").then(function (r) {
         if (!r || !r.ok) return; var d = r.datos || {}; if (d.version) S.verScript = d.version;
         marcarPagos(Number(d.por_confirmar || 0) + Number(d.saldos_revision || 0)); marcarTar(d.tarjetas_pendientes);
-        var cn = Number(d.cotizaciones_nuevas || 0);
+        var cn = Number(d.cotizaciones_nuevas || 0); marcarCot(cn);
+        if (V.cot == null && cn > 0) aviso("🔔 Tienes " + cn + (cn === 1 ? " cotización nueva" : " cotizaciones nuevas") + " por responder"); /* 1.10.13 */
         if (V.cot != null && cn > V.cot) { var ct = "Nueva solicitud de cotización de página web."; campana(); setTimeout(function () { hablar(ct); }, 700); aviso("🔔 " + ct); if (S.sec === "cotizaciones") { CACHE = {}; ir("cotizaciones"); } }
         V.cot = cn;
         if (V.ult !== null && d.por_confirmar > V.ult && d.ultima) {
@@ -1157,8 +1159,8 @@
       filtrar("qVen", ".ven");
       document.querySelectorAll("[data-conf]").forEach(function (b) {
         b.onclick = function () {
-          var it = b.closest(".ven"), tot = it ? it.dataset.tot : "", pa = it && /Dijo que pagó a: ([^\n]+)/.exec(it.textContent);
-          if (!confirm("Abre la app de tu banco y confirma que llegaron " + (tot || "el pago") + (pa ? " a " + pa[1].trim() : "") + ".\n\n¿Ya verificaste el ingreso real en tu cuenta? Al confirmar se activa la compra.")) return;
+          var it = b.closest(".ven"), tot = it ? it.dataset.tot : "", pa = it && it.querySelector(".pago-a b"); /* 1.10.13: antes leía todo el texto de la tarjeta */
+          if (!confirm("Abre la app de tu banco y confirma que llegaron " + (tot || "el pago") + (pa ? " a " + String(pa.textContent || "").trim() : "") + ".\n\n¿Ya verificaste el ingreso real en tu cuenta? Al confirmar se activa la compra.")) return;
           b.disabled = true;
           api("confirmarVenta", { codigo: b.dataset.conf }).then(function (x) {
             if (!x.ok) { b.disabled = false; return aviso(x.mensaje, "error"); }

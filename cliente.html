@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="iconos/favicon.png">
 <link rel="apple-touch-icon" href="iconos/icono-192.png">
-<link rel="stylesheet" href="css/iasyn.css?v=1.10.12">
+<link rel="stylesheet" href="css/iasyn.css?v=1.10.13">
 <meta name="robots" content="noindex">
 </head>
 <body>
@@ -73,8 +73,8 @@
 <a class="wa oculto" id="waFlotante" href="#" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg></a>
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 <script src="js/config.js?v=1.9.3"></script>
-<script src="js/datos.js?v=1.10.12"></script>
-<script src="js/iasyn.js?v=1.10.12"></script>
+<script src="js/datos.js?v=1.10.13"></script>
+<script src="js/iasyn.js?v=1.10.13"></script>
 <script>
 (function () {
   var $ = function (i) { return document.getElementById(i); }, I = window.IASYN;
@@ -168,6 +168,8 @@
     try { if (window.Notification && Notification.permission === "granted") new Notification("IASYN", { body: t, icon: "iconos/icono-192.png" }); } catch (e) {}
     try { if (navigator.vibrate) navigator.vibrate([150, 80, 150]); } catch (e) {}
   }
+  /* 1.10.13 · al volver a la pestaña se actualiza al instante (antes esperaba hasta 20 s) */
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && ver.firma && !$("btnVer").disabled) { clearTimeout(ver.t); ver.auto = true; ver(); } });
   function ver() {
     var c = $("cod").value.trim().toUpperCase(); if (!c) return I.aviso("Escribe el código de tu compra.", "error");
     $("btnVer").disabled = true;
@@ -202,21 +204,22 @@
         conf ? ["✅", "¡Pago confirmado!", soloTarjeta ? "En breve empezamos a preparar tu tarjeta." : "En breve empezamos a preparar tu compra."] :
         ["⏳", "Estamos verificando tu pago", "Revisamos que tu transferencia haya llegado a nuestra cuenta. Te avisamos aquí y por WhatsApp, normalmente en menos de 24 horas."];
       /* 1.9.0 · pasos según el producto (si el script ya es 1.9.0 trae r.flujo; si no, queda como antes) */
-      var PX = window.IASYN_PASOS, PASOS_HTML = "", saldo = Number(r.saldo) || 0, aPagar = Number(String(r.a_pagar || "").replace(/[^0-9.]/g, "")) || 0;
+      var PX = window.IASYN_PASOS, PASOS_HTML = "", saldo = Number(r.saldo) || 0, aPagar = Number(String(r.a_pagar || "").replace(/[^0-9.]/g, "")) || 0,
+        QN = { tienda: "tu tienda", pagina: "tu página", agenda: "tu agenda", tarjeta: "tu tarjeta" }[r.tipo] || "tu sistema", parcial = saldo > 0 || (aPagar && aPagar < Number(r.total)); /* 1.10.13 */
       if (r.flujo && PX && !rech && !anul) {
         var F = r.flujo, act = conf ? (r.tipo === "tarjeta" && pub && T.length ? "Entregado" : (r.avance || "Pago verificado")) : "", ix = conf ? F.indexOf(act) : -1;
         if (conf) { var TX = PX.texto(r.tipo, act); EG = act === "Entregado" && soloTarjeta && T.length > 1 ? ["🎉", "¡Tus " + T.length + " tarjetas están listas!", "Ya están en línea. Compártelas con tus clientes."] : [TX.ico, TX.titulo, TX.detalle]; }
         PASOS_HTML = paso(1, "Recibimos tu compra", "Total: " + esc(I.dinero(r.total)), "hecho") + F.map(function (pz, i) {
           var tx = PX.texto(r.tipo, pz), est = !conf ? (i === 0 ? "ahora" : "") : i < ix || (i === ix && (i === 0 || i === F.length - 1)) ? "hecho" : i === ix ? "ahora" : "";
-          if (i === 0) return paso(2, conf ? "Pago verificado" : "Verificando tu pago", conf ? "Tu pago ya llegó a nuestra cuenta. ¡Gracias!" : "Revisamos que llegó a nuestra cuenta (menos de 24 horas).", est);
+          if (i === 0) return paso(2, conf ? "Pago verificado" : "Verificando tu pago", conf ? (parcial ? "Recibimos tu primer pago de " + esc(I.dinero(aPagar || r.pagado)) + ". ¡Gracias!" : "Tu pago ya llegó a nuestra cuenta. ¡Gracias!") : "Revisamos que llegó a nuestra cuenta (menos de 24 horas).", est);
           return paso(i + 2, i === F.length - 1 ? tx.titulo : tx.titulo, est === "hecho" && i < F.length - 1 ? "Listo." : tx.detalle, est);
         }).join("");
       }
       var SALDO_HTML = "";
       if (!rech && !anul && (saldo > 0 || (aPagar && aPagar < Number(r.total)))) {
-        if (!conf) SALDO_HTML = '<div class="pago-estado espera">💵 <span>Pagas ahora <b>' + esc(I.dinero(aPagar)) + '</b>. El saldo de <b>' + esc(I.dinero(Number(r.total) - aPagar)) + "</b> se paga al entregarte tu sistema.</span></div>";
+        if (!conf) SALDO_HTML = '<div class="pago-estado espera">💵 <span>Pagas ahora <b>' + esc(I.dinero(aPagar)) + '</b>. El saldo de <b>' + esc(I.dinero(Number(r.total) - aPagar)) + "</b> se paga al entregarte " + QN + ".</span></div>";
         else if (saldo > 0 && r.saldo_revision) SALDO_HTML = '<div class="pago-estado espera">⏳ <span><b>Estamos verificando el pago de tu saldo</b> (' + esc(I.dinero(saldo)) + "). Te avisamos apenas lo veamos en nuestra cuenta.</span></div>";
-        else if (saldo > 0) SALDO_HTML = '<div class="saldo-box"><b>💵 Saldo pendiente: ' + esc(I.dinero(saldo)) + '</b><p class="nota">Pagado: ' + esc(I.dinero(r.pagado)) + ". El saldo se paga al entregarte tu sistema (cuando termine la inducción técnica).</p>" +
+        else if (saldo > 0) SALDO_HTML = '<div class="saldo-box"><b>💵 Saldo pendiente: ' + esc(I.dinero(saldo)) + '</b><p class="nota">Pagado: ' + esc(I.dinero(r.pagado)) + ". El saldo se paga al entregarte " + QN + " (cuando termine la inducción técnica).</p>" +
           '<button type="button" class="btn btn-oro btn-peq" id="btnSaldo">Pagar mi saldo</button><div class="form oculto" id="formSaldo" style="margin-top:10px">' +
           '<div class="campo"><label for="sCel">Tu celular (el de tu compra)</label><input id="sCel" type="tel" inputmode="tel"></div>' +
           '<label class="subir" for="sFoto"><b>📷 Elegir foto del comprobante</b><small>Del pago del saldo: ' + esc(I.dinero(saldo)) + '</small></label><input type="file" id="sFoto" accept="image/*,application/pdf" class="oculto">' +

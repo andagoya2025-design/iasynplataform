@@ -679,6 +679,8 @@ function pintarServ() {
 
 fm.addEventListener('input', e => {
   const el = e.target;
+  /* 1.10.13 · si ya escribió la dirección o pegó el enlace del mapa, el aviso del GPS sobra */
+  if ((el.name === 'direccion' || el.name === 'mapaUrl') && String(el.value).trim()) { const g = $('gpsOk'), h = $('gpsAyuda'); if (g) { g.textContent = ''; g.className = 'gps-msg'; } if (h) h.hidden = true; }
   if (el.dataset.sv) return;
   if (el.dataset.c) { const i = +el.closest('.row').dataset.i; D.servicios[i][+el.dataset.c] = el.value; pintarSugServ(); render(); return; }
   if (!el.name || el.type === 'file') return;
@@ -731,6 +733,7 @@ $('hor').addEventListener('click', e => {
   const t = HOR[+b.dataset.i], L = String(D.horario || '').split('\n').filter(Boolean);
   D.horario = (L.includes(t) ? L.filter(x => x !== t) : L.concat(t)).join('\n'); pintar(); render();
 });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { const g = $('gpsOk'), h = $('gpsAyuda'); if (g && g.classList.contains('mal')) { g.textContent = ''; g.className = 'gps-msg'; } if (h) h.hidden = true; } }); /* 1.10.13 */
 $('gps').addEventListener('click', () => {
   const msg = (t, ok) => { $('gpsOk').textContent = t; $('gpsOk').className = 'gps-msg ' + (ok ? 'ok' : 'mal'); };
   $('gpsAyuda').hidden = true;
