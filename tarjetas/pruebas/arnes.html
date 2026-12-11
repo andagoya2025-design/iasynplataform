@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arnés de pruebas de voz (no es parte de la tarjeta)</title>
+<link rel="stylesheet" href="../assets/tarjeta-voz.css"></head><body>
+<script>
+/* Solo para pruebas: el corredor pone window.DATOS antes de cargar. ?m=0 = sin tarjeta-mente.js (versión anterior). */
+var q = new URLSearchParams(location.search), cola = ['../assets/asis-motor.js', '../assets/asis-voz.js'];
+if (q.get('m') !== '0') cola.push('../assets/tarjeta-mente.js');
+cola.push('../assets/tarjeta-voz.js');
+(function sig() { var u = cola.shift(); if (!u) { window.ARNES_LISTO = true; return; } var s = document.createElement('script'); s.src = u; s.onload = sig; s.onerror = sig; document.body.appendChild(s); })();
+</script></body></html>

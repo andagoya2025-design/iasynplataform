@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>/* 1.10.9 · si la tarjeta se abre por github.io, pasa al sitio oficial (mismo camino, mismo ?id y #) */if(/\.github\.io$/i.test(location.hostname)){location.replace('https://iasyndigital.fyi'+location.pathname.replace(/^\/iasynplataform(?=\/)/,'')+location.search+location.hash)}</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crea tu tarjeta digital · IASYN</title>
@@ -76,7 +78,7 @@ button{font:inherit;cursor:pointer}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.f .w{grid-column:1/-1}
 @media(max-width:520px){.f{grid-template-columns:minmax(0,1fr)}}
 label{display:grid;gap:4px;font-size:14px;font-weight:600}label small{font-weight:400;color:var(--soft)}
-input,textarea{font:16px "Red Hat Text",sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#f7f8fb;color:var(--ink);width:100%;min-height:46px}
+input,textarea,.w select{font:16px "Red Hat Text",sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#f7f8fb;color:var(--ink);width:100%;min-height:46px}
 textarea{min-height:76px;resize:vertical}
 input:focus,textarea:focus{border-color:var(--blue);background:#fff;outline:none}
 .dis{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
@@ -103,9 +105,13 @@ input:focus,textarea:focus{border-color:var(--blue);background:#fff;outline:none
 .tel{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:8px}
 .tel select{font:15px "Red Hat Text",sans-serif;padding:0 8px;border:1px solid var(--line);border-radius:12px;background:#f7f8fb;color:var(--ink);min-height:46px;width:100%}
 .sv{display:grid;gap:8px}
-.sv .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 44px;gap:8px}
+.sv .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 84px 44px;gap:8px}
+.sv .row .p3:disabled{background:#f3f4f7;color:#9aa0ab}
+.fq .row{display:grid;gap:6px;border:1px solid var(--line);border-radius:12px;padding:8px;position:relative}
+.fq .row button{position:absolute;right:6px;top:6px;border:1px solid var(--line);background:#fff;border-radius:10px;color:var(--soft);font-size:18px;width:34px;height:34px}
+.fq .row input:first-child{padding-right:46px}
 .sv .row button{border:1px solid var(--line);background:#fff;border-radius:12px;color:var(--soft);font-size:20px}
-@media(max-width:520px){.sv .row{grid-template-columns:minmax(0,1fr) 44px}.sv .row input:nth-child(2){grid-column:1}}
+@media(max-width:520px){.sv .row{grid-template-columns:minmax(0,1fr) 44px}.sv .row input:nth-child(2),.sv .row .p3{grid-column:1}}
 /* 1.8.0 · Lote 2 del diseñador */
 .in-oculto{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .logo-box .lt{display:block;font-size:15px;margin-bottom:8px}.logo-box .lt small{font-weight:400;color:var(--soft)}
@@ -208,6 +214,14 @@ details.mas[open]>summary{margin-bottom:14px}
     <p class="nota-plan" id="galNota" hidden>La galería sale solo con <b>Premium Elite</b>. <button type="button" class="ghost" id="galElite" style="margin-top:8px;width:100%">⭐ Usar Premium Elite</button></p>
     <div class="gal" id="galLista"></div>
     <div class="up" style="margin-top:10px"><label class="subir-logo" for="fGal">🖼️ <span id="tGal">Elegir o tomar fotos</span></label><input type="file" id="fGal" class="in-oculto" accept="image/png,image/jpeg,image/webp" multiple><label class="subir-logo cam" for="fGalCam">📷 Tomar foto</label><input type="file" id="fGalCam" class="in-oculto" accept="image/*" capture="environment"><span class="gal-cuenta" id="galCuenta"></span></div>
+  </section>
+
+  <section class="paso" id="secFaq" data-min="elite"><h2><i>★</i>Respuestas de tu asistente <span class="pro">Premium Elite</span></h2>
+    <p class="nt">Tu asistente ya responde horario, ubicación, servicios y contacto. Aquí le enseñas <b>tus propias respuestas</b>: formas de pago, si hay parqueo, si atienden a domicilio… Hasta 8. Solo responde lo que tú escribes: no inventa nada.</p>
+    <label class="w">¿Cómo habla tu asistente?<select name="tono"><option value="">De «tú» (cercano)</option><option value="usted">De «usted» (formal)</option></select></label>
+    <div class="fq" id="fq" style="display:grid;gap:8px;margin-top:10px"></div>
+    <button type="button" class="ghost" id="addF" style="margin-top:10px">+ Agregar pregunta</button>
+    <p class="nt" style="margin:10px 0 0">Pregunta corta (hasta 80 letras) y respuesta corta (hasta 200). Ej.: «¿Aceptan tarjeta?» → «Sí, todas las tarjetas y transferencias.»</p>
   </section>
 
   <details class="paso mas" id="secMas"><summary><h2><i>8</i>Personaliza más <small>letra, botones, fondo · opcional</small></h2></summary>
@@ -485,7 +499,7 @@ const FRASES = ['Atención rápida y de confianza', 'Calidad que se nota', 'Te a
 const EJ = { nombre:'Tu negocio aquí', rubro:'Lo que haces, en una línea', frase:'', whatsapp:'0991234567' };
 const VACIO = { diseno:'ejecutiva', nombre:'', rubro:'', frase:'', logo:'', portada:'', colorPrincipal:'#0f4c81', colorAcento:'#14b8a6',
   whatsapp:'', instagram:'', tiktok:'', facebook:'', correo:'', web:'', direccion:'', horario:'', servicios:[['','']],
-  pais:'593', mapa:'', mapaUrl:'', fuente:'', botones:'', estiloBoton:'', fondo:'', fondoColor:'#f1f3f8', fondoFoto:'', redesIconos:'', voz:'mujer', asistente:'', galeria:[] };
+  pais:'593', mapa:'', mapaUrl:'', fuente:'', botones:'', estiloBoton:'', fondo:'', fondoColor:'#f1f3f8', fondoFoto:'', redesIconos:'', voz:'mujer', asistente:'', galeria:[], faq:[], tono:'' };
 const GAL_MAX = 6;
 let D;
 try { D = Object.assign({}, VACIO, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { D = Object.assign({}, VACIO); }
@@ -575,8 +589,9 @@ function pintarSugServ() {
 }
 
 function datosTarjeta() {
-  const s = (D.servicios || []).filter(x => x[0] && x[0].trim()).map(x => [limpiaNum(x[0]).trim(), x[1] || '']);
-  return Object.assign({}, D, { plan,
+  const s = (D.servicios || []).filter(x => x[0] && x[0].trim()).map(x => { const r = [limpiaNum(x[0]).trim(), x[1] || '']; const pr = plan === 'elite' ? String(x[2] || '').trim().slice(0, 14) : ''; if (pr) r.push(pr); return r; });
+  const fq = plan === 'elite' ? (D.faq || []).filter(f => f && String(f[0] || '').trim() && String(f[1] || '').trim()).slice(0, 8).map(f => [String(f[0]).trim().slice(0, 80), String(f[1]).trim().slice(0, 200)]) : [];
+  return Object.assign({}, D, { plan, faq: fq, tono: plan === 'elite' && D.tono === 'usted' ? 'usted' : '',
     nombre: D.nombre || EJ.nombre, rubro: D.rubro || EJ.rubro, whatsapp: D.whatsapp ? bonito(intl(D.whatsapp, D.pais), D.pais) : EJ.whatsapp,
     iniciales: '', mensaje: 'Hola, vi tu tarjeta digital', servicios: s, galeria: plan === 'elite' ? (D.galeria || []).slice(0, GAL_MAX) : [], firma: 'Hecha por IASYN',
     redesIconos: D.redesIconos === 'si', mapa: D.mapa || coordsDe(D.mapaUrl), mapaUrl: mapaValido(D.mapaUrl)
@@ -597,7 +612,7 @@ function render() {
     if (json + D.diseno === ultimoJson && ultimo) { guardarAvance(); return; }
     ultimoJson = json + D.diseno; callarVistas();
     if (D.diseno === 'voz') { /* Tarjeta con voz: su propio diseño y asistente */
-      const dv = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta-voz.css?v=1.0.5"><style>.tv{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/asis-motor.js?v=1.0.1"><\/script><script src="../assets/asis-voz.js?v=1.2.6"><\/script><script src="../assets/tarjeta-voz.js?v=1.0.7"><\/script></body></html>`;
+      const dv = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.DATOS=${json};<\/script><link rel="stylesheet" href="../assets/tarjeta-voz.css?v=1.0.5"><style>.tv{padding-bottom:100px}</style></head><body><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script><script src="../assets/asis-motor.js?v=1.0.1"><\/script><script src="../assets/asis-voz.js?v=1.2.6"><\/script><script src="../assets/tarjeta-mente.js?v=1.0.0"><\/script><script src="../assets/tarjeta-voz.js?v=1.0.8"><\/script></body></html>`;
       $('frame').srcdoc = dv; ultimo = dv;
       if ($('full').classList.contains('on')) $('frameFull').srcdoc = dv;
       guardarAvance(); return;
@@ -630,6 +645,7 @@ function candados() {
   document.querySelectorAll('section[data-min]').forEach(sec => {
     const min = sec.dataset.min, cerrado = (RANGO[plan] || 0) < RANGO[min];
     sec.classList.toggle('bloq', cerrado);
+    if (sec.id === 'secServ') { const el2 = (RANGO[plan] || 0) >= 2; sec.querySelectorAll('.p3').forEach(i => { i.disabled = !el2; i.placeholder = el2 ? 'Precio $' : '🔒 Elite'; }); }
     let c = sec.querySelector(':scope > .candado');
     if (!cerrado) { if (c) c.remove(); return; }
     const pl = CONFIG.planes.find(x => x[0] === min) || [], nom = min === 'elite' ? 'Premium Elite' : 'Pro';
@@ -670,11 +686,15 @@ function pintar() {
   $('rub').innerHTML = RUB.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${RUBSEL === i && D.rubro === x[3]}">${x[0]}</button>`).join('');
   $('boxFc').hidden = D.fondo !== 'color'; $('boxFf').hidden = D.fondo !== 'foto';
   $('pFondo').hidden = !D.fondoFoto; if (D.fondoFoto) $('pFondo').src = D.fondoFoto;
-  pintarServ(); pintarSugServ(); pintarGal();
+  pintarServ(); pintarSugServ(); pintarGal(); pintarFaq();
+}
+function pintarFaq() {
+  if (!Array.isArray(D.faq) || !D.faq.length) D.faq = [['', '']];
+  $('fq').innerHTML = D.faq.map((f, i) => `<div class="row" data-i="${i}"><input data-f="0" placeholder="Pregunta del cliente" value="${esc(f[0])}" maxlength="80"><input data-f="1" placeholder="Tu respuesta" value="${esc(f[1])}" maxlength="200"><button type="button" aria-label="Quitar">×</button></div>`).join('');
 }
 function pintarServ() {
   if (!D.servicios || !D.servicios.length) D.servicios = [['', '']];
-  $('sv').innerHTML = D.servicios.map((s, i) => `<div class="row" data-i="${i}"><input data-c="0" placeholder="Servicio" value="${esc(s[0])}" maxlength="50"><input data-c="1" placeholder="Detalle o precio (opcional)" value="${esc(s[1])}" maxlength="70"><button type="button" aria-label="Quitar">×</button></div>`).join('');
+  $('sv').innerHTML = D.servicios.map((s, i) => `<div class="row" data-i="${i}"><input data-c="0" placeholder="Servicio" value="${esc(s[0])}" maxlength="50"><input data-c="1" placeholder="Detalle (opcional)" value="${esc(s[1])}" maxlength="70"><input class="p3" data-c="2" inputmode="decimal" placeholder="${plan === 'elite' ? 'Precio $' : '🔒 Elite'}" value="${esc(s[2] || '')}" maxlength="14"${plan === 'elite' ? '' : ' disabled'}><button type="button" aria-label="Quitar">×</button></div>`).join('');
 }
 
 fm.addEventListener('input', e => {
@@ -775,6 +795,9 @@ $('hAdd').addEventListener('click', () => {
   if (!L.includes(t)) L.push(t); D.horario = L.join('\n'); pintar(); render(); say('✓ Horario agregado: ' + t);
 });
 $('bColLogo').addEventListener('click', () => { if (!LOGO || !LOGO.length) return; [D.colorPrincipal, D.colorAcento] = LOGO[0]; pintar(); render(); say('🎨 Usamos los colores de tu logo'); });
+$('fq').addEventListener('input', e => { const el = e.target; if (!el.dataset.f) return; D.faq[+el.closest('.row').dataset.i][+el.dataset.f] = el.value; render(); });
+$('fq').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; D.faq.splice(+b.closest('.row').dataset.i, 1); pintarFaq(); render(); });
+$('addF').addEventListener('click', () => { if ((D.faq || []).length >= 8) { say('Máximo 8 preguntas'); return; } D.faq.push(['', '']); pintarFaq(); render(); const r = $('fq').lastElementChild; if (r) r.querySelector('input').focus(); });
 $('addS').addEventListener('click', () => {
   if (D.servicios.length >= 12) return;
   D.servicios.push(['', '']); pintarServ(); render();
@@ -1051,8 +1074,8 @@ function pintarResumen() {
     ? `Incluye <b>1 año</b> (hasta el ${fV}). Después: <b>${ren} al año</b>, solo si quieres seguir editándola; si no renuevas, tu tarjeta <b>sigue en línea</b>.`
     : 'Pago <b>único</b>: sin mensualidades ni renovaciones. Tu tarjeta queda en línea.';
   const camb = plan === 'elite' ? 'Cambios: <b>ilimitados</b> durante el año (la editas tú en «Mi Tarjeta»).'
-    : plan === 'pro' ? 'Cambios: <b>1 gratis</b> después de entregada; los demás, <b>$5</b> cada uno.'
-    : 'Cambios después de entregada: <b>$5</b> cada uno.';
+    : plan === 'pro' ? 'Cambios: <b>1 gratis</b> después de entregada; los demás, <b>' + dineroTarjeta(PRECIO_EXTRA) + '</b> cada uno.'
+    : 'Cambios después de entregada: <b>' + dineroTarjeta(PRECIO_EXTRA) + '</b> cada uno.';
   el.innerHTML = `<b class="r-tit">🧾 Resumen de tu compra</b>
     <div class="r-fila"><span>Tarjeta digital · <b>${esc(pl[1])}</b></span><b>${esc(pl[2])}</b></div>
     <ul>${lleva.map(x => `<li>${x}</li>`).join('')}</ul>
@@ -1249,10 +1272,11 @@ $('bNuevo').addEventListener('click', () => { cerrarCuadro($('dlgB')); setTimeou
 pintar(); render();
 if (D.logo) coloresDeLogo(D.logo);
 /* 1.10.4 · precios desde el panel (Panel › Precios); la renovación Elite también */
-let PRECIO_RENOV = 24;
+let PRECIO_RENOV = 24, PRECIO_EXTRA = 5;
 if (window.preciosTarjetas) preciosTarjetas(P => {
   CONFIG.planes.forEach(x => { if (P[x[0]] != null) x[2] = dineroTarjeta(P[x[0]]); if (x[0] === 'elite' && P.renovacion != null) x[3] = x[3].replace(/Renovación \$[\d.]+/, 'Renovación ' + dineroTarjeta(P.renovacion)); });
   if (P.renovacion != null) PRECIO_RENOV = P.renovacion;
+  if (P.extra != null) { PRECIO_EXTRA = P.extra; CONFIG.planes.forEach(x => { if (Array.isArray(x[5])) x[5] = x[5].map(t => String(t).replace(/los demás, \$[\d.]+/, 'los demás, ' + dineroTarjeta(P.extra))); }); }
   if ($('dlg').open || $('plans').children.length) pintarPlanes();
   pintarPlan0();
   if (ELITE_INFO) cajaElite(ELITE_INFO);
@@ -1273,7 +1297,7 @@ if (window.preciosTarjetas) preciosTarjetas(P => {
 :root{color-scheme:dark;--bg:#0b0d12;--card:#181c25;--ink:#ece8dc;--soft:#9aa0ab;--line:#2a303c;--blue:#d4af37;--acc:#d4af37;--ff:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{font-family:var(--ff)}
 h1,h2,h3{font-family:var(--ff)}
-input,textarea,.tel select,.hrs input{font-family:var(--ff);background:#12151c;color:var(--ink);border-color:var(--line)}
+input,textarea,.w select,.tel select,.hrs input{font-family:var(--ff);background:#12151c;color:var(--ink);border-color:var(--line)}
 input:focus,textarea:focus{background:#0f1218;border-color:var(--acc)}
 input::placeholder,textarea::placeholder{color:#6b7280}
 input[type=color]{background:#12151c}

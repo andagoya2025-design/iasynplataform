@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>/* 1.10.9 · si la tarjeta se abre por github.io, pasa al sitio oficial (mismo camino, mismo ?id y #) */if(/\.github\.io$/i.test(location.hostname)){location.replace('https://iasyndigital.fyi'+location.pathname.replace(/^\/iasynplataform(?=\/)/,'')+location.search+location.hash)}</script>
+<script>/* enlace corto iasyndigital.fyi/t/NOMBRE: las rutas relativas parten de /tarjetas/t/ */if(/^\/t\/[^\/]+/.test(location.pathname))document.write('<base href="/tarjetas/t/">')</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tarjeta digital</title>
@@ -26,12 +28,15 @@
 {
   /* Tarjeta publicada desde el sistema IASYN: lee sus datos y la dibuja con el motor común. */
   const SCRIPT = (window.IASYN_CONFIG || {}).URL_SCRIPT || ""; // 21: de js/config.js
-  const q = new URLSearchParams(location.search), id = q.get('id') || '', k = q.get('k') || '';
+  const q = new URLSearchParams(location.search), k = q.get('k') || '';
+  /* 1.10.9 · el nombre también puede venir en el camino: iasyndigital.fyi/t/NOMBRE (el ?id= sigue funcionando y manda) */
+  const enRuta = (location.pathname.match(/^\/t\/([^\/?#]+)/) || [])[1] || '';
+  const id = q.get('id') || (enRuta ? decodeURIComponent(enRuta) : '');
   const CK = 'iasyn-t-' + id;
   const esp = document.getElementById('esp');
   const fallo = m => { esp.innerHTML = '<div><b>Tarjeta no disponible</b>' + String(m).replace(/[<>&]/g, '') + '</div>'; };
   function instalable(d) {
-    const ico = d.logo || new URL('../assets/icono-512.png', location.href).href;
+    const ico = d.logo || new URL('../assets/icono-512.png', document.baseURI).href;
     const man = { name: d.nombre || 'Tarjeta digital', short_name: (d.nombre || 'Tarjeta').slice(0, 12), start_url: location.href, scope: location.href.split('?')[0],
       display: 'standalone', background_color: '#ffffff', theme_color: d.colorPrincipal || '#0b1f4b',
       icons: [{ src: ico, sizes: '192x192', type: 'image/png' }, { src: ico, sizes: '512x512', type: 'image/png' }] };
@@ -52,7 +57,7 @@
   function dibujarVoz() {
     const viejo = document.querySelector('link[href*="tarjeta.css"]'); if (viejo) viejo.remove();
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '../assets/tarjeta-voz.css?v=1.0.5'; document.head.appendChild(l);
-    const cola = ['../assets/asis-motor.js?v=1.0.1', '../assets/asis-voz.js?v=1.2.6', '../assets/tarjeta-voz.js?v=1.0.7'];
+    const cola = ['../assets/asis-motor.js?v=1.0.1', '../assets/asis-voz.js?v=1.2.6', '../assets/tarjeta-mente.js?v=1.0.0', '../assets/tarjeta-voz.js?v=1.0.8'];
     const sig = () => { const u = cola.shift(); if (!u) return setTimeout(() => escritorio(window.DATOS), 50);
       const s = document.createElement('script'); s.src = u; s.onload = sig; s.onerror = () => fallo('Revisa tu conexión a internet.'); document.body.appendChild(s); };
     sig();

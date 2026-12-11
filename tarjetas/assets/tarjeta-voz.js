@@ -1,4 +1,4 @@
-/* IASYN · TARJETA CON VOZ 1.0.7 (08/12/2026) · 1.0.7: libera la voz trabada al abrir · 1.0.6 (08/12/2026) · 1.0.6: si el teléfono NO tiene voz instalada (p. ej. Huawei sin servicios de Google), la tarjeta lo dice en vez de quedarse callada · 1.0.5 (05/12/2026) · 1.0.5: «Guardar contacto» grande debajo de WhatsApp (como los otros 5 diseños) · 1.0.4 (05/12/2026) · 1.0.4: «▶ Escuchar la tarjeta» primero y resaltado (antes era el último botón y quedaba escondido) · 1.0.3 (05/12/2026) · 1.0.3: modo «solo asistente» (window.TARJETA_SOLO_ASISTENTE) para poner la voz en los otros 5 diseños; voz 1.2.6 · 1.0.2: iPhone igual que el Asistente Personal 1.2.3 y Aura: el micrófono se abre en el MISMO toque («Te escucho» y escucha); el saludo va en letras · 1.0.1: voz 1.2.3
+/* IASYN · TARJETA CON VOZ 1.0.8 (11/12/2026) · 1.0.8: mente nueva (tarjeta-mente.js): menos errores, conversación continua con memoria de la visita, cortesía, siempre un botón siguiente, FAQ/precio por servicio/tono (Premium Elite), aviso «ábrela en el navegador» · 1.0.7 (08/12/2026) · 1.0.7: libera la voz trabada al abrir · 1.0.6 (08/12/2026) · 1.0.6: si el teléfono NO tiene voz instalada (p. ej. Huawei sin servicios de Google), la tarjeta lo dice en vez de quedarse callada · 1.0.5 (05/12/2026) · 1.0.5: «Guardar contacto» grande debajo de WhatsApp (como los otros 5 diseños) · 1.0.4 (05/12/2026) · 1.0.4: «▶ Escuchar la tarjeta» primero y resaltado (antes era el último botón y quedaba escondido) · 1.0.3 (05/12/2026) · 1.0.3: modo «solo asistente» (window.TARJETA_SOLO_ASISTENTE) para poner la voz en los otros 5 diseños; voz 1.2.6 · 1.0.2: iPhone igual que el Asistente Personal 1.2.3 y Aura: el micrófono se abre en el MISMO toque («Te escucho» y escucha); el saludo va en letras · 1.0.1: voz 1.2.3
    Lee window.DATOS (mismos campos que las tarjetas de siempre + voz, asistente) y dibuja la tarjeta «Voz Premium».
    El asistente responde SOLO con los datos de la tarjeta. Sin IA, sin memoria, sin base de datos: no guarda ni escribe nada.
    Usa AsisMotor (entendimiento) y AsisVoz (hablar y escuchar, receta iPhone de Aura) sin cambios. */
@@ -274,7 +274,7 @@
     var hoy = new Date().getDay(), nom = dd === hoy ? 'Hoy' : dd === (hoy + 1) % 7 ? 'Mañana' : 'El ' + DIASB[dd];
     if (!t.length) return nom + ' no atendemos.';
     return nom + ' atendemos ' + t.map(function (x) { return x[1] >= 1440 && x[0] === 0 ? 'las 24 horas' : 'de ' + fmt(x[0]) + ' a ' + fmt(x[1]); }).join(' y ') + '.'; }
-  function resp(q) {
+  function respBase(q) {
     var r = M ? M.buscar(q) : null, k = svEn(q), id = r && r.id;
     if (/\b(instagram|tiktok|facebook|redes)\b/.test(norm(q))) { r = { id: 'redes', puntaje: 1 }; id = 'redes'; }
     if (HOR && diaPregunta(q) >= 0 && /atiend|abre|abie|trabaj|horar|hora|cierr|atenc/.test(norm(q))) { r = { id: 'horario', puntaje: 1 }; id = 'horario'; k = -1; }
@@ -326,6 +326,195 @@
     return { t: p.join(' '), a: [accWa(d.mensaje || 'Hola, vi tu tarjeta digital'), mapa && A(mapa, 'Cómo llegar', 'map', 1)] };
   }
 
+  /* =====================================================================
+     1.0.8 · MENTE (Pro y Premium Elite): menos errores y conversación continua.
+     Usa tarjeta-mente.js si está cargada; si no, queda el entendimiento de siempre (respBase). Todo en memoria de la página: se borra al cerrar.
+     ===================================================================== */
+  var ME = window.TarjetaMente || null;
+  var ELITE = d.plan === 'elite';
+  var FAQ = ELITE && Array.isArray(d.faq) ? d.faq.filter(function (f) { return f && f[0] && f[1]; }).slice(0, 8) : [];
+  var USTED = ELITE && d.tono === 'usted';
+  var S = { tema: '', k: -1, dia: -1, of: null, n: 0 };
+  if (ME) {
+    NOSE = NOSE.concat('puedo puedes podemos podria podrian pueden pasame pasar dame deme dime digame decir mandame enviame muestrame mostrar saber ayuda favor tarde noche buenas buenos disculpe disculpa perdone perdon queria gustaria exactamente nada algo alguien nadie todo todos negocio local tienda consultorio clinica oficina establecimiento lugar sitio empresa taller restaurante salon cafeteria peluqueria panaderia ustedes mismo mismos cosa cosas'.split(' '));
+    VOCAB = VOCAB.concat('sabados domingos lunes martes miercoles jueves viernes hoy atender atienden dirigen dedican tienen venden hacen ofrecen hacemos'.split(' '));
+  }
+  var VOCABT = ME ? VOCAB.map(ME.T) : [], MARCOT = ME ? ME.vocab.map(ME.T) : [];
+  var conoceT = function (x) { var t = ME.T(x); return VOCABT.some(function (v) { return ME.eq(t, v); }); };
+  var esMarco = function (x) { var t = ME.T(x); return MARCOT.some(function (v) { return ME.eq(t, v); }); };
+  /* ¿habla de algo que la tarjeta no conoce (otro lugar, otro negocio)? Solo en preguntas cortas: en las largas manda la palabra clave */
+  function raraN(q) { var w = ME.N(q).split(' ').filter(Boolean); if (w.length > 8) return false;
+    var c = w.filter(function (x) { return x.length >= 4 && NOSE.indexOf(x) < 0 && !esMarco(x); }); if (!c.length) return false;
+    var no = c.filter(function (x) { return !conoceT(x); }).length; return no > 0 && no >= c.length - no; }
+  var FUERA_REG = /\b(ubicacion|horario|llamar|telefono|correo|contacto|redes)\b/;
+  var hoyDia = function () { return new Date().getDay(); };
+  var precioDe = function (s) { var p = ELITE && s[2] ? String(s[2]).trim() : ''; return p || (/\$\s?\d/.test(s[1] || '') ? String(s[1]).trim() : ''); };
+  function duracionDe(s) { var m = /(\d+(?:[.,]\d+)?)\s*(minutos?|mins?|horas?|hrs?|h)\b/i.exec((s[1] || '') + ' ' + (ELITE ? (s[2] || '') : '')); if (!m) return '';
+    return m[1] + ' ' + (/^h/i.test(m[2]) ? (+m[1].replace(',', '.') === 1 ? 'hora' : 'horas') : 'minutos'); }
+  var nomSv = function (k) { return SERV[k] ? SERV[k][0] : ''; };
+  var etq = function (ks) { return ks.length > 1 ? ':' + ks.join(',') : ks.length ? ':' + ks[0] : ''; };
+  function saludoHora(n) { var h = new Date().getHours(); return /buenas noches/.test(n) ? 'Buenas noches' : /buenas tardes/.test(n) ? 'Buenas tardes' : /buenos dias|buen dia/.test(n) ? 'Buenos días' : h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'; }
+  var chipsMenu = function () { return CHIPS.filter(function (c) { return c[1] !== '__presentar'; }).slice(0, 5); };
+  var chipsSv = function (sin) { var o = []; SERV.forEach(function (s, k) { if (k !== sin && o.length < 6) o.push([s[0], s[0]]); }); return o; };
+  var accVc = function () { return { b: 'vc', t: 'Guardar contacto', i: 'usr', s: 1 }; };
+
+  /* horario: abre / cierra / un día / varios días / estado de hoy */
+  function horarioResp(I, n) {
+    if (!d.horario || d.plan === 'basica') return { t: 'El horario no está en mi tarjeta, pero te lo confirman al instante por WhatsApp.', a: [accWa('Hola, ¿cuál es su horario de atención?')] };
+    var dd = I.dias || [], hoy = hoyDia(), cierra = /\bcierr|hasta que hora|terminan|salen\b/.test(n), abre = !cierra && /\babr(en|e|imos)\b|apertura|empiezan|desde que hora/.test(n), t = '';
+    var oferta = mapa ? { t: ' ¿Te muestro cómo llegar?', of: { id: 'ubicacion' } } : num ? { t: ' ¿Quieres agendar una cita?', of: { id: 'cita' } } : { t: '', of: null };
+    if (HOR && dd.length && !(dd.length === 1 && dd[0] === hoy)) {
+      t = dd.slice(0, 2).map(function (x) { var tr = []; HOR.forEach(function (h) { if (h.dias.indexOf(x) >= 0) tr = tr.concat(h.tramos); }); tr.sort(function (a, b) { return a[0] - b[0]; });
+        var nom = x === hoy ? 'Hoy' : x === (hoy + 1) % 7 ? 'Mañana' : 'El ' + DIASB[x];
+        if (!tr.length) return nom + ' no atendemos.';
+        if (cierra) return nom + ' cerramos a las ' + fmt(tr[tr.length - 1][1]) + '.';
+        if (abre) return nom + ' abrimos a las ' + fmt(tr[0][0]) + '.';
+        return horarioDia(x); }).join(' ');
+      return { t: t + oferta.t, a: [accWa('Hola, quiero confirmar su horario del ' + DIASB[dd[0]]), mapa && A(mapa, 'Cómo llegar', 'map', 1)], of: oferta.of };
+    }
+    var e = HOR ? estadoHoy() : null;
+    if (e && (cierra || abre)) {
+      if (cierra) t = e.hoy.length ? (e.abierto ? 'Hoy cerramos a las ' : 'Hoy cerramos a las ') + fmt(e.hoy[e.hoy.length - 1][1]) + '.' : e.txt.replace('Cerrado · ', 'Hoy no atendemos; ').replace('abre ', 'abrimos ') + '.';
+      else t = e.hoy.length ? 'Hoy abrimos a las ' + fmt(e.hoy[0][0]) + '.' : e.txt.replace('Cerrado · ', 'Hoy no atendemos; ').replace('abre ', 'abrimos ') + '.';
+      return { t: t + ' Nuestro horario es: ' + String(d.horario).replace(/\n+/g, '. ') + '.' + oferta.t, a: [mapa && A(mapa, 'Cómo llegar', 'map', 1), accWa('Hola, quiero confirmar su horario')], of: oferta.of };
+    }
+    return { t: hoyTxt() + ' Nuestro horario es: ' + String(d.horario).replace(/\n+/g, '. ') + '.' + oferta.t, a: [mapa && A(mapa, 'Cómo llegar', 'map', 1), accWa('Hola, quiero confirmar su horario')], of: oferta.of };
+  }
+  /* precio de uno o varios servicios, o de todos los que tienen precio */
+  function precioResp(I, q) {
+    var ks = (I.ks || []).filter(function (k) { return SERV[k]; });
+    if (ks.length === 1) { var s = SERV[ks[0]], p = precioDe(s);
+      return p ? { t: s[0] + ': ' + p + '. ¿Te lo agendo?', a: [accWa('Hola, quiero agendar ' + s[0] + '. ¿Qué días tienen disponibles?')], of: { id: 'cita', ks: [ks[0]] } }
+        : { t: 'El precio de ' + s[0] + ' te lo confirman al instante por WhatsApp. Ya te dejé el mensaje listo. ¿Quieres agendarlo?', a: [accWa('Hola, quisiera saber el precio de ' + s[0])], of: { id: 'cita', ks: [ks[0]] } }; }
+    if (ks.length > 1) { var con = ks.filter(function (k) { return precioDe(SERV[k]); });
+      return con.length ? { t: ks.map(function (k) { var pk = precioDe(SERV[k]); return SERV[k][0] + (pk ? ': ' + pk : ': consúltalo por WhatsApp'); }).join('. ') + '.', a: [accWa('Hola, quisiera saber el precio de ' + ks.map(nomSv).join(' y '))] }
+        : { t: 'Los precios de ' + lista(ks.map(nomSv)) + ' te los confirman al instante por WhatsApp.', a: [accWa('Hola, quisiera saber el precio de ' + ks.map(nomSv).join(' y '))] }; }
+    var L = d.plan === 'basica' ? [] : SERV.map(function (s, k) { return [k, precioDe(s)]; }).filter(function (x) { return x[1]; });
+    if (L.length) return { t: 'Algunos precios: ' + L.slice(0, 5).map(function (x) { return SERV[x[0]][0] + ' ' + x[1]; }).join('; ') + '. Para otros, pregúntanos por WhatsApp.', a: [accWa(I.preg ? 'Hola, vi su tarjeta y quiero preguntar: ' + I.preg : 'Hola, quisiera saber sus precios')], ch: SERV.slice(0, 4).map(function (s) { return [s[0], 'precio de ' + s[0]]; }) };
+    return { t: 'Los precios dependen de lo que necesites. ' + nombre + ' te los da al instante por WhatsApp.' + (SERV.length && d.plan !== 'basica' ? ' Dime qué servicio te interesa y te preparo el mensaje.' : ''), a: [accWa(I.preg ? 'Hola, vi su tarjeta y quiero preguntar: ' + I.preg : 'Hola, quisiera saber sus precios')], ch: d.plan === 'basica' ? [] : SERV.slice(0, 4).map(function (s) { return [s[0], 'precio de ' + s[0]]; }) };
+  }
+  /* arma la respuesta de un tema ya entendido */
+  function armar(I, q, n) {
+    var id = I.id, k = (I.ks || [])[0], s = k != null ? SERV[k] : null;
+    switch (id) {
+      case 'horario': return horarioResp(I, n || '');
+      case 'precio': return precioResp(I, q);
+      case 'servicio': return { t: 'Sí, ofrecemos ' + s[0] + (s[1] ? ': ' + s[1] : '') + '. ¿Quieres agendarlo?' + (precioDe(s) ? ' Su precio: ' + precioDe(s) + '.' : ''), a: [accWa('Hola, quiero información sobre ' + s[0])], ch: [['Precio', 'precio de ' + s[0]], ['Agendar', 'agendar ' + s[0]]], of: { id: 'cita', ks: [k] } };
+      case 'duracion': if (!s) return { t: 'La duración depende del servicio. Dime cuál te interesa.', ch: chipsSv(-1), a: [accWa('Hola, quisiera saber cuánto dura el servicio')] };
+        var du = duracionDe(s); return du ? { t: s[0] + ' dura ' + du + '. ¿Quieres agendarlo?', a: [accWa('Hola, quiero agendar ' + s[0] + '. ¿Qué días tienen disponibles?')], of: { id: 'cita', ks: [k] } }
+          : { t: 'No tengo la duración de ' + s[0] + ' en mi tarjeta, pero te la confirman al instante por WhatsApp.', a: [accWa('Hola, ¿cuánto dura ' + s[0] + '?')] };
+      case 'cita': if (s) return { t: 'Perfecto, agendemos ' + s[0] + '. Te dejo el mensaje listo por WhatsApp.', a: [accWa('Hola, quiero agendar ' + s[0] + '. ¿Qué días tienen disponibles?')] };
+        return { t: 'Con gusto. Te dejo el mensaje listo para agendar por WhatsApp; solo dinos el día y la hora que prefieres.', a: [accWa('Hola, quiero agendar una cita. ¿Qué días y horas tienen disponibles?')] };
+      case 'servicios': if (!SERV.length || d.plan === 'basica') return { t: 'Para conocer todo lo que ofrecemos, escríbenos por WhatsApp y te contamos.', a: [accWa('Hola, ¿qué servicios ofrecen?')] };
+        return { t: 'Ofrecemos ' + lista((I.excl != null ? SERV.filter(function (x, j) { return j !== I.excl; }) : SERV).map(function (x) { return x[0]; })) + '. ¿Sobre cuál quieres saber más?', ch: chipsSv(I.excl != null ? I.excl : -1) };
+      case 'faq': return { t: FAQ[k][1], a: [accWa('Hola, vi su tarjeta y quiero preguntar: ' + FAQ[k][0].replace(/[¿?]/g, ''))] };
+      case 'quien': var qq = respBase('quienes son'); qq.of = SERV.length && d.plan !== 'basica' ? { id: 'servicios' } : { id: 'horario' }; return qq;
+      case 'ubicacion': var u = respBase('donde quedan'); if (mapa && d.horario && d.plan !== 'basica') { u.t += ' ¿Quieres ver el horario?'; u.of = { id: 'horario' }; } return u;
+      case 'contacto': case 'llamar': case 'correo': case 'redes': case 'guardar': case 'compartir': case 'qr': return respBase({ contacto: 'telefono', llamar: 'llamar', correo: 'correo', redes: 'redes', guardar: 'guardar contacto', compartir: 'compartir', qr: 'codigo qr' }[id]);
+      case 'presentar': return presentacion();
+      case 'saludo': return { t: saludoHora(n || '') + '. ' + (quien ? 'Soy ' + quien + ', asistente de ' + nombre + '. ' : 'Bienvenido a ' + nombre + '. ') + 'Pregúntame lo que quieras: el horario, dónde estamos o nuestros servicios.', ch: chipsMenu() };
+      case 'gracias': return { t: '¡Con gusto! Si necesitas algo más, aquí estoy.', ch: chipsMenu().slice(0, 3), a: [accVc(), accWa(d.mensaje || 'Hola, vi tu tarjeta digital')] };
+      case 'adios': return { t: 'Hasta pronto. Gracias por visitar a ' + nombre + '.', a: [accVc(), accWa(d.mensaje || 'Hola, vi tu tarjeta digital')] };
+      case 'cierre': return { t: 'Perfecto. Cuando quieras, aquí estaré. Te dejo estas opciones por si te sirven.', ch: chipsMenu().slice(0, 3), a: [accVc(), accWa(d.mensaje || 'Hola, vi tu tarjeta digital')] };
+      case 'identidad': return { t: 'Soy ' + (quien ? quien + ', ' : '') + 'el asistente virtual de ' + nombre + ', no una persona. Respondo con la información de esta tarjeta; si necesitas algo más, te atienden por WhatsApp.', ch: chipsMenu().slice(0, 4) };
+      case 'cortesia': return { t: 'Muy bien, gracias por preguntar. ¿En qué te puedo ayudar?', ch: chipsMenu().slice(0, 4) };
+      case 'menu': return { t: 'Claro. ¿Qué más quieres saber?', ch: chipsMenu() };
+      case 'fuera': return { t: 'Eso se sale de lo que sé: soy el asistente de ' + nombre + ' y solo conozco la información de esta tarjeta. Pregúntame por el horario, la ubicación o los servicios.', ch: chipsMenu().slice(0, 4) };
+      case 'dudas': return { t: '¿Te refieres a esto?', ch: I.dudas.map(function (x) { return x.id === 'servicio' ? [x.p[0], x.p[0]] : [etiqueta(x.id), x.p[0]]; }) };
+    }
+    return { t: 'Esa respuesta no está en mi tarjeta, pero te contestan rápido por WhatsApp. Ya te dejé tu pregunta escrita.', a: [accWa('Hola, vi su tarjeta y quiero preguntar: ' + q)], ch: CHIPS.slice(0, 4), nose: true };
+  }
+  var PARTE = /\b(?:y|e|ademas|tambien|aparte)\b|,/;
+  var WANT = /\b(quiero|quisiera|necesito|deseo|busco|ocupo|me gustaria|voy a querer|dame|deme)\b/, INFO = /\b(saber|informacion|conocer|detalle|detalles|cuentame|que es|en que consiste|interesa)\b/;
+  var REF = /\b(ese|esa|eso|ese mismo|esa misma|el mismo|la misma|ese servicio)\b|\b(lo|la) quiero\b|\bme (lo|la) llevo\b/;
+  /* entiende la pregunta → {id, ks, dias, ...} (o null si no sabe) */
+  function entender(q, n) {
+    var hoy = hoyDia(), TM = ME.temas(n), top = TM[0] || { id: '', s: 0 }, SV = d.plan === 'basica' ? [] : SERV;
+    var sv = SV.length ? ME.servicios(n, SV) : [], dd = ME.dias(n, hoy), ks = sv.map(function (x) { return x.k; });
+    var corto = n.split(' ').length <= 6, tema = S.tema, enCtx = S.n > 0 && S.k >= 0 && /^(servicio|cita|precio|duracion)$/.test(tema);
+    /* varios temas en una misma frase: «horario y dirección», «¿qué tienen y cuánto cuesta?» */
+    var partes = n.split(PARTE).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (partes.length > 1) { var L = [];
+      partes.forEach(function (p) { var t0 = ME.temas(p)[0], sp = SV.length ? ME.servicios(p, SV) : [];
+        if (t0 && (t0.s >= 2 || (t0.id === 'servicios' && t0.s >= 1))) L.push({ id: t0.id, ks: sp.map(function (x) { return x.k; }), dias: ME.dias(p, hoy) });
+        else if (sp.length && L.length && /^(precio|cita)$/.test(L[L.length - 1].id)) sp.forEach(function (x) { L[L.length - 1].ks.push(x.k); }); });
+      var ids = []; L.forEach(function (x) { if (ids.indexOf(x.id) < 0) ids.push(x.id); });
+      if (ids.length >= 2) return { multi: ids.slice(0, 3).map(function (i) { return L.filter(function (x) { return x.id === i; })[0]; }) };
+      if (ids.length === 1 && L.length > 1 && L[0].id === 'precio') { var all = []; L.forEach(function (x) { x.ks.forEach(function (k) { if (all.indexOf(k) < 0) all.push(k); }); }); return { id: 'precio', ks: all }; } }
+    var id = top.s >= 2 ? top.id : '';
+    if (!id && top.s === 1 && top.id === 'servicios') id = 'servicios_debil';
+    /* cuánto dura / demora */
+    if (/\b(dura|duran|duracion|demora|demoran|tarda|tardan)\b|\bcuanto tiempo\b/.test(n) && !/\b(precio|cuesta|cobran)\b/.test(n)) return { id: 'duracion', ks: ks.length ? [ks[0]] : (enCtx ? [S.k] : []) };
+    /* día suelto o «¿hasta qué hora?» → horario */
+    if (HOR && dd.length && (!id || id === 'horario') && !sv.length) return { id: 'horario', dias: dd };
+    if (id === 'horario') { var dx = dd.length ? dd : (/\bhasta que hora|\bcierr|\bsalen|\bterminan/.test(n) && S.dia >= 0 && S.tema === 'horario' ? [S.dia] : []); return { id: 'horario', dias: dx }; }
+    if (!id && !sv.length && HOR && /\bhasta que hora\b|\bcierran\b/.test(n)) return { id: 'horario', dias: S.dia >= 0 && S.tema === 'horario' ? [S.dia] : [] };
+    /* servicio nombrado */
+    if (sv.length && /^(|precio|cita|servicios_debil)$/.test(id)) {
+      var pk = id === 'precio' ? sv.filter(function (x) { return x.sc >= sv[0].sc - .01; }).map(function (x) { return x.k; }) : [sv[0].k];
+      if (sv.length > 1 && sv[1].sc >= sv[0].sc - .01 && id !== 'precio' && corto) { return { id: 'dudas', dudas: sv.slice(0, 3).map(function (x) { return { id: 'servicio', p: [nomSv(x.k)] }; }) }; }
+      if (id === 'precio' || (!id && tema === 'precio' && S.n > 0 && corto && !WANT.test(n))) return { id: 'precio', ks: pk };
+      if (id === 'cita' || (!id && WANT.test(n) && !INFO.test(n)) || (!id && tema === 'cita' && S.n > 0 && corto)) return { id: 'cita', ks: [sv[0].k] };
+      return { id: 'servicio', ks: [sv[0].k] }; }
+    if (id === 'servicios_debil') { if (!sv.length) { if (raraN(q)) return null; id = 'servicios'; } }
+    /* seguimientos con memoria: «¿cuánto cuesta?», «quiero ese», «¿y el otro?» */
+    if (id === 'precio' && !sv.length && enCtx && !/\bprecios\b|\btodos\b|\blos precios\b/.test(n)) return { id: 'precio', ks: [S.k] };
+    if ((id === 'cita' || !id) && enCtx && REF.test(n) && (id === 'cita' || WANT.test(n) || n.split(' ').length <= 4)) return { id: 'cita', ks: [S.k] };
+    if (!id && S.k >= 0 && /\b(el otro|la otra|los demas|las demas|otro servicio|otros servicios|que mas hacen)\b/.test(n)) return { id: 'servicios', excl: S.k };
+    if (id === 'servicios' && S.k >= 0 && /\b(otros|aparte|ademas|demas)\b/.test(n)) return { id: 'servicios', excl: sv.length ? sv[0].k : S.k };
+    if (id === 'precio') return { id: 'precio', ks: [], preg: ks.length ? '' : (n.split(' ').length > 3 && !/^(cuanto cuesta|cuanto cobran|cuanto vale|precios?|cuanto sale)$/.test(n) ? q.replace(/[¿?]/g, '').trim() : '') };
+    if (id && (id === 'servicios' || id === 'cita' || id === 'quien' || id === 'compartir' || id === 'guardar' || id === 'qr' || id === 'presentar')) return { id: id };
+    /* los temas de «datos del negocio»: si la pregunta habla de algo que la tarjeta no conoce, no se adivina */
+    if (id && FUERA_REG.test(id)) { if (!sv.length && raraN(q)) return null; return { id: id }; }
+    if (id) return { id: id };
+    /* nada claro: el motor de siempre */
+    var r = M ? M.buscar(q) : null;
+    if (r && r.saludo) return { id: 'saludo' };
+    if (r && r.dudas) return { id: 'dudas', dudas: r.dudas };
+    if (r && r.id && !raraN(q) && ['gracias', 'precio'].indexOf(r.id) < 0 && (r.puntaje || 0) >= .6) return { id: r.id };
+    return null;
+  }
+  function recordar(I, r) {
+    var id = I.id; S.n++;
+    S.tema = id; if (/^(servicio|precio|cita|duracion)$/.test(id) && I.ks && I.ks.length === 1) S.k = I.ks[0]; else if (id === 'servicios' || id === 'quien') S.k = -1;
+    if (id === 'horario') S.dia = I.dias && I.dias.length === 1 ? I.dias[0] : S.dia;
+    S.of = r.of || null;
+  }
+  function conPaso(r, I) {
+    if ((r.a || []).some(Boolean)) return r;
+    var a = [];
+    if (num) a.push(accWa(d.mensaje || 'Hola, vi tu tarjeta digital'));
+    if (mapa && I.id !== 'ubicacion') a.push(A(mapa, 'Cómo llegar', 'map', 1)); else a.push(accVc());
+    r.a = a.filter(Boolean); return r;
+  }
+  function idDe(I) { var id = I.id; if (id === 'horario') return 'horario' + (I.dias && I.dias.length ? ':' + I.dias.join(',') : ''); if (id === 'faq') return 'faq:' + I.ks[0]; return id + (I.ks && I.ks.length ? etq(I.ks) : ''); }
+  function respNueva(q) {
+    var n = ME.N(q), co = ME.cortesia(n), top = ME.temas(n)[0] || { s: 0 }, I = null, r;
+    var cierra = function (I2, r2) { r2 = conPaso(r2, I2); r2.id = I2.multi ? I2.multi.map(function (x) { return idDe(x); }).join('+') : idDe(I2); if (USTED) r2.t = ME.usted(r2.t); return r2; };
+    if (ME.fuera(n, true)) I = { id: 'fuera' };
+    else if ((co === 'identidad' || co === 'cortesia') && top.s < 4) I = { id: co };
+    else if (co && top.s < 2) {
+      if (co === 'si' || co === 'ack') { var of = S.of; if (of) { I = { id: of.id, ks: of.ks, dias: of.dias }; } else I = { id: co === 'si' ? 'menu' : 'cierre' }; }
+      else I = { id: co };
+    }
+    if (!I && FAQ.length) { var f = ME.faq(n, FAQ, SERV); if (f) I = { id: 'faq', ks: [f.k] }; }
+    if (!I && top.s < 2 && ME.fuera(n) && !(d.plan !== 'basica' && ME.servicios(n, SERV).length)) I = { id: 'fuera' };
+    if (!I) { var E = entender(q, n); if (E && E.multi) { I = E; } else I = E; }
+    if (!I) { r = armar({ id: 'nose' }, q, n); I = { id: 'nose' }; recordar(I, r); r.id = 'nose'; r = conPaso(r, I); if (USTED) r.t = ME.usted(r.t); return r; }
+    if (I.multi) {
+      var rs = I.multi.map(function (x) { return armar(x, q, n); }), t = rs.map(function (x, j) { var tx = x.t; return j ? tx.replace(/ ¿(Te muestro cómo llegar|Quieres [^?]*|Te lo agendo)\?/g, '') : tx.replace(/ ¿(Te muestro cómo llegar|Quieres [^?]*|Te lo agendo)\?/g, ''); }).join(' ');
+      var ac = []; rs.forEach(function (x) { (x.a || []).forEach(function (y) { if (y && ac.length < 3 && !ac.some(function (z) { return z.h === y.h && z.b === y.b; })) ac.push(y); }); });
+      r = { t: t, a: ac, ch: [] }; recordar(I.multi[0], r); r.of = null; S.tema = I.multi[I.multi.length - 1].id;
+      return cierra(I, r);
+    }
+    r = armar(I, q, n);
+    if (r.nose) { r.id = 'nose'; recordar({ id: 'nose' }, r); r = conPaso(r, { id: 'nose' }); if (USTED) r.t = ME.usted(r.t); return r; }
+    if (r.presentar) r = presentacion();
+    recordar(I, r);
+    return cierra(I, r);
+  }
+  function resp(q) { return ME ? respNueva(q) : respBase(q); }
+
   /* ---------- conversación en pantalla ---------- */
   var chat = $('#chat'), msgs = $('#msgs'), orbe = $('#orbe'), ay = $('#ay'), inp = $('#q');
   var ayOrig = ay.innerHTML, saludado = false;
@@ -375,14 +564,16 @@
   });
   $('#bMic').addEventListener('click', function () { if (!V.oyendo) escuchar(false); });
   $('#fq').addEventListener('submit', function (e) { e.preventDefault(); var q = inp.value; inp.value = ''; saludado = true; preguntar(q); });
+  /* 1.0.8 · dentro de WhatsApp / Instagram / Facebook / TikTok la voz falla: al tocar Escuchar o 🎙️ sale «ábrela en tu navegador» (una vez) */
+  document.addEventListener('click', function (e) { if (ME && e.target.closest && e.target.closest('#orbe,#bMic,#bEsc,.b.esc,[data-q="__presentar"]')) ME.avisoNavegador($('#ay') || orbe); }, true);
   document.addEventListener('click', function (e) {
     var q = e.target.closest('[data-q]'); if (q) { saludado = true; preguntar(q.dataset.q, q.textContent); return; }
-    var b = e.target.closest('[data-b]'); if (b) { var bb = b.dataset.b; if (bb === 'gira') { if (SOLO) { var qf = $('#qf'); if (qf) { qf.scrollIntoView({ behavior: 'smooth', block: 'center' }); qf.classList.add('vuelta'); setTimeout(function () { qf.classList.remove('vuelta'); }, 50); } } else { window.scrollTo({ top: 0, behavior: 'smooth' }); if (!flip.classList.contains('vuelta')) girar(); } } else if ($('#' + bb)) $('#' + bb).click(); return; }
+    var b = e.target.closest('[data-b]'); if (b) { var bb = b.dataset.b; if (bb === 'gira') { if (SOLO) { var qf = $('#qf'); if (qf) { qf.scrollIntoView({ behavior: 'smooth', block: 'center' }); qf.classList.add('vuelta'); setTimeout(function () { qf.classList.remove('vuelta'); }, 50); } } else { window.scrollTo({ top: 0, behavior: 'smooth' }); if (!flip.classList.contains('vuelta')) girar(); } } else if ($('#' + bb)) $('#' + bb).click(); else if (bb === 'vc' && $('[data-vc]')) $('[data-vc]').click(); return; }
     var sv = e.target.closest('[data-sv]'); if (sv) { var s = SERV[+sv.dataset.sv]; saludado = true; $('.voz').scrollIntoView({ behavior: 'smooth', block: 'start' }); preguntar(s[0], '¿Qué es ' + s[0] + '?'); }
   });
   if (SOLO) { var EHs = estadoHoy(); ['tcEstado', 'tcEstado2'].forEach(function (id) { var e = document.getElementById(id); if (!e || !EHs) return;
       e.className = 'ab ' + (EHs.abierto ? 'si' : 'no'); e.innerHTML = '<i></i>' + esc(id === 'tcEstado' ? (EHs.abierto ? 'Abierto ahora' : 'Cerrado ahora') : EHs.txt); e.hidden = false; }); }
-  window.__tarjetaVoz = { resp: resp, estadoHoy: estadoHoy, leerHorario: leerHorario };
+  window.__tarjetaVoz = { resp: resp, estadoHoy: estadoHoy, leerHorario: leerHorario, reset: function () { S = { tema: '', k: -1, dia: -1, of: null, n: 0 }; } };
 })();
 /* 1.0.7 · si al abrir la tarjeta la voz quedó «ocupada» por una página anterior (Chrome Android), se libera para que hable */
 (function () { try { var s = window.speechSynthesis; if (s && (s.speaking || s.pending)) s.cancel(); } catch (e) {} })();
