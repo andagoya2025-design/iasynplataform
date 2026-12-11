@@ -53,7 +53,8 @@
     });
   };
   I.mult = function (did) {
-    var m = I.config["mult_" + did]; if (m) return Number(m);
+    /* 1.10.12: «1,6» o «1.6»; si la hoja lo guardó como fecha o texto raro, se usa el valor de fábrica (antes salía $0) */
+    var m = Number(String(I.config["mult_" + did] == null ? "" : I.config["mult_" + did]).trim().replace(",", ".")); if (isFinite(m) && m > 0 && m < 20) return m;
     var d = D.duracion.filter(function (x) { return x.id === did; })[0]; return d ? d.mult : 1;
   };
 
@@ -188,10 +189,27 @@
     var nc = document.getElementById("numCarro"); if (nc) { nc.textContent = n; nc.classList.toggle("oculto", !n); }
     var barra = document.getElementById("barraCarro");
     if (!enCheckout() && n) {
-      if (!barra) { barra = document.createElement("a"); barra.id = "barraCarro"; barra.className = "barra-carro"; barra.href = "comprar.html"; document.body.appendChild(barra); }
-      barra.innerHTML = '<span class="bc-n">' + n + '</span><span>' + (n === 1 ? "1 producto" : n + " productos") + '</span><b>' + I.dinero(I.carrito.total()) + ' · Ver carrito →</b>';
+      /* 1.10.12 · la barra ahora tiene «🗑 Quitar» (pregunta antes de vaciar el carrito) */
+      if (barra && barra.tagName !== "DIV") { barra.remove(); barra = null; }
+      if (!barra) {
+        barra = document.createElement("div"); barra.id = "barraCarro"; barra.className = "barra-carro"; document.body.appendChild(barra);
+        barra.addEventListener("click", function (e) {
+          if (!e.target.closest(".bc-x")) return;
+          I.confirmar("¿Quitar todo de tu carrito?", "Sí, quitar", "No").then(function (ok) { if (ok) { I.carrito.vaciar(); I.aviso("✓ Carrito vacío", ""); } });
+        });
+      }
+      barra.innerHTML = '<a class="bc-link" href="comprar.html"><span class="bc-n">' + n + '</span><span>' + (n === 1 ? "1 producto" : n + " productos") + '</span><b>' + I.dinero(I.carrito.total()) + ' · Ver carrito →</b></a><button type="button" class="bc-x" aria-label="Quitar todo del carrito" title="Quitar todo del carrito">🗑 Quitar</button>';
     } else if (barra) barra.remove();
   }
+  /* pinta cada «Agregar» según lo que hay en el carrito */
+  function estadoBotonesCarro() {
+    var L = I.carrito.leer();
+    document.querySelectorAll(".btn-agregar[data-s]").forEach(function (b) {
+      var esta = L.some(function (y) { return y.s === b.dataset.s && y.o === b.dataset.o && !y.t; });
+      b.textContent = esta ? "✓ En el carrito · Quitar" : "🛒 Agregar"; b.classList.toggle("en-carro", esta); b.setAttribute("aria-pressed", esta);
+    });
+  }
+  document.addEventListener("iasyn:carrito", estadoBotonesCarro);
   /* Cada botón «Comprar» de un producto recibe al lado «🛒 Agregar» */
   function botonesCarro() {
     document.querySelectorAll(".btn-agregar[data-s]").forEach(function (b) { if (!I.carrito.disponible({ s: b.dataset.s, o: b.dataset.o })) b.remove(); });
@@ -200,12 +218,21 @@
       var u = new URLSearchParams(a.getAttribute("href").split("?")[1] || ""), s = u.get("s"), o = u.get("o");
       if (!s || !o || s === "tarjeta-digital" || !opc(sist(s), o) || !I.carrito.disponible({ s: s, o: o })) return;
       var b = document.createElement("button"); b.type = "button"; b.className = "btn btn-borde btn-peq btn-agregar"; b.textContent = "🛒 Agregar"; b.dataset.s = s; b.dataset.o = o;
-      b.addEventListener("click", function () { if (!I.carrito.disponible({ s: s, o: o })) { I.aviso("Este producto no está disponible por ahora.", "error"); b.remove(); return; } if (I.carrito.agregar({ s: s, o: o })) { I.aviso("✓ Agregado al carrito", ""); b.textContent = "✓ En el carrito"; } });
-      a.insertAdjacentElement("afterend", b);
+      /* 1.10.12 · el botón es interruptor: «🛒 Agregar» ↔ «✓ En el carrito · Quitar» */
+      b.addEventListener("click", function () {
+        if (!I.carrito.disponible({ s: s, o: o })) { I.aviso("Este producto no está disponible por ahora.", "error"); b.remove(); return; }
+        var L = I.carrito.leer(), i = -1; L.forEach(function (y, k) { if (y.s === s && y.o === o && !y.t) i = k; });
+        if (i >= 0) { L.splice(i, 1); I.carrito.guardar(L); I.aviso("Quitado del carrito", ""); }
+        else if (I.carrito.agregar({ s: s, o: o })) I.aviso("✓ Agregado al carrito", "");
+      });
+      /* 1.10.12: en las tarjetas de licencia el botón va DEBAJO de su tarjeta (antes quedaba como una celda suelta de la cuadrícula) */
+      if (a.classList.contains("tarjeta") && a.parentNode && !a.parentNode.classList.contains("envoltura-carro")) {
+        var w = document.createElement("div"); w.className = "envoltura-carro"; a.parentNode.insertBefore(w, a); w.appendChild(a); w.appendChild(b);
+      } else a.insertAdjacentElement("afterend", b);
     });
   }
-  pintarCarro(); botonesCarro();
-  document.addEventListener("iasyn:listo", function () { pintarCarro(); botonesCarro(); });
+  pintarCarro(); botonesCarro(); estadoBotonesCarro();
+  document.addEventListener("iasyn:listo", function () { pintarCarro(); botonesCarro(); estadoBotonesCarro(); });
   window.addEventListener("storage", function (e) { if (e.key === CARRO) pintarCarro(); });
 
   /* 53/54 · «Mis compras» e «Instalar app» al alcance en todas las páginas (como MiPedido) */
@@ -234,7 +261,7 @@
      lee version.json sin caché; si hay una versión nueva y la persona NO está escribiendo → «✨ Actualizando…» y recarga sola
      (una vez por versión); si está escribiendo (carrito, agenda, formularios) → botón «Hay una versión nueva · Actualizar ahora». */
   (function () {
-    var ACTUAL = "1.10.11", MEMO = "iasyn_tienda_recargado", ultimaTecla = 0;
+    var ACTUAL = "1.10.12", MEMO = "iasyn_tienda_recargado", ultimaTecla = 0;
     if (!window.fetch) return;
     document.addEventListener("input", function () { ultimaTecla = Date.now(); }, true);
     function escribiendo() {

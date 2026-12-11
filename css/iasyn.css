@@ -178,10 +178,14 @@ details p{color:var(--suave);margin-top:10px}
 .carro-btn span{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--oro);color:#14110a;font-size:.75rem;font-weight:800;display:grid;place-items:center}
 @media(min-width:901px){.carro-btn{order:3;margin-left:0}}
 .barra-carro{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;background:linear-gradient(135deg,#f0d77a,#b8922a);color:#14110a;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.45);max-width:94%;white-space:nowrap;font-size:.95rem}
+.barra-carro .bc-link{display:flex;align-items:center;gap:10px;color:inherit;min-width:0}
+.barra-carro .bc-x{border:0;background:#14110a;color:#f0d77a;border-radius:999px;padding:8px 12px;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer;white-space:nowrap;min-height:36px}
+.btn-agregar.en-carro{background:rgba(47,191,113,.14);border-color:var(--verde);color:#57d896}
 .barra-carro .bc-n{background:#14110a;color:#f0d77a;border-radius:999px;min-width:26px;height:26px;display:grid;place-items:center;font-weight:800}
 .barra-carro b{font-weight:800}
-@media(max-width:420px){.barra-carro{font-size:.85rem;padding:10px 14px;gap:8px}}
+@media(max-width:420px){.barra-carro{font-size:.82rem;padding:8px 10px 8px 14px;gap:6px}.barra-carro .bc-link{gap:6px}.barra-carro .bc-x{padding:6px 10px}}
 .btn-agregar{margin-left:6px}
+.envoltura-carro{display:flex;flex-direction:column;gap:10px;min-width:0}.envoltura-carro>a.tarjeta{flex:1}.envoltura-carro .btn-agregar{margin:0;width:100%}
 body:has(.barra-carro) .wa{bottom:84px}
 
 /* 1.7.0 · Mis compras / Instalar en el menú del teléfono */

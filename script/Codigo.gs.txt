@@ -5,8 +5,9 @@
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.10.11";
+var VERSION = "1.10.12";
 var VERSION_CATALOGO = "1.10.11"; // 1.10.11: IASYN Médico 1/2/3 médicos y licencia de 2 años (una sola migración, no toca precios que ya cambiaste).
+// 1.10.12 · Multiplicadores de 2/3 años leídos con cuidado (si la hoja guarda 1,6 como fecha o texto, usa el valor de fábrica y no cobra $0). Cotizaciones: freno general contra abuso del formulario (máx. 20 solicitudes por hora en total y 3 por correo) para no gastar la cuota de correo ni escribir a terceros. Nada más cambia.
 // 1.10.11 · IASYN Médico: 1, 2 y 3 médicos y licencia de 2 años; «Para siempre» ya no se vende; COTIZACIONES de páginas web (crear, ver, fijar precio, enviar por correo, aceptar y pagar, dominio); respaldo privado en la raíz de Mi unidad. El código de correo de compras NO cambia.
 // 1.10.10 · F01 consolidado: autorizar() instala todo en un paso; carpetas Cliente/Tarjeta/categorías con ID indexado; enlaces en Tarjetas y Ventas; recibos en la carpeta del cliente; bloqueos cortos. El correo NO cambia.
 // 1.10.9 · F01 REV08: guardado, índice, administración y formato Premium.
@@ -331,6 +332,8 @@ function catalogoVenta() {
   filas("Precios").forEach(function (r) { if (String(r.activo).toLowerCase() !== "no" && r.precio !== "") o[r.sistema_id + "|" + idOpc(r.opcion_id)] = { sistema: r.sistema, opcion: r.opcion, precio: Number(String(r.precio).replace(/[^0-9.]/g, "")) }; });
   return o;
 }
+/* 1.10.12: un número de Configuración puede venir como «1,6», «1.6» o (si la hoja lo convirtió) como fecha: se lee con cuidado y, si no sirve, se usa el valor de fábrica */
+function numCfg(v, def) { if (typeof v === "number" && isFinite(v) && v > 0) return v; var n = Number(String(v == null ? "" : v).trim().replace(",", ".")); return isFinite(n) && n > 0 && n < 20 ? n : def; }
 function itemsDeCompra(d, cfg) {
   var lista = Array.isArray(d.items) && d.items.length ? d.items : [{ sistema_id: d.sistema_id, opcion_id: d.opcion_id, duracion_id: d.duracion_id, duracion: d.duracion, cantidad: 1, tarjeta_id: d.tarjeta_id, sistema: d.sistema, opcion: d.opcion }];
   if (lista.length > 10) return { error: "Tu carrito tiene demasiados productos (máximo 10). Haz dos compras." };
@@ -345,7 +348,7 @@ function itemsDeCompra(d, cfg) {
     var unico = String(it.duracion || "") === "Pago único" || PAGO_UNICO.indexOf(String(it.sistema_id)) >= 0;
     if (unico) dur = "1a";
     if (dur === "sv" || (dur === "2a" && String(cfg.venta_2a || "").toLowerCase() === "no") || (dur === "3a" && String(cfg.venta_3a || "").toLowerCase() === "no")) return { error: "La licencia de " + NOMBRE_DURACION[dur] + " ya no está a la venta. Elige otra duración en tu carrito." };
-    var mult = dur === "3a" ? Number(cfg.mult_3a || 2) : dur === "2a" ? Number(cfg.mult_2a || 1.6) : 1;
+    var mult = dur === "3a" ? numCfg(cfg.mult_3a, 2) : dur === "2a" ? numCfg(cfg.mult_2a, 1.6) : 1;
     var cant = 1; /* 1.10.2: un sistema por línea (el tamaño se elige en el plan: médicos, locales…) */
     if (it.tarjeta_id || unico) cant = 1; // pago único (tarjeta): 1 por diseño
     var sub = Math.round(c.precio * mult * cant * 100) / 100;
@@ -1453,7 +1456,8 @@ function cotCrear(d) {
   var cel = String(d.celular).replace(/\D/g, "");
   if (cel.length < 9) return { ok: false, mensaje: "Revisa tu celular." };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(d.correo).trim())) return { ok: false, mensaje: "Revisa tu correo." };
-  if (!limite("cot_" + cel.slice(-9), 5, 3600)) return { ok: false, mensaje: "Ya enviaste varias solicitudes. Espera un rato o escríbenos por WhatsApp." };
+  if (!limite("cot_" + cel.slice(-9), 5, 3600) || !limite("cotm_" + String(d.correo).trim().toLowerCase(), 3, 3600)) return { ok: false, mensaje: "Ya enviaste varias solicitudes. Espera un rato o escríbenos por WhatsApp." };
+  if (!limite("cot_global", 20, 3600)) return { ok: false, mensaje: "Estamos recibiendo muchas solicitudes. Inténtalo en un rato o escríbenos por WhatsApp." };
   var tipo = d.tipo === "dominio" ? "dominio" : "economica";
   var res = cotLock(function () {
     var cod = codigo("C"); while (buscarFila("Cotizaciones", "codigo", cod)) cod = codigo("C");
