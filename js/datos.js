@@ -13,14 +13,14 @@ window.IASYN_DATOS = {
      "precio": 1000
     },
     {
-     "id": "2-5",
-     "nombre": "2 a 5 médicos",
-     "precio": 1800
+     "id": "2",
+     "nombre": "2 médicos",
+     "precio": 1600
     },
     {
-     "id": "6-10",
-     "nombre": "6 a 10 médicos",
-     "precio": 2800
+     "id": "3",
+     "nombre": "3 médicos",
+     "precio": 2000
     }
    ]
   },
@@ -152,6 +152,19 @@ window.IASYN_DATOS = {
      "precio": 300
     }
    ]
+  },
+  {
+   "id": "cotizacion",
+   "nombre": "Página web",
+   "oculto": true,
+   "unico": true,
+   "opciones": [
+    {
+     "id": "cot",
+     "nombre": "Cotización",
+     "precio": 0
+    }
+   ]
   }
  ],
  "servicios": [
@@ -180,16 +193,16 @@ window.IASYN_DATOS = {
    "nota": "Renuevas cada año"
   },
   {
+   "id": "2a",
+   "nombre": "2 años",
+   "mult": 1.6,
+   "nota": "Pagas 1,6 años y usas 2"
+  },
+  {
    "id": "3a",
    "nombre": "3 años",
    "mult": 2,
    "nota": "Pagas 2 años y usas 3"
-  },
-  {
-   "id": "sv",
-   "nombre": "Para siempre",
-   "mult": 3,
-   "nota": "Sin vencimiento · 1 año de actualizaciones"
   }
  ]
 };

@@ -39,7 +39,7 @@
     return o ? o.precio : 0;
   };
   /* 1.8.0: una opción se puede comprar solo si está activa en la hoja Precios (mientras no cargan los precios, todas) */
-  I.disponible = function (sid, oid) { return !I.precios || I.precios[sid + "|" + oid] != null; };
+  I.disponible = function (sid, oid) { if (sid === "cotizacion") return true; /* 1.10.11: el precio de una cotización lo fija el dueño en la hoja Cotizaciones */ return !I.precios || I.precios[sid + "|" + oid] != null; };
   /* 1.8.0: cuadro propio para preguntar (no el confirm() del navegador, que falla dentro de Facebook/WhatsApp) */
   I.confirmar = function (msg, si, no) {
     return new Promise(function (res) {
@@ -58,12 +58,13 @@
   };
 
   /* 1.9.9 · Venta configurable desde el panel (Configuración › 🛒 Cómo vendo): duraciones y 50/50 se encienden o apagan */
-  I.vende = function (did) { return did === "1a" || String(I.config["venta_" + did] || "").toLowerCase() !== "no"; };
+  I.vende = function (did) { if (did === "sv") return false; /* 1.10.11: «Para siempre» ya no se vende */ return did === "1a" || String(I.config["venta_" + did] || "").toLowerCase() !== "no"; };
   I.durs = function () { return D.duracion.filter(function (d) { return I.vende(d.id); }); };
   I.pago50 = function () { return String(I.config.venta_50 || "").toLowerCase() !== "no"; };
 
   function aplicar() {
     var c = I.config;
+    document.documentElement.classList.toggle("sin-2a", !I.vende("2a"));
     document.documentElement.classList.toggle("sin-3a", !I.vende("3a"));
     document.documentElement.classList.toggle("sin-sv", !I.vende("sv"));
     // WhatsApp
@@ -77,10 +78,10 @@
       var v = I.contenido[el.getAttribute("data-k")]; if (v) el.textContent = v;
     });
     // Precios
-    document.querySelectorAll("[data-precio],[data-precio3],[data-preciosv]").forEach(function (el) {
-      var k = el.getAttribute("data-precio") || el.getAttribute("data-precio3") || el.getAttribute("data-preciosv");
+    document.querySelectorAll("[data-precio],[data-precio2],[data-precio3],[data-preciosv]").forEach(function (el) {
+      var k = el.getAttribute("data-precio") || el.getAttribute("data-precio2") || el.getAttribute("data-precio3") || el.getAttribute("data-preciosv");
       var p = k.split("|"), base = I.precio(p[0], p[1]);
-      var m = el.hasAttribute("data-precio3") ? I.mult("3a") : el.hasAttribute("data-preciosv") ? I.mult("sv") : 1;
+      var m = el.hasAttribute("data-precio2") ? I.mult("2a") : el.hasAttribute("data-precio3") ? I.mult("3a") : el.hasAttribute("data-preciosv") ? I.mult("sv") : 1;
       /* 1.8.0 (66): si esa opción no está en la hoja Precios, no se muestra un precio que no se puede comprar */
       el.textContent = I.disponible(p[0], p[1]) ? I.dinero(base * m) : (el.hasAttribute("data-precio") ? "Consultar" : "—");
       el.classList.toggle("sin-precio", !I.disponible(p[0], p[1]));
@@ -164,8 +165,14 @@
       else { if (l.length >= 10) { I.aviso("Tu carrito ya tiene 10 productos. Termina esta compra primero.", "error"); return false; } l.push({ s: x.s, o: x.o, d: d, n: 1, t: x.t || "", wa: !!x.wa }); }
       I.carrito.guardar(l); return true;
     },
+    /* 1.10.11 · Página web cotizada: una sola línea; el precio se lee de «Mi cotización» y el script lo vuelve a leer de la hoja al comprar */
+    agregarCot: function (c) {
+      var l = I.carrito.leer().filter(function (y) { return y.s !== "cotizacion"; });
+      l.push({ s: "cotizacion", o: "cot", d: "1a", n: 1, t: "", cot: c.cot, k: c.k, p: Number(c.p) || 0, nom: c.nom || "Cotización" });
+      I.carrito.guardar(l); return true;
+    },
     cuenta: function () { return I.carrito.leer().reduce(function (a, x) { return a + (x.n || 1); }, 0); },
-    linea: function (x) { var s = sist(x.s), o = opc(s, x.o); return { sistema: s.nombre, opcion: o.nombre, unico: !!s.unico, unitario: I.precio(x.s, x.o) * (s.unico ? 1 : I.mult(x.d)), subtotal: I.precio(x.s, x.o) * (s.unico ? 1 : I.mult(x.d)) * (x.n || 1) }; },
+    linea: function (x) { var s = sist(x.s), o = opc(s, x.o); if (x.cot) { var pc = Number(x.p) || 0; return { sistema: s.nombre, opcion: x.nom || o.nombre, unico: true, unitario: pc, subtotal: pc }; } return { sistema: s.nombre, opcion: o.nombre, unico: !!s.unico, unitario: I.precio(x.s, x.o) * (s.unico ? 1 : I.mult(x.d)), subtotal: I.precio(x.s, x.o) * (s.unico ? 1 : I.mult(x.d)) * (x.n || 1) }; },
     total: function () { return I.carrito.leer().reduce(function (a, x) { return a + I.carrito.linea(x).subtotal; }, 0); },
     disponible: function (x) { return I.disponible(x.s, x.o); },
     vaciar: function () { I.carrito.guardar([]); }
@@ -227,7 +234,7 @@
      lee version.json sin caché; si hay una versión nueva y la persona NO está escribiendo → «✨ Actualizando…» y recarga sola
      (una vez por versión); si está escribiendo (carrito, agenda, formularios) → botón «Hay una versión nueva · Actualizar ahora». */
   (function () {
-    var ACTUAL = "1.10.3", MEMO = "iasyn_tienda_recargado", ultimaTecla = 0;
+    var ACTUAL = "1.10.11", MEMO = "iasyn_tienda_recargado", ultimaTecla = 0;
     if (!window.fetch) return;
     document.addEventListener("input", function () { ultimaTecla = Date.now(); }, true);
     function escribiendo() {

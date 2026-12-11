@@ -5,7 +5,12 @@
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.10.8"; // 08/12 22:50 TARJETAS (orden del dueño «súbelo»): 1.10.8 = «📧 Reenviar correo» (acción reenviarCorreo, solo panel) + todos los correos al cliente llevan también «📋 Ver todas mis compras». Nada más cambia · antes 1.10.7: 08/12 20:50 TARJETAS (orden del dueño «que funcione para todas las compras»): 1.10.7 = «📋 Todas tus compras» como «Todos tus pedidos» de MiPedido: cada cliente tiene un enlace personal cliente.html?t=CLAVE (CLAVE = HMAC del celular con un secreto de la hoja; no se guarda en ninguna columna) que le devuelve TODAS sus compras en cualquier teléfono; acciones nuevas todasMisCompras (pública) y clavesClientes (panel). Nada más cambia · antes 1.10.6: 08/12 TARJETAS (orden del dueño): 1.10.6 = galería Premium Elite guardada en Drive (columna «galeria»), renovación Elite $24 y extras $5 como producto «tarjeta-servicio» (la renovación alarga la MISMA licencia; no crea otra), Básica/Pro sin vencimiento, Elite vencida = la tarjeta sigue en línea pero no se edita hasta renovar · antes 1.10.5: 08/12 PLATAFORMA: 1.10.5 = «🧹 Borrar compras de prueba» desde el panel (respaldo automático; solo Ventas/Clientes/Citas) y la cita rechaza días/horas cerrados · 1.10.4: 1.10.4 = calendario del mes del panel (días cerrados/abiertos, horas cerradas, almuerzo, sábado) públicos para la página de citas · 1.10.3: la hora de las citas ya no sale «1899-12-30 09:30» (se lee y se guarda como texto) y esa hora vuelve a contar como OCUPADA; modalidades de cita (agenda_linea/presencial/llamada) y dirección públicas · antes 1.10.2: 07/12 PLATAFORMA (orden del dueño): venta configurable desde el panel (venta_3a, venta_sv, venta_50), sin cuotas, 1 sistema por línea, Precios ordenados (las filas repetidas se apagan solas; migrarCatalogo ya no duplica) · antes: (06/12 19:20: +1 línea de Odontología en tipoLicencia; VERSION NO se sube a propósito: subirla vuelve a correr migrarCatalogo y duplica filas de Precios) · 1.10.0: panel único de licencias de TODOS los productos + consulta/instalación desde cada sistema
+var VERSION = "1.10.11";
+var VERSION_CATALOGO = "1.10.11"; // 1.10.11: IASYN Médico 1/2/3 médicos y licencia de 2 años (una sola migración, no toca precios que ya cambiaste).
+// 1.10.11 · IASYN Médico: 1, 2 y 3 médicos y licencia de 2 años; «Para siempre» ya no se vende; COTIZACIONES de páginas web (crear, ver, fijar precio, enviar por correo, aceptar y pagar, dominio); respaldo privado en la raíz de Mi unidad. El código de correo de compras NO cambia.
+// 1.10.10 · F01 consolidado: autorizar() instala todo en un paso; carpetas Cliente/Tarjeta/categorías con ID indexado; enlaces en Tarjetas y Ventas; recibos en la carpeta del cliente; bloqueos cortos. El correo NO cambia.
+// 1.10.9 · F01 REV08: guardado, índice, administración y formato Premium.
+// Historial anterior: // 08/12 22:50 TARJETAS (orden del dueño «súbelo»): 1.10.8 = «📧 Reenviar correo» (acción reenviarCorreo, solo panel) + todos los correos al cliente llevan también «📋 Ver todas mis compras». Nada más cambia · antes 1.10.7: 08/12 20:50 TARJETAS (orden del dueño «que funcione para todas las compras»): 1.10.7 = «📋 Todas tus compras» como «Todos tus pedidos» de MiPedido: cada cliente tiene un enlace personal cliente.html?t=CLAVE (CLAVE = HMAC del celular con un secreto de la hoja; no se guarda en ninguna columna) que le devuelve TODAS sus compras en cualquier teléfono; acciones nuevas todasMisCompras (pública) y clavesClientes (panel). Nada más cambia · antes 1.10.6: 08/12 TARJETAS (orden del dueño): 1.10.6 = galería Premium Elite guardada en Drive (columna «galeria»), renovación Elite $24 y extras $5 como producto «tarjeta-servicio» (la renovación alarga la MISMA licencia; no crea otra), Básica/Pro sin vencimiento, Elite vencida = la tarjeta sigue en línea pero no se edita hasta renovar · antes 1.10.5: 08/12 PLATAFORMA: 1.10.5 = «🧹 Borrar compras de prueba» desde el panel (respaldo automático; solo Ventas/Clientes/Citas) y la cita rechaza días/horas cerrados · 1.10.4: 1.10.4 = calendario del mes del panel (días cerrados/abiertos, horas cerradas, almuerzo, sábado) públicos para la página de citas · 1.10.3: la hora de las citas ya no sale «1899-12-30 09:30» (se lee y se guarda como texto) y esa hora vuelve a contar como OCUPADA; modalidades de cita (agenda_linea/presencial/llamada) y dirección públicas · antes 1.10.2: 07/12 PLATAFORMA (orden del dueño): venta configurable desde el panel (venta_3a, venta_sv, venta_50), sin cuotas, 1 sistema por línea, Precios ordenados (las filas repetidas se apagan solas; migrarCatalogo ya no duplica) · antes: (06/12 19:20: +1 línea de Odontología en tipoLicencia; VERSION NO se sube a propósito: subirla vuelve a correr migrarCatalogo y duplica filas de Precios) · 1.10.0: panel único de licencias de TODOS los productos + consulta/instalación desde cada sistema
 var URL_PANEL = "https://iasyndigital.fyi/panel"; // 1.10.0: dominio propio
 var URL_TARJETAS = "https://iasyndigital.fyi/tarjetas/"; // 1.10.0: dominio propio
 var ESTADOS_TARJETA = ["Borrador", "Pago en revisión", "Publicada", "Suspendida"];
@@ -13,14 +18,15 @@ var HOJAS = {
   Configuracion: ["clave", "valor", "descripcion"],
   Contenido: ["clave", "texto"],
   Precios: ["sistema_id", "opcion_id", "sistema", "opcion", "precio", "activo"],
-  Ventas: ["codigo", "fecha", "estado", "sistema_id", "sistema", "opcion_id", "opcion", "duracion_id", "duracion", "total", "medio", "modalidad", "nombre", "celular", "correo", "negocio", "ruc", "ciudad", "nota", "comprobante", "revisado_por", "fecha_revision", "motivo", "licencia", "items", "avance", "historial", "a_pagar", "pagado", "saldo", "comprobante2", "saldo_revision"],
+  Ventas: ["codigo", "fecha", "estado", "sistema_id", "sistema", "opcion_id", "opcion", "duracion_id", "duracion", "total", "medio", "modalidad", "nombre", "celular", "correo", "negocio", "ruc", "ciudad", "nota", "comprobante", "revisado_por", "fecha_revision", "motivo", "licencia", "items", "avance", "historial", "a_pagar", "pagado", "saldo", "comprobante2", "saldo_revision", "enlaces_tarjetas"],
   Clientes: ["id", "fecha", "nombre", "celular", "correo", "negocio", "ruc", "ciudad"],
   Licencias: ["codigo", "fecha", "cliente", "negocio", "celular", "sistema", "opcion", "duracion", "inicio", "vence", "estado", "venta", "total",
     "activa", "producto_tipo", "nivel", "usuarios", "gmail", "url_exec", "instalado", "ultima_conexion", "version", "nota"], // 1.10.0: columnas nuevas (se agregan solas, por nombre)
   Citas: ["id", "creada", "fecha", "hora", "estado", "nombre", "celular", "interes", "modalidad", "nota"],
   Usuarios: ["usuario", "nombre", "sal", "hash", "rol", "activo", "creado"],
   Bitacora: ["fecha", "usuario", "accion", "detalle"],
-  Tarjetas: ["id", "fecha", "actualizada", "estado", "plan", "nombre", "celular", "pin", "clave", "datos", "logo", "portada", "fondo", "venta", "publicada", "galeria"]
+  Cotizaciones: ["codigo", "fecha", "estado", "nombre", "celular", "correo", "negocio", "ciudad", "tipo", "necesidades", "dominio_deseado", "tiene_dominio", "precio_pagina", "precio_dominio", "total", "nota", "k", "venta", "dominio_estado", "enviada", "historial"],
+  Tarjetas: ["id", "fecha", "actualizada", "estado", "plan", "nombre", "celular", "pin", "clave", "datos", "logo", "portada", "fondo", "venta", "publicada", "galeria", "f01_op", "url_publica", "id_carpeta", "url_carpeta", "id_propietario"] // 1.10.10: al final, se agregan solas
 };
 var CONFIG_INICIAL = [
   ["empresa", "IASYN", "Nombre de tu empresa"],
@@ -35,6 +41,8 @@ var CONFIG_INICIAL = [
   ["paypal", "", "Tu enlace PayPal.me para clientes del exterior (opcional, ej. paypal.me/tunegocio)"],
   ["deuna_qr", "", "Enlace de la imagen de tu QR de Deuna (opcional, súbela a Drive y pega el enlace)"],
   ["descuento_pago_completo", "0", "Descuento % si pagan un sistema completo de una vez (0 = sin descuento)"],
+  ["mult_2a", "1.6", "Multiplicador licencia 2 años"],
+  ["venta_2a", "sí", "Vender licencia de 2 años (sí/no)"],
   ["mult_3a", "2", "Multiplicador licencia 3 años"],
   ["mult_sv", "3", "Multiplicador licencia sin vencimiento"],
   ["agenda_dias", "1,2,3,4,5", "Días de citas (1=lunes … 7=domingo)"],
@@ -60,7 +68,7 @@ var CONFIG_INICIAL = [
   ["intentos_minutos", "5", "Minutos de espera tras muchos intentos"]
 ];
 var PRECIOS_INICIALES = [
-  ["iasyn-medico", "1", "IASYN Médico", "Consultorio · 1 médico", 1000], ["iasyn-medico", "2-5", "IASYN Médico", "Clínica · 2 a 5 médicos", 1800], ["iasyn-medico", "6-10", "IASYN Médico", "Centro médico · 6 a 10 médicos", 2800],
+  ["iasyn-medico", "1", "IASYN Médico", "Consultorio · 1 médico", 1000], ["iasyn-medico", "2", "IASYN Médico", "Clínica · 2 médicos", 1600], ["iasyn-medico", "3", "IASYN Médico", "Clínica · 3 médicos", 2000],
   ["mipedido", "1", "MiPedido", "1 local", 500], ["mipedido", "2-3", "MiPedido", "2 a 3 locales", 800], ["mipedido", "4-5", "MiPedido", "4 a 5 locales", 1200],
   ["agenda-de-citas", "agenda", "Agenda de citas", "Agenda de citas", 300],
   ["toque-urbano", "tienda", "Página Boutique (Toque Urbano)", "Tienda", 500], ["toque-urbano", "ilimitada", "Página Boutique (Toque Urbano)", "Tienda ilimitada", 800],
@@ -71,13 +79,14 @@ var PRECIOS_INICIALES = [
 ];
 /* Licencias del catálogo anterior (1.1.x) que se desactivan al actualizar: no se borran */
 var PRECIOS_RETIRADOS = ["aurosanax-erp|1", "aurosanax-erp|2-3", "aurosanax-erp|4-10", "iasyn-medico|2-3", "iasyn-medico|4-10"];
+var PRECIOS_RETIRADOS_1011 = ["iasyn-medico|2-5", "iasyn-medico|6-10"]; // 1.10.11: máximo 3 médicos (se apagan UNA vez; no se borra nada)
 var ESTADOS_CITA = ["Pendiente", "Confirmada", "Atendida", "No asistió", "Cancelada"];
 /* 1.5.0: carrito. Avance de una venta pagada (como los estados de un pedido) */
 var AVANCES_VENTA = ["Pago verificado", "En preparación", "Entregado"];
 /* 1.9.0 · Pasos según el producto. El primero y el último son iguales para todos («Pago verificado» y «Entregado»);
    los del medio dependen de lo que se vende. «En preparación» (versiones anteriores) se lee como el 1.er paso del medio. */
 var TIPO_PRODUCTO = { "iasyn-medico": "clinica", "aurosanax-erp": "clinica", "mipedido": "mipedido", "agenda-de-citas": "agenda", "toque-urbano": "tienda",
-  "pagina-clinica": "pagina", "pagina-odontologia": "pagina", "tarjeta-digital": "tarjeta", "tarjeta-servicio": "tarjeta" };
+  "pagina-clinica": "pagina", "pagina-odontologia": "pagina", "cotizacion": "pagina", "tarjeta-digital": "tarjeta", "tarjeta-servicio": "tarjeta" };
 var FLUJOS = {
   clinica: ["Pago verificado", "Instalando", "Capacitación", "Entregado"],
   mipedido: ["Pago verificado", "Instalando", "Capacitación", "Entregado"],
@@ -89,7 +98,7 @@ var FLUJOS = {
 };
 var ORDEN_TIPO = ["clinica", "mipedido", "agenda", "sistema", "tienda", "pagina", "tarjeta"]; // carrito mixto: manda el más largo
 var PAGO_UNICO = ["tarjeta-digital", "tarjeta-servicio"]; // productos de pago único: sin duración ni cantidad
-var NOMBRE_DURACION = { "1a": "1 año", "3a": "3 años", "sv": "Sin vencimiento" };
+var NOMBRE_DURACION = { "1a": "1 año", "2a": "2 años", "3a": "3 años", "sv": "Sin vencimiento" };
 
 /* ============ Entrada ============ */
 function doGet(e) {
@@ -98,10 +107,11 @@ function doGet(e) {
     if (p.accion === "publico") return salida(publico());
     if (p.accion === "ocupados") return salida(ocupados(p.desde, p.hasta));
     if (p.accion === "estado") return salida(estado());
+    if (p.accion === "cotizacion") return salida(cotVer(p.codigo || p.c, p.k)); // 1.10.11: «Mi cotización» (código + clave larga)
     if (p.accion === "tarjeta") return salida(verTarjeta(p.id, p.k));
     if (p.accion === "estadoCompra") return salida(estadoCompra(p.codigo || p.compra)); // 1.4.3: Google reserva el parámetro «c»
     if (p.accion === "licencia") return salida(licenciaPublica(p.codigo, p.version, p.exec)); // 1.10.0: cada sistema PREGUNTA su licencia (solo lectura)
-    return salida({ ok: true, version: VERSION });
+    return salida({ ok: true, version: VERSION, f01_guardado: f01Activo() });
   } catch (err) { return error(err); }
 }
 function doPost(e) {
@@ -109,8 +119,10 @@ function doPost(e) {
   try { d = JSON.parse((e && e.postData && e.postData.contents) || "{}"); } catch (x) { return salida({ ok: false, mensaje: "Solicitud no válida." }); }
   try {
     switch (d.accion) {
-      case "crearCompra": return salida(crearCompra(d));
+      case "crearCompra": return salida(f01DespuesVenta(cotDespues(crearCompra(d), "", "aceptada")));
       case "crearCita": return salida(crearCita(d));
+      case "crearCotizacion": return salida(cotCrear(d)); // 1.10.11
+      case "verCotizacion": return salida(cotVer(d.codigo, d.k)); // 1.10.11
       case "instalar": return salida(instalar(d));
       case "login": return salida(login(d));
       case "guardarTarjeta": return salida(guardarTarjeta(d));
@@ -119,7 +131,7 @@ function doPost(e) {
       case "recuperarCompras": return salida(recuperarCompras(d)); // 1.6.0
       case "todasMisCompras": return salida(todasMisCompras(d)); // 1.10.7: enlace personal «📋 Todas tus compras»
       case "estadoCompra": return salida(estadoCompra(d.codigo)); // 1.4.3
-      case "pagarSaldo": return salida(pagarSaldo(d)); // 1.9.0
+      case "pagarSaldo": return salida(f01DespuesVenta(pagarSaldo(d), String(d.codigo || "").trim().toUpperCase())); // 1.9.0
       case "validarLicencia": return salida(validarLicencia(d)); // 1.10.0: paso 1 del instalador
       case "amarrarLicencia": return salida(amarrarLicencia(d)); // 1.10.0: al terminar de instalar (una sola vez)
     }
@@ -128,11 +140,11 @@ function doPost(e) {
     switch (d.accion) {
       case "resumen": return salida(resumen());
       case "ventas": return salida({ ok: true, datos: filas("Ventas").reverse() });
-      case "confirmarVenta": return salida(confirmarVenta(d, u));
-      case "rechazarVenta": return salida(rechazarVenta(d, u));
+      case "confirmarVenta": return salida(f01DespuesVenta(cotDespues(confirmarVenta(d, u), d.codigo, "pagada"), d.codigo));
+      case "rechazarVenta": return salida(cotDespues(rechazarVenta(d, u), d.codigo, "liberar"));
       case "avanceVenta": return salida(avanceVenta(d, u)); // 1.5.0
-      case "cobrarSaldo": return salida(cobrarSaldo(d, u)); // 1.9.0
-      case "anularVenta": return salida(anularVenta(d, u)); // 1.5.0
+      case "cobrarSaldo": return salida(f01DespuesVenta(cobrarSaldo(d, u), d.codigo)); // 1.9.0
+      case "anularVenta": return salida(f01DespuesVenta(cotDespues(anularVenta(d, u), d.codigo, "liberar"), d.codigo)); // 1.5.0
       case "clientes": return salida({ ok: true, datos: filas("Clientes").reverse() });
       case "clavesClientes": return salida(clavesClientes()); // 1.10.7: el panel arma «📋 Todas tus compras» en cada WhatsApp
       case "reenviarCorreo": return salida(reenviarCorreo(d, u)); // 1.10.8: «📧 Reenviar correo» de una venta
@@ -155,6 +167,11 @@ function doPost(e) {
       case "tarjetas": return salida({ ok: true, datos: filas("Tarjetas").reverse().map(function (t) { delete t.pin; delete t.datos; return t; }), base: urlTarjetas() });
       case "publicarTarjeta": return salida(publicarTarjeta(d, u));
       case "estadoTarjeta": return salida(estadoTarjeta(d, u));
+      case "cotizaciones": return salida(cotLista()); // 1.10.11
+      case "cotFijar": return salida(cotFijar(d, u));
+      case "cotEnviar": return salida(cotEnviar(d, u));
+      case "cotDominio": return salida(cotDominio(d, u));
+      case "cotCerrar": return salida(cotCerrar(d, u));
     }
     return salida({ ok: false, mensaje: "Acción no reconocida." });
   } catch (err) { return error(err); }
@@ -241,7 +258,7 @@ function publico() {
   if (g) return JSON.parse(g);
   migrarCatalogo();
   var cfg = mapa("Configuracion", "clave", "valor"), pub = {};
-  ["whatsapp", "correo", "banco", "tipo_cuenta", "numero_cuenta", "titular", "cedula_titular", "payphone", "paypal", "deuna_qr", "descuento_pago_completo", "mult_3a", "mult_sv", "venta_3a", "venta_sv", "venta_50", "agenda_dias", "agenda_desde", "agenda_hasta", "agenda_minutos", "agenda_dias_adelante", "agenda_linea", "agenda_presencial", "agenda_llamada", "agenda_direccion", "agenda_almuerzo_desde", "agenda_almuerzo_hasta", "agenda_sab_desde", "agenda_sab_hasta", "agenda_cerrados", "agenda_abiertos", "agenda_horas_cerradas", "dias_historial_cliente", "facebook", "instagram", "tiktok", "video_nosotros"].forEach(function (k) { if (cfg[k]) pub[k] = cfg[k]; });
+  ["whatsapp", "correo", "banco", "tipo_cuenta", "numero_cuenta", "titular", "cedula_titular", "payphone", "paypal", "deuna_qr", "descuento_pago_completo", "mult_2a", "mult_3a", "mult_sv", "venta_2a", "venta_3a", "venta_sv", "venta_50", "agenda_dias", "agenda_desde", "agenda_hasta", "agenda_minutos", "agenda_dias_adelante", "agenda_linea", "agenda_presencial", "agenda_llamada", "agenda_direccion", "agenda_almuerzo_desde", "agenda_almuerzo_hasta", "agenda_sab_desde", "agenda_sab_hasta", "agenda_cerrados", "agenda_abiertos", "agenda_horas_cerradas", "dias_historial_cliente", "facebook", "instagram", "tiktok", "video_nosotros"].forEach(function (k) { if (cfg[k]) pub[k] = cfg[k]; });
   Object.keys(cfg).forEach(function (k) { if (k.indexOf("ejemplo_") === 0 && cfg[k]) pub[k] = cfg[k]; });
   var pr = {}; filas("Precios").forEach(function (r) { if (String(r.activo).toLowerCase() !== "no" && r.precio !== "") pr[r.sistema_id + "|" + idOpc(r.opcion_id)] = Number(String(r.precio).replace(/[^0-9.]/g, "")); });
   var out = { ok: true, datos: { config: pub, contenido: mapa("Contenido", "clave", "texto"), precios: pr } };
@@ -252,10 +269,10 @@ function publico() {
    No borra filas ni cambia precios que el dueño ya haya modificado. Solo agrega lo que falta. */
 function migrarCatalogo() {
   var pr = PropertiesService.getScriptProperties();
-  if (pr.getProperty("catalogo") === VERSION || !instalado()) return;
+  if (pr.getProperty("catalogo") === VERSION_CATALOGO || !instalado()) return;
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    if (pr.getProperty("catalogo") === VERSION) return;
+    if (pr.getProperty("catalogo") === VERSION_CATALOGO) return;
     var primera = !pr.getProperty("catalogo");
     var h = hoja("Precios"), v = h.getDataRange().getValues(), hay = {};
     var cS = col("Precios", "sistema_id"), cO = col("Precios", "opcion_id"), cN = col("Precios", "sistema"), cOp = col("Precios", "opcion"), cP = col("Precios", "precio"), cA = col("Precios", "activo");
@@ -265,6 +282,7 @@ function migrarCatalogo() {
       if (oid && oid !== String(v[i][cO])) h.getRange(i + 1, cO + 1).setNumberFormat("@").setValue(oid);
       /* 1.6.0: los productos retirados se desactivan solo la PRIMERA vez (catálogo nunca migrado); si después los activaste en el panel, se respetan */
       if (PRECIOS_RETIRADOS.indexOf(k) >= 0 && primera) h.getRange(i + 1, cA + 1).setValue("no");
+      if (PRECIOS_RETIRADOS_1011.indexOf(k) >= 0 && !pr.getProperty("retiro_1011")) h.getRange(i + 1, cA + 1).setValue("no"); // 1.10.11: máximo 3 médicos
       if (k === "iasyn-medico|1") {
         h.getRange(i + 1, cOp + 1).setValue("Consultorio · 1 médico");
         if (Number(String(v[i][cP]).replace(/[^0-9.]/g, "")) === 500) h.getRange(i + 1, cP + 1).setValue(1000);
@@ -280,15 +298,15 @@ function migrarCatalogo() {
       if ((retirar && (k2 === "iasyn-medico|2-3" || k2 === "iasyn-medico|4-10")) || (act && visto[k2])) h.getRange(j + 1, cA + 1).setValue("no");
       if (act) visto[k2] = true;
     }
-    pr.setProperty("orden_1102", "1");
+    pr.setProperty("orden_1102", "1"); pr.setProperty("retiro_1011", "1");
     PRECIOS_INICIALES.forEach(function (r) { if (!hay[r[0] + "|" + r[1]]) agregar("Precios", { sistema_id: r[0], opcion_id: r[1], sistema: r[2], opcion: r[3], precio: r[4], activo: "sí" }); });
     var cfg = mapa("Configuracion", "clave", "valor");
-    CONFIG_INICIAL.forEach(function (r) { if (!(r[0] in cfg) && (r[0].indexOf("ejemplo_") === 0 || ["dias_historial_cliente", "paypal", "deuna_qr", "descuento_pago_completo", "url_instalador_medico", "url_molde_medico"].indexOf(r[0]) >= 0)) agregar("Configuracion", { clave: r[0], valor: r[1], descripcion: r[2] }); });
+    CONFIG_INICIAL.forEach(function (r) { if (!(r[0] in cfg) && (r[0].indexOf("ejemplo_") === 0 || ["dias_historial_cliente", "paypal", "deuna_qr", "descuento_pago_completo", "url_instalador_medico", "url_molde_medico", "mult_2a", "venta_2a"].indexOf(r[0]) >= 0)) agregar("Configuracion", { clave: r[0], valor: r[1], descripcion: r[2] }); });
     /* 1.10.0: el ejemplo de tarjeta pasa al dominio propio solo si seguía con la dirección vieja de fábrica (si lo cambiaste tú, se respeta) */
     if (cfg["ejemplo_tarjeta-digital"] === "https://andagoya2025-design.github.io/tarjetas/disenos/") { var rt = buscarFila("Configuracion", "clave", "ejemplo_tarjeta-digital"); if (rt) poner(rt, "Configuracion", "valor", "https://iasyndigital.fyi/tarjetas/disenos/"); }
-    pr.setProperty("catalogo", VERSION);
+    pr.setProperty("catalogo", VERSION_CATALOGO);
     borrarCachePublico();
-    bitacora("sistema", "catálogo", "Catálogo actualizado a " + VERSION);
+    bitacora("sistema", "catálogo", "Catálogo actualizado a " + VERSION_CATALOGO);
   } finally { lock.releaseLock(); }
 }
 function borrarCachePublico() { CacheService.getScriptCache().remove("publico"); }
@@ -319,14 +337,15 @@ function itemsDeCompra(d, cfg) {
   var cat = catalogoVenta(), out = [], total = 0;
   for (var i = 0; i < lista.length; i++) {
     var it = lista[i] || {}, k = String(it.sistema_id || "") + "|" + String(it.opcion_id || ""), c = cat[k];
+    if (String(it.sistema_id || "") === "cotizacion") { var qc = cotParaCompra(it); if (qc.error) return { error: qc.error }; out.push(qc.item); total += qc.item.subtotal; continue; } // 1.10.11: página web cotizada
     if (!c || !(c.precio >= 0)) return { error: "«" + limpio(it.sistema || it.sistema_id, 60) + " " + limpio(it.opcion || it.opcion_id, 40) + "» ya no está disponible. Quítalo del carrito." };
     /* 1.10.6 · la renovación Elite es de UNA tarjeta: tiene que venir con su código */
     if (it.sistema_id === "tarjeta-servicio" && it.opcion_id === "renovacion" && !(/^[a-z0-9-]{1,40}$/.test(String(it.tarjeta_id || "")) && filaTarjeta(String(it.tarjeta_id)))) return { error: "Para renovar, ábrelo desde «Mi Tarjeta» (así sabemos cuál es tu tarjeta)." };
-    var dur = ["1a", "3a", "sv"].indexOf(it.duracion_id) >= 0 ? it.duracion_id : "1a";
+    var dur = ["1a", "2a", "3a", "sv"].indexOf(it.duracion_id) >= 0 ? it.duracion_id : "1a";
     var unico = String(it.duracion || "") === "Pago único" || PAGO_UNICO.indexOf(String(it.sistema_id)) >= 0;
     if (unico) dur = "1a";
-    if ((dur === "3a" && String(cfg.venta_3a || "").toLowerCase() === "no") || (dur === "sv" && String(cfg.venta_sv || "").toLowerCase() === "no")) return { error: "La licencia de " + NOMBRE_DURACION[dur] + " ya no está a la venta. Elige otra duración en tu carrito." };
-    var mult = dur === "3a" ? Number(cfg.mult_3a || 2) : dur === "sv" ? Number(cfg.mult_sv || 3) : 1;
+    if (dur === "sv" || (dur === "2a" && String(cfg.venta_2a || "").toLowerCase() === "no") || (dur === "3a" && String(cfg.venta_3a || "").toLowerCase() === "no")) return { error: "La licencia de " + NOMBRE_DURACION[dur] + " ya no está a la venta. Elige otra duración en tu carrito." };
+    var mult = dur === "3a" ? Number(cfg.mult_3a || 2) : dur === "2a" ? Number(cfg.mult_2a || 1.6) : 1;
     var cant = 1; /* 1.10.2: un sistema por línea (el tamaño se elige en el plan: médicos, locales…) */
     if (it.tarjeta_id || unico) cant = 1; // pago único (tarjeta): 1 por diseño
     var sub = Math.round(c.precio * mult * cant * 100) / 100;
@@ -544,6 +563,7 @@ function resumen() {
     por_entregar: v.filter(function (x) { return x.estado === "Confirmada" && x.avance !== "Entregado"; }).length,
     saldos_revision: v.filter(function (x) { return x.estado === "Confirmada" && x.saldo_revision === "sí"; }).length,
     tarjetas_pendientes: filas("Tarjetas").filter(function (x) { return x.estado === "Pago en revisión"; }).length,
+    cotizaciones_nuevas: (function () { try { return filas("Cotizaciones").filter(function (x) { return x.estado === "Nueva"; }).length; } catch (e) { return 0; } })(),
     ultima: (function () { var p = v.filter(function (x) { return x.estado === "Por confirmar"; }); var x = p[p.length - 1]; return x ? { codigo: x.codigo, sistema: x.sistema, opcion: x.opcion, negocio: x.negocio, nombre: x.nombre, total: x.total } : null; })(),
     version: VERSION } };
 }
@@ -566,7 +586,7 @@ function confirmarVenta(d, u) {
     itemsDeVenta(V).forEach(function (it) {
       /* 1.10.6 · servicio de tarjeta: la renovación alarga 1 año la licencia que la tarjeta YA tiene; el extra no crea licencia */
       if (it.sistema_id === "tarjeta-servicio") { if (it.opcion_id === "renovacion") { var rn = renovarTarjeta(it.tarjeta_id, u); if (rn) { lics.push(rn); serv.renovada = rn.vence; } else serv.renovar_a_mano = it.tarjeta_id || true; } else serv.extra = true; return; }
-      var fin = new Date(hoy); if (it.duracion_id === "3a") fin.setFullYear(fin.getFullYear() + 3); else fin.setFullYear(fin.getFullYear() + 1);
+      var fin = new Date(hoy); if (it.duracion_id === "3a") fin.setFullYear(fin.getFullYear() + 3); else if (it.duracion_id === "2a") fin.setFullYear(fin.getFullYear() + 2); else fin.setFullYear(fin.getFullYear() + 1);
       var vence = it.duracion_id === "sv" ? "Sin vencimiento" : f(fin);
       if (it.sistema_id === "tarjeta-digital" && it.opcion_id !== "elite") vence = "Sin vencimiento"; // 1.10.6 · Básica y Pro = pago único, no vencen
       for (var k = 0; k < Math.max(1, Number(it.cantidad) || 1); k++) {
@@ -678,7 +698,7 @@ function usuariosDe(id, oid) {
 function hoyTxt() { return Utilities.formatDate(new Date(), "America/Guayaquil", "yyyy-MM-dd"); }
 function sumarPlazo(vence, que) {
   var base = /^\d{4}-\d{2}-\d{2}$/.test(String(vence)) && vence > hoyTxt() ? new Date(vence + "T12:00:00") : new Date();
-  if (que === "mes") base.setMonth(base.getMonth() + 1); else base.setFullYear(base.getFullYear() + (que === "3a" ? 3 : 1));
+  if (que === "mes") base.setMonth(base.getMonth() + 1); else base.setFullYear(base.getFullYear() + (que === "3a" ? 3 : que === "2a" ? 2 : 1));
   return Utilities.formatDate(base, "America/Guayaquil", "yyyy-MM-dd");
 }
 function licenciaAbierta(L) { return !/^no$/i.test(String(L.activa || "").trim()); }
@@ -819,7 +839,7 @@ function nuevaLicencia(d, u) {
   var pid = limpio(d.producto, 40), nombre = limpio(d.sistema, 60);
   filas("Precios").some(function (p) { if (p.sistema_id === pid) { nombre = p.sistema; return true; } return false; });
   nombre = nombre || "IASYN Médico";
-  var plazos = { mes: "1 mes", anio: "1 año", "3a": "3 años", sv: "Sin vencimiento" }, plazo = plazos[d.plazo] ? d.plazo : "anio";
+  var plazos = { mes: "1 mes", anio: "1 año", "2a": "2 años", "3a": "3 años", sv: "Sin vencimiento" }, plazo = plazos[d.plazo] ? d.plazo : "anio";
   var hoy = hoyTxt(), vence = plazo === "sv" ? "Sin vencimiento" : sumarPlazo(hoy, plazo), tipo = tipoLicencia(pid, nombre);
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
@@ -902,7 +922,6 @@ function urlPanel() { return mapa("Configuracion", "clave", "valor").url_panel |
 function urlTarjetas() { return mapa("Configuracion", "clave", "valor").url_tarjetas || URL_TARJETAS; }
 function imgUrl(id) { return id ? "https://lh3.googleusercontent.com/d/" + id : ""; }
 /* Ejecutar una vez desde el editor (▶) para dar permiso de correo y Drive */
-function autorizar() { MailApp.getRemainingDailyQuota(); carpeta("IASYN · Tarjetas"); return "Listo: permisos dados."; }
 function avisar(asunto, html) {
   try {
     var to = mapa("Configuracion", "clave", "valor").correo || Session.getEffectiveUser().getEmail();
@@ -957,7 +976,590 @@ function tarjetaPublica(T, extra) {
   Object.keys(extra || {}).forEach(function (k) { r[k] = extra[k]; });
   return r;
 }
+/* ===== F01 · almacenamiento estructurado, enlaces administrativos y guardado seguro (1.10.10) =====
+ * Estructura en Drive:  IASYN · Tarjetas / <Negocio - CL-id> / <Tarjeta - id> / {Logo, Portada, Fondo, Galeria}
+ *                       IASYN · Tarjetas / <Negocio - CL-id> / Recibos        (comprobantes de pago de esa persona)
+ *                       IASYN · Tarjetas / BORRADORES / <Tarjeta - id>        (aún sin compra confirmada)
+ * La identidad de cada carpeta es su ID (índice en la pestaña F01_Carpetas), nunca el nombre.
+ * Se activa SOLO desde autorizar() (propiedad F01_ENABLED=1) y se apaga con f01Apagar(). */
+function f01Props() { return PropertiesService.getScriptProperties(); }
+function f01Activo() { var p = f01Props(); return p.getProperty('F01_ENABLED') === '1' && !!p.getProperty('F01_TARJETAS_ROOT_ID'); }
+function f01Lock(fn) {
+  var l = LockService.getScriptLock();
+  if (!l.tryLock(12000)) return { ok: false, reintentar: true, mensaje: 'El guardado está ocupado. Inténtalo otra vez.' };
+  try { return fn(); } finally { try { SpreadsheetApp.flush(); } finally { l.releaseLock(); } }
+}
+function f01Digest(x) { return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(x), Utilities.Charset.UTF_8).map(function(b){return ('0'+((b+256)%256).toString(16)).slice(-2);}).join(''); }
+function f01Etiqueta(t, fb) { var s = String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ._-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40); return s || fb; }
+function f01Journal() {
+  var h=libro().getSheetByName('F01_Operaciones');
+  var cols=['op','hash','id','clave','base','estado','intento','vence','resultado'];
+  if(!h){h=libro().insertSheet('F01_Operaciones');h.getRange(1,1,1,cols.length).setValues([cols]);h.setFrozenRows(1);}
+  if(h.getRange(1,1,1,cols.length).getValues()[0].join('|')!==cols.join('|')) throw Error('F01 cabecera inválida');
+  return h;
+}
+function f01Find(h,col,val) {
+  if(h.getLastRow()<2)return null;
+  var c=h.getRange(2,col,h.getLastRow()-1,1).createTextFinder(String(val)).matchEntireCell(true).matchCase(true).findNext();
+  return c ? c.getRow() : null;
+}
+function f01Read(h,r){return h.getRange(r,1,1,9).getValues()[0].map(String);}
+function f01Write(h,r,a){var range=h.getRange(r,1,1,9);range.setNumberFormat('@');range.setValues([a]);SpreadsheetApp.flush();}
+function f01FindAll(h,col,val){if(h.getLastRow()<2)return [];return h.getRange(2,col,h.getLastRow()-1,1).createTextFinder(String(val)).matchEntireCell(true).matchCase(true).findAll().map(function(c){return c.getRow();});}
+function f01Reconcile(h,T){if(!T||!T.f01_op)return;var r=f01Find(h,1,T.f01_op);if(!r)throw Error('F01 operación anterior ausente');var a=f01Read(h,r);if(a[2]!==T.id||!a[8])throw Error('F01 operación anterior inconsistente');if(a[5]!=='OK'){a[5]='OK';f01Write(h,r,a);CacheService.getScriptCache().remove('tj_'+T.id);}}
+function f01Snapshot(T){if(!T)return '';return f01Digest(JSON.stringify(['id','clave','estado','plan','datos','logo','portada','fondo','galeria','venta','celular','nombre','actualizada','f01_op'].map(function(k){return T[k]||'';})));}
+function f01Validar(T,d){
+  if(d.id&&(!T||T.clave!==d.clave))return {ok:false,mensaje:'No encontramos tu diseño. Vuelve a abrir tu enlace.'};
+  if(T&&(T.estado==='Publicada'||T.estado==='Suspendida')&&T.plan!=='elite')return {ok:false,mensaje:'Tu tarjeta ya está publicada. Para cambiarla, escríbenos por WhatsApp.'};
+  if(T&&T.estado==='Suspendida')return {ok:false,mensaje:'Tu tarjeta está suspendida. Escríbenos por WhatsApp.'};
+  var el=T?eliteDe(T):null;
+  if(el&&el.bloqueada)return {ok:false,renovar:true,mensaje:'Tu año Premium Elite terminó. Renuévalo para seguir editando tu tarjeta (sigue en línea igual).'};
+  if(!T&&!/^\d{4}$/.test(String(d.pin||'')))return {ok:false,mensaje:'Elige una clave de 4 números para guardar tu diseño.'};
+  return null;
+}
+function f01Folder(parent,n){var it=parent.getFoldersByName(n);if(it.hasNext()){var f=it.next();if(it.hasNext())throw Error('F01 carpeta duplicada');return f;}return parent.createFolder(n);}
+/* Propietario: SOLO por venta confirmada + un único cliente con ese celular. Nunca por nombre, PIN ni el WhatsApp del negocio. */
+function f01ClienteDeVenta(V){
+  if(!V||V.estado!=='Confirmada')return null;
+  var c=String(V.celular||'');if(!c)return null;
+  var clients=filas('Clientes'),m=clients.filter(function(x){return String(x.celular||'')===c;});
+  if(m.length!==1||!/^CL-[A-Z0-9-]{3,50}$/.test(m[0].id)||clients.filter(function(x){return x.id===m[0].id;}).length!==1)return null;
+  return {id:m[0].id,etiqueta:f01Etiqueta(m[0].negocio||m[0].nombre,'Cliente')};
+}
+function f01OwnerInfo(T){
+  if(!T||!T.venta)return null;
+  var v=filas('Ventas').filter(function(x){return x.codigo===T.venta;});
+  if(v.length!==1)return null;
+  if(!itemsDeVenta(v[0]).some(function(i){return i.sistema_id==='tarjeta-digital'&&i.tarjeta_id===T.id;}))return null;
+  return f01ClienteDeVenta(v[0]);
+}
+function f01Owner(T){var i=f01OwnerInfo(T);return i?i.id:'';}
+function f01Index(){
+  var h=libro().getSheetByName('F01_Carpetas'),cols=['scope','folder','parent','nombre','estado','intento','vence'];
+  if(!h){h=libro().insertSheet('F01_Carpetas');h.getRange(1,1,1,cols.length).setValues([cols]);h.setFrozenRows(1);}
+  if(h.getRange(1,1,1,cols.length).getValues()[0].join('|')!==cols.join('|'))throw Error('F01 índice inválido');return h;
+}
+function f01IndexRead(h,r){return h.getRange(r,1,1,7).getValues()[0].map(String);}
+function f01IndexWrite(h,r,a){h.getRange(r,1,1,7).setNumberFormat('@').setValues([a]);SpreadsheetApp.flush();}
+/* Carpeta con ID indexado: se crea UNA vez, después se usa el ID. Si fue movida por fuera, a la papelera o duplicada, se detiene (no recrea en silencio). */
+function f01Indexed(parent,scope,name){
+  var parentId=parent.getId(),attempt=Utilities.getUuid().replace(/-/g,'');
+  var t=f01Lock(function(){
+    var h=f01Index(),rs=f01FindAll(h,1,scope);if(rs.length>1)throw Error('F01 índice duplicado');
+    var r=rs[0],a=r?f01IndexRead(h,r):null;
+    if(a&&a[4]==='OK')return {ok:true,id:a[1],parent:a[2]};
+    if(a&&a[4]==='CREANDO'&&Number(a[6])>Date.now())return {ok:false};
+    f01IndexWrite(h,r||h.getLastRow()+1,[scope,'',parentId,name,'CREANDO',attempt,String(Date.now()+10*60*1000)]);return {ok:true,reserved:true};
+  });
+  if(!t.ok)throw Error('F01 carpeta ocupada');
+  if(t.id){var old=DriveApp.getFolderById(t.id);if(old.isTrashed())throw Error('F01 carpeta en papelera');var ps=old.getParents(),found=false;while(ps.hasNext())if(ps.next().getId()===t.parent)found=true;if(!found)throw Error('F01 carpeta desplazada');return old;}
+  try{
+    var folder=f01Folder(parent,name),id=folder.getId();
+    var done=f01Lock(function(){var h=f01Index(),r=f01Find(h,1,scope),a=f01IndexRead(h,r);if(a[5]!==attempt||a[4]!=='CREANDO')return {ok:false};a[1]=id;a[4]='OK';f01IndexWrite(h,r,a);return {ok:true};});
+    if(!done.ok)throw Error('F01 índice pendiente');return folder;
+  }catch(e){try{f01Lock(function(){var h=f01Index(),r=f01Find(h,1,scope),a=f01IndexRead(h,r);if(a[5]===attempt&&a[4]==='CREANDO'){a[6]='0';f01IndexWrite(h,r,a);}return {ok:true};});}catch(ignore){}throw e;}
+}
+function f01Raiz(){var id=f01Props().getProperty('F01_TARJETAS_ROOT_ID');if(!id)throw Error('F01 raíz no configurada');return DriveApp.getFolderById(id);}
+function f01OwnerFolder(root,info){return f01Indexed(root,root.getId()+':owner:'+info.id,info.etiqueta+' - '+info.id);}
+function f01CardFolder(root,id,info,etq){
+  var rid=root.getId(),scope=rid+':card:'+id;
+  var prior=f01Lock(function(){var h=f01Index(),r=f01Find(h,1,scope);return {ok:true,a:r?f01IndexRead(h,r):null};});
+  if(!prior.ok)throw Error('F01 índice ocupado');
+  // Carpeta ya asignada: se conserva (aunque el borrador se compre después; la consolidación es un movimiento aparte, con el mismo ID).
+  if(prior.a&&prior.a[4]==='OK')return f01Indexed(DriveApp.getFolderById(prior.a[2]),scope,prior.a[3]);
+  var legacy=root.getFoldersByName('TAR__'+id);
+  if(legacy.hasNext())return f01Indexed(root,scope,'TAR__'+id);
+  var parent=info?f01OwnerFolder(root,info):f01Indexed(root,rid+':drafts','BORRADORES');
+  return f01Indexed(parent,scope,f01Etiqueta(etq,'Tarjeta')+' - '+id);
+}
+function f01Categoria(card,cat){return f01Indexed(card,card.getId()+':cat:'+cat,cat);}
+function f01ValidarImagenes(d) {
+  var imgs=['logo','portada','fondo'].map(function(k){return d[k];});
+  if(Array.isArray(d.galeria))imgs=imgs.concat(d.galeria.slice(0,6));
+  for(var i=0;i<imgs.length;i++){
+    var img=imgs[i];if(!img||!img.b64)continue;
+    if(String(img.b64).length>2000000)return 'Una imagen es muy grande. Usa otra más liviana.';
+    if(!/^image\/(jpeg|png|webp)$/.test(img.tipo))return 'Formato de imagen no válido.';
+    if(typeof img.b64!=='string'||!/^[A-Za-z0-9+/]+={0,2}$/.test(img.b64)||img.b64.length%4!==0)return 'Imagen no válida.';
+  }
+  return '';
+}
+/* Sube SOLO las imágenes nuevas, directo a su categoría (sin carpeta por intento). Las imágenes no enviadas conservan su ID. */
+function f01Stage(d,id,attempt,info,etq){
+  var im={},gal=null,card=null,cats={},tag=String(attempt).slice(0,6);
+  function ext(t){return t==='image/png'?'.png':t==='image/webp'?'.webp':'.jpg';}
+  function upload(img,n,cat){
+    if(!card)card=f01CardFolder(f01Raiz(),id,info,etq);
+    if(String(img.b64).length>2000000)throw Error('imagen grande');
+    if(!/^image\/(jpeg|png|webp)$/.test(img.tipo))throw Error('imagen inválida');
+    var dest=cats[cat]||(cats[cat]=f01Categoria(card,cat));
+    var f=dest.createFile(Utilities.newBlob(Utilities.base64Decode(img.b64),img.tipo,n));
+    f.setSharing(DriveApp.Access.ANYONE_WITH_LINK,DriveApp.Permission.VIEW); // solo las imágenes que se publican
+    return f.getId();
+  }
+  ['logo','portada','fondo'].forEach(function(k){if(d[k]==='')im[k]='';else if(d[k]&&d[k].b64)im[k]=upload(d[k],id+'-'+k+'-'+tag+ext(d[k].tipo),k==='logo'?'Logo':k==='portada'?'Portada':'Fondo');});
+  if(Array.isArray(d.galeria)){gal=[];d.galeria.slice(0,6).forEach(function(g,i){if(g&&g.b64)gal.push(upload(g,id+'-g'+(i+1)+'-'+tag+ext(g.tipo),'Galeria'));else if(g&&g.url){var m=String(g.url).match(/\/d\/([\w-]{10,})/);if(m)gal.push(m[1]);}});}
+  return {im:im,gal:gal};
+}
+// Historial interno de diseño. No se expone por doGet/doPost ni contiene PIN/clave.
+// Solo una fila por operación; el diario determina si la escritura se confirmó.
+function f01History(){
+  var cols=['op','id','fecha','antes','despues'],h=libro().getSheetByName('F01_Historial');
+  if(!h){h=libro().insertSheet('F01_Historial');h.getRange(1,1,1,cols.length).setValues([cols]);h.setFrozenRows(1);}
+  if(h.getRange(1,1,1,cols.length).getValues()[0].join('|')!==cols.join('|'))throw Error('F01 historial inválido');return h;
+}
+function f01HistoryData(T){if(!T)return null;var out={};['id','fecha','actualizada','estado','plan','nombre','celular','datos','logo','portada','fondo','galeria','venta','publicada'].forEach(function(k){out[k]=T[k]||'';});return out;}
+function f01HistorySave(op,id,T,values){
+  var h=f01History(),rs=f01FindAll(h,1,op);if(rs.length>1)throw Error('F01 historial duplicado');
+  var before=JSON.stringify(f01HistoryData(T)),after=JSON.stringify(f01HistoryData(Object.assign({},T||{},values)));
+  // Límite de celda Sheets; rechazar antes de alterar la tarjeta.
+  if(before.length>45000||after.length>45000)throw Error('F01 historial demasiado grande');
+  var r=rs[0]||h.getLastRow()+1;
+  if(rs.length){var old=h.getRange(r,1,1,5).getValues()[0];if(old[1]!==id||old[3]!==before)throw Error('F01 historial inconsistente');}
+  h.getRange(r,1,1,5).setNumberFormat('@').setValues([[op,id,ahora(),before,after]]);SpreadsheetApp.flush();
+}
+// Inventario de migración exclusivamente de lectura; sin cambios de permisos, IDs o ubicación.
+// Ejecutable desde el editor de Apps Script, no se publica como acción HTTP.
+function f01InventarioMigracion(){
+  var cards=filas('Tarjetas'),counts={},refs={};
+  cards.forEach(function(T){counts[T.id]=(counts[T.id]||0)+1;});
+  var rows=cards.map(function(T){var ids=[T.logo,T.portada,T.fondo].concat(String(T.galeria||'').split(',')).filter(Boolean);ids=ids.filter(function(x,i){return ids.indexOf(x)===i;});ids.forEach(function(x){refs[x]=(refs[x]||0)+1;});return {id:T.id,owner:f01Owner(T),files:ids,duplicate:counts[T.id]>1};});
+  return {total:rows.length,rows:rows.map(function(r){r.shared=r.files.filter(function(x){return refs[x]>1;});r.invalid=r.files.filter(function(x){return !/^[A-Za-z0-9_-]{10,}$/.test(x);});return r;}),mode:'SOLO_LECTURA'};
+}
+function f01Guardar(d){
+  var datos;try{datos=JSON.parse(String(d.datos||''));}catch(e){return {ok:false,mensaje:'Diseño no válido.'};}
+  if(!datos||typeof datos!=='object'||Array.isArray(datos)||String(d.datos).length>20000)return {ok:false,mensaje:'Diseño no válido.'};
+  var cel=celularOk(datos.whatsapp);if(!String(datos.nombre||'').trim()||!celularValido(cel))return {ok:false,mensaje:'Revisa el nombre y el WhatsApp de tu negocio.'};
+  var op=String(d.f01_op||'');if(!/^[a-f0-9]{32}$/.test(op))return {ok:false,reintentar:true,mensaje:'Actualiza la página antes de guardar tu diseño.'};
+  var imgError=f01ValidarImagenes(d);if(imgError)return {ok:false,mensaje:imgError};
+  var payload=Object.assign({},d);delete payload.f01_op;var hash=f01Digest(JSON.stringify(payload));
+  var plan=['basica','pro','elite'].indexOf(d.plan)>=0?d.plan:'';
+  // Lecturas de solo lectura FUERA del bloqueo (el propietario se vuelve a comprobar dentro, antes de escribir).
+  var info=null;try{info=f01OwnerInfo(d.id?filaTarjeta(d.id):null);}catch(e0){info=null;}
+  var ticket;
+  try{
+    ticket=f01Lock(function(){
+      var h=f01Journal(),r=f01Find(h,1,op),a=r?f01Read(h,r):null;
+      if(a&&a[1]!==hash)return {ok:false,mensaje:'La operación ya pertenece a otro guardado.'};
+      if(a&&a[5]==='OK')return JSON.parse(a[8]);
+      if(a){var committed=filaTarjeta(a[2]);if(committed&&committed.f01_op===op&&a[8]){a[5]='OK';f01Write(h,r,a);CacheService.getScriptCache().remove('tj_'+a[2]);return JSON.parse(a[8]);}}
+      if(a&&a[5]==='SUBIENDO'&&Number(a[7])>Date.now())return {ok:false,reintentar:true,mensaje:'El guardado está en proceso. Inténtalo otra vez.'};
+      if(a&&a[5]==='CONFLICTO')return {ok:false,conflicto:true,mensaje:'La tarjeta cambió. Vuelve a abrir tu enlace antes de editar.'};
+      if(!a&&!limite('gt_'+cel,30,600))return {ok:false,mensaje:'Muchos intentos seguidos. Espera unos minutos.'};
+      var T=d.id?filaTarjeta(d.id):null,err=f01Validar(T,d);if(err)return err;
+      f01Reconcile(h,T);
+      if(T&&f01FindAll(h,3,T.id).some(function(n){var other=f01Read(h,n);return other[0]!==op&&other[5]==='SUBIENDO'&&Number(other[7])>Date.now();}))return {ok:false,reintentar:true,mensaje:'Otra edición está en proceso. Inténtalo otra vez.'};
+      var base=f01Snapshot(T);
+      if(a&&a[4]!==base)return {ok:false,conflicto:true,mensaje:'La tarjeta cambió. Vuelve a abrir tu enlace antes de editar.'};
+      var id=T?T.id:a?a[2]:slug(datos.nombre),key=T?T.clave:a?a[3]:Utilities.getUuid().replace(/-/g,'').slice(0,16);
+      if(!T&&!a){var stem=id,n=2;while(filaTarjeta(id)||f01Find(h,3,id))id=stem+'-'+n++;}
+      if(!T&&filaTarjeta(id))return {ok:false,conflicto:true,mensaje:'El identificador está ocupado. Conserva tu diseño y contacta con IASYN.'};
+      var attempt=Utilities.getUuid().replace(/-/g,'');a=[op,hash,id,key,base,'SUBIENDO',attempt,String(Date.now()+10*60*1000),''];
+      r=r||h.getLastRow()+1;f01Write(h,r,a);return {ticket:true,id:id,attempt:attempt,owner:info?info.id:''};
+    });
+    if(!ticket.ticket)return ticket;
+    var stage=f01Stage(d,ticket.id,ticket.attempt,info,datos.nombre); // todas las llamadas a Drive, fuera del bloqueo global
+    var result=f01Lock(function(){
+      var h=f01Journal(),r=f01Find(h,1,op),a=f01Read(h,r);if(a[6]!==ticket.attempt||a[5]!=='SUBIENDO')return {ok:false,reintentar:true,mensaje:'El guardado cambió. Inténtalo otra vez.'};
+      var T=d.id?filaTarjeta(d.id):null,err=f01Validar(T,d);
+      if(err||f01Snapshot(T)!==a[4]||f01Owner(T)!==ticket.owner||(!T&&filaTarjeta(a[2]))){a[5]='CONFLICTO';f01Write(h,r,a);return err||{ok:false,conflicto:true,mensaje:'La tarjeta cambió. Vuelve a abrir tu enlace antes de editar.'};}
+      ['logo','portada','fondoFoto'].forEach(function(k){if(typeof datos[k]==='string'&&datos[k].indexOf('data:')===0)datos[k]='';});
+      datos.galeria=(Array.isArray(datos.galeria)?datos.galeria:[]).filter(function(x){return /^https:\/\//.test(String(x));}).slice(0,6);
+      var txt=limpio(JSON.stringify(datos),20000),out={ok:true,id:a[2],clave:a[3]};if(stage.gal)out.galeria=stage.gal.map(imgUrl);
+      // Persistir la respuesta antes de la escritura. Si se pierde la respuesta después de guardar, f01_op permite reconciliar.
+      a[8]=JSON.stringify(out);f01Write(h,r,a);
+      var values={datos:txt,actualizada:ahora(),nombre:limpio(datos.nombre,60),celular:cel,f01_op:op};
+      if(!T){Object.assign(values,{id:a[2],fecha:ahora(),estado:'Borrador',plan:plan,pin:hashClave(a[2],String(d.pin)),clave:a[3],venta:'',publicada:'',logo:'',portada:'',fondo:'',galeria:''});}
+      else if(plan&&T.estado==='Borrador')values.plan=plan;
+      Object.keys(stage.im).forEach(function(k){values[k]=stage.im[k];});if(stage.gal)values.galeria=stage.gal.join(',');
+      f01HistorySave(op,a[2],T,values);
+      if(!T)agregar('Tarjetas',values);
+      else {
+        var ref=T._r,cab=cabecera('Tarjetas'),keys=Object.keys(values),indices=keys.map(function(k){var i=cab.indexOf(k);if(i<0||cab.lastIndexOf(k)!==i)throw Error('F01 columna ausente o duplicada');return i;});
+        var lo=Math.min.apply(null,indices),hi=Math.max.apply(null,indices);
+        var rg=ref.h.getRange(ref.fila,lo+1,1,hi-lo+1),row=rg.getValues()[0],formulas=rg.getFormulas()[0];
+        // No tocar columnas externas ni fórmulas intercaladas: una sola escritura o rechazo seguro.
+        var conocidas=['id','fecha','actualizada','estado','plan','nombre','celular','pin','clave','datos','logo','portada','fondo','venta','publicada','galeria','f01_op','url_publica','id_carpeta','url_carpeta','id_propietario'];
+        for(var j=lo;j<=hi;j++){
+          if(conocidas.indexOf(cab[j])<0||formulas[j-lo])throw Error('F01 columna externa o fórmula intercalada');
+          if(typeof row[j-lo]==='string'&&row[j-lo].charAt(0)==='=')row[j-lo]="'"+row[j-lo];
+        }
+        keys.forEach(function(k,i){row[indices[i]-lo]=values[k];});rg.setValues([row]);
+      }
+      SpreadsheetApp.flush();CacheService.getScriptCache().remove('tj_'+a[2]);a[5]='OK';f01Write(h,r,a);
+      if(!T)try{bitacora('público','tarjeta','Diseño nuevo '+a[2]);}catch(e){}
+      return out;
+    });
+    if(result.reintentar)throw Error('F01 confirmación pendiente');
+    if(result.ok)f01Despues(result.id,'guardado'); // enlaces administrativos: fuera del bloqueo, con error visible en la Bitácora
+    return result;
+  }catch(e){
+    // No borrar archivos: una escritura puede haber sido confirmada aunque su respuesta se haya perdido.
+    if(ticket&&ticket.ticket)try{f01Lock(function(){var h=f01Journal(),r=f01Find(h,1,op),a=f01Read(h,r);if(a[6]===ticket.attempt&&a[5]==='SUBIENDO'){a[7]='0';f01Write(h,r,a);}return {ok:true};});}catch(ignore){}
+    try{bitacora('sistema','F01 guardado',String(e).slice(0,200));}catch(x){}
+    return {ok:false,reintentar:true,mensaje:/imagen grande/.test(String(e))?'Una imagen es muy grande. Usa otra más liviana.':'No se confirmó el guardado. Inténtalo otra vez.'};
+  }
+}
+// Operaciones manuales, exclusivamente en copia aislada. No son acciones HTTP.
+function f01EntornoPruebas(){
+  var p=PropertiesService.getScriptProperties(),s=libro();
+  if(p.getProperty('F01_TEST_ONLY')!=='1'||!p.getProperty('F01_TEST_SHEET_ID')||s.getId()!==p.getProperty('F01_TEST_SHEET_ID')||s.getId()==='13KLVzK8b5zs8YSS1axzckrwA9YNce3tuHFWXxwfdazs')throw Error('F01 requiere copia aislada explícita');
+  return p;
+}
+function f01Privado(f){
+  if(f.getSharingAccess()!==DriveApp.Access.PRIVATE||f.getEditors().length||f.getViewers().length)throw Error('F01 recurso no exclusivamente privado');
+  return f;
+}
+function f01BackupPrueba(){
+  var p=f01EntornoPruebas(),s=libro(),folder=f01Privado(DriveApp.getFolderById(p.getProperty('F01_BACKUP_ROOT_ID')));
+  if(folder.getId()===p.getProperty('F01_TARJETAS_ROOT_ID'))throw Error('F01 respaldo debe ser independiente');
+  // Copia nativa, conserva fórmulas y hojas. No incluye propiedades del Script ni archivos de imágenes.
+  SpreadsheetApp.flush();
+  var copy=DriveApp.getFileById(s.getId()).makeCopy('IASYN_BACKUP_PRUEBA_'+Utilities.getUuid(),folder);
+  f01Privado(copy);
+  return {ok:true,id:copy.getId(),source:s.getId()};
+}
+function f01PadreUnico(f){var ps=f.getParents();if(!ps.hasNext())throw Error('F01 sin padre');var id=ps.next().getId();if(ps.hasNext())throw Error('F01 múltiples padres');return id;}
+// Plan individual: no mueve archivos. Solo imágenes de una tarjeta inequívoca, con propietario comprobado.
+function f01PlanMovimiento(cardId,fileId){
+  var p=f01EntornoPruebas(),rows=f01InventarioMigracion().rows.filter(function(r){return r.id===cardId;});
+  if(rows.length!==1||rows[0].duplicate||!rows[0].owner||rows[0].files.indexOf(fileId)<0||rows[0].shared.indexOf(fileId)>=0||rows[0].invalid.indexOf(fileId)>=0)throw Error('F01 referencia no inequívoca');
+  var f=DriveApp.getFileById(fileId),source=f01PadreUnico(f),root=DriveApp.getFolderById(p.getProperty('F01_TARJETAS_ROOT_ID'));
+  if(source!==p.getProperty('F01_TEST_LEGACY_ROOT_ID')||source===root.getId()||f.isTrashed()||!/^image\//.test(f.getMimeType()))throw Error('F01 origen no autorizado');
+  return {card:cardId,file:fileId,source:source,owner:rows[0].owner,access:String(f.getSharingAccess()),permission:String(f.getSharingPermission()),sheet:libro().getId(),root:root.getId()};
+}
+// Solo ensayo manual, después de detener escrituras en la copia. Guarda manifiesto ANTES del movimiento.
+function f01MoverPrueba(plan){
+  var p=f01EntornoPruebas();if(p.getProperty('F01_TEST_MAINTENANCE')!=='1'||f01Activo())throw Error('F01 requiere mantenimiento aislado y motor desactivado');
+  var fresh=f01PlanMovimiento(plan.card,plan.file);if(JSON.stringify(fresh)!==JSON.stringify(plan))throw Error('F01 plan cambió');
+  var backup=f01Privado(DriveApp.getFolderById(p.getProperty('F01_BACKUP_ROOT_ID')));
+  if(backup.getId()===plan.root||backup.getId()===plan.source)throw Error('F01 respaldo no independiente');
+  var dest=f01Folder(f01CardFolder(DriveApp.getFolderById(plan.root),plan.card,{id:plan.owner,etiqueta:'Cliente'},plan.card),'HISTORICO');
+  var m=Object.assign({},plan,{destination:dest.getId(),backup:backup.getId()});
+  var manifest=f01Privado(backup.createFile('IASYN_MOV_'+Utilities.getUuid()+'.json',JSON.stringify(m),MimeType.PLAIN_TEXT));
+  var f=DriveApp.getFileById(plan.file);
+  try{f.moveTo(dest);if(f01PadreUnico(f)!==m.destination||String(f.getSharingAccess())!==m.access||String(f.getSharingPermission())!==m.permission)throw Error('F01 ubicación o acceso cambió');}
+  catch(e){try{if(f01PadreUnico(f)===m.destination)f.moveTo(DriveApp.getFolderById(m.source));}catch(ignore){}throw Error('F01 revisar manifiesto '+manifest.getId()+': '+e.message);}
+  return {ok:true,manifest:manifest.getId(),file:f.getId()};
+}
+function f01RevertirPrueba(manifestId){
+  var p=f01EntornoPruebas();if(p.getProperty('F01_TEST_MAINTENANCE')!=='1'||f01Activo())throw Error('F01 requiere mantenimiento aislado');
+  var mf=f01Privado(DriveApp.getFileById(manifestId)),m=JSON.parse(mf.getBlob().getDataAsString());
+  if(m.sheet!==libro().getId()||m.root!==p.getProperty('F01_TARJETAS_ROOT_ID')||m.source!==p.getProperty('F01_TEST_LEGACY_ROOT_ID')||m.backup!==p.getProperty('F01_BACKUP_ROOT_ID')||f01PadreUnico(mf)!==m.backup)throw Error('F01 manifiesto ajeno');
+  var f=DriveApp.getFileById(m.file),parent=f01PadreUnico(f);
+  if(parent!==m.source&&parent!==m.destination)throw Error('F01 archivo desplazado por tercero');
+  if(parent===m.destination)f.moveTo(DriveApp.getFolderById(m.source));
+  if(f01PadreUnico(f)!==m.source||String(f.getSharingAccess())!==m.access||String(f.getSharingPermission())!==m.permission)throw Error('F01 revisar acceso tras reversión');
+  return {ok:true,file:f.getId()};
+}
+// ===== Enlaces administrativos (solo columnas nuevas al final; no toca A:P ni columnas ajenas) =====
+function f01AdminCampos(T,info){
+  var root=f01Props().getProperty('F01_TARJETAS_ROOT_ID'),id='',h=libro().getSheetByName('F01_Carpetas');
+  if(root&&h){var rs=f01FindAll(h,1,root+':card:'+T.id);if(rs.length>1)throw Error('F01 índice duplicado');if(rs.length){var a=f01IndexRead(h,rs[0]);if(a[4]==='OK')id=a[1];}}
+  if(info===undefined)info=f01OwnerInfo(T);
+  return {url_publica:T.estado==='Publicada'?String(urlTarjetas()).replace(/\/+$/,'')+'/t/?id='+encodeURIComponent(T.id):'',id_carpeta:id,url_carpeta:id?'https://drive.google.com/drive/folders/'+encodeURIComponent(id):'',id_propietario:info?info.id:''};
+}
+function f01AdminColumnas(){delete COLUMNAS_OK.Tarjetas;delete CAB.Tarjetas;delete COLUMNAS_OK.Ventas;delete CAB.Ventas;hoja('Tarjetas');hoja('Ventas');}
+function f01Enlace(rango,url){ // celda con enlace clicable (texto = la dirección)
+  if(!url){rango.setValue('');return;}
+  try{rango.setRichTextValue(SpreadsheetApp.newRichTextValue().setText(url).setLinkUrl(url).build());}catch(e){rango.setValue(url);}
+}
+function f01SyncTarjeta(id){
+  var r=f01Lock(function(){
+    var T=filaTarjeta(String(id||''));if(!T)return {ok:false,mensaje:'tarjeta ausente'};
+    var c=f01AdminCampos(T),h=T._r.h;
+    Object.keys(c).forEach(function(k){
+      if(T[k]===c[k])return;
+      var rg=h.getRange(T._r.fila,col('Tarjetas',k)+1);if(rg.getFormulas()[0][0])throw Error('F01 fórmula en columna administrativa');
+      if(k==='url_publica'||k==='url_carpeta')f01Enlace(rg,c[k]);else rg.setValue(c[k]);
+    });
+    return {ok:true};
+  });
+  if(!r.ok)throw Error('F01 sync tarjeta '+id+': '+(r.mensaje||'ocupado'));
+  return r;
+}
+function f01SyncVenta(cod){
+  var r=f01Lock(function(){
+    var ref=buscarFila('Ventas','codigo',cod);if(!ref)return {ok:false,mensaje:'venta ausente'};
+    var L=[];itemsDeVenta(ref.o).forEach(function(i){
+      if(!i.tarjeta_id||i.sistema_id==='tarjeta-servicio')return;
+      var T=filaTarjeta(String(i.tarjeta_id));if(!T)return;var c=f01AdminCampos(T);
+      L.push({t:T.id+' → '+(c.url_publica||'sin publicar')+(c.url_carpeta?'  |  carpeta: '+c.url_carpeta:''),u:c.url_publica||c.url_carpeta});
+    });
+    var texto=L.map(function(x){return x.t;}).join('\n');
+    if(ref.o.enlaces_tarjetas===texto)return {ok:true};
+    var rg=ref.h.getRange(ref.fila,col('Ventas','enlaces_tarjetas')+1);
+    if(rg.getFormulas()[0][0])throw Error('F01 fórmula en enlaces_tarjetas');
+    if(!L.length){rg.setValue('');return {ok:true};}
+    try{var b=SpreadsheetApp.newRichTextValue().setText(texto),pos=0;L.forEach(function(x){if(x.u)b.setLinkUrl(pos,pos+x.t.length,x.u);pos+=x.t.length+1;});rg.setRichTextValue(b.build());}catch(e){rg.setValue(texto);}
+    return {ok:true};
+  });
+  if(!r.ok)throw Error('F01 sync venta '+cod+': '+(r.mensaje||'ocupado'));
+}
+/* Después de guardar/publicar/cambiar estado: actualiza los enlaces. Un error NO rompe la operación válida, pero queda en la Bitácora. */
+function f01Despues(idTarjeta,que){
+  try{
+    f01SyncTarjeta(idTarjeta);
+    var T=filaTarjeta(String(idTarjeta));if(T&&T.venta)f01SyncVenta(T.venta);
+  }catch(e){try{bitacora('sistema','F01 enlaces ('+que+')',String(idTarjeta)+' · '+String(e).slice(0,180));}catch(x){}}
+}
+/* Cuando la compra se confirma: el borrador pasa a la carpeta de su cliente (la MISMA carpeta, mismo ID, mismas URL de imágenes). */
+function f01Consolidar(id){
+  var T=filaTarjeta(String(id));if(!T)return 'sin-tarjeta';
+  var info=f01OwnerInfo(T);if(!info)return 'sin-propietario';
+  var root=f01Raiz(),rid=root.getId(),scope=rid+':card:'+T.id;
+  var st=f01Lock(function(){var h=f01Index(),r=f01Find(h,1,scope),d=f01Find(h,1,rid+':drafts');return {ok:true,a:r?f01IndexRead(h,r):null,dr:d?f01IndexRead(h,d):null};});
+  if(!st.ok)throw Error('F01 índice ocupado');
+  var a=st.a;if(!a||a[4]!=='OK')return 'sin-carpeta';
+  var dueno=f01OwnerFolder(root,info);
+  if(a[2]===dueno.getId())return 'ya-consolidada';
+  var provisional=a[2]===rid||(st.dr&&st.dr[4]==='OK'&&a[2]===st.dr[1]);
+  if(!provisional)throw Error('F01 la carpeta de '+T.id+' ya está en otra ubicación: no se mueve');
+  var f=DriveApp.getFolderById(a[1]);if(f.isTrashed())throw Error('F01 carpeta en papelera');
+  var ps=f.getParents(),ok=false;while(ps.hasNext())if(ps.next().getId()===a[2])ok=true;if(!ok)throw Error('F01 carpeta desplazada');
+  f.moveTo(dueno);
+  var w=f01Lock(function(){var h=f01Index(),r=f01Find(h,1,scope),x=f01IndexRead(h,r);x[2]=dueno.getId();f01IndexWrite(h,r,x);return {ok:true};});
+  if(!w.ok)throw Error('F01 índice no actualizado tras mover '+T.id+' (carpeta '+a[1]+' ahora en '+dueno.getId()+')');
+  bitacora('sistema','F01 carpeta movida',T.id+' → '+info.id+' · antes '+a[2]+' · después '+dueno.getId());
+  return 'movida';
+}
+/* Recibos (comprobantes) de una venta confirmada: pasan a «Recibos» del cliente, con el mismo ID de archivo (el panel y las ventas siguen funcionando). */
+function f01MoverRecibos(V){
+  var info=f01ClienteDeVenta(V);if(!info)return;
+  var dueno=f01OwnerFolder(f01Raiz(),info),rec=f01Indexed(dueno,dueno.getId()+':recibos','Recibos'),orig=carpeta('IASYN · Comprobantes').getId();
+  ['comprobante','comprobante2'].forEach(function(k){
+    var id=String(V[k]||'');if(!/^[A-Za-z0-9_-]{10,}$/.test(id))return;
+    var f=DriveApp.getFileById(id);if(f.isTrashed())return;
+    var ps=f.getParents(),padres=[];while(ps.hasNext())padres.push(ps.next().getId());
+    if(padres.length===1&&padres[0]===orig)f.moveTo(rec);
+  });
+}
+/* Compra creada / confirmada / saldo cobrado / anulada: ordena carpetas y enlaces. Nunca cambia la respuesta de la compra. */
+function f01PostVenta(cod){
+  if(!cod||!f01Activo())return;
+  try{
+    var ref=buscarFila('Ventas','codigo',cod);if(!ref)return;var V=ref.o;
+    itemsDeVenta(V).forEach(function(i){
+      if(!i.tarjeta_id||i.sistema_id!=='tarjeta-digital')return;
+      try{f01Consolidar(i.tarjeta_id);}catch(e){try{bitacora('sistema','F01 carpeta de tarjeta',i.tarjeta_id+' · '+String(e).slice(0,180));}catch(x){}}
+      try{f01SyncTarjeta(i.tarjeta_id);}catch(e){try{bitacora('sistema','F01 enlaces',i.tarjeta_id+' · '+String(e).slice(0,180));}catch(x){}}
+    });
+    try{f01MoverRecibos(V);}catch(e){try{bitacora('sistema','F01 recibos',cod+' · '+String(e).slice(0,180));}catch(x){}}
+    f01SyncVenta(cod);
+  }catch(e){try{bitacora('sistema','F01 posventa',cod+' · '+String(e).slice(0,180));}catch(x){}}
+}
+// Opcional, desde el editor (▶), UNA venta antigua a la vez: ordena su recibo, su carpeta de tarjeta (si ya tiene) y sus enlaces. Ejemplo: f01OrdenarVenta("V-261210-G7DVD")
+function f01OrdenarVenta(codigo){if(!f01Activo())return 'El motor F01 está apagado.';f01PostVenta(String(codigo||'').trim().toUpperCase());return 'Revisado. Si hubo algún aviso, está en la pestaña Bitacora.';}
+function f01DespuesVenta(r,cod){if(r&&r.ok)f01PostVenta(cod||r.codigo);return r;}
+// Reparación idempotente: recalcula los enlaces de TODAS las tarjetas y ventas. No mueve archivos.
+function f01ActualizarEnlacesAdmin(){
+  f01AdminColumnas();var cards=filas('Tarjetas'),ids={};
+  cards.forEach(function(T){if(!T.id||ids[T.id])throw Error('F01 ID de tarjeta vacío o duplicado: '+T.id);ids[T.id]=true;});
+  cards.forEach(function(T){f01SyncTarjeta(T.id);});
+  var vistas={};cards.forEach(function(T){if(T.venta&&!vistas[T.venta]){vistas[T.venta]=1;f01SyncVenta(T.venta);}});
+  return {ok:true,total:cards.length};
+}
+// Presentación solamente. No cambia ID, nombres de pestañas, valores, fórmulas ni filtros existentes.
+function f01FormatoPremium(){return f01Lock(function(){
+  var s=libro();if(s.getName()!=='IASYN DIGITAL PREMIUM — BASE DE DATOS')s.rename('IASYN DIGITAL PREMIUM — BASE DE DATOS');
+  s.getSheets().forEach(function(h){var last=h.getLastColumn();if(!last)return;var rows=h.getLastRow();h.setFrozenRows(Math.max(1,h.getFrozenRows()));
+    h.getRange(1,1,1,last).setBackground('#17243A').setFontColor('#F6D77A').setFontWeight('bold').setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);h.setRowHeight(1,34);
+    if(rows>1){h.getRange(2,1,rows-1,last).setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);h.setRowHeightsForced(2,rows-1,26);}
+    var headers=h.getRange(1,1,1,last).getValues()[0];headers.forEach(function(k,i){var w=/^(datos|items|historial|antes|despues|resultado)$/.test(k)?200:/^(url_|id_carpeta)/.test(k)?240:/^(nombre|correo|negocio|sistema|opcion)$/.test(k)?180:135;h.setColumnWidth(i+1,w);});
+  });return {ok:true};
+});}
+// Copia explícita de diseño sin credenciales en raíz privada independiente, no comparte ni mueve imágenes.
+function f01RespaldoJSONAdmin(cardId){
+  if(!/^[a-z0-9-]+$/.test(String(cardId)))throw Error('F01 ID inválido');
+  var p=PropertiesService.getScriptProperties(),rid=p.getProperty('F01_BACKUP_ROOT_ID');if(!rid||rid===p.getProperty('F01_TARJETAS_ROOT_ID'))throw Error('F01 raíz privada independiente requerida');
+  var snap=f01Lock(function(){var T=filaTarjeta(cardId);if(!T)throw Error('F01 tarjeta ausente');return {ok:true,data:f01HistoryData(T)};});if(!snap.ok)return snap;
+  var root=f01Privado(DriveApp.getFolderById(rid)),name='TAR__'+cardId+'__'+Utilities.getUuid()+'.json';
+  var f=f01Privado(root.createFile(name,JSON.stringify(snap.data),MimeType.PLAIN_TEXT));return {ok:true,id:f.getId()};
+}
+
+/* ============ 1.10.10 · INSTALACIÓN AUTOMÁTICA (una sola vez: elige «autorizar» arriba y toca ▶ Ejecutar) ============
+ * Hace TODO en orden y solo prende el motor si cada paso salió bien:
+ *  1) permisos de correo y Drive   2) detecta la carpeta «IASYN · Tarjetas» ya existente (sin duplicar)
+ *  3) prueba de escritura (archivo temporal vacío, a la papelera)   4) raíz privada de respaldos (solo si de verdad es privada)
+ *  5) hojas internas F01 + columnas de enlaces + formato   6) enlaces de las tarjetas que ya existen
+ *  7) enciende el motor (si antes lo apagaste con f01Apagar(), NO lo vuelve a encender solo).
+ * No cambia la URL /exec, los precios, el catálogo ni la propiedad CLAVE_CLIENTES. No mueve ni borra imágenes antiguas. */
+function autorizar(){return f01InstalarAutomatico();}
+function f01CarpetaTarjetas(){
+  var p=f01Props(),id=p.getProperty('carpeta_IASYN · Tarjetas'),nombre='IASYN · Tarjetas';
+  if(id){try{var f=DriveApp.getFolderById(id);if(!f.isTrashed())return f;}catch(x){}}
+  var raiz=DriveApp.getFileById(libro().getId()).getParents(),base=raiz.hasNext()?raiz.next():DriveApp.getRootFolder(),it=base.getFoldersByName(nombre),n=0,hallada=null;
+  while(it.hasNext()){hallada=it.next();n++;}
+  if(n>1)throw Error('Hay '+n+' carpetas llamadas «'+nombre+'» junto a la base de datos. Deja solo la correcta (o borra las vacías) y vuelve a ejecutar autorizar.');
+  var f2=hallada||base.createFolder(nombre);p.setProperty('carpeta_'+nombre,f2.getId());return f2;
+}
+function f01InstalarAutomatico(){
+  var p=f01Props(),rep=[],ok=false;
+  try{
+    MailApp.getRemainingDailyQuota();rep.push('✔ Permiso de correo');
+    var raiz=f01CarpetaTarjetas(),previa=p.getProperty('F01_TARJETAS_ROOT_ID');
+    if(previa&&previa!==raiz.getId())throw Error('Ya hay otra carpeta raíz configurada para F01. No la cambio sola: revisa las Propiedades del script.');
+    var t=raiz.createFile('IASYN_PERMISO_TEMP.txt','',MimeType.PLAIN_TEXT);t.setTrashed(true);rep.push('✔ Permiso de Drive en «IASYN · Tarjetas»');
+    // Respaldo privado: carpeta propia en la raíz de «Mi unidad» (no hereda el acceso de ninguna carpeta compartida). Solo se usa si es realmente privada.
+    var respaldo='no';
+    try{
+      var rid=p.getProperty('F01_BACKUP_ROOT_ID'),rb=null;
+      if(rid){try{rb=DriveApp.getFolderById(rid);if(rb.isTrashed())rb=null;}catch(x){rb=null;}}
+      if(!rb){var base=DriveApp.getRootFolder(),it=base.getFoldersByName('IASYN · Respaldos privados'),c=0,h=null;while(it.hasNext()){h=it.next();c++;}if(c>1)throw Error('hay '+c+' carpetas de respaldo con el mismo nombre');rb=h||base.createFolder('IASYN · Respaldos privados');}
+      if(rb.getId()===raiz.getId())throw Error('el respaldo debe ser independiente');
+      f01Privado(rb);p.setProperty('F01_BACKUP_ROOT_ID',rb.getId());respaldo='sí';rep.push('✔ Carpeta de respaldos privados (verificada privada)');
+    }catch(eb){rep.push('⚠ Respaldos privados NO activados: '+String(eb.message||eb).slice(0,160)+' (las tarjetas funcionan igual; se reintenta al ejecutar autorizar otra vez)');}
+    f01Journal();f01Index();f01History();f01AdminColumnas();rep.push('✔ Hojas internas y columnas de enlaces');
+    f01FormatoPremium();rep.push('✔ Formato Premium');
+    p.setProperty('F01_TARJETAS_ROOT_ID',raiz.getId());
+    var n=f01ActualizarEnlacesAdmin().total;rep.push('✔ Enlaces de '+n+' tarjeta(s) existente(s)');
+    var estado;
+    if(p.getProperty('F01_DISABLED_BY_OWNER')==='1')estado='APAGADO (lo apagaste antes con f01Apagar; para encender: f01Encender)';
+    else{p.setProperty('F01_ENABLED','1');p.setProperty('F01_ADMIN_ENABLED','1');estado='ENCENDIDO';}
+    rep.push('✔ Motor de tarjetas: '+estado);ok=true;
+    bitacora('sistema','F01 instalación','v'+VERSION+' · raíz ok · esquema ok · motor '+estado.split(' ')[0]+' · respaldo privado '+respaldo+' · migración histórica: desactivada');
+  }catch(e){
+    try{bitacora('sistema','F01 instalación fallida',String(e.message||e).slice(0,250));}catch(x){}
+    rep.push('✖ NO se encendió el motor. Motivo: '+String(e.message||e));
+    rep.push('Lo ya preparado es seguro; corrige el motivo y ejecuta autorizar otra vez (se puede repetir sin problema).');
+  }
+  var txt=(ok?'LISTO · Script '+VERSION+'\n':'INCOMPLETO · Script '+VERSION+'\n')+rep.join('\n');
+  Logger.log(txt);return txt;
+}
+// Retorno rápido: todo vuelve al guardado anterior. No borra nada; las carpetas e imágenes nuevas se quedan.
+function f01Apagar(){var p=f01Props();p.setProperty('F01_ENABLED','0');p.setProperty('F01_DISABLED_BY_OWNER','1');CacheService.getScriptCache().remove('publico');try{bitacora('sistema','F01','Motor apagado por el dueño');}catch(e){}return 'Motor F01 APAGADO: se usa el guardado anterior. Para volver: f01Encender()';}
+function f01Encender(){var p=f01Props();p.deleteProperty('F01_DISABLED_BY_OWNER');return f01InstalarAutomatico();}
+
+/* ============ 1.10.11 · COTIZACIONES de páginas web (con o sin dominio propio) ============
+ * El precio de una página NO es de compra inmediata: se cotiza. Hoja propia «Cotizaciones»: no se mezcla con Ventas
+ * y NO cuenta como venta hasta que el cliente paga. Estados: Nueva → Cotizada → Aceptada (el cliente subió su pago)
+ * → Pagada (el dueño lo confirmó) · Rechazada. El cliente la ve con su código + una clave larga (no adivinable).
+ * Para pagar usa el mismo carrito de siempre: una línea «Página web · Cotización C-…» con el precio de la cotización. */
+var COT_RE = /^C-\d{6}-[A-Z0-9]{5}$/, COT_K_RE = /^[a-f0-9]{20}$/;
+function cotLock(fn) { var l = LockService.getScriptLock(); if (!l.tryLock(12000)) return { ok: false, reintentar: true, mensaje: "Estamos ocupados. Inténtalo otra vez." }; try { return fn(); } finally { try { SpreadsheetApp.flush(); } finally { l.releaseLock(); } } }
+function cotNum(v) { return r2(String(v == null ? "" : v).replace(/[^0-9.]/g, "")); }
+function cotTotal(C) { return r2(cotNum(C.precio_pagina) + cotNum(C.precio_dominio)); }
+function cotUrl(c, k) { return String(urlPanel()).replace(/panel(\.html)?([?#].*)?$/, "cotizacion") + "?c=" + encodeURIComponent(c) + "&k=" + encodeURIComponent(k); }
+function cotHist(r, txt) { poner(r, "Cotizaciones", "historial", String((r.o.historial ? r.o.historial + "\n" : "") + ahora() + " · " + txt).slice(-2000)); }
+function cotPublica(C) {
+  var con = ["Cotizada", "Aceptada", "Pagada"].indexOf(C.estado) >= 0;
+  return { codigo: C.codigo, estado: C.estado, cliente: String(C.nombre || "").trim().split(/\s+/)[0], negocio: C.negocio, tipo: C.tipo, necesidades: C.necesidades,
+    dominio_deseado: C.dominio_deseado, tiene_dominio: C.tiene_dominio, precio_pagina: con ? cotNum(C.precio_pagina) : "", precio_dominio: con ? cotNum(C.precio_dominio) : "",
+    total: con ? cotTotal(C) : "", nota: con ? C.nota : "", dominio_estado: C.dominio_estado || "", pagable: C.estado === "Cotizada" || C.estado === "Aceptada" };
+}
+function cotCrear(d) {
+  var req = ["nombre", "celular", "correo", "negocio"];
+  for (var i = 0; i < req.length; i++) if (!String(d[req[i]] || "").trim()) return { ok: false, mensaje: "Faltan datos. Revisa el formulario." };
+  var cel = String(d.celular).replace(/\D/g, "");
+  if (cel.length < 9) return { ok: false, mensaje: "Revisa tu celular." };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(d.correo).trim())) return { ok: false, mensaje: "Revisa tu correo." };
+  if (!limite("cot_" + cel.slice(-9), 5, 3600)) return { ok: false, mensaje: "Ya enviaste varias solicitudes. Espera un rato o escríbenos por WhatsApp." };
+  var tipo = d.tipo === "dominio" ? "dominio" : "economica";
+  var res = cotLock(function () {
+    var cod = codigo("C"); while (buscarFila("Cotizaciones", "codigo", cod)) cod = codigo("C");
+    var k = Utilities.getUuid().replace(/-/g, "").slice(0, 20);
+    agregar("Cotizaciones", { codigo: cod, fecha: ahora(), estado: "Nueva", nombre: limpio(d.nombre, 80), celular: limpio(d.celular, 20), correo: limpio(d.correo, 80), negocio: limpio(d.negocio, 80),
+      ciudad: limpio(d.ciudad, 60), tipo: tipo, necesidades: limpio(d.necesidades, 600), dominio_deseado: limpio(d.dominio_deseado, 120), tiene_dominio: d.tiene_dominio === "si" || d.tiene_dominio === "sí" ? "sí" : "no",
+      dominio_estado: tipo === "dominio" ? "Por cotizar" : "", k: k, historial: ahora() + " · Solicitud recibida" });
+    return { ok: true, codigo: cod, k: k };
+  });
+  if (!res.ok) return res;
+  try { bitacora("cliente", "cotización nueva", res.codigo + " · " + limpio(d.negocio, 60)); } catch (e) {}
+  try {
+    avisar("Nueva cotización " + res.codigo + " · " + limpio(d.negocio, 60), "<h2>Nueva solicitud de cotización</h2><p><b>" + limpio(d.nombre, 80) + "</b> · " + limpio(d.negocio, 80) + "<br>Celular: " + limpio(d.celular, 20) + "<br>Correo: " + limpio(d.correo, 80) + "<br>Tipo: " + (tipo === "dominio" ? "con dominio propio" : "económica") +
+      (d.dominio_deseado ? "<br>Dominio deseado: " + limpio(d.dominio_deseado, 120) : "") + "<br>Necesita: " + limpio(d.necesidades, 600) + '</p><p><a href="' + urlPanel() + '">Abrir el panel › Cotizaciones</a></p>');
+  } catch (e) {}
+  var enviado = correoCliente(String(d.correo).trim(), "Recibimos tu solicitud de cotización · " + res.codigo,
+    "<h2>✅ Recibimos tu solicitud</h2><p>Hola " + String(d.nombre).trim().split(/\s+/)[0] + ", en breve te enviamos el precio de tu página web.</p><p>Tu código: <b>" + res.codigo + '</b></p><p><a href="' + cotUrl(res.codigo, res.k) + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Ver mi cotización</a></p>');
+  return { ok: true, codigo: res.codigo, k: res.k, url: cotUrl(res.codigo, res.k), correo: enviado };
+}
+function cotVer(c, k) {
+  c = String(c || "").trim().toUpperCase(); k = String(k || "").trim().toLowerCase();
+  if (!COT_RE.test(c) || !COT_K_RE.test(k)) return { ok: false, mensaje: "Revisa el enlace de tu cotización." };
+  if (!limite("cv_" + c, 40, 600)) return { ok: false, mensaje: "Muchas consultas seguidas. Espera unos minutos." };
+  var r = buscarFila("Cotizaciones", "codigo", c);
+  if (!r || String(r.o.k) !== k) return { ok: false, mensaje: "No encontramos esa cotización." };
+  return { ok: true, cotizacion: cotPublica(r.o) };
+}
+function cotLista() {
+  return { ok: true, datos: filas("Cotizaciones").reverse().map(function (x) { var u = cotUrl(x.codigo, x.k); delete x.k; x.url = u; x.total = cotTotal(x) || ""; return x; }) };
+}
+function cotFijar(d, u) {
+  return cotLock(function () {
+    var r = buscarFila("Cotizaciones", "codigo", String(d.codigo || "").trim().toUpperCase()); if (!r) return { ok: false, mensaje: "No encontramos esa cotización." };
+    if (["Nueva", "Cotizada"].indexOf(r.o.estado) < 0) return { ok: false, mensaje: "Esta cotización ya no se puede cambiar (" + r.o.estado + ")." };
+    var pp = cotNum(d.precio_pagina), pd = cotNum(d.precio_dominio);
+    if (!(pp > 0)) return { ok: false, mensaje: "Escribe el precio de la página." };
+    poner(r, "Cotizaciones", "precio_pagina", pp); poner(r, "Cotizaciones", "precio_dominio", pd); poner(r, "Cotizaciones", "total", r2(pp + pd));
+    poner(r, "Cotizaciones", "nota", limpio(d.nota, 400)); poner(r, "Cotizaciones", "estado", "Cotizada");
+    cotHist(r, "Precio fijado por " + u.usuario + ": página $" + pp + " + dominio $" + pd);
+    bitacora(u.usuario, "cotización fijada", r.o.codigo + " · $" + r2(pp + pd));
+    return { ok: true, total: r2(pp + pd), url: cotUrl(r.o.codigo, r.o.k) };
+  });
+}
+function cotEnviar(d, u) {
+  var r = buscarFila("Cotizaciones", "codigo", String(d.codigo || "").trim().toUpperCase()); if (!r) return { ok: false, mensaje: "No encontramos esa cotización." };
+  var C = r.o; if (C.estado !== "Cotizada" && C.estado !== "Aceptada") return { ok: false, mensaje: "Primero fija el precio." };
+  var url = cotUrl(C.codigo, C.k), tot = cotTotal(C);
+  var ok = correoCliente(C.correo, "Tu cotización · " + C.codigo,
+    "<h2>Tu cotización de página web</h2><p>Hola " + String(C.nombre).trim().split(/\s+/)[0] + ", este es el precio de tu página para <b>" + C.negocio + "</b>.</p>" +
+    '<table style="width:100%;border-collapse:collapse;margin:10px 0"><tr><td style="padding:6px 0;border-bottom:1px solid #eee">Página web</td><td style="padding:6px 0;border-bottom:1px solid #eee;text-align:right">$' + cotNum(C.precio_pagina) + "</td></tr>" +
+    (cotNum(C.precio_dominio) > 0 ? '<tr><td style="padding:6px 0;border-bottom:1px solid #eee">Dominio propio</td><td style="padding:6px 0;border-bottom:1px solid #eee;text-align:right">$' + cotNum(C.precio_dominio) + "</td></tr>" : "") +
+    '<tr><td style="padding:8px 0"><b>Total</b></td><td style="padding:8px 0;text-align:right"><b>$' + tot + "</b></td></tr></table>" + (C.nota ? "<p>" + C.nota + "</p>" : "") +
+    '<p><a href="' + url + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Ver, aceptar y pagar</a></p>');
+  if (ok) { poner(r, "Cotizaciones", "enviada", ahora()); cotHist(r, "Enviada por correo (" + u.usuario + ")"); }
+  else { try { bitacora("sistema", "cotización", "No salió el correo de " + C.codigo); } catch (e) {} }
+  return { ok: true, enviado: ok, url: url, mensaje: ok ? "Cotización enviada por correo." : "No salió el correo. Envía este enlace por WhatsApp." };
+}
+function cotDominio(d, u) {
+  var r = buscarFila("Cotizaciones", "codigo", String(d.codigo || "").trim().toUpperCase()); if (!r) return { ok: false, mensaje: "No encontramos esa cotización." };
+  var e = ["Por cotizar", "Pendiente de conectar", "Conectado"].indexOf(d.estado) >= 0 ? d.estado : ""; if (!e) return { ok: false, mensaje: "Estado no válido." };
+  poner(r, "Cotizaciones", "dominio_estado", e); cotHist(r, "Dominio: " + e + " (" + u.usuario + ")"); bitacora(u.usuario, "cotización dominio", r.o.codigo + " → " + e);
+  return { ok: true };
+}
+function cotCerrar(d, u) {
+  var r = buscarFila("Cotizaciones", "codigo", String(d.codigo || "").trim().toUpperCase()); if (!r) return { ok: false, mensaje: "No encontramos esa cotización." };
+  if (["Aceptada", "Pagada"].indexOf(r.o.estado) >= 0) return { ok: false, mensaje: "Ya tiene un pago; no se puede cerrar." };
+  poner(r, "Cotizaciones", "estado", "Rechazada"); cotHist(r, "Cerrada por " + u.usuario + (d.motivo ? ": " + limpio(d.motivo, 120) : "")); bitacora(u.usuario, "cotización cerrada", r.o.codigo);
+  return { ok: true };
+}
+/* Línea de compra «Página web · Cotización»: el precio SIEMPRE sale de la hoja, no del navegador */
+function cotParaCompra(it) {
+  var c = String(it.cot || "").trim().toUpperCase(), k = String(it.k || "").trim().toLowerCase();
+  if (!COT_RE.test(c) || !COT_K_RE.test(k)) return { error: "Revisa el enlace de tu cotización." };
+  var r = buscarFila("Cotizaciones", "codigo", c); if (!r || String(r.o.k) !== k) return { error: "No encontramos esa cotización." };
+  var C = r.o;
+  if (["Cotizada", "Aceptada"].indexOf(C.estado) < 0) return { error: "Esta cotización todavía no está lista para pagar." };
+  if (C.venta) { var v = buscarFila("Ventas", "codigo", C.venta); if (v && (v.o.estado === "Por confirmar" || v.o.estado === "Confirmada")) return { error: "Esta cotización ya tiene un pago en proceso." }; }
+  var total = cotTotal(C); if (!(total > 0)) return { error: "Esta cotización todavía no tiene precio." };
+  return { item: { sistema_id: "cotizacion", sistema: "Página web", opcion_id: "cot", opcion: "Cotización " + c + (C.tipo === "dominio" ? " · con dominio propio" : " · económica"), duracion_id: "1a", duracion: "1 año", cantidad: 1, precio: total, subtotal: total, tarjeta_id: "", cot: c } };
+}
+/* Después de una venta: la cotización pasa a Aceptada (cliente pagó) / Pagada (dueño confirmó) / vuelve a Cotizada (venta rechazada o anulada). Nunca rompe la venta. */
+function cotDespues(res, codVenta, evento) {
+  try {
+    if (!res || res.ok === false) return res;
+    var cod = evento === "aceptada" ? String(res.codigo || "") : String(codVenta || "").trim().toUpperCase();
+    if (!/^V-\d{6}-[A-Z0-9]{5}$/.test(cod)) return res;
+    var r = buscarFila("Ventas", "codigo", cod); if (!r) return res;
+    var cots = itemsDeVenta(r.o).filter(function (x) { return x && x.cot; }); if (!cots.length) return res;
+    cotLock(function () {
+      cots.forEach(function (x) {
+        var q = buscarFila("Cotizaciones", "codigo", x.cot); if (!q) return;
+        if (evento === "aceptada") { poner(q, "Cotizaciones", "estado", "Aceptada"); poner(q, "Cotizaciones", "venta", cod); cotHist(q, "El cliente envió su pago (" + cod + ")"); }
+        else if (evento === "pagada") { poner(q, "Cotizaciones", "estado", "Pagada"); if (q.o.tipo === "dominio" && !q.o.dominio_estado) poner(q, "Cotizaciones", "dominio_estado", "Pendiente de conectar"); else if (q.o.tipo === "dominio" && q.o.dominio_estado === "Por cotizar") poner(q, "Cotizaciones", "dominio_estado", "Pendiente de conectar"); cotHist(q, "Pago confirmado (" + cod + ")"); }
+        else if (evento === "liberar") { poner(q, "Cotizaciones", "estado", "Cotizada"); poner(q, "Cotizaciones", "venta", ""); cotHist(q, "La venta " + cod + " se rechazó o anuló"); }
+      });
+      return { ok: true };
+    });
+  } catch (e) { try { bitacora("sistema", "cotización", "No se pudo actualizar: " + String(e.message || e).slice(0, 200)); } catch (x) {} }
+  return res;
+}
+
 function guardarTarjeta(d) {
+  if(f01Activo())return f01Guardar(d);
+  return guardarTarjetaLegacy(d);
+}
+function guardarTarjetaLegacy(d) {
   var datos; try { datos = JSON.parse(String(d.datos || "")); } catch (e) { return { ok: false, mensaje: "Diseño no válido." }; }
   if (!datos || typeof datos !== "object" || String(d.datos).length > 20000) return { ok: false, mensaje: "Diseño no válido." };
   var cel = celularOk(datos.whatsapp);
@@ -1132,12 +1734,24 @@ function misCompras(codigos) {
   return { ok: true, datos: codigos.slice(0, 10).map(function (c) { return estadoCompra(c, T); }).filter(function (x) { return x.ok; }) };
 }
 function publicarTarjeta(d, u) {
+  if(!f01Activo())return publicarTarjetaLegacy(d,u);
+  var r=f01Lock(function(){return publicarTarjetaLegacy(d,u);});
+  if(r&&r.ok)f01Despues(String(d.id||''),'publicar');
+  return r;
+}
+function publicarTarjetaLegacy(d, u) {
   var T = filaTarjeta(String(d.id || "")); if (!T) return { ok: false, mensaje: "No encontramos esa tarjeta." };
   poner(T._r, "Tarjetas", "estado", "Publicada"); poner(T._r, "Tarjetas", "publicada", ahora());
   CacheService.getScriptCache().remove("tj_" + T.id); bitacora(u.usuario, "tarjeta publicada", T.id);
   return { ok: true, id: T.id, clave: T.clave, plan: T.plan, celular: T.celular, nombre: T.nombre, venta: T.venta, base: urlTarjetas() };
 }
 function estadoTarjeta(d, u) {
+  if(!f01Activo())return estadoTarjetaLegacy(d,u);
+  var r=f01Lock(function(){return estadoTarjetaLegacy(d,u);});
+  if(r&&r.ok)f01Despues(String(d.id||''),'estado');
+  return r;
+}
+function estadoTarjetaLegacy(d, u) {
   if (ESTADOS_TARJETA.indexOf(d.estado) < 0) return { ok: false, mensaje: "Estado no válido." };
   var T = filaTarjeta(String(d.id || "")); if (!T) return { ok: false, mensaje: "No encontramos esa tarjeta." };
   poner(T._r, "Tarjetas", "estado", d.estado); CacheService.getScriptCache().remove("tj_" + T.id); bitacora(u.usuario, "tarjeta", T.id + " → " + d.estado);

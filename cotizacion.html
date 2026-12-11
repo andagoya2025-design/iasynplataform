@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Mi cotización | IASYN</title>
+<meta name="description" content="Tu cotización de página web.">
+<meta name="theme-color" content="#0b0d12">
+<link rel="canonical" href="https://iasyndigital.fyi/cotizacion">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IASYN">
+<meta property="og:title" content="Mi cotización | IASYN">
+<meta property="og:description" content="Tu cotización de página web.">
+<meta property="og:image" content="https://iasyndigital.fyi/img/compartir.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="iconos/favicon.png">
+<link rel="apple-touch-icon" href="iconos/icono-192.png"><link rel="manifest" href="manifest-cliente.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IASYN"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="css/iasyn.css?v=1.10.11">
+<style>
+/* Fase 4 · fotografías editoriales · ámbito exclusivo de la portada */
+.fase4-portada .fase4-visual{position:relative;min-width:0;overflow:hidden;margin:0 0 20px;border-radius:14px;border:1px solid var(--linea);background:var(--tarjeta)}
+.fase4-portada .fase4-visual img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.fase4-portada .fase4-visual figcaption{position:absolute;bottom:8px;right:8px;padding:4px 8px;border-radius:6px;color:#fff;background:rgba(11,13,18,.9);font-size:.72rem}
+.fase4-portada.portada-mini .fase4-visual{margin:0}
+@media(max-width:900px){.fase4-portada .ficha-cabeza{gap:24px}.fase4-portada{padding:48px 0 36px}}
+</style>
+<meta name="robots" content="noindex">
+<style>
+.cot{padding:34px 0 60px}
+.cot-caja{max-width:640px;margin:0 auto;background:linear-gradient(180deg,#16263E,#0E1A2C);border:1px solid rgba(217,182,88,.38);border-radius:22px;padding:clamp(18px,4vw,34px);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.cot-caja h1{font-size:clamp(1.5rem,5.4vw,2.1rem);line-height:1.15;margin:6px 0 8px}
+.cot-caja h1 em{color:#D9B658;font-style:normal}
+.cot-caja .sub{color:var(--suave);margin-bottom:18px}
+.cot-caja .campo{margin-bottom:14px}
+.cot-caja .campo input,.cot-caja .campo select,.cot-caja .campo textarea{background:#0b1626;border-color:#2c405c;min-height:48px}
+.cot-caja .campo input:focus,.cot-caja .campo select:focus,.cot-caja .campo textarea:focus{border-color:#D9B658;box-shadow:0 0 0 3px rgba(217,182,88,.18)}
+.cot-caja .campo textarea{min-height:96px;resize:vertical}
+.cot-dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.cot-dos{grid-template-columns:1fr}}
+.cot-tipos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+@media(max-width:520px){.cot-tipos{grid-template-columns:1fr}}
+.cot-tipo{display:block;text-align:left;background:#0b1626;border:1.5px solid #2c405c;border-radius:14px;padding:14px;color:var(--texto);cursor:pointer;font:inherit;min-height:84px}
+.cot-tipo b{display:block;margin-bottom:3px}.cot-tipo small{color:var(--suave);line-height:1.35;display:block}
+.cot-tipo.sel{border-color:#D9B658;background:rgba(217,182,88,.10);box-shadow:0 0 0 3px rgba(217,182,88,.15)}
+.cot-nota{font-size:.82rem;color:var(--suave);margin-top:10px;text-align:center}
+.cot-ok{text-align:center}
+.cot-ok .gran{font-size:3rem;line-height:1}
+.cot-cod{display:inline-block;margin:10px 0;padding:8px 16px;border-radius:999px;border:1px dashed #D9B658;color:#D9B658;font-weight:800;letter-spacing:.08em}
+.cot-filas{margin:14px 0;border-top:1px solid #2c405c}
+.cot-fila{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #2c405c}
+.cot-fila.tot{font-size:1.25rem;font-weight:800;color:#D9B658;border-bottom:0}
+.cot-est{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.8rem;font-weight:700;background:rgba(217,182,88,.14);color:#D9B658;border:1px solid rgba(217,182,88,.4)}
+.cot-est.ok{background:rgba(47,191,113,.14);color:#57d896;border-color:rgba(47,191,113,.45)}
+.cot-acc{display:grid;gap:10px;margin-top:18px}
+.cot-acc .btn{width:100%;min-height:50px}
+.cot-hon{position:absolute;left:-9999px;opacity:0;height:0;width:0}
+</style>
+</head>
+<body>
+<header class="cabecera"><div class="contenedor">
+<a class="marca" href="index.html" aria-label="IASYN, inicio"><svg viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d77a"/><stop offset="1" stop-color="#b8922a"/></linearGradient></defs><path d="M16 2l12 14-12 14L4 16z" fill="url(#g)"/><path d="M16 8l6 8-6 8-6-8z" fill="#0b0d12"/></svg><b>IA<span>SYN</span></b></a>
+<nav class="menu" id="menu"><a href="index.html">Inicio</a><a href="sistemas.html">Sistemas</a><a href="tarjetas/">Tarjetas digitales</a><a href="servicios.html">Servicios</a><a href="precios.html">Precios</a><a href="agenda.html">Agenda una cita</a><a href="contacto.html">Contacto</a><a class="btn btn-oro btn-peq" href="comprar.html">Comprar</a></nav>
+<button class="btn-menu" id="btnMenu" aria-label="Abrir menú">☰</button>
+</div></header>
+<main>
+<section class="cot"><div class="contenedor"><div class="cot-caja" id="caja">
+<div id="vCarga"><span class="etiqueta">Mi cotización</span><h1>Cargando <em>tu cotización…</em></h1></div>
+<div id="vErr" class="oculto"><span class="etiqueta">Mi cotización</span><h1>No pudimos <em>abrirla</em></h1><p class="sub" id="errMsg">Revisa el enlace que te enviamos.</p><div class="cot-acc"><a class="btn btn-oro" href="cotizar.html">Pedir una cotización</a><a class="btn btn-verde" data-wa="Hola IASYN, necesito ayuda con mi cotización.">Escribir por WhatsApp</a></div></div>
+<div class="oculto" id="vCot"><span class="etiqueta">Mi cotización</span><h1 id="tit">Tu página web</h1>
+<p><span class="cot-est" id="est"></span> <span class="cot-cod" style="margin:0 0 0 6px;padding:4px 12px;font-size:.85rem" id="cod"></span></p>
+<p class="sub" style="margin-top:12px" id="intro"></p>
+<div class="cot-filas" id="filas"></div>
+<p class="sub" id="nota"></p>
+<div id="bDom" class="tarjeta oculto" style="margin-top:14px;background:#0b1626;border-color:#2c405c"><h3 style="font-size:1rem">🌐 Tu dominio propio</h3><p class="nota" id="domTxt"></p></div>
+<div class="cot-acc" id="acc"></div>
+<p class="cot-nota">Guarda este enlace: aquí ves el avance de tu página.</p></div>
+</div></div></section>
+</main>
+<footer class="pie"><div class="contenedor">
+<div class="rejilla">
+<div><a class="marca" href="index.html"><svg viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d77a"/><stop offset="1" stop-color="#b8922a"/></linearGradient></defs><path d="M16 2l12 14-12 14L4 16z" fill="url(#g)"/><path d="M16 8l6 8-6 8-6-8z" fill="#0b0d12"/></svg><b>IA<span>SYN</span></b></a>
+<p class="nota" style="margin-top:12px" data-k="pie_texto">Tecnología premium para negocios en evolución. Sistemas, páginas web, conectividad digital, inteligencia artificial y implementación técnica.</p>
+<div class="redes"><a data-red="facebook" href="#" aria-label="Facebook" class="oculto"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v8h4v-8h3l1-4h-4V8z"/></svg></a><a data-red="instagram" href="#" aria-label="Instagram" class="oculto"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 2c-2.7 0-3 0-4.1.1C4.4 2.3 2.3 4.4 2.1 7.9 2 9 2 9.3 2 12s0 3 .1 4.1c.2 3.5 2.3 5.6 5.8 5.8 1.1.1 1.4.1 4.1.1s3 0 4.1-.1c3.5-.2 5.6-2.3 5.8-5.8.1-1.1.1-1.4.1-4.1s0-3-.1-4.1c-.2-3.5-2.3-5.6-5.8-5.8C15 2 14.7 2 12 2z"/></svg></a><a data-red="tiktok" href="#" aria-label="TikTok" class="oculto"><svg viewBox="0 0 24 24"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.5V9.7a5.7 5.7 0 1 0 4.9 5.7V9a7.4 7.4 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/></svg></a></div></div>
+<div><h4>Sistemas</h4><a href="iasyn-medico.html">IASYN Médico</a><a href="odontologia.html">Odontología</a><a href="mipedido.html">MiPedido</a><a href="toque-urbano.html">Boutique</a><a href="agenda-de-citas.html">Agenda de citas</a></div>
+<div><h4>Servicios</h4><a href="paginas-web.html">Páginas web</a><a href="marketing-digital.html">Conectividad digital</a><a href="inteligencia-artificial.html">Inteligencia artificial</a><a href="capacitacion.html">Implementación técnica</a></div>
+<div><h4>IASYN</h4><a href="nosotros.html">Nosotros</a><a href="precios.html">Precios</a><a href="preguntas.html">Preguntas frecuentes</a><a href="contacto.html">Contacto</a><a href="terminos.html">Condiciones de licenciamiento</a><a href="privacidad.html">Política de privacidad</a></div>
+</div>
+<div class="legal"><span>© <span id="anio"></span> IASYN. Todos los derechos reservados.</span><span data-k="pie_ciudad">Guayaquil, Ecuador</span></div>
+</div></footer>
+<a class="wa oculto" id="waFlotante" href="#" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg></a>
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+<script src="js/config.js?v=1.9.3"></script>
+<script src="js/datos.js?v=1.10.11"></script>
+<script src="js/iasyn.js?v=1.10.11"></script>
+<script src="js/app.js?v=1.8.0"></script>
+<script src="js/asis-ventas.js?v=1.10.1-p4" defer></script>
+<script>
+(function(){
+  var I=window.IASYN,$=function(i){return document.getElementById(i)},q=new URLSearchParams(location.search),c=q.get("c")||"",k=q.get("k")||"";
+  var ESTADOS={Nueva:"⏳ Preparando tu precio",Cotizada:"💬 Lista para ti",Aceptada:"🧾 Pago en revisión",Pagada:"✅ Pagada",Rechazada:"Cerrada"};
+  function err(m){$("vCarga").classList.add("oculto");$("vErr").classList.remove("oculto");if(m)$("errMsg").textContent=m;document.dispatchEvent(new Event("iasyn:listo"))}
+  function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(x){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[x]})}
+  function fila(a,b,t){return '<div class="cot-fila'+(t?" tot":"")+'"><span>'+a+'</span><b>'+b+'</b></div>'}
+  if(!c||!k){try{var g=JSON.parse(localStorage.getItem("iasyn_cot")||"null");if(g){c=g.c;k=g.k}}catch(e){}}
+  if(!c||!k)return err("Abre el enlace que te enviamos por correo o WhatsApp.");
+  I.api("verCotizacion",{codigo:c,k:k}).then(function(r){
+    if(!r||!r.ok)return err(r&&r.mensaje);
+    var x=r.cotizacion;$("vCarga").classList.add("oculto");$("vCot").classList.remove("oculto");
+    $("tit").innerHTML="Hola, "+esc(x.cliente)+": tu <em>página web</em>";
+    $("est").textContent=ESTADOS[x.estado]||x.estado;$("est").classList.toggle("ok",x.estado==="Pagada");$("cod").textContent=x.codigo;
+    var f="",wa=I.linkWa("Hola IASYN, tengo una pregunta de mi cotización "+x.codigo+".");
+    if(x.estado==="Nueva"){$("intro").textContent="Estamos preparando el precio de "+x.negocio+". Te avisamos por correo y WhatsApp.";}
+    else if(x.estado==="Rechazada"){$("intro").textContent="Esta cotización está cerrada. Si aún la quieres, escríbenos.";}
+    else{
+      $("intro").textContent="Este es el precio para "+x.negocio+".";
+      f+=fila("Página web",I.dinero(x.precio_pagina));
+      if(Number(x.precio_dominio)>0)f+=fila("Dominio propio"+(x.dominio_deseado?" ("+esc(x.dominio_deseado)+")":""),I.dinero(x.precio_dominio));
+      f+=fila("Total",I.dinero(x.total),true);
+    }
+    $("filas").innerHTML=f;$("nota").textContent=x.nota||"";
+    if(x.tipo==="dominio"){$("bDom").classList.remove("oculto");
+      $("domTxt").textContent=x.estado==="Pagada"?(x.dominio_estado==="Conectado"?"✅ Tu dominio ya está conectado a tu página.":"🔧 Estamos conectando tu dominio. Te avisamos cuando esté listo."):"Cotizamos tu dominio junto con la página. Se conecta después del pago.";}
+    var a="";
+    if(x.pagable)a+='<a class="btn btn-oro" href="comprar.html?cot='+encodeURIComponent(x.codigo)+'&k='+encodeURIComponent(k)+'">'+(x.estado==="Aceptada"?"Ver mi pago":"Aceptar y pagar")+'</a>';
+    a+='<a class="btn btn-verde" target="_blank" rel="noopener" href="'+esc(wa)+'">Preguntar por WhatsApp</a>';
+    $("acc").innerHTML=a;
+    try{localStorage.setItem("iasyn_cot",JSON.stringify({c:x.codigo,k:k}))}catch(e){}
+  }).catch(function(){err("Sin conexión. Inténtalo otra vez.")});
+})();
+</script>
+</body>
+</html>

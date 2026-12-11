@@ -10,6 +10,20 @@
   /* Llega desde un botón «Comprar» de un producto o desde el diseñador de tarjetas: se agrega al carrito */
   (function entrada() {
     var s = q.get("s"), o = q.get("o"), t = /^[a-z0-9-]{1,40}$/.test(q.get("t") || "") ? q.get("t") : "", wa = q.get("d") === "wa";
+    /* 1.10.11 · llega desde «Mi cotización» (código + clave): el precio sale de la cotización */
+    var cc = String(q.get("cot") || "").toUpperCase(), ck = String(q.get("k") || "").toLowerCase();
+    if (cc) {
+      try { history.replaceState(null, "", location.pathname); } catch (e) {}
+      if (/^C-\d{6}-[A-Z0-9]{5}$/.test(cc) && /^[a-f0-9]{20}$/.test(ck)) {
+        I.api("verCotizacion", { codigo: cc, k: ck }).then(function (r) {
+          var c = r && r.ok && r.cotizacion, n = $("notaTarjeta");
+          if (!c || !c.pagable || !(Number(c.total) > 0)) { n.textContent = (r && r.mensaje) || "Esta cotización todavía no está lista para pagar."; n.style.color = "#ffb4a8"; n.classList.remove("oculto"); return; }
+          K.agregarCot({ cot: cc, k: ck, p: c.total, nom: "Cotización " + cc + (c.dominio_deseado && c.tiene_dominio !== "sí" && Number(c.precio_dominio) > 0 ? " · con dominio propio" : "") });
+          n.textContent = "✓ Tu cotización de página web está en el carrito."; n.style.color = ""; n.classList.remove("oculto");
+        }).catch(function () { I.aviso("No pudimos cargar tu cotización. Inténtalo otra vez.", "error"); });
+      }
+      return;
+    }
     if (!s) return;
     var S = sistemaDe(s);
     if (!S) return;
@@ -346,7 +360,7 @@
     if (L0.length > 1 && estado.ver && estado.ver < "1.5.0") { b.disabled = false; b.textContent = "Enviar compra"; I.aviso("Estamos actualizando el sistema: por ahora envía un producto a la vez (quita los demás y vuelve a agregarlos después).", "error"); $("veloResumen").classList.add("oculto"); irA(1); return; }
     var L = L0, uno = L.length === 1 ? L[0] : null, notaPago = p.aCta ? "Pagó a: " + p.aCta.banco + " " + p.aCta.tipo + " ****" + String(p.aCta.numero).slice(-4) + ". " : "";
     var items = L.map(function (x) { var s = sistemaDe(x.s), o = s.opciones.filter(function (y) { return y.id === x.o; })[0], d = D.duracion.filter(function (y) { return y.id === x.d; })[0] || D.duracion[0];
-      return { sistema_id: x.s, sistema: s.nombre, opcion_id: x.o, opcion: o.nombre, duracion_id: s.unico ? "1a" : d.id, duracion: s.unico ? "Pago único" : d.nombre, cantidad: x.n || 1, tarjeta_id: x.t || "" }; });
+      return { sistema_id: x.s, sistema: s.nombre, opcion_id: x.o, opcion: o.nombre, duracion_id: s.unico ? "1a" : d.id, duracion: s.unico ? "Pago único" : d.nombre, cantidad: x.n || 1, tarjeta_id: x.t || "", cot: x.cot || "", k: x.k || "" }; });
     var P0 = plan(), tot = P0.total;
     I.api("crearCompra", {
       items: items,

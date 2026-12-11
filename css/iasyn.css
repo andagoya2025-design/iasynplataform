@@ -217,7 +217,7 @@ a.consultar.mas{color:#57d896}
 .qr-pago{display:block;width:min(240px,70vw);margin:12px auto;border-radius:14px;background:#fff;padding:8px}
 
 /* 1.9.9 · duraciones apagadas en el panel: no se muestran sus columnas */
-.sin-3a [data-col="3a"],.sin-3a [data-precio3],.sin-sv [data-col="sv"],.sin-sv [data-preciosv]{display:none!important}
+.sin-2a [data-col="2a"],.sin-2a [data-precio2],.sin-3a [data-col="3a"],.sin-3a [data-precio3],.sin-sv [data-col="sv"],.sin-sv [data-preciosv]{display:none!important}
 /* 1.9.9 · carrito premium: duración en tarjetas, forma de pago en botones, garantías */
 .volver-compra{display:inline-flex;align-items:center;gap:6px;color:var(--oro);font-weight:700;text-decoration:none;margin:0 0 10px;min-height:40px}
 .durs{display:grid;gap:8px;grid-column:1/-1;margin-top:10px}
