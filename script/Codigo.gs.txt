@@ -5,7 +5,8 @@
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.10.16";
+var VERSION = "1.11.0";
+// 1.11.0 · (11/12) ACEPTACIÓN DEL CONTRATO CON PRUEBA (hoja «Aceptaciones», interruptor «aceptacion_activa» = no) y LÍMITES DE CAMBIOS de tarjetas por mes (hoja «LimitesTarjeta», interruptor «limites_activos» = no). Todo lo variable vive en la hoja Configuracion. Correos del cliente y del dueño: sin cambios (correoCliente, avisar, tablaItems, reenviarCorreo, claveCliente idénticas).
 var VERSION_CATALOGO = "1.10.11"; // 1.10.11: IASYN Médico 1/2/3 médicos y licencia de 2 años (una sola migración, no toca precios que ya cambiaste).
 // 1.10.12 · Multiplicadores de 2/3 años leídos con cuidado (si la hoja guarda 1,6 como fecha o texto, usa el valor de fábrica y no cobra $0). Cotizaciones: freno general contra abuso del formulario (máx. 20 solicitudes por hora en total y 3 por correo) para no gastar la cuota de correo ni escribir a terceros. Nada más cambia.
 // 1.10.11 · IASYN Médico: 1, 2 y 3 médicos y licencia de 2 años; «Para siempre» ya no se vende; COTIZACIONES de páginas web (crear, ver, fijar precio, enviar por correo, aceptar y pagar, dominio); respaldo privado en la raíz de Mi unidad. El código de correo de compras NO cambia.
@@ -27,7 +28,11 @@ var HOJAS = {
   Usuarios: ["usuario", "nombre", "sal", "hash", "rol", "activo", "creado"],
   Bitacora: ["fecha", "usuario", "accion", "detalle"],
   Cotizaciones: ["codigo", "fecha", "estado", "nombre", "celular", "correo", "negocio", "ciudad", "tipo", "necesidades", "dominio_deseado", "tiene_dominio", "precio_pagina", "precio_dominio", "total", "nota", "k", "venta", "dominio_estado", "enviada", "historial"],
-  Tarjetas: ["id", "fecha", "actualizada", "estado", "plan", "nombre", "celular", "pin", "clave", "datos", "logo", "portada", "fondo", "venta", "publicada", "galeria", "f01_op", "url_publica", "id_carpeta", "url_carpeta", "id_propietario"] // 1.10.10: al final, se agregan solas
+  Tarjetas: ["id", "fecha", "actualizada", "estado", "plan", "nombre", "celular", "pin", "clave", "datos", "logo", "portada", "fondo", "venta", "publicada", "galeria", "f01_op", "url_publica", "id_carpeta", "url_carpeta", "id_propietario"], // 1.10.10: al final, se agregan solas
+  /* 1.11.0 · prueba de que el cliente aceptó (una fila por compra; no se borra ni se edita desde el panel) */
+  Aceptaciones: ["codigo", "fecha", "contrato_version", "contrato_hash", "privacidad_version", "privacidad_hash", "anexo_version", "anexo_hash", "casillas", "nombre", "identificacion", "correo", "celular", "ciudad", "pais", "navegador"],
+  /* 1.11.0 · uso mensual de cambios por tarjeta + extras que da el dueño (valen solo ese mes) */
+  LimitesTarjeta: ["tarjeta_id", "mes", "imagenes", "logos", "textos", "extra_imagenes", "extra_logos", "extra_textos", "nota"]
 };
 var CONFIG_INICIAL = [
   ["empresa", "IASYN", "Nombre de tu empresa"],
@@ -66,8 +71,29 @@ var CONFIG_INICIAL = [
   ["ejemplo_pagina-odontologia", "", "Enlace «Míralo funcionando» Página Odontología"],
   ["ejemplo_tarjeta-digital", "https://iasyndigital.fyi/tarjetas/disenos/", "Enlace «Míralo funcionando» Tarjeta digital"],
   ["intentos_max", "10", "Intentos de ingreso antes de esperar"],
-  ["intentos_minutos", "5", "Minutos de espera tras muchos intentos"]
+  ["intentos_minutos", "5", "Minutos de espera tras muchos intentos"],
+  /* 1.11.0 · aceptación del contrato */
+  ["aceptacion_activa", "no", "Pedir que el cliente acepte el contrato antes de pagar (sí/no). Déjalo en «no» hasta que tu abogado apruebe los textos"],
+  ["contrato_version", "L-1.0", "Versión vigente del Contrato de licencia (tiene que coincidir con la página de esa versión)"],
+  ["contrato_hash", "", "Huella SHA-256 del texto vigente del contrato (opcional: si la llenas, solo se acepta ese texto exacto)"],
+  ["anexo_version", "D-1.0", "Versión vigente del Anexo de datos de pacientes"],
+  ["anexo_hash", "", "Huella SHA-256 del texto vigente del anexo (opcional)"],
+  ["privacidad_version", "P-1.0", "Versión vigente de la Política de privacidad"],
+  ["privacidad_hash", "", "Huella SHA-256 del texto vigente de la política (opcional)"],
+  ["anexo_sistemas", "iasyn-medico,aurosanax-erp", "Productos que piden aceptar también el Anexo de datos (separados por coma)"],
+  ["aceptacion_guardar_navegador", "sí", "Guardar el navegador del cliente como parte de la prueba (confirmar con tu abogado)"],
+  /* 1.11.0 · límites de cambios de tarjetas publicadas (valor vacío = sin límite) */
+  ["limites_activos", "no", "Límites de cambios por mes en tarjetas publicadas (sí/no). Interruptor general"],
+  ["lim_imagenes_elite", "6", "Premium Elite: imágenes nuevas por mes (propuesta, vacío = sin límite)"],
+  ["lim_logos_elite", "2", "Premium Elite: cambios de logo por mes (propuesta, vacío = sin límite)"],
+  ["lim_textos_elite", "30", "Premium Elite: guardados de texto por mes (propuesta, vacío = sin límite)"]
 ];
+var CLAVES_1110 = ["aceptacion_activa", "contrato_version", "contrato_hash", "anexo_version", "anexo_hash", "privacidad_version", "privacidad_hash", "anexo_sistemas", "aceptacion_guardar_navegador", "limites_activos", "lim_imagenes_elite", "lim_logos_elite", "lim_textos_elite"];
+/* 1.11.0 · agrega a la hoja Configuracion las claves nuevas que falten (no cambia las que ya existen) */
+function asegurarConfigNueva() {
+  var cfg = mapa("Configuracion", "clave", "valor");
+  CONFIG_INICIAL.forEach(function (r) { if (CLAVES_1110.indexOf(r[0]) >= 0 && !(r[0] in cfg)) agregar("Configuracion", { clave: r[0], valor: r[1], descripcion: r[2] }); });
+}
 var PRECIOS_INICIALES = [
   ["iasyn-medico", "1", "IASYN Médico", "Consultorio · 1 médico", 1000], ["iasyn-medico", "2", "IASYN Médico", "Clínica · 2 médicos", 1600], ["iasyn-medico", "3", "IASYN Médico", "Clínica · 3 médicos", 2000],
   ["mipedido", "1", "MiPedido", "1 local", 500], ["mipedido", "2-3", "MiPedido", "2 a 3 locales", 800], ["mipedido", "4-5", "MiPedido", "4 a 5 locales", 1200],
@@ -158,7 +184,7 @@ function doPost(e) {
       case "estadoCita": return salida(estadoCita(d, u));
       case "precios": migrarCatalogo(); return salida({ ok: true, datos: filas("Precios").map(function (r) { r.opcion_id = idOpc(r.opcion_id); return r; }) });
       case "guardarPrecios": return salida(guardarPrecios(d, u));
-      case "config": return salida({ ok: true, datos: filas("Configuracion") });
+      case "config": asegurarConfigNueva(); return salida({ ok: true, datos: filas("Configuracion") });
       case "guardarConfig": return salida(guardarClaves("Configuracion", "valor", d.datos, u));
       case "contenido": return salida({ ok: true, datos: filas("Contenido") });
       case "guardarContenido": return salida(guardarClaves("Contenido", "texto", d.datos, u));
@@ -167,6 +193,9 @@ function doPost(e) {
       case "limpiarPruebas": return salida(limpiarPruebas(d, u)); // 1.10.5
       case "bitacora": return salida({ ok: true, datos: filas("Bitacora").reverse().slice(0, 300) });
       case "cerrar": CacheService.getScriptCache().remove("t_" + d.token); return salida({ ok: true });
+      case "limitesTarjetas": return salida(limitesPanel()); // 1.11.0
+      case "darExtraTarjeta": return salida(darExtraTarjeta(d, u)); // 1.11.0
+      case "aceptaciones": return salida({ ok: true, datos: filas("Aceptaciones").reverse().slice(0, 300) }); // 1.11.0: solo lectura
       case "tarjetas": return salida({ ok: true, datos: filas("Tarjetas").reverse().map(function (t) { delete t.pin; delete t.datos; return t; }), base: urlTarjetas() });
       case "publicarTarjeta": return salida(publicarTarjeta(d, u));
       case "estadoTarjeta": return salida(estadoTarjeta(d, u));
@@ -262,6 +291,7 @@ function publico() {
   migrarCatalogo();
   var cfg = mapa("Configuracion", "clave", "valor"), pub = {};
   ["whatsapp", "correo", "banco", "tipo_cuenta", "numero_cuenta", "titular", "cedula_titular", "payphone", "paypal", "deuna_qr", "descuento_pago_completo", "mult_2a", "mult_3a", "mult_sv", "venta_2a", "venta_3a", "venta_sv", "venta_50", "agenda_dias", "agenda_desde", "agenda_hasta", "agenda_minutos", "agenda_dias_adelante", "agenda_linea", "agenda_presencial", "agenda_llamada", "agenda_direccion", "agenda_almuerzo_desde", "agenda_almuerzo_hasta", "agenda_sab_desde", "agenda_sab_hasta", "agenda_cerrados", "agenda_abiertos", "agenda_horas_cerradas", "dias_historial_cliente", "facebook", "instagram", "tiktok", "video_nosotros"].forEach(function (k) { if (cfg[k]) pub[k] = cfg[k]; });
+  ["aceptacion_activa", "contrato_version", "contrato_hash", "anexo_version", "anexo_hash", "privacidad_version", "privacidad_hash", "anexo_sistemas"].forEach(function (k) { if (cfg[k] != null && cfg[k] !== "") pub[k] = cfg[k]; }); // 1.11.0
   Object.keys(cfg).forEach(function (k) { if (k.indexOf("ejemplo_") === 0 && cfg[k]) pub[k] = cfg[k]; });
   var pr = {}; filas("Precios").forEach(function (r) { if (String(r.activo).toLowerCase() !== "no" && r.precio !== "") pr[r.sistema_id + "|" + idOpc(r.opcion_id)] = Number(String(r.precio).replace(/[^0-9.]/g, "")); });
   var out = { ok: true, datos: { config: pub, contenido: mapa("Contenido", "clave", "texto"), precios: pr } };
@@ -395,10 +425,13 @@ function crearCompra(d) {
   if (C.error) return { ok: false, mensaje: C.error };
   var I = C.items, uno = I[0], varios = I.length > 1, PP = planPago(I, C.total, d.modalidad, cfg);
   C.total = PP.total;
+  var ACE = verAceptacion(d, I, cfg); // 1.11.0: null si el interruptor está apagado
+  if (ACE && !ACE.ok) return ACE;
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   var cod;
   try {
     cod = codigo("V");
+    if (ACE) guardarAceptacion(cod, d, ACE.reg); // 1.11.0: primero la prueba; si no se puede guardar, no se crea la compra
     var f = porWa ? { getId: function () { return ""; } } : carpeta("IASYN · Comprobantes").createFile(Utilities.newBlob(Utilities.base64Decode(d.archivo.b64), tipo, cod + (tipo === "application/pdf" ? ".pdf" : ".jpg")));
     agregar("Ventas", { codigo: cod, fecha: ahora(), estado: "Por confirmar", sistema_id: varios ? "carrito" : uno.sistema_id, sistema: varios ? I.length + " productos" : uno.sistema,
       opcion_id: varios ? "" : uno.opcion_id, opcion: limpio(varios ? I.map(function (x) { return x.sistema + " " + x.opcion; }).join(" + ") : uno.opcion, 300),
@@ -421,8 +454,53 @@ function crearCompra(d) {
     (PP.saldo > 0 ? "<p>Pagas ahora <b>$" + PP.a_pagar + "</b>. El saldo de <b>$" + PP.saldo + "</b> se paga al entregarte tu sistema.</p>" : "") +
     "<p>⏳ <b>Estamos verificando tu pago.</b> Apenas lo veamos en nuestra cuenta, te avisamos y activamos tu compra.</p>" +
     '<p><a href="' + urlCliente() + "?c=" + cod + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Seguir mi compra</a></p>', d.celular);
+  if (ACE) correoAceptacion(d.correo, cod, ACE.reg); // 1.11.0: copia aparte; no toca los correos de siempre
   return { ok: true, codigo: cod, total: C.total, a_pagar: PP.a_pagar, saldo: PP.saldo, descuento: PP.descuento, items: I };
 }
+/* ============ 1.11.0 · Aceptación del contrato con prueba ============
+   Solo actúa si la hoja Configuracion tiene aceptacion_activa = sí (viene en «no»: nada cambia hasta que el abogado apruebe los textos).
+   El navegador manda, por cada documento: acepto, versión y huella SHA-256 del texto que mostró. Aquí se comprueba que la versión
+   (y la huella, si el dueño la fijó) sea la vigente y se guarda UNA fila en «Aceptaciones» antes de crear la compra.
+   Nota técnica: un Apps Script publicado como web no puede leer la IP del cliente; por eso no se guarda IP. */
+function cfgSi(v, def) { var t = String(v == null ? "" : v).trim().toLowerCase(); return t === "" ? !!def : /^(si|sí|s|1|true|yes)$/.test(t); }
+function necesitaAnexo(items, cfg) {
+  var lista = String(cfg.anexo_sistemas == null ? "iasyn-medico,aurosanax-erp" : cfg.anexo_sistemas).split(",").map(function (x) { return x.trim(); }).filter(Boolean);
+  return items.some(function (x) { return lista.indexOf(String(x.sistema_id)) >= 0; });
+}
+var DOC_ACEPTACION = [["contrato", "L-1.0", "el Contrato de licencia y la Política de privacidad"], ["privacidad", "P-1.0", "el Contrato de licencia y la Política de privacidad"], ["anexo", "D-1.0", "el Anexo de datos de pacientes"]];
+function verAceptacion(d, items, cfg) {
+  if (!cfgSi(cfg.aceptacion_activa, false)) return null;
+  var A = (d && d.aceptacion) || {}, anexo = necesitaAnexo(items, cfg), reg = { anexo: null };
+  for (var i = 0; i < DOC_ACEPTACION.length; i++) {
+    var k = DOC_ACEPTACION[i][0], por = DOC_ACEPTACION[i][2];
+    if (k === "anexo" && !anexo) continue;
+    var a = A[k] || {};
+    if (a.acepto !== true) return { ok: false, aceptacion: true, mensaje: "Marca la casilla para aceptar " + por + " antes de pagar." };
+    var ver = String(cfg[k + "_version"] || DOC_ACEPTACION[i][1]);
+    if (String(a.version || "") !== ver) return { ok: false, aceptacion: true, actualizar: true, mensaje: "El texto de " + por + " cambió. Recarga la página, léelo y vuelve a marcar la casilla." };
+    var h = String(a.hash || "").toLowerCase(), hv = String(cfg[k + "_hash"] || "").trim().toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(h)) return { ok: false, aceptacion: true, actualizar: true, mensaje: "No pudimos comprobar el texto que aceptaste. Recarga la página e inténtalo otra vez." };
+    if (hv && hv !== h) return { ok: false, aceptacion: true, actualizar: true, mensaje: "El texto de " + por + " cambió. Recarga la página, léelo y vuelve a marcar la casilla." };
+    reg[k] = { version: ver, hash: h };
+  }
+  reg.navegador = cfgSi(cfg.aceptacion_guardar_navegador, true) ? limpio(A.navegador, 200) : "";
+  return { ok: true, reg: reg };
+}
+function guardarAceptacion(cod, d, reg) {
+  agregar("Aceptaciones", { codigo: cod, fecha: ahora(), contrato_version: reg.contrato.version, contrato_hash: reg.contrato.hash, privacidad_version: reg.privacidad.version, privacidad_hash: reg.privacidad.hash,
+    anexo_version: reg.anexo ? reg.anexo.version : "", anexo_hash: reg.anexo ? reg.anexo.hash : "", casillas: "contrato+privacidad" + (reg.anexo ? "+anexo" : ""),
+    nombre: limpio(d.nombre, 100), identificacion: limpio(d.ruc, 20), correo: limpio(d.correo, 100), celular: limpio(d.celular, 20), ciudad: limpio(d.ciudad, 60), pais: limpio(d.pais, 60), navegador: reg.navegador });
+}
+function urlLegal(prefijo, version) { return String(urlPanel()).replace(/panel(\.html)?([?#].*)?$/, "") + "legal/" + prefijo + "-" + version + ".html"; }
+function correoAceptacion(to, cod, reg) { // correo APARTE (usa correoCliente tal cual; no cambia ninguna función de correo)
+  try {
+    var f = [["Contrato de licencia", "contrato", reg.contrato], ["Política de privacidad", "privacidad", reg.privacidad]];
+    if (reg.anexo) f.push(["Anexo de datos de pacientes", "anexo-datos", reg.anexo]);
+    var li = f.map(function (x) { return '<li><a href="' + urlLegal(x[1], x[2].version) + '">' + x[0] + "</a> · versión " + x[2].version + '<br><span style="color:#777;font-size:12px">Huella: ' + x[2].hash.slice(0, 16) + "…</span></li>"; }).join("");
+    correoCliente(to, "Tu aceptación · compra " + cod, "<h2>Guardamos tu aceptación</h2><p>Al pagar la compra <b>" + cod + "</b> aceptaste estos documentos. Cada enlace abre la versión exacta que aceptaste:</p><ul>" + li + "</ul><p>Guarda este correo como tu copia.</p>");
+  } catch (e) { try { bitacora("sistema", "correo", "No se pudo enviar la copia de aceptación: " + String(e).slice(0, 150)); } catch (x) {} }
+}
+
 /* 1.10.5 · «🧹 Borrar compras de prueba» (pedido del dueño 08/12): primero una COPIA de toda la hoja, luego borra las filas
    (deja la fila de títulos) SOLO de Ventas / Clientes / Citas. Licencias, Precios, Configuración, Contenido, Usuarios y Tarjetas NO se tocan. */
 function limpiarPruebas(d, u) {
@@ -1619,9 +1697,88 @@ function cotDespues(res, codVenta, evento) {
 }
 
 function guardarTarjeta(d) {
-  if(f01Activo())return f01Guardar(d);
-  return guardarTarjetaLegacy(d);
+  var LIM = limitesAntes(d); // 1.11.0: null si el interruptor está apagado o la tarjeta no está publicada
+  if (LIM && LIM.bloqueo) return LIM.bloqueo;
+  var res = f01Activo() ? f01Guardar(d) : guardarTarjetaLegacy(d);
+  limitesDespues(LIM, res);
+  return res;
 }
+/* ============ 1.11.0 · Límites de cambios de tarjetas publicadas ============
+   Solo actúa si Configuracion tiene limites_activos = sí (viene en «no»). Cuenta POR MES (hora de Guayaquil) las imágenes nuevas,
+   los cambios de logo y los guardados de texto de una tarjeta PUBLICADA. Los límites salen de lim_<tipo>_<plan> en Configuracion
+   (vacío = sin límite). El dueño puede dar extras desde el panel (valen solo en el mes en que se dan). Si algo falla al revisar,
+   NO se bloquea al cliente. El control no usa candado propio: en un doble clic simultáneo podría pasarse por uno. */
+var TIPOS_LIMITE = { imagenes: "imágenes nuevas", logos: "cambios de logo", textos: "guardados de texto" };
+function mesTxt() { return Utilities.formatDate(new Date(), "America/Guayaquil", "yyyy-MM"); }
+function numUso(v) { var n = Number(String(v == null ? "" : v).trim()); return isFinite(n) && n > 0 ? Math.floor(n) : 0; }
+function limiteDe(cfg, tipo, plan) { var v = cfg["lim_" + tipo + "_" + plan]; if (v == null || String(v).trim() === "") return null; var n = Number(String(v).trim().replace(",", ".")); return isFinite(n) && n >= 0 ? Math.floor(n) : null; }
+function canon(o) { if (Array.isArray(o)) return "[" + o.map(canon).join(",") + "]"; if (o && typeof o === "object") return "{" + Object.keys(o).sort().map(function (k) { return JSON.stringify(k) + ":" + canon(o[k]); }).join(",") + "}"; return JSON.stringify(o); }
+function sinImagenes(o) { var c = {}; Object.keys(o || {}).forEach(function (k) { if (["logo", "portada", "fondoFoto", "galeria"].indexOf(k) < 0) c[k] = o[k]; }); return c; }
+function costoCambio(d, T) {
+  var c = { imagenes: 0, logos: 0, textos: 0 };
+  ["portada", "fondo"].forEach(function (k) { if (d[k] && d[k].b64) c.imagenes++; });
+  if (Array.isArray(d.galeria)) d.galeria.slice(0, 6).forEach(function (g) { if (g && g.b64) c.imagenes++; });
+  if (d.logo && d.logo.b64) c.logos++;
+  try { if (canon(sinImagenes(JSON.parse(String(d.datos || "")))) !== canon(sinImagenes(JSON.parse(String(T.datos || "{}"))))) c.textos = 1; } catch (e) { c.textos = 1; }
+  return c;
+}
+function usoMes(id, crear) {
+  var v = hoja("LimitesTarjeta").getDataRange().getValues(), cab = cabecera("LimitesTarjeta"), ii = cab.indexOf("tarjeta_id"), im = cab.indexOf("mes"), mes = mesTxt();
+  for (var r = 1; r < v.length; r++) if (texto(v[r][ii]) === String(id) && texto(v[r][im]) === mes) return { h: hoja("LimitesTarjeta"), fila: r + 1, datos: v[r], o: objeto(cab, v[r]) };
+  if (!crear) return null;
+  agregar("LimitesTarjeta", { tarjeta_id: id, mes: mes, imagenes: 0, logos: 0, textos: 0, extra_imagenes: 0, extra_logos: 0, extra_textos: 0 });
+  return usoMes(id, false);
+}
+function resumenLimites(id, cfg, plan) {
+  var U = usoMes(id, false), o = {};
+  Object.keys(TIPOS_LIMITE).forEach(function (t) {
+    var lim = limiteDe(cfg, t, plan), us = U ? numUso(U.o[t]) : 0, ex = U ? numUso(U.o["extra_" + t]) : 0;
+    o[t] = { limite: lim, usado: us, extra: ex, quedan: lim === null ? null : Math.max(0, lim + ex - us) };
+  });
+  return o;
+}
+function limitesAntes(d) {
+  try {
+    var cfg = mapa("Configuracion", "clave", "valor");
+    if (!cfgSi(cfg.limites_activos, false) || !d || !d.id) return null;
+    var T = filaTarjeta(String(d.id));
+    if (!T || T.clave !== d.clave || T.estado !== "Publicada") return null;
+    var el = eliteDe(T); if (el && el.bloqueada) return null; // la renovación la pide el guardado normal
+    var plan = String(T.plan || ""), R = resumenLimites(T.id, cfg, plan), hay = Object.keys(R).some(function (t) { return R[t].limite !== null; });
+    if (!hay) return null;
+    var costo = costoCambio(d, T), ctx = { id: T.id, plan: plan, costo: costo }, sobra = null;
+    Object.keys(TIPOS_LIMITE).forEach(function (t) { if (!sobra && R[t].limite !== null && costo[t] > R[t].quedan) sobra = t; });
+    if (sobra) ctx.bloqueo = { ok: false, limite: true, tipo: sobra, limites: R, mensaje: "Llegaste al límite de este mes: " + (R[sobra].quedan > 0 ? "te quedan " + R[sobra].quedan + " " + TIPOS_LIMITE[sobra] + " y este cambio usa " + costo[sobra] : "ya usaste tus " + (R[sobra].limite + R[sobra].extra) + " " + TIPOS_LIMITE[sobra]) + ". Se renuevan el día 1 del próximo mes. Si lo necesitas hoy, escríbenos por WhatsApp." };
+    return ctx;
+  } catch (e) { try { bitacora("sistema", "limites", "No se pudo revisar: " + String(e).slice(0, 150)); } catch (x) {} return null; }
+}
+function limitesDespues(ctx, res) {
+  try {
+    if (!ctx || !res || !res.ok) return;
+    var U = usoMes(ctx.id, true);
+    Object.keys(TIPOS_LIMITE).forEach(function (t) { if (ctx.costo[t] > 0) poner(U, "LimitesTarjeta", t, numUso(U.o[t]) + ctx.costo[t]); });
+    res.limites = resumenLimites(ctx.id, mapa("Configuracion", "clave", "valor"), ctx.plan);
+  } catch (e) { try { bitacora("sistema", "limites", "No se pudo contar: " + String(e).slice(0, 150)); } catch (x) {} }
+}
+function limitesPanel() {
+  var cfg = mapa("Configuracion", "clave", "valor");
+  var datos = filas("Tarjetas").filter(function (T) { return T.estado === "Publicada"; }).map(function (T) { return { id: T.id, nombre: T.nombre, plan: T.plan, limites: resumenLimites(T.id, cfg, String(T.plan || "")) }; });
+  return { ok: true, mes: mesTxt(), activos: cfgSi(cfg.limites_activos, false), datos: datos };
+}
+function darExtraTarjeta(d, u) {
+  if (u.rol !== "Administrador") return { ok: false, mensaje: "Solo el administrador puede hacer este cambio." };
+  var id = String(d.id || ""), t = String(d.tipo || ""), n = Math.floor(Number(d.cantidad));
+  if (!buscarFila("Tarjetas", "id", id)) return { ok: false, mensaje: "No encontramos esa tarjeta." };
+  if (!(t in TIPOS_LIMITE)) return { ok: false, mensaje: "Tipo de cambio no válido." };
+  if (!(n >= 1 && n <= 20)) return { ok: false, mensaje: "La cantidad va de 1 a 20." };
+  var U = usoMes(id, true), nuevo = numUso(U.o["extra_" + t]) + n;
+  poner(U, "LimitesTarjeta", "extra_" + t, nuevo);
+  if (d.nota) poner(U, "LimitesTarjeta", "nota", limpio(d.nota, 120));
+  bitacora(u.usuario, "extra tarjeta", id + " · +" + n + " " + TIPOS_LIMITE[t] + " (" + mesTxt() + ")");
+  var T = buscarFila("Tarjetas", "id", id).o;
+  return { ok: true, limites: resumenLimites(id, mapa("Configuracion", "clave", "valor"), String(T.plan || "")) };
+}
+
 function guardarTarjetaLegacy(d) {
   var datos; try { datos = JSON.parse(String(d.datos || "")); } catch (e) { return { ok: false, mensaje: "Diseño no válido." }; }
   if (!datos || typeof datos !== "object" || String(d.datos).length > 20000) return { ok: false, mensaje: "Diseño no válido." };

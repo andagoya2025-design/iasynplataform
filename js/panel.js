@@ -198,7 +198,7 @@
   $("btnSalir").onclick = function () { salir(false); };
   /* 1.10.23 · VERSIONES siempre a la vista (pedido del dueño 08/12): panel + script que está corriendo en Google.
      Si el script es más viejo que el que este panel espera, avisa «Pega el script X». Subir SCRIPT_ESPERADO cada vez que se entrega un script nuevo. */
-  var PANEL_V = "1.10.33", SCRIPT_ESPERADO = "1.10.16";
+  var PANEL_V = "1.10.34", SCRIPT_ESPERADO = "1.11.0";
   function cmpV(a, b) { a = String(a || "0").split(".").map(Number); b = String(b || "0").split(".").map(Number); for (var i = 0; i < 3; i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
   function pintarVersiones() {
     var el = $("versiones"); if (!el) return;
@@ -402,6 +402,12 @@
         /* Estado del pago de cada tarjeta (según su venta) para no confundir «Pago en revisión» con «ya pagada» */
         var EV = {}; ((CACHE.ventas || {}).datos || []).forEach(function (v) { EV[v.codigo] = v.estado; });
         if (!CACHE.ventas) api("ventas").then(function (rv) { if (rv && rv.ok) { CACHE.ventas = rv; if (S.sec === "tarjetas") ir("tarjetas"); } }).catch(function () {});
+        /* 1.10.34 · uso de cambios del mes por tarjeta (solo si el script es 1.11.0 y limites_activos = sí) */
+        var LM = {}; ((CACHE.lim && CACHE.lim.activos && CACHE.lim.datos) || []).forEach(function (x) { LM[x.id] = x.limites; });
+        if (!CACHE.lim) api("limitesTarjetas").then(function (rl) { CACHE.lim = rl && rl.ok ? rl : { ok: false, activos: false, datos: [] }; if (S.sec === "tarjetas" && CACHE.lim.activos) ir("tarjetas"); }).catch(function () { CACHE.lim = { ok: false, activos: false, datos: [] }; });
+        var lineaLim = function (t) { var m = LM[t.id]; if (!m || t.estado !== "Publicada") return ""; var f = function (k, n) { var q = m[k]; return n + " <b>" + q.usado + (q.limite === null ? "" : "/" + (q.limite + q.extra)) + "</b>"; };
+          return '<div class="meta">📅 Cambios de este mes · ' + f("imagenes", "imágenes") + " · " + f("logos", "logos") + " · " + f("textos", "textos") + "</div>"; };
+        var btnsExtra = function (t) { if (!LM[t.id] || t.estado !== "Publicada") return ""; return [["imagenes", "imagen"], ["logos", "logo"], ["textos", "texto"]].map(function (k) { return '<button type="button" class="btn btn-gris btn-peq" data-extra="' + esc(t.id) + "|" + k[0] + '" title="Le da un cambio más solo este mes">➕ 1 ' + k[1] + "</button>"; }).join(""); };
         var estadoTar = function (t) { if (t.estado !== "Pago en revisión") return t.estado; var e = EV[t.venta]; return e === "Confirmada" ? "Pagada · lista para publicar" : e === "Rechazada" || e === "Anulada" ? "Pago " + e.toLowerCase() : "Pago por verificar"; };
         /* 1.9.1 (73) · herramientas de tarjetas ARRIBA (antes solo estaban al fondo de Resumen; no se quitó nada de allá) */
         var DIS = base + "crear/", herr = '<div class="item" style="border-color:var(--oro);margin-bottom:14px"><h3>🧰 Herramientas de tarjetas</h3><div class="fila-btn">' +
@@ -418,7 +424,7 @@
           buscador("qTar", "Buscar tarjeta, negocio o celular…") + lista(L, function (t) {
           var pub = t.estado === "Publicada", ver = base + "t/?id=" + encodeURIComponent(t.id) + (pub ? "" : "&k=" + encodeURIComponent(t.clave));
           return '<div class="item tar' + (t.estado === "Pago en revisión" ? " pend" : "") + '"><div class="cab"><div><h3>' + esc(t.nombre) + '</h3><div class="meta">' + esc(t.id) + " · plan <b>" + esc(t.plan || "—") + "</b> · " + esc(t.celular) + '</div><div class="meta">Creada ' + esc(t.fecha) + (t.venta ? " · compra <b>" + esc(t.venta) + "</b>" : " · sin compra todavía") + (t.publicada ? " · publicada " + esc(t.publicada) : "") + "</div></div>" + chipEstado(estadoTar(t)) + "</div>" +
-            '<div class="fila-btn"><a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(ver) + '" title="Mira la tarjeta tal como la verá el cliente">👀 Ver tarjeta</a>' +
+            lineaLim(t) + '<div class="fila-btn"><a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(ver) + '" title="Mira la tarjeta tal como la verá el cliente">👀 Ver tarjeta</a>' +
             /* Cambiar el diseño por el cliente (antes de publicar, o siempre si es Elite): se abre el mismo diseñador con su clave */
             (!pub || t.plan === "elite" ? '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(base + "crear/?id=" + encodeURIComponent(t.id) + "&k=" + encodeURIComponent(t.clave) + (EV[t.venta] === "Confirmada" ? "&pagada=1" : "")) + '" title="Corrige textos, colores, logo o servicios y toca «Guardar cambios»">✏️ Editar diseño</a>' : "") +
             (t.celular ? '<a class="btn btn-borde btn-peq" href="tel:+' + esc(String(t.celular).replace(/\D/g, "")) + '">📞 Llamar</a>' : "") +
@@ -427,7 +433,7 @@
             (!pub ? (EV[t.venta] !== "Anulada" && (EV[t.venta] === "Confirmada" || t.estado === "Suspendida") ? '<button class="btn btn-verde btn-peq" data-pub="' + esc(t.id) + '" data-venta="' + esc(t.venta) + '" data-ev="' + esc(EV[t.venta] || "") + '" title="Pone la tarjeta en internet con su enlace y te da el mensaje para enviárselo">🚀 ' + (t.estado === "Suspendida" ? "Volver a publicar" : "Publicar") + '</button>' :
               '<button class="btn btn-gris btn-peq apagado" data-pub="' + esc(t.id) + '" data-venta="' + esc(t.venta) + '" data-ev="' + esc(EV[t.venta] || "") + '" title="Primero verifica el pago en Ventas">🔒 ' + (EV[t.venta] === "Anulada" ? "Venta anulada" : t.venta ? "Primero verifica el pago" : "Sin compra · no publicar") + '</button>') : "") +
             (pub ? '<button class="btn btn-gris btn-peq" data-tes="' + esc(t.id) + '" data-v="Suspendida" title="La tarjeta deja de verse hasta que la publiques otra vez (p. ej. si no renovó)">⏸️ Suspender</button>' : "") +
-            (t.estado === "Suspendida" ? "" : "") +
+            btnsExtra(t) +
             '<a class="btn btn-gris btn-peq" target="_blank" rel="noopener" href="' + wa(t.celular, "Hola, te escribe IASYN sobre tu tarjeta digital «" + t.nombre + "»." + (t.venta ? "\n📦 Sigue tu compra: " + SEG + encodeURIComponent(t.venta) : "")) + '">💬 WhatsApp</a>' + (pub ? '<button type="button" class="btn btn-borde btn-peq" data-copiar="' + esc(base + "t/?id=" + encodeURIComponent(t.id)) + '">🔗 Copiar enlace</button>' : "") + "</div></div>";
         }, "Todavía no hay diseños. Aparecen cuando un cliente guarda su tarjeta en «Crea tu tarjeta».");
         filtrar("qTar", ".tar");
@@ -449,6 +455,14 @@
               ir("tarjetas");
               if (!esPrueba) avisarCliente("¿Avisar a " + x.nombre + "?", x.celular, msg);
             }).catch(function () { b.disabled = false; falla(); });
+          };
+        });
+        document.querySelectorAll("[data-extra]").forEach(function (b) {
+          b.onclick = function () {
+            var p = b.dataset.extra.split("|"), nom = { imagenes: "una imagen nueva", logos: "un cambio de logo", textos: "un guardado de texto" }[p[1]];
+            if (!pedirOk(b, { titulo: "Dar un cambio extra", ok: "Dar 1 extra", texto: "Le das " + nom + " más a esta tarjeta, solo este mes." })) return;
+            b.disabled = true;
+            api("darExtraTarjeta", { id: p[0], tipo: p[1], cantidad: 1, nota: "dado desde el panel" }).then(function (x) { aviso(x.ok ? "Listo: se dio 1 cambio extra este mes." : x.mensaje, x.ok ? "" : "error"); delete CACHE.lim; ir("tarjetas"); }).catch(function () { b.disabled = false; falla(); });
           };
         });
         document.querySelectorAll("[data-tes]").forEach(function (b) {

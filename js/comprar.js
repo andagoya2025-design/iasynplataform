@@ -165,7 +165,7 @@
     estado.paso = p;
     document.querySelectorAll(".paso-compra").forEach(function (el) { el.classList.toggle("oculto", +el.dataset.paso !== p); });
     document.querySelectorAll("#pasosCompra li").forEach(function (li) { var n = +li.dataset.p; li.className = n < p ? "hecho" : n === p ? "ahora" : ""; });
-    if (p === 3) { pintarPago(); estadoEnviar(); }
+    if (p === 3) { pintarPago(); pintarAcepto(); estadoEnviar(); }
     $("pasosCompra").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   document.addEventListener("click", function (e) { var b = e.target.closest("[data-ir]"); if (b && b.closest("#formCompra")) { e.preventDefault(); irA(+b.dataset.ir); } });
@@ -323,10 +323,46 @@
   /* 1.8.0 (41): el botón dice qué falta y se enciende solo cuando todo está listo */
   function estadoEnviar() {
     var b = $("btnEnviar"); if (!b) return;
-    var t = !estado.archivo && !$("porWa").checked ? "Sube tu comprobante para continuar" : !$("acepto").checked ? "Acepta los términos para continuar" : "";
+    var t = !estado.archivo && !$("porWa").checked ? "Sube tu comprobante para continuar" : !$("acepto").checked ? "Acepta los términos para continuar" : anexoPendiente() ? "Acepta el anexo de datos para continuar" : "";
     b.classList.toggle("apagado", !!t); b.setAttribute("aria-disabled", t ? "true" : "false"); b.textContent = t || "Revisar y enviar";
   }
-  $("porWa").addEventListener("change", estadoEnviar); $("acepto").addEventListener("change", estadoEnviar);
+  $("porWa").addEventListener("change", estadoEnviar); $("acepto").addEventListener("change", estadoEnviar); $("aceptoAnexo").addEventListener("change", estadoEnviar);
+
+  /* 1.11.0 · Aceptación con prueba. Solo actúa si la hoja Configuracion tiene aceptacion_activa = sí; si no, todo queda como antes.
+     El navegador manda la versión y la huella SHA-256 del texto que el cliente pudo leer; el script las comprueba y las guarda. */
+  var LEGAL = { contrato: ["contrato", "L-1.0", "Contrato de licencia"], privacidad: ["privacidad", "P-1.0", "Política de privacidad"], anexo: ["anexo-datos", "D-1.0", "Anexo de datos de pacientes"] };
+  function aceptOn() { var a = String((I.config || {}).aceptacion_activa || "").toLowerCase(); return a === "sí" || a === "si"; }
+  function legalVer(k) { return String((I.config || {})[k + "_version"] || LEGAL[k][1]); }
+  function legalUrl(k) { return "legal/" + LEGAL[k][0] + "-" + legalVer(k) + ".html"; }
+  function necesitaAnexo() {
+    var c = I.config || {}, l = String(c.anexo_sistemas == null ? "iasyn-medico,aurosanax-erp" : c.anexo_sistemas).split(",").map(function (x) { return x.trim(); });
+    return K.leer().some(function (x) { return l.indexOf(x.s) >= 0; });
+  }
+  function enlaceLegal(k) { return '<a class="mas" style="margin:0;display:inline" href="' + legalUrl(k) + '" target="_blank" rel="noopener">' + LEGAL[k][2] + "</a> (versión " + esc(legalVer(k)) + ")"; }
+  function pintarAcepto() {
+    if (!aceptOn()) return;
+    var sp = $("acepto").parentNode.querySelector("span");
+    sp.innerHTML = "Acepto el " + enlaceLegal("contrato") + " y la " + enlaceLegal("privacidad") + ".";
+    $("txtAnexo").innerHTML = "Acepto el " + enlaceLegal("anexo") + ".";
+    $("filaAnexo").classList.toggle("oculto", !necesitaAnexo());
+  }
+  function anexoPendiente() { return aceptOn() && necesitaAnexo() && !$("aceptoAnexo").checked; }
+  function huellaLegal(k) {
+    return fetch(legalUrl(k), { cache: "no-store" }).then(function (r) { if (!r.ok) throw { legal: true }; return r.text(); }).then(function (h) {
+      var n = new DOMParser().parseFromString(h, "text/html").getElementById("texto-legal"); if (!n) throw { legal: true };
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode((n.textContent || "").replace(/\s+/g, " ").trim()));
+    }).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); })
+      .catch(function () { throw { legal: true }; });
+  }
+  function armarAceptacion() {
+    if (!aceptOn()) return Promise.resolve(null);
+    var ks = ["contrato", "privacidad"].concat(necesitaAnexo() ? ["anexo"] : []);
+    return Promise.all(ks.map(huellaLegal)).then(function (hs) {
+      var o = { navegador: String(navigator.userAgent || "").slice(0, 200) };
+      ks.forEach(function (k, i) { o[k] = { acepto: true, version: legalVer(k), hash: hs[i] }; });
+      return o;
+    });
+  }
 
   /* ---------- Revisar y enviar ---------- */
   function validarPago() {
@@ -337,6 +373,7 @@
     var Lc = estado.cuentas || [], banco = estado.medio === "Transferencia" || estado.medio === "Depósito";
     if (banco && Lc.length > 1 && estado.cta == null) { I.aviso("Toca «Pagaré a esta cuenta» en la cuenta a la que pagaste.", "error"); $("datosPago").scrollIntoView({ behavior: "smooth", block: "center" }); return null; }
     if (!$("acepto").checked) { I.aviso("Acepta los términos para continuar.", "error"); return null; }
+    if (anexoPendiente()) { I.aviso("Acepta el Anexo de datos de pacientes para continuar.", "error"); return null; }
     return { porWa: porWa, aCta: banco && Lc.length ? Lc[estado.cta || 0] : null };
   }
   $("formCompra").addEventListener("submit", function (e) {
@@ -372,19 +409,19 @@
     var items = L.map(function (x) { var s = sistemaDe(x.s), o = s.opciones.filter(function (y) { return y.id === x.o; })[0], d = D.duracion.filter(function (y) { return y.id === x.d; })[0] || D.duracion[0];
       return { sistema_id: x.s, sistema: s.nombre, opcion_id: x.o, opcion: o.nombre, duracion_id: s.unico ? "1a" : d.id, duracion: s.unico ? "Pago único" : d.nombre, cantidad: x.n || 1, tarjeta_id: x.t || "", cot: x.cot || "", k: x.k || "" }; });
     var P0 = plan(), tot = P0.total;
-    I.api("crearCompra", {
+    armarAceptacion().then(function (ac) { return I.api("crearCompra", {
       items: items,
       /* compatibilidad con el script anterior (si aún no se actualiza, viaja el primer producto) */
       sistema_id: items[0].sistema_id, sistema: items[0].sistema, opcion_id: items[0].opcion_id, opcion: items[0].opcion, duracion_id: items[0].duracion_id, duracion: items[0].duracion, tarjeta_id: items[0].tarjeta_id, total: tot,
       medio: estado.medio, modalidad: v("selModalidad"), nombre: v("nombre"), celular: v("celular"), correo: v("correo"),
-      negocio: v("negocio"), ruc: v("ruc"), ciudad: v("ciudad"), nota: (notaPago + v("nota")).slice(0, 400), archivo: estado.archivo, comprobante_whatsapp: p.porWa
-    }).then(function (r) {
+      negocio: v("negocio"), ruc: v("ruc"), ciudad: v("ciudad"), nota: (notaPago + v("nota")).slice(0, 400), archivo: estado.archivo, comprobante_whatsapp: p.porWa, aceptacion: ac || undefined
+    }); }).then(function (r) {
       if (r && r.ok) {
         var totalReal = r.a_pagar != null ? r.a_pagar : r.total != null ? r.total : P0.ahora;
         K.vaciar();
         location.href = "gracias.html?c=" + encodeURIComponent(r.codigo) + "&t=" + encodeURIComponent(totalReal) + "&p=" + encodeURIComponent(uno ? items[0].sistema + " " + items[0].opcion : items.length + " productos") + (p.aCta ? "&a=" + encodeURIComponent(p.aCta.banco + " ****" + String(p.aCta.numero).slice(-4)) : "") + (p.porWa ? "&wa=1" : "");
-      } else { I.aviso((r && r.mensaje) || "No pudimos enviar tu compra. Inténtalo otra vez.", "error"); b.disabled = false; b.textContent = "Enviar compra"; $("veloResumen").classList.add("oculto"); }
-    }).catch(function () { I.aviso("Sin internet por ahora. Revisa tu conexión e inténtalo otra vez.", "error"); b.disabled = false; b.textContent = "Enviar compra"; });
+      } else { if (r && r.actualizar) setTimeout(function () { location.reload(); }, 3500); I.aviso((r && r.mensaje) || "No pudimos enviar tu compra. Inténtalo otra vez.", "error"); b.disabled = false; b.textContent = "Enviar compra"; $("veloResumen").classList.add("oculto"); }
+    }).catch(function (e) { I.aviso(e && e.legal ? "No pudimos cargar el texto del contrato. Revisa tu conexión e inténtalo otra vez." : "Sin internet por ahora. Revisa tu conexión e inténtalo otra vez.", "error"); b.disabled = false; b.textContent = "Enviar compra"; });
   });
 
   pintarAgregar(); pintarCarrito(); irA(1);
@@ -398,7 +435,7 @@
     I.api("publico", {}, "GET").then(function (r) {
       estado.buscando = false;
       if (r && r.ok && r.datos) { I.config = r.datos.config || I.config; I.contenido = r.datos.contenido || I.contenido; if (r.datos.precios) I.precios = r.datos.precios; try { localStorage.setItem("iasyn_publico_v2", JSON.stringify({ t: Date.now(), d: r.datos })); } catch (e) {} pintarAgregar(); pintarCarrito(); }
-      if (estado.paso === 3) pintarPago();
+      if (estado.paso === 3) { pintarPago(); pintarAcepto(); estadoEnviar(); }
     }).catch(function () { estado.buscando = false; if (estado.paso === 3) pintarPago(); });
   }
 })();
