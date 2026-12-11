@@ -198,7 +198,7 @@
   $("btnSalir").onclick = function () { salir(false); };
   /* 1.10.23 · VERSIONES siempre a la vista (pedido del dueño 08/12): panel + script que está corriendo en Google.
      Si el script es más viejo que el que este panel espera, avisa «Pega el script X». Subir SCRIPT_ESPERADO cada vez que se entrega un script nuevo. */
-  var PANEL_V = "1.10.34", SCRIPT_ESPERADO = "1.11.0";
+  var PANEL_V = "1.10.35", SCRIPT_ESPERADO = "1.11.0";
   function cmpV(a, b) { a = String(a || "0").split(".").map(Number); b = String(b || "0").split(".").map(Number); for (var i = 0; i < 3; i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
   function pintarVersiones() {
     var el = $("versiones"); if (!el) return;
@@ -528,7 +528,7 @@
         /* 1.10.11 · Boutique siempre en la lista (el script la guarda como «tienda» por /boutique/) */
         if (!prods.some(function (p) { return /boutique|toque/i.test((p.id || "") + " " + (p.nombre || "")); })) prods = prods.concat([{ id: "boutique", nombre: "Boutique (tienda de ropa)", tipo: "tienda" }]);
         $("sec").innerHTML =
-          '<div class="lic-top"><button class="btn btn-oro" id="btnNuevaLic">+ Nueva licencia sin venta</button><button class="btn btn-gris" data-ir="instalar">🏥 Instalar clínica nueva</button><button class="btn btn-gris" data-ir="instalarrest">🍔 Instalar restaurante nuevo</button><button class="btn btn-gris" data-ir="instalarmax">🤖 Instalar asistente Max</button><button class="btn btn-gris" data-ir="instalarodo">🦷 Instalar consultorio nuevo</button><button class="btn btn-gris" data-ir="instalartienda">👗 Instalar tienda nueva</button></div>' +
+          '<div class="lic-top"><button class="btn btn-oro" id="btnNuevaLic">+ Nueva licencia sin venta</button><button class="btn btn-gris" id="btnRenov">🔔 Renovaciones</button><button class="btn btn-gris" data-ir="instalar">🏥 Instalar clínica nueva</button><button class="btn btn-gris" data-ir="instalarrest">🍔 Instalar restaurante nuevo</button><button class="btn btn-gris" data-ir="instalarmax">🤖 Instalar asistente Max</button><button class="btn btn-gris" data-ir="instalarodo">🦷 Instalar consultorio nuevo</button><button class="btn btn-gris" data-ir="instalartienda">👗 Instalar tienda nueva</button></div>' +
           '<div id="formLic" class="item lic-form oculto"><h3>Nueva licencia sin venta</h3><p class="meta" style="margin:2px 0 12px">Para ventas por WhatsApp, cortesías o clientes antiguos. Se crea activa y lista para usar.</p>' +
           '<div class="grid-2"><div class="campo"><label for="nlPro">Producto</label><select id="nlPro">' + prods.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.nombre) + "</option>"; }).join("") + '<option value="">Otro (escribir)…</option></select></div>' +
           '<div class="campo oculto" id="nlOtroC"><label for="nlOtro">Nombre del producto</label><input id="nlOtro" placeholder="Asistente Personal Max"></div>' +
@@ -549,6 +549,21 @@
         document.querySelectorAll("[data-est]").forEach(function (b) { b.onclick = function () { S.estLic = S.estLic === b.dataset.est ? "" : b.dataset.est; VISTAS.licencias(); }; });
         document.querySelectorAll("[data-abrir]").forEach(function (b) { b.onclick = function () { var it = b.closest(".lic"), si = !it.classList.contains("abierta"); it.classList.toggle("abierta", si); b.setAttribute("aria-expanded", si); S.licAbiertas = S.licAbiertas || {}; if (si) S.licAbiertas[b.dataset.abrir] = 1; else delete S.licAbiertas[b.dataset.abrir]; }; });
         var form = $("formLic");
+        /* 1.10.34 · Renovaciones: ver quién recibiría aviso hoy (no envía) y, si quieres, enviarlos ahora */
+        $("btnRenov").onclick = function () {
+          var b = $("btnRenov"); if (b.disabled) return; b.disabled = true;
+          api("vencimientos").then(function (x) {
+            b.disabled = false;
+            if (!x || !x.ok) return aviso(x && x.sesion === false ? x.mensaje : "Esto necesita el script 1.11.0 en Apps Script.", "error");
+            var lista = x.lista || [], enc = x.activo ? "Los avisos automáticos están ENCENDIDOS." : "Los avisos automáticos están apagados (Configuración › renovacion_activa).";
+            var txt = lista.length ? lista.map(function (i) { return "• " + i.negocio + " · " + i.sistema + " · vence " + i.vence + (i.dias < 0 ? " (ya venció)" : i.dias === 0 ? " (hoy)" : " (en " + i.dias + " d)") + (i.correo ? "" : " · SIN correo: " + (i.celular || "sin celular")); }).join("\n") : "Hoy no hay avisos por mandar.";
+            if (!lista.length) return preguntar({ titulo: "🔔 Renovaciones", texto: enc + "\n\n" + txt, ok: "Listo", no: "Cerrar" });
+            preguntar({ titulo: "🔔 Renovaciones: " + lista.length + " por avisar", texto: enc + "\n\n" + txt + "\n\nSi tocas «Enviar ahora» les llega un correo (los que no tienen correo te quedan en el resumen).", ok: "Enviar ahora", no: "No enviar" }).then(function (r) {
+              if (!r) return;
+              api("revisarVencimientos").then(function (y) { aviso(y && y.ok ? "Listo: " + y.enviados + " correo" + (y.enviados === 1 ? "" : "s") + " enviado" + (y.enviados === 1 ? "" : "s") + (y.sin_correo ? " · " + y.sin_correo + " sin correo (revisa tu correo)" : "") + "." : (y && y.mensaje) || "No se pudo.", y && y.ok ? "" : "error"); if (y && y.ok) ir("licencias"); }).catch(falla);
+            });
+          }).catch(function () { b.disabled = false; falla(); });
+        };
         $("btnNuevaLic").onclick = function () { form.classList.toggle("oculto"); if (!form.classList.contains("oculto")) $("nlNeg").focus(); };
         $("btnCancLic").onclick = function () { form.classList.add("oculto"); };
         $("nlPro").onchange = function () { $("nlOtroC").classList.toggle("oculto", !!this.value);

@@ -23,7 +23,7 @@ var HOJAS = {
   Ventas: ["codigo", "fecha", "estado", "sistema_id", "sistema", "opcion_id", "opcion", "duracion_id", "duracion", "total", "medio", "modalidad", "nombre", "celular", "correo", "negocio", "ruc", "ciudad", "nota", "comprobante", "revisado_por", "fecha_revision", "motivo", "licencia", "items", "avance", "historial", "a_pagar", "pagado", "saldo", "comprobante2", "saldo_revision", "enlaces_tarjetas", "revision_cliente", "revision_nota", "revision_fecha", "url_entrega", "entrega_prueba", "fecha_entrega"], // 1.10.14: revisión del cliente · 1.10.15: enlace de entrega y entrega de prueba (columnas nuevas, se agregan solas)
   Clientes: ["id", "fecha", "nombre", "celular", "correo", "negocio", "ruc", "ciudad"],
   Licencias: ["codigo", "fecha", "cliente", "negocio", "celular", "sistema", "opcion", "duracion", "inicio", "vence", "estado", "venta", "total",
-    "activa", "producto_tipo", "nivel", "usuarios", "gmail", "url_exec", "instalado", "ultima_conexion", "version", "nota"], // 1.10.0: columnas nuevas (se agregan solas, por nombre)
+    "activa", "producto_tipo", "nivel", "usuarios", "gmail", "url_exec", "instalado", "ultima_conexion", "version", "nota", "avisos", "avisos_vence"], // 1.10.0: columnas nuevas (se agregan solas, por nombre)
   Citas: ["id", "creada", "fecha", "hora", "estado", "nombre", "celular", "interes", "modalidad", "nota"],
   Usuarios: ["usuario", "nombre", "sal", "hash", "rol", "activo", "creado"],
   Bitacora: ["fecha", "usuario", "accion", "detalle"],
@@ -86,9 +86,14 @@ var CONFIG_INICIAL = [
   ["limites_activos", "no", "Límites de cambios por mes en tarjetas publicadas (sí/no). Interruptor general"],
   ["lim_imagenes_elite", "6", "Premium Elite: imágenes nuevas por mes (propuesta, vacío = sin límite)"],
   ["lim_logos_elite", "2", "Premium Elite: cambios de logo por mes (propuesta, vacío = sin límite)"],
-  ["lim_textos_elite", "30", "Premium Elite: guardados de texto por mes (propuesta, vacío = sin límite)"]
+  ["lim_textos_elite", "30", "Premium Elite: guardados de texto por mes (propuesta, vacío = sin límite)"],
+  /* 1.11.0 · recordatorios de renovación */
+  ["renovacion_activa", "no", "Avisar por correo a los clientes cuando su licencia está por vencer o venció (sí/no). Déjalo en «no» hasta confirmar los días con tu abogado"],
+  ["renovacion_avisos", "30,7,1,0,-3", "Días que faltan para avisar (0 = vence hoy, -3 = ya venció hace 3 días). Un aviso por cada número"],
+  ["renovacion_aviso_dueno", "sí", "Mandarte un resumen de los avisos del día (y quiénes no tienen correo)"],
+  ["renovacion_hora", "8", "Hora del día (0 a 23, Guayaquil) en que se hace la revisión"]
 ];
-var CLAVES_1110 = ["aceptacion_activa", "contrato_version", "contrato_hash", "anexo_version", "anexo_hash", "privacidad_version", "privacidad_hash", "anexo_sistemas", "aceptacion_guardar_navegador", "limites_activos", "lim_imagenes_elite", "lim_logos_elite", "lim_textos_elite"];
+var CLAVES_1110 = ["aceptacion_activa", "contrato_version", "contrato_hash", "anexo_version", "anexo_hash", "privacidad_version", "privacidad_hash", "anexo_sistemas", "aceptacion_guardar_navegador", "limites_activos", "lim_imagenes_elite", "lim_logos_elite", "lim_textos_elite", "renovacion_activa", "renovacion_avisos", "renovacion_aviso_dueno", "renovacion_hora"];
 /* 1.11.0 · agrega a la hoja Configuracion las claves nuevas que falten (no cambia las que ya existen) */
 function asegurarConfigNueva() {
   var cfg = mapa("Configuracion", "clave", "valor");
@@ -185,7 +190,7 @@ function doPost(e) {
       case "precios": migrarCatalogo(); return salida({ ok: true, datos: filas("Precios").map(function (r) { r.opcion_id = idOpc(r.opcion_id); return r; }) });
       case "guardarPrecios": return salida(guardarPrecios(d, u));
       case "config": asegurarConfigNueva(); return salida({ ok: true, datos: filas("Configuracion") });
-      case "guardarConfig": return salida(guardarClaves("Configuracion", "valor", d.datos, u));
+      case "guardarConfig": { var rgc = guardarClaves("Configuracion", "valor", d.datos, u); asegurarRevisionDiaria(); return salida(rgc); } // 1.11.0: instala o quita el disparador de renovaciones
       case "contenido": return salida({ ok: true, datos: filas("Contenido") });
       case "guardarContenido": return salida(guardarClaves("Contenido", "texto", d.datos, u));
       case "usuarios": return salida({ ok: true, datos: filas("Usuarios").map(function (x) { return { usuario: x.usuario, nombre: x.nombre, rol: x.rol, activo: x.activo }; }) });
@@ -194,6 +199,8 @@ function doPost(e) {
       case "bitacora": return salida({ ok: true, datos: filas("Bitacora").reverse().slice(0, 300) });
       case "cerrar": CacheService.getScriptCache().remove("t_" + d.token); return salida({ ok: true });
       case "limitesTarjetas": return salida(limitesPanel()); // 1.11.0
+      case "vencimientos": return salida(u.rol === "Administrador" ? revisarVencimientos(true, true) : { ok: false, mensaje: "Solo el administrador." }); // 1.11.0: vista previa, no envía nada
+      case "revisarVencimientos": { if (u.rol !== "Administrador") return salida({ ok: false, mensaje: "Solo el administrador." }); var rv = revisarVencimientos(false, true); asegurarRevisionDiaria(); return salida(rv); } // 1.11.0: envía los avisos de hoy
       case "darExtraTarjeta": return salida(darExtraTarjeta(d, u)); // 1.11.0
       case "aceptaciones": return salida({ ok: true, datos: filas("Aceptaciones").reverse().slice(0, 300) }); // 1.11.0: solo lectura
       case "tarjetas": return salida({ ok: true, datos: filas("Tarjetas").reverse().map(function (t) { delete t.pin; delete t.datos; return t; }), base: urlTarjetas() });
@@ -1759,6 +1766,77 @@ function limitesDespues(ctx, res) {
     Object.keys(TIPOS_LIMITE).forEach(function (t) { if (ctx.costo[t] > 0) poner(U, "LimitesTarjeta", t, numUso(U.o[t]) + ctx.costo[t]); });
     res.limites = resumenLimites(ctx.id, mapa("Configuracion", "clave", "valor"), ctx.plan);
   } catch (e) { try { bitacora("sistema", "limites", "No se pudo contar: " + String(e).slice(0, 150)); } catch (x) {} }
+}
+/* ============ 1.11.0 · Renovación: recordatorios por vencimiento ============
+   Solo actúa si Configuracion tiene renovacion_activa = sí (viene en «no»). Cada día (disparador) revisa las licencias con fecha de
+   vencimiento y, cuando una llega a un umbral de renovacion_avisos (días que faltan; 0 = vence hoy; negativo = ya venció), manda UN correo
+   al cliente y lo anota en la propia licencia (columnas avisos / avisos_vence; si la licencia se renueva y cambia la fecha, se reinicia sola).
+   El correo sale del correo de la venta; si no hay correo, el aviso al dueño dice «avísale por WhatsApp». No cambia el estado de la licencia:
+   el pase a «Vencida» y el modo consulta ya ocurren solos por la fecha (estadoLicencia). Tampoco suspende tarjetas. */
+function umbralesAviso(cfg) {
+  var l = String(cfg.renovacion_avisos == null ? "30,7,1,0,-3" : cfg.renovacion_avisos).split(",").map(function (x) { return String(x).trim(); }).filter(function (x) { return x !== ""; }).map(Number).filter(function (n) { return isFinite(n); });
+  return l.sort(function (a, b) { return b - a; });
+}
+function vencimientos(cfg) {
+  var hoy = hoyTxt(), umb = umbralesAviso(cfg), out = [];
+  if (!umb.length) return out;
+  var LL = filas("Licencias"), VV = {}, TT = {};
+  filas("Ventas").forEach(function (v) { VV[v.codigo] = v; });
+  if (LL.some(function (L) { return (L.producto_tipo || tipoLicencia("", L.sistema)) === "tarjeta"; })) filas("Tarjetas").forEach(function (t) { if (t.venta && !TT[t.venta]) TT[t.venta] = t; });
+  var piso = umb[umb.length - 1] - 3; // no se avisa de licencias que vencieron hace mucho
+  LL.forEach(function (L) {
+    if (L.estado === "Anulada" || !licenciaAbierta(L)) return;
+    var tipo = L.producto_tipo || tipoLicencia("", L.sistema), tj = tipo === "tarjeta" ? TT[L.venta] : null;
+    if (tj && tj.estado === "Suspendida") return;
+    var e = estadoLicencia(L, hoy, tj && tj.estado);
+    if (e.dias == null || e.dias < piso) return;
+    var hechos = L.avisos_vence === L.vence ? String(L.avisos || "").split(",").filter(function (x) { return x !== ""; }).map(Number) : [];
+    var pend = umb.filter(function (t) { return e.dias <= t && hechos.indexOf(t) < 0; });
+    if (!pend.length) return;
+    var v = VV[L.venta] || {}, correo = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v.correo || "")) ? v.correo : "";
+    out.push({ codigo: L.codigo, cliente: L.cliente, negocio: L.negocio, celular: L.celular, correo: correo, sistema: L.sistema, opcion: L.opcion, vence: fechaLic(L.vence), dias: e.dias, umbral: pend[pend.length - 1], pendientes: pend, hechos: hechos, mensaje: e.mensaje });
+  });
+  return out;
+}
+function textoVenc(x) { return x.negocio || x.cliente || x.codigo; }
+function correoRenovacion(x, cfg) {
+  var wa = celularOk(cfg.whatsapp), nombre = limpio(String(x.cliente || "").split(" ")[0], 40) || "hola";
+  var asunto = x.dias < 0 ? "Tu licencia venció · " + x.sistema : "Tu licencia vence pronto · " + x.sistema;
+  var html = "<h2>Hola, " + nombre + "</h2><p>" + x.mensaje + "</p><p><b>" + x.sistema + (x.opcion ? " · " + x.opcion : "") + "</b><br>Vence: <b>" + x.vence + "</b></p>" +
+    (wa ? '<p><a href="https://wa.me/' + wa + "?text=" + encodeURIComponent("Hola, quiero renovar mi licencia " + x.codigo) + '" style="display:inline-block;background:#1f9d55;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Renovar por WhatsApp</a></p>' : "") +
+    '<p style="color:#777;font-size:12px">Código de tu licencia: ' + x.codigo + "</p>";
+  return correoCliente(x.correo, asunto, html);
+}
+function revisarVencimientos(simular, forzar) {
+  var cfg = mapa("Configuracion", "clave", "valor");
+  if (!forzar && !cfgSi(cfg.renovacion_activa, false)) return { ok: true, activo: false, enviados: 0, sin_correo: 0, lista: [] };
+  var L = vencimientos(cfg);
+  var lista = L.map(function (x) { return { codigo: x.codigo, negocio: textoVenc(x), sistema: x.sistema, vence: x.vence, dias: x.dias, umbral: x.umbral, correo: !!x.correo, celular: x.celular }; });
+  if (simular) return { ok: true, simulacion: true, activo: cfgSi(cfg.renovacion_activa, false), enviados: 0, sin_correo: lista.filter(function (x) { return !x.correo; }).length, lista: lista };
+  var enviados = 0, sin = [], fallo = 0;
+  L.forEach(function (x) {
+    var ok = x.correo ? correoRenovacion(x, cfg) : false;
+    if (x.correo && !ok) { fallo++; return; } // no se anota: se vuelve a intentar mañana
+    if (ok) enviados++; else sin.push(x);
+    var r = buscarFila("Licencias", "codigo", x.codigo);
+    if (r) { poner(r, "Licencias", "avisos", x.hechos.concat(x.pendientes).join(",")); poner(r, "Licencias", "avisos_vence", x.vence === "Sin vencimiento" ? "" : r.o.vence); }
+  });
+  if (cfgSi(cfg.renovacion_aviso_dueno, true) && (enviados || sin.length)) {
+    avisar("Renovaciones: " + enviados + " aviso" + (enviados === 1 ? "" : "s") + " enviado" + (enviados === 1 ? "" : "s") + (sin.length ? " · " + sin.length + " sin correo" : ""),
+      "<p><b>Avisos de renovación de hoy</b></p><ul>" + L.filter(function (x) { return x.correo; }).map(function (x) { return "<li>" + textoVenc(x) + " · " + x.sistema + " · vence " + x.vence + " (se le escribió)</li>"; }).join("") + "</ul>" +
+      (sin.length ? "<p><b>Sin correo: avísales por WhatsApp</b></p><ul>" + sin.map(function (x) { return "<li>" + textoVenc(x) + " · " + x.sistema + " · vence " + x.vence + " · " + (x.celular || "sin celular") + "</li>"; }).join("") + "</ul>" : "") + '<p><a href="' + urlPanel() + '">Abrir mi panel IASYN</a></p>');
+  }
+  bitacora("sistema", "renovaciones", enviados + " avisos, " + sin.length + " sin correo, " + fallo + " con falla");
+  return { ok: true, enviados: enviados, sin_correo: sin.length, fallos: fallo, lista: lista };
+}
+function revisionDiaria() { try { revisarVencimientos(false, false); } catch (e) { try { bitacora("sistema", "renovaciones", "Error: " + String(e).slice(0, 200)); } catch (x) {} } }
+function asegurarRevisionDiaria() { // instala (o quita) el disparador diario según renovacion_activa
+  try {
+    var cfg = mapa("Configuracion", "clave", "valor"), on = cfgSi(cfg.renovacion_activa, false), hay = ScriptApp.getProjectTriggers().filter(function (t) { return t.getHandlerFunction() === "revisionDiaria"; });
+    if (on && !hay.length) { var h = Math.floor(Number(cfg.renovacion_hora)); ScriptApp.newTrigger("revisionDiaria").timeBased().everyDays(1).atHour(h >= 0 && h <= 23 ? h : 8).inTimezone("America/Guayaquil").create(); }
+    if (!on) hay.forEach(function (t) { ScriptApp.deleteTrigger(t); });
+    return { activo: on, disparador: on };
+  } catch (e) { try { bitacora("sistema", "renovaciones", "No se pudo ajustar el disparador: " + String(e).slice(0, 150)); } catch (x) {} return { activo: false, disparador: false, error: true }; }
 }
 function limitesPanel() {
   var cfg = mapa("Configuracion", "clave", "valor");
