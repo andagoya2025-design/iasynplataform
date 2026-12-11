@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="iconos/favicon.png">
 <link rel="apple-touch-icon" href="iconos/icono-192.png">
-<link rel="stylesheet" href="css/iasyn.css?v=1.10.13">
+<link rel="stylesheet" href="css/iasyn.css?v=1.10.14">
 <meta name="robots" content="noindex">
 </head>
 <body>
@@ -73,8 +73,8 @@
 <a class="wa oculto" id="waFlotante" href="#" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg></a>
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 <script src="js/config.js?v=1.9.3"></script>
-<script src="js/datos.js?v=1.10.13"></script>
-<script src="js/iasyn.js?v=1.10.13"></script>
+<script src="js/datos.js?v=1.10.14"></script>
+<script src="js/iasyn.js?v=1.10.14"></script>
 <script>
 (function () {
   var $ = function (i) { return document.getElementById(i); }, I = window.IASYN;
@@ -217,9 +217,9 @@
       }
       var SALDO_HTML = "";
       if (!rech && !anul && (saldo > 0 || (aPagar && aPagar < Number(r.total)))) {
-        if (!conf) SALDO_HTML = '<div class="pago-estado espera">💵 <span>Pagas ahora <b>' + esc(I.dinero(aPagar)) + '</b>. El saldo de <b>' + esc(I.dinero(Number(r.total) - aPagar)) + "</b> se paga al entregarte " + QN + ".</span></div>";
+        if (!conf) SALDO_HTML = '<div class="pago-estado espera">💵 <span>Pagas ahora <b>' + esc(I.dinero(aPagar)) + '</b>. El saldo de <b>' + esc(I.dinero(Number(r.total) - aPagar)) + "</b> se paga cuando revises " + QN + " con nosotros, antes de la entrega.</span></div>";
         else if (saldo > 0 && r.saldo_revision) SALDO_HTML = '<div class="pago-estado espera">⏳ <span><b>Estamos verificando el pago de tu saldo</b> (' + esc(I.dinero(saldo)) + "). Te avisamos apenas lo veamos en nuestra cuenta.</span></div>";
-        else if (saldo > 0) SALDO_HTML = '<div class="saldo-box"><b>💵 Saldo pendiente: ' + esc(I.dinero(saldo)) + '</b><p class="nota">Pagado: ' + esc(I.dinero(r.pagado)) + ". El saldo se paga al entregarte " + QN + " (cuando termine la inducción técnica).</p>" +
+        else if (saldo > 0) SALDO_HTML = '<div class="saldo-box"><b>💵 Saldo pendiente: ' + esc(I.dinero(saldo)) + '</b><p class="nota">Pagado: ' + esc(I.dinero(r.pagado)) + ". El saldo se paga cuando revises " + QN + " con nosotros, antes de que te la entreguemos.</p>" +
           '<button type="button" class="btn btn-oro btn-peq" id="btnSaldo">Pagar mi saldo</button><div class="form oculto" id="formSaldo" style="margin-top:10px">' +
           '<div class="campo"><label for="sCel">Tu celular (el de tu compra)</label><input id="sCel" type="tel" inputmode="tel"></div>' +
           '<label class="subir" for="sFoto"><b>📷 Elegir foto del comprobante</b><small>Del pago del saldo: ' + esc(I.dinero(saldo)) + '</small></label><input type="file" id="sFoto" accept="image/*,application/pdf" class="oculto">' +
@@ -230,6 +230,16 @@
       if (r.vence && conf) {
         var dv = Math.round((Date.parse(r.vence + "T00:00:00") - Date.now()) / 864e5), fl = (function (f) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(f); return m ? Number(m[3]) + " de " + ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"][Number(m[2]) - 1] + " de " + m[1] : f; })(r.vence);
         SALDO_HTML += '<div class="pago-estado ' + (dv <= 30 ? "espera" : "ok") + '">🔑 <span>Tu licencia es válida hasta el <b>' + esc(fl) + "</b>." + (dv <= 30 ? ' <a target="_blank" rel="noopener" style="color:#57d896;font-weight:700" href="' + I.linkWa("Hola IASYN 👋 Quiero renovar mi licencia (compra " + r.codigo + ").") + '">Renovar por WhatsApp</a>' : "") + "</span></div>";
+      }
+      if (conf && !r.vence && r.licencia_dur) SALDO_HTML += '<div class="pago-estado ok">🔑 <span>Tu licencia de <b>' + esc(r.licencia_dur) + "</b> empieza el día que te entreguemos " + QN + ".</span></div>"; /* 1.10.14 */
+      /* 1.10.14 · revisión contigo: «todo bien, publícala» o «quiero cambios» */
+      if (conf && !rech && !anul && r.avance === "Revisión contigo") {
+        if (r.revision === "ok") SALDO_HTML += '<div class="pago-estado ok">✅ <span><b>Nos dijiste que todo está bien.</b> ' + (saldo > 0 ? "Cuando paguemos el saldo la publicamos y te la entregamos." : "Ya la estamos publicando y te la entregamos.") + "</span></div>";
+        else SALDO_HTML += '<div class="saldo-box"><b>👀 ' + (r.revision === "cambios" ? "Recibimos tus cambios. Cuando los hagamos, vuelve a revisar." : "Revísala y dinos qué te parece") + '</b><p class="nota">Te escribimos por WhatsApp con el enlace para que la veas.</p>' +
+          '<div class="acciones"><button type="button" class="btn btn-verde btn-peq" id="btnRevOk">✅ Todo bien, publícala</button><button type="button" class="btn btn-oro btn-peq" id="btnRevCam">✏️ Quiero cambios</button></div>' +
+          '<div class="form oculto" id="formRev" style="margin-top:10px"><div class="campo"><label for="rCel">Tu celular (el de tu compra)</label><input id="rCel" type="tel" inputmode="tel"></div>' +
+          '<div class="campo oculto" id="cRevNota"><label for="rNota">¿Qué quieres cambiar?</label><textarea id="rNota" rows="3" maxlength="400"></textarea></div>' +
+          '<button type="button" class="btn btn-verde" id="btnRevEnv" style="margin-top:10px">Enviar</button></div></div>';
       }
       var urls = T.filter(function (x) { return x.estado === "Publicada" && x.url; });
       var h = '<div class="estado-grande"><span>' + EG[0] + "</span><div>" + (nom ? "<small>Hola " + esc(nom) + " 👋</small>" : "") + "<b>" + esc(EG[1]) + "</b><p>" + esc(EG[2]) + "</p>" +
@@ -280,6 +290,22 @@
             if (wa) window.open(I.linkWa("Hola IASYN 👋 Envío el comprobante del saldo de mi compra " + r.codigo + " (" + I.dinero(saldo) + "). Adjunto la foto 👇"), "_blank");
             ver();
           }).catch(function () { b.disabled = false; b.textContent = "Enviar pago del saldo"; I.aviso("Sin conexión. Inténtalo otra vez.", "error"); });
+        };
+      }
+      if ($("btnRevOk")) {
+        var decRev = "";
+        try { $("rCel").value = (JSON.parse(localStorage.getItem("iasyn_mis_datos") || "{}").celular) || ""; } catch (e) {}
+        var abrirRev = function (d) { decRev = d; $("formRev").classList.remove("oculto"); $("cRevNota").classList.toggle("oculto", d !== "cambios"); $("btnRevEnv").textContent = d === "ok" ? "Enviar: todo bien, publícala" : "Enviar mis cambios"; };
+        $("btnRevOk").onclick = function () { abrirRev("ok"); }; $("btnRevCam").onclick = function () { abrirRev("cambios"); };
+        $("btnRevEnv").onclick = function () {
+          var b = this;
+          if ($("rCel").value.replace(/\D/g, "").length < 9) return I.aviso("Escribe tu celular.", "error");
+          if (decRev === "cambios" && !$("rNota").value.trim()) return I.aviso("Cuéntanos qué quieres cambiar.", "error");
+          b.disabled = true; b.textContent = "Enviando…";
+          I.api("revisionCliente", { codigo: r.codigo, celular: $("rCel").value, decision: decRev, nota: decRev === "cambios" ? $("rNota").value : "" }).then(function (x) {
+            if (!x || !x.ok) { b.disabled = false; b.textContent = "Enviar"; return I.aviso((x && x.mensaje) || "No se pudo enviar.", "error"); }
+            I.aviso(decRev === "ok" ? "✓ ¡Gracias! Ya le avisamos al equipo." : "✓ Recibimos tus cambios. Te avisamos cuando estén.", ""); ver();
+          }).catch(function () { b.disabled = false; b.textContent = "Enviar"; I.aviso("Sin conexión. Inténtalo otra vez.", "error"); });
         };
       }
       /* 44: al abrir, una frase con el estado (suena si la voz ya está activada; si no, queda lista para el toque) */

@@ -133,7 +133,7 @@
   $("btnSalir").onclick = function () { salir(false); };
   /* 1.10.23 · VERSIONES siempre a la vista (pedido del dueño 08/12): panel + script que está corriendo en Google.
      Si el script es más viejo que el que este panel espera, avisa «Pega el script X». Subir SCRIPT_ESPERADO cada vez que se entrega un script nuevo. */
-  var PANEL_V = "1.10.30", SCRIPT_ESPERADO = "1.10.12";
+  var PANEL_V = "1.10.31", SCRIPT_ESPERADO = "1.10.14";
   function cmpV(a, b) { a = String(a || "0").split(".").map(Number); b = String(b || "0").split(".").map(Number); for (var i = 0; i < 3; i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
   function pintarVersiones() {
     var el = $("versiones"); if (!el) return;
@@ -1130,8 +1130,9 @@
       (pa ? '<div class="meta pago-a">🏦 Dijo que pagó a: <b>' + esc(pa[1]) + "</b></div>" : "") +
       (porWa && !x.comprobante && pend ? '<div class="meta pago-wa">📲 Envía el comprobante por WhatsApp · revisa tu chat</div>' : "") +
       (pend ? '<div class="meta pago-bloq">⛔ <b>No actives nada hasta ver el dinero en tu cuenta.</b></div>' : "") +
-      (num(x.a_pagar) && num(x.a_pagar) < num(x.total) && pend ? '<div class="meta pago-a">💵 Paga ahora <b>' + dinero(x.a_pagar) + '</b> · saldo ' + dinero(num(x.total) - num(x.a_pagar)) + ' al entregar (' + esc(x.modalidad) + ')</div>' : "") +
+      (num(x.a_pagar) && num(x.a_pagar) < num(x.total) && pend ? '<div class="meta pago-a">💵 Paga ahora <b>' + dinero(x.a_pagar) + '</b> · saldo ' + dinero(num(x.total) - num(x.a_pagar)) + ' antes de entregar (' + esc(x.modalidad) + ')</div>' : "") +
       (x.estado === "Confirmada" && num(x.saldo) > 0 ? '<div class="meta pago-a">💵 Pagado <b>' + dinero(x.pagado) + '</b> · Saldo pendiente <b>' + dinero(x.saldo) + '</b>' + (x.saldo_revision === "sí" ? ' · <b style="color:#57d896">📲 El cliente envió el pago del saldo</b>' + (x.comprobante2 ? ' · <a target="_blank" rel="noopener" style="color:#57d896" href="https://drive.google.com/file/d/' + encodeURIComponent(x.comprobante2) + '/view">ver foto</a>' : "") : "") + "</div>" : "") +
+      (x.revision_cliente === "ok" ? '<div class="meta" style="color:#57d896">✅ <b>El cliente dice: todo bien, publícala</b></div>' : x.revision_cliente === "cambios" ? '<div class="meta" style="color:#f0b35a">✏️ <b>El cliente pide cambios:</b> ' + esc(x.revision_nota) + "</div>" : "") + /* 1.10.14 */
       (notaLimpia ? '<div class="meta">Nota: ' + esc(notaLimpia) + "</div>" : "") + (x.licencia && !(tarj.length && tarj.length === its.length) ? '<div class="meta">Licencia: <b>' + esc(x.licencia) + "</b></div>" : "") + (x.motivo ? '<div class="meta">Motivo: ' + esc(x.motivo) + "</div>" : "") +
       (x.historial ? '<details class="hist"><summary>Historial</summary><pre>' + esc(x.historial) + "</pre></details>" : "") +
       '<div class="comp">' + (x.comprobante ? '<a target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + encodeURIComponent(x.comprobante) + '/view"><img loading="lazy" alt="Comprobante" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(x.comprobante) + '&sz=w400" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'btn btn-gris btn-peq\',textContent:\'Ver comprobante\'}))"></a>' : "") +

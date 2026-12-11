@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   if (window.__asisVentas) return; window.__asisVentas = true;
-  var V = '1.1.1', NOMBRE = 'Asistente IASYN';
+  var V = '1.1.2', NOMBRE = 'Asistente IASYN';
   var yo = document.currentScript && document.currentScript.src || '';
   var RAIZ = yo ? yo.replace(/js\/asis-ventas\.js.*$/, '') : '';
   var I = window.IASYN || null, D = window.IASYN_DATOS || { sistemas: [], duracion: [] };
@@ -71,7 +71,7 @@
     if (prep) return prep;
     prep = cargar('asistente/js/voz.js?v=1.0.0').catch(function () {})
       .then(function () { return cargar('asistente/js/motor.js?v=1.0.0'); })
-      .then(function () { return cargar('js/asis-ventas-base.js?v=' + V + '.1-p4'); })
+      .then(function () { return cargar('js/asis-ventas-base.js?v=' + V + '.1-p5'); })
       .then(function () { M = window.AsisMotor(window.ASIS_VENTAS_BASE, [], window.ASIS_VENTAS_SIN); armarVoz(); });
     return prep;
   }
@@ -162,15 +162,15 @@
       decir('Estos son nuestros precios (licencia única, sin mensualidad):\n' + l.join('\n'), acc([{ t: '✨ Ayúdame a elegir', q: 'ayudame a elegir', c: 'p' }, { t: '📋 Ver todos los precios', href: RAIZ + 'precios.html' }]), 'Te muestro los precios en pantalla. Son licencia única, sin mensualidad.');
     },
     pago: function () {
-      decir('Puedes pagar por ' + formasPago() + '. Al terminar la compra subes la foto del comprobante y nosotros lo verificamos.\nEn los sistemas puedes pagar todo de una vez o 50 % para empezar y 50 % antes de la entrega; la tarjeta digital se paga completa.',
+      decir('Puedes pagar por ' + formasPago() + '. Al terminar la compra subes la foto del comprobante y nosotros lo verificamos.\nEn los sistemas puedes pagar todo de una vez o 50 % para empezar y el otro 50 % cuando revises tu sistema con nosotros, antes de la entrega; la tarjeta digital se paga completa.',
         sug(['¿Cómo compro?', '¿Cuánto tarda la instalación?']));
     },
-    mitad: function () { decir('En los sistemas puedes pagar el 50 % para empezar y el otro 50 % antes de la entrega (no manejamos cuotas). Subes la foto de cada pago y lo ves en «Mis compras». La tarjeta digital se paga completa.', acc([{ t: '📦 Mis compras', href: RAIZ + 'cliente.html' }])); },
+    mitad: function () { decir('En los sistemas puedes pagar el 50 % para empezar y el otro 50 % cuando revises tu sistema con nosotros, antes de la entrega (no manejamos cuotas). Subes la foto de cada pago y lo ves en «Mis compras», que se actualiza sola. La tarjeta digital se paga completa.', acc([{ t: '📦 Mis compras', href: RAIZ + 'cliente.html' }])); },
     licencia: function () {
       var d = (D.duracion || []).map(function (x) { return '• ' + x.nombre + (x.nota ? ' (' + x.nota.toLowerCase() + ')' : ''); }).join('\n');
-      decir('La licencia es de pago único, sin mensualidad:\n' + d + '\nSi no renuevas, tu sistema queda en modo consulta: ves toda tu información y no pierdes nada.');
+      decir('La licencia es de pago único, sin mensualidad:\n' + d + '\nCuenta desde el día que te entregamos tu sistema. Si no renuevas, tu sistema queda en modo consulta: ves toda tu información y no pierdes nada.');
     },
-    instalacion: function () { decir('Normalmente en pocos días después de confirmar el pago. Te acompañamos en cada paso: instalamos, te orientamos en el uso del sistema (2 horas incluidas según licencia) y te entregamos. Lo sigues en «Mis compras».', acc([{ t: '📦 Mis compras', href: RAIZ + 'cliente.html' }])); },
+    instalacion: function () { decir('Normalmente en pocos días después de confirmar el pago. Pasos: pago verificado → lo armamos o instalamos → lo revisas con nosotros (en tiendas y páginas puedes decir «todo bien, publícala» o «quiero cambios») → te orientamos en el uso (2 horas incluidas según licencia) → te lo entregamos. Lo sigues en «Mis compras».', acc([{ t: '📦 Mis compras', href: RAIZ + 'cliente.html' }])); },
     humano: function () { decir('Claro, te atiende una persona por WhatsApp.', acc([{ t: '💬 Escribir por WhatsApp', href: wa('Hola IASYN, quiero hablar con un asesor.'), c: 'w' }])); },
     'mis-compras': function (r) { decir(r.r, acc([{ t: '📦 Abrir Mis compras', href: RAIZ + 'cliente.html', c: 'p' }])); },
     'instalar-app': function (r) { decir(r.r, acc([{ t: '📲 Cómo instalar', href: RAIZ + 'instalar.html', c: 'p' }])); },

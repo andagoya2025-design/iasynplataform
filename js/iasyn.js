@@ -261,7 +261,7 @@
      lee version.json sin caché; si hay una versión nueva y la persona NO está escribiendo → «✨ Actualizando…» y recarga sola
      (una vez por versión); si está escribiendo (carrito, agenda, formularios) → botón «Hay una versión nueva · Actualizar ahora». */
   (function () {
-    var ACTUAL = "1.10.13", MEMO = "iasyn_tienda_recargado", ultimaTecla = 0;
+    var ACTUAL = "1.10.14", MEMO = "iasyn_tienda_recargado", ultimaTecla = 0;
     if (!window.fetch) return;
     document.addEventListener("input", function () { ultimaTecla = Date.now(); }, true);
     function escribiendo() {
