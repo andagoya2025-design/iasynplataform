@@ -1,4 +1,4 @@
-/* IASYN · TARJETA CON VOZ 1.0.8 (11/12/2026) · 1.0.8: mente nueva (tarjeta-mente.js): menos errores, conversación continua con memoria de la visita, cortesía, siempre un botón siguiente, FAQ/precio por servicio/tono (Premium Elite), aviso «ábrela en el navegador» · 1.0.7 (08/12/2026) · 1.0.7: libera la voz trabada al abrir · 1.0.6 (08/12/2026) · 1.0.6: si el teléfono NO tiene voz instalada (p. ej. Huawei sin servicios de Google), la tarjeta lo dice en vez de quedarse callada · 1.0.5 (05/12/2026) · 1.0.5: «Guardar contacto» grande debajo de WhatsApp (como los otros 5 diseños) · 1.0.4 (05/12/2026) · 1.0.4: «▶ Escuchar la tarjeta» primero y resaltado (antes era el último botón y quedaba escondido) · 1.0.3 (05/12/2026) · 1.0.3: modo «solo asistente» (window.TARJETA_SOLO_ASISTENTE) para poner la voz en los otros 5 diseños; voz 1.2.6 · 1.0.2: iPhone igual que el Asistente Personal 1.2.3 y Aura: el micrófono se abre en el MISMO toque («Te escucho» y escucha); el saludo va en letras · 1.0.1: voz 1.2.3
+/* IASYN · TARJETA CON VOZ 1.0.9 (11/12/2026) · 1.0.8: mente nueva (tarjeta-mente.js): menos errores, conversación continua con memoria de la visita, cortesía, siempre un botón siguiente, FAQ/precio por servicio/tono (Premium Elite), aviso «ábrela en el navegador» · 1.0.7 (08/12/2026) · 1.0.7: libera la voz trabada al abrir · 1.0.6 (08/12/2026) · 1.0.6: si el teléfono NO tiene voz instalada (p. ej. Huawei sin servicios de Google), la tarjeta lo dice en vez de quedarse callada · 1.0.5 (05/12/2026) · 1.0.5: «Guardar contacto» grande debajo de WhatsApp (como los otros 5 diseños) · 1.0.4 (05/12/2026) · 1.0.4: «▶ Escuchar la tarjeta» primero y resaltado (antes era el último botón y quedaba escondido) · 1.0.3 (05/12/2026) · 1.0.3: modo «solo asistente» (window.TARJETA_SOLO_ASISTENTE) para poner la voz en los otros 5 diseños; voz 1.2.6 · 1.0.2: iPhone igual que el Asistente Personal 1.2.3 y Aura: el micrófono se abre en el MISMO toque («Te escucho» y escucha); el saludo va en letras · 1.0.1: voz 1.2.3
    Lee window.DATOS (mismos campos que las tarjetas de siempre + voz, asistente) y dibuja la tarjeta «Voz Premium».
    El asistente responde SOLO con los datos de la tarjeta. Sin IA, sin memoria, sin base de datos: no guarda ni escribe nada.
    Usa AsisMotor (entendimiento) y AsisVoz (hablar y escuchar, receta iPhone de Aura) sin cambios. */
@@ -336,7 +336,7 @@
   var USTED = ELITE && d.tono === 'usted';
   var S = { tema: '', k: -1, dia: -1, of: null, n: 0 };
   if (ME) {
-    NOSE = NOSE.concat('puedo puedes podemos podria podrian pueden pasame pasar dame deme dime digame decir mandame enviame muestrame mostrar saber ayuda favor tarde noche buenas buenos disculpe disculpa perdone perdon queria gustaria exactamente nada algo alguien nadie todo todos negocio local tienda consultorio clinica oficina establecimiento lugar sitio empresa taller restaurante salon cafeteria peluqueria panaderia ustedes mismo mismos cosa cosas'.split(' '));
+    NOSE = NOSE.concat('urgente urgencia emergencia puedo puedes podemos podria podrian pueden pasame pasar dame deme dime digame decir mandame enviame muestrame mostrar saber ayuda favor tarde noche buenas buenos disculpe disculpa perdone perdon queria gustaria exactamente nada algo alguien nadie todo todos negocio local tienda consultorio clinica oficina establecimiento lugar sitio empresa taller restaurante salon cafeteria peluqueria panaderia ustedes mismo mismos cosa cosas'.split(' '));
     VOCAB = VOCAB.concat('sabados domingos lunes martes miercoles jueves viernes hoy atender atienden dirigen dedican tienen venden hacen ofrecen hacemos'.split(' '));
   }
   var VOCABT = ME ? VOCAB.map(ME.T) : [], MARCOT = ME ? ME.vocab.map(ME.T) : [];
@@ -439,8 +439,9 @@
         if (t0 && (t0.s >= 2 || (t0.id === 'servicios' && t0.s >= 1))) L.push({ id: t0.id, ks: sp.map(function (x) { return x.k; }), dias: ME.dias(p, hoy) });
         else if (sp.length && L.length && /^(precio|cita)$/.test(L[L.length - 1].id)) sp.forEach(function (x) { L[L.length - 1].ks.push(x.k); }); });
       var ids = []; L.forEach(function (x) { if (ids.indexOf(x.id) < 0) ids.push(x.id); });
+      if (ids.length >= 2 && ids.indexOf('precio') >= 0 && ids.indexOf('servicios') >= 0 && sv.length) return { id: 'precio', ks: [sv[0].k] };
       if (ids.length >= 2) return { multi: ids.slice(0, 3).map(function (i) { return L.filter(function (x) { return x.id === i; })[0]; }) };
-      if (ids.length === 1 && L.length > 1 && L[0].id === 'precio') { var all = []; L.forEach(function (x) { x.ks.forEach(function (k) { if (all.indexOf(k) < 0) all.push(k); }); }); return { id: 'precio', ks: all }; } }
+      if (ids.length === 1 && L[0].id === 'precio' && (L.length > 1 || L[0].ks.length > 1)) { var all = []; L.forEach(function (x) { x.ks.forEach(function (k) { if (all.indexOf(k) < 0) all.push(k); }); }); return { id: 'precio', ks: all }; } }
     var id = top.s >= 2 ? top.id : '';
     if (!id && top.s === 1 && top.id === 'servicios') id = 'servicios_debil';
     /* cuánto dura / demora */
@@ -490,7 +491,8 @@
   function idDe(I) { var id = I.id; if (id === 'horario') return 'horario' + (I.dias && I.dias.length ? ':' + I.dias.join(',') : ''); if (id === 'faq') return 'faq:' + I.ks[0]; return id + (I.ks && I.ks.length ? etq(I.ks) : ''); }
   function respNueva(q) {
     var n = ME.N(q), co = ME.cortesia(n), top = ME.temas(n)[0] || { s: 0 }, I = null, r;
-    var cierra = function (I2, r2) { r2 = conPaso(r2, I2); r2.id = I2.multi ? I2.multi.map(function (x) { return idDe(x); }).join('+') : idDe(I2); if (USTED) r2.t = ME.usted(r2.t); return r2; };
+    var cierra = function (I2, r2) { r2 = conPaso(r2, I2); if (S.of && /\?\s*$/.test(r2.t || '') && !r2.ch) r2.ch = [['Sí', 'sí'], ['No, gracias', 'no']]; r2.id = I2.multi ? I2.multi.map(function (x) { return idDe(x); }).join('+') : idDe(I2); if (USTED) r2.t = ME.usted(r2.t); return r2; };
+    if (/\b(de|del|a|al|las|los|para|con|que|y|en|el|la|un|una|por|sobre)$/.test(n) && n.split(' ').length <= 7 && top.s < 4 && !ME.cortesia(n)) { S.of = null; return conPaso({ t: 'Parece que la frase se cortó. ¿Qué quieres saber?', ch: [['🕒 Horario', 'horario'], ['✨ Servicios', 'servicios'], ['📍 Ubicación', 'donde quedan']], id: 'cortada' }, { id: 'menu' }); }
     if (ME.fuera(n, true)) I = { id: 'fuera' };
     else if ((co === 'identidad' || co === 'cortesia') && top.s < 4) I = { id: co };
     else if (co && top.s < 2) {

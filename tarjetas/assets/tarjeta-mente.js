@@ -1,4 +1,4 @@
-/* IASYN · TARJETA · MENTE 1.0.0 (11/12/2026)
+/* IASYN · TARJETA · MENTE 1.0.1 (11/12/2026)
    Entiende mejor lo que escribe o dice el cliente de una tarjeta con voz (Pro y Premium Elite). Sin IA de pago, sin internet, sin guardar nada.
    Es solo «lenguaje»: normaliza, corrige letras (k/c, ll/y, v/b, h muda…), puntúa palabras clave por tema, detecta cortesía, preguntas fuera de tema,
    días, servicios nombrados, preguntas frecuentes del dueño (FAQ), tono «tú/usted» y el aviso «ábrela en el navegador».
@@ -37,6 +37,7 @@
     [/\b(guardar|guardo|agregar|anadir|agrego|salvar)\b.*\b(contacto|contactos|numero|tarjeta|agenda)\b|\ba mis contactos\b|\bguardar\b/, 'guardar', 5],
     [/\b(enviar|mandar|pasar|pasarle|reenviar)\b.*\btarjeta\b/, 'compartir', 5],
     [/\b(leeme|lee la|leer la|leerme|escuchar la|reproduce la|presentate|presentacion|cuentame todo|dime todo|lee todo)\b/, 'presentar', 5],
+    [/\burgente\b|\burgencia\b|\bemergencia\b/, 'contacto', 2],
     [/\bhablar con (una|un|alguien|el|la)\b|\bpasame (el|su|tu) (numero|telefono|whatsapp|contacto)\b/, 'contacto', 3]
   ];
   var PRIO = ['cita', 'precio', 'llamar', 'horario', 'ubicacion', 'servicios', 'contacto', 'correo', 'redes', 'compartir', 'qr', 'guardar', 'presentar', 'quien'];
@@ -104,7 +105,7 @@
     var Qw = qt.reduce(function (a, w) { return a + peso(w); }, 0);
     F.forEach(function (f, k) { var ft = toks(N(f[0])).filter(function (w) { return w.length >= 3 && STOPS.indexOf(' ' + w + ' ') < 0; });
       var M = 0, fuerte = 0, Fw = ft.reduce(function (a, w) { return a + peso(w); }, 0);
-      ft.forEach(function (w) { if (qt.some(function (y) { return eq(T(y), T(w)); })) { if (deServ(w)) M += .5; else { M += peso(w); if (peso(w) >= 1) fuerte++; } } });
+      ft.forEach(function (w) { if (qt.some(function (y) { var a = T(y), b = T(w); return eq(a, b) || (a.length >= 6 && b.length >= 6 && a.slice(0, 5) === b.slice(0, 5)); })) { if (deServ(w)) M += .5; else { M += peso(w); if (peso(w) >= 1) fuerte++; } } });
       if (!fuerte) return; var sc = M / Math.min(Fw, Qw);
       if (sc >= .6 && (!best || sc > best.sc)) best = { k: k, sc: sc }; });
     return best;
@@ -138,5 +139,5 @@
     document.body.appendChild(b); return true;
   }
 
-  g.TarjetaMente = { version: '1.0.0', N: N, T: T, eq: eq, temas: temas, cortesia: cortesia, fuera: fuera, dias: dias, servicios: servicios, faq: faq, usted: usted, dentroApp: DENTRO, avisoNavegador: avisoNavegador, vocab: Object.keys(VOCAB_KW) };
+  g.TarjetaMente = { version: '1.0.1', N: N, T: T, eq: eq, temas: temas, cortesia: cortesia, fuera: fuera, dias: dias, servicios: servicios, faq: faq, usted: usted, dentroApp: DENTRO, avisoNavegador: avisoNavegador, vocab: Object.keys(VOCAB_KW) };
 })(typeof window !== 'undefined' ? window : globalThis);
