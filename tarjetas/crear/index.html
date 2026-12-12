@@ -116,6 +116,15 @@ input:focus,textarea:focus{border-color:var(--blue);background:#fff;outline:none
 .in-oculto{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .logo-box .lt{display:block;font-size:15px;margin-bottom:8px}.logo-box .lt small{font-weight:400;color:var(--soft)}
 .subir-logo{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer;grid-template-columns:none}
+/* 1.10.11 · ajuste del logo: mover, acercar y ver cómo queda dentro del círculo */
+.aj{margin-top:12px;padding:12px;border:1px solid var(--line,#d9dee7);border-radius:16px;background:rgba(127,127,127,.06)}
+.aj b{display:block;font-size:14px;margin-bottom:8px}
+.aj .cv{display:block;width:min(220px,70vw);aspect-ratio:1;margin:0 auto 10px;border:2px dashed var(--acc,#14b8a6);background:#fff;touch-action:none;cursor:grab;border-radius:24px}
+.aj .cv.red{border-radius:50%}
+.aj input[type=range]{width:100%;min-height:44px}
+.aj .bs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.aj .bs button{flex:1 1 130px;min-height:44px}
+.aj small{display:block;color:var(--soft);margin-top:8px}
 .logo-vista{width:72px!important;height:72px!important;object-fit:contain!important;background:#fff}
 .logo-vista.redonda{border-radius:50%!important;object-fit:cover!important} /* 1.10.7 · Profesional */
 .usar-col{margin-top:10px;border-color:var(--acc);color:var(--ink)}
@@ -161,6 +170,13 @@ details.mas[open]>summary{margin-bottom:14px}
       <div class="up"><label class="subir-logo" for="fLogo">🖼️ <span id="tLogo">Elegir o tomar mi logo o foto</span></label><input type="file" id="fLogo" class="in-oculto" accept="image/png,image/jpeg,image/webp"><label class="subir-logo cam" for="fLogoCam">📷 Tomar foto</label><input type="file" id="fLogoCam" class="in-oculto" accept="image/*" capture="user">
       <img id="pLogo" class="logo-vista" alt="Tu logo" hidden><button type="button" class="ghost" id="xLogo" hidden>Quitar</button></div>
       <button type="button" class="ghost usar-col" id="bColLogo" hidden>🎨 Usar los colores de mi logo</button>
+      <div class="aj" id="ajLogo" hidden>
+        <b>✋ Acomoda tu logo</b>
+        <canvas class="cv" id="ajC" width="300" height="300" aria-label="Vista de tu logo. Arrástralo para moverlo."></canvas>
+        <input type="range" id="ajZ" min="0" max="100" value="50" aria-label="Acercar o alejar el logo">
+        <div class="bs"><button type="button" class="ghost" id="ajE">🔍 Logo completo</button><button type="button" class="ghost" id="ajL">🖼️ Llenar el círculo</button><button type="button" class="ghost" id="ajR">↺ Centrar</button></div>
+        <small id="ajT">Arrastra con el dedo para moverlo. Usa la barra (o dos dedos) para acercar o alejar. La línea punteada es el borde que se verá.</small>
+      </div>
     </div>
     <div class="w up" id="boxPort" hidden>
       <label style="flex:1">Foto de portada <small>para el diseño Portada</small><input type="file" id="fPort" accept="image/png,image/jpeg,image/webp"></label>
@@ -668,6 +684,7 @@ function pintar() {
   $('tLogo').textContent = D.diseno === 'profesional' ? (D.logo ? 'Cambiar mi foto' : 'Elegir o tomar mi foto') : D.logo ? 'Cambiar mi logo o foto' : 'Elegir o tomar mi logo o foto';
   $('pLogo').classList.toggle('redonda', D.diseno === 'profesional');
   $('bColLogo').hidden = !(LOGO && LOGO.length);
+  ajMostrar();
   $('hDias').innerHTML = DIAS.map((x, i) => `<button type="button" data-d="${i}" aria-pressed="${HSEL.includes(i)}" aria-label="${x}">${x.slice(0, 2)}</button>`).join('');
   document.querySelectorAll('.nota-pro').forEach(n => { n.hidden = plan !== 'basica'; });
   $('pPort').hidden = $('xPort').hidden = !D.portada; if (D.portada) $('pPort').src = D.portada;
@@ -850,7 +867,8 @@ function imagen(input, W, H, campo) {
     const img = new Image();
     img.onload = () => {
       if (campo === 'logo') FOTO0 = img; /* 1.10.7 · se guarda la foto original (en memoria) para recortarla si cambia a/desde «Profesional» */
-      if (campo === 'logo' && D.diseno === 'profesional') { fotoRedonda(img); say('📸 Tu foto quedó redonda y grande. Tus colores no cambian (puedes elegirlos en «Tus colores»).'); pintar(); render(); return; }
+      if (campo === 'logo' && D.diseno === 'profesional') { const c0 = ajAuto(img); LOGO = coloresDe(c0); say(AJ.modo === 'llena' ? '📸 Tu foto quedó redonda y grande. Puedes moverla y acercarla abajo. Tus colores no cambian.' : '🖼️ Tu logo quedó completo dentro del círculo. Puedes moverlo y acercarlo abajo.'); pintar(); render(); return; }
+      if (campo === 'logo') { const c0 = ajAuto(img), col0 = coloresDe(c0); LOGO = col0; if (col0 && col0.length) { [D.colorPrincipal, D.colorAcento] = col0[0]; say('🎨 Usamos los colores de tu logo. Puedes moverlo y acercarlo abajo.'); } else say('Logo listo. Elige tus colores en «Tus colores». Puedes moverlo y acercarlo abajo.'); pintar(); render(); return; }
       const c = document.createElement('canvas'); c.width = W; c.height = H;
       const x = c.getContext('2d'), entero = campo === 'logo';
       const r = entero ? Math.min(W / img.width, H / img.height) * 0.9 : Math.max(W / img.width, H / img.height), w = img.width * r, h = img.height * r;
@@ -864,6 +882,84 @@ function imagen(input, W, H, campo) {
     img.src = URL.createObjectURL(f);
   });
 }
+/* 1.10.11 · AJUSTE DEL LOGO. El logo se dibuja en un lienzo cuadrado con un zoom (z) y un desplazamiento (x, y) que la persona puede cambiar.
+   Diseños con círculo (Profesional, Elegante, Mínimo, Portada): por defecto el logo entra COMPLETO dentro del círculo (así no se corta el nombre);
+   si es una foto de persona (sin bordes blancos ni transparentes) se llena el círculo. En los demás diseños el resultado inicial es el mismo de siempre.
+   Lo que se guarda en D.logo es la imagen ya acomodada: la tarjeta pública y el script no cambian. */
+var AJ = { st: { z: 1, x: 0, y: 0 }, modo: 'completo', img: null };
+var DIS_RED = ['profesional', 'elegante', 'minimal', 'portada'];
+function ajRedondo() { return DIS_RED.indexOf(D.diseno) >= 0; }
+function ajBase(img) { return Math.min(1 / img.width, 1 / img.height) * 0.9; } /* escala de «entero» (como antes: 90 %) para un lienzo de lado 1 */
+function ajZ(img, modo) {
+  const b = ajBase(img);
+  if (modo === 'llena') return Math.max(1 / img.width, 1 / img.height) / b;
+  return ajRedondo() ? (0.92 / Math.hypot(img.width, img.height)) / b : 1; /* completo: en círculo entra la diagonal */
+}
+function ajEsLogo(img) { /* ¿parece un logo (esquinas blancas o transparentes, o muy alargado) y no una foto? */
+  try {
+    if (img.width / img.height > 1.6) return true; /* muy ancho: casi seguro un logo */
+    const n = 24, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.drawImage(img, 0, 0, n, n);
+    const d = x.getImageData(0, 0, n, n).data, esq = [[0, 0], [n - 3, 0], [0, n - 3], [n - 3, n - 3]]; let claras = 0;
+    esq.forEach(([a, b]) => { let ok = 0; for (let i = a; i < a + 3; i++) for (let j = b; j < b + 3; j++) { const k = (j * n + i) * 4; if (d[k + 3] < 40 || (d[k] > 232 && d[k + 1] > 232 && d[k + 2] > 232)) ok++; } if (ok >= 7) claras++; });
+    return claras >= 3;
+  } catch (e) { return true; }
+}
+function ajAuto(img) { /* punto de partida inteligente; devuelve el lienzo ya dibujado */
+  AJ.img = img;
+  const llena = ajRedondo() && !ajEsLogo(img);
+  AJ.modo = llena ? 'llena' : 'completo';
+  AJ.st = { z: ajZ(img, AJ.modo), x: 0, y: 0 };
+  if (llena) { const h = img.height * Math.max(1 / img.width, 1 / img.height); AJ.st.y = h > 1 ? (h - 1) / 4 : 0; } /* en fotos verticales deja la cara arriba (como antes) */
+  return ajAplicar();
+}
+function ajDibujar(cv, S, fondo) {
+  const img = AJ.img, x = cv.getContext('2d'), r = ajBase(img) * AJ.st.z * S, w = img.width * r, h = img.height * r;
+  x.clearRect(0, 0, S, S); if (fondo) { x.fillStyle = '#fff'; x.fillRect(0, 0, S, S); }
+  x.drawImage(img, (S - w) / 2 + AJ.st.x * S, (S - h) / 2 + AJ.st.y * S, w, h);
+  return cv;
+}
+function ajAplicar() { /* guarda en D.logo la imagen ya acomodada */
+  const jpg = D.diseno === 'profesional', S = jpg ? 400 : 256, c = document.createElement('canvas'); c.width = c.height = S;
+  ajDibujar(c, S, jpg);
+  D.logo = jpg ? c.toDataURL('image/jpeg', .88) : c.toDataURL('image/png'); pend.logo = 1;
+  return c;
+}
+function ajMostrar() {
+  const box = $('ajLogo'); if (!box) return;
+  const ver = !!(D.logo && AJ.img); box.hidden = !ver; if (!ver) return;
+  const cv = $('ajC'); cv.classList.toggle('red', ajRedondo());
+  $('ajL').textContent = ajRedondo() ? '🖼️ Llenar el círculo' : '🖼️ Llenar el cuadro';
+  ajDibujar(cv, 300, true); ajSlider();
+}
+function ajRango() { const b = Math.min(0.25, ajZ(AJ.img, 'completo') * .6); return [b, Math.max(ajZ(AJ.img, 'llena') * 1.8, 2.5)]; }
+function ajSlider() { const [a, b] = ajRango(); $('ajZ').value = Math.round(100 * Math.log(Math.max(a, Math.min(b, AJ.st.z)) / a) / Math.log(b / a)); }
+var ajT = 0;
+function ajCambio(fin) { /* fin = true al soltar: se guarda y se actualiza la vista previa de la tarjeta */
+  ajDibujar($('ajC'), 300, true);
+  clearTimeout(ajT);
+  const hacer = () => { ajAplicar(); pintar(); render(); };
+  if (fin) hacer(); else ajT = setTimeout(hacer, 250);
+}
+(function () {
+  const cv = $('ajC'), P = new Map(); let d0 = 0, z0 = 1;
+  const lim = () => { AJ.st.x = Math.max(-.6, Math.min(.6, AJ.st.x)); AJ.st.y = Math.max(-.6, Math.min(.6, AJ.st.y)); };
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 2) { const [a, b] = [...P.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = AJ.st.z; } });
+  cv.addEventListener('pointermove', e => {
+    if (!P.has(e.pointerId) || !AJ.img) return; const w = cv.getBoundingClientRect().width, a = P.get(e.pointerId);
+    if (P.size === 1) { AJ.st.x += (e.clientX - a[0]) / w; AJ.st.y += (e.clientY - a[1]) / w; lim(); }
+    P.set(e.pointerId, [e.clientX, e.clientY]);
+    if (P.size === 2 && d0) { const [p, q] = [...P.values()], [lo, hi] = ajRango(); AJ.st.z = Math.max(lo, Math.min(hi, z0 * Math.hypot(p[0] - q[0], p[1] - q[1]) / d0)); ajSlider(); }
+    ajCambio(false);
+  });
+  const fin = e => { if (P.delete(e.pointerId) && AJ.img) { d0 = 0; ajCambio(true); } };
+  cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', fin);
+  cv.addEventListener('wheel', e => { if (!AJ.img) return; e.preventDefault(); const [lo, hi] = ajRango(); AJ.st.z = Math.max(lo, Math.min(hi, AJ.st.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); ajSlider(); ajCambio(false); }, { passive: false });
+  $('ajZ').addEventListener('input', e => { if (!AJ.img) return; const [lo, hi] = ajRango(); AJ.st.z = lo * Math.pow(hi / lo, +e.target.value / 100); ajCambio(false); });
+  $('ajZ').addEventListener('change', () => ajCambio(true));
+  $('ajE').addEventListener('click', () => { if (!AJ.img) return; AJ.modo = 'completo'; AJ.st = { z: ajZ(AJ.img, 'completo'), x: 0, y: 0 }; ajSlider(); ajCambio(true); });
+  $('ajL').addEventListener('click', () => { if (!AJ.img) return; AJ.modo = 'llena'; AJ.st = { z: ajZ(AJ.img, 'llena'), x: 0, y: 0 }; ajSlider(); ajCambio(true); });
+  $('ajR').addEventListener('click', () => { if (!AJ.img) return; AJ.st.x = AJ.st.y = 0; ajCambio(true); });
+})();
 /* 1.10.7 · diseño «Profesional»: la foto de la persona se recorta cuadrada (llena el círculo, sin bordes vacíos), 400×400 en JPEG.
    Si cambia de diseño en la misma visita, se vuelve a preparar desde la foto original; si ya no la tenemos (recargó), le pedimos subirla otra vez. */
 let FOTO0 = null;
@@ -876,18 +972,18 @@ function fotoRedonda(img) {
   const col = coloresDe(c); LOGO = col;
 }
 function logoParaDiseno(antes) {
-  if (!D.logo || antes === D.diseno || (antes !== 'profesional' && D.diseno !== 'profesional')) return;
+  if (!D.logo || antes === D.diseno || ((antes === 'profesional') === (D.diseno === 'profesional') && (DIS_RED.indexOf(antes) >= 0) === ajRedondo())) return;
   if (FOTO0) {
-    if (D.diseno === 'profesional') { fotoRedonda(FOTO0); say('📸 Preparamos tu foto redonda y grande para el diseño Profesional'); }
-    else { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), r = Math.min(256 / FOTO0.width, 256 / FOTO0.height) * .9;
-      x.drawImage(FOTO0, (256 - FOTO0.width * r) / 2, (256 - FOTO0.height * r) / 2, FOTO0.width * r, FOTO0.height * r); D.logo = c.toDataURL('image/png'); pend.logo = 1; }
+    if (D.diseno === 'profesional') { ajAuto(FOTO0); say(AJ.modo === 'llena' ? '📸 Preparamos tu foto redonda y grande para el diseño Profesional' : '🖼️ Dejamos tu logo completo dentro del círculo'); }
+    else if (ajRedondo()) { ajAuto(FOTO0); }
+    else { AJ.img = FOTO0; AJ.modo = 'completo'; AJ.st = { z: 1, x: 0, y: 0 }; ajAplicar(); } /* mismo resultado de siempre en los diseños sin círculo */
   } else if (D.diseno === 'profesional') say('📸 Para que tu foto llene el círculo, súbela otra vez en «Tu foto»');
 }
 imagen($('fLogo'), 256, 256, 'logo');
 imagen($('fLogoCam'), 256, 256, 'logo'); /* 1.10.3 · 📷 Tomar foto (cámara del teléfono, de frente) */
 imagen($('fPort'), 900, 450, 'portada');
 imagen($('fFondo'), 720, 1280, 'fondoFoto');
-$('xLogo').addEventListener('click', () => { D.logo = ''; pend.logo = 1; FOTO0 = null; $('fLogo').value = ''; LOGO = null; pintar(); render(); });
+$('xLogo').addEventListener('click', () => { D.logo = ''; pend.logo = 1; FOTO0 = null; AJ.img = null; $('fLogo').value = ''; LOGO = null; pintar(); render(); });
 $('xPort').addEventListener('click', () => { D.portada = ''; pend.portada = 1; $('fPort').value = ''; pintar(); render(); });
 
 /* 1.10.2 · GALERÍA (Premium Elite): hasta 6 fotos, 1200×900 máx. en JPEG (~150 KB c/u); se muestran en la vista previa solo con Elite.
