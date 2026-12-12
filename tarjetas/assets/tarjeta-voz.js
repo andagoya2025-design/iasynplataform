@@ -44,7 +44,15 @@
   /* La VOZ del celular deletrea lo que está TODO EN MAYÚSCULAS (AUROSANAX → «a u r o…»). Antes de hablar, cualquier palabra de 4 o más
      mayúsculas seguidas pasa a «Palabra» (el nombre, los servicios, la dirección…); las siglas cortas (SRI, IVA, RUC) se dejan. Escriba el
      cliente como escriba (MAYÚSCULA, minúscula o mixta), se dice igual. Si puso «cómo se pronuncia», eso reemplaza el nombre. En pantalla no cambia nada. */
-  var MAY = /(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ])([A-ZÁÉÍÓÚÜÑ]{4,})(?![A-Za-zÁÉÍÓÚÜÑáéíóúüñ])/g;
+  var MAY = /(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ])([A-ZÁÉÍÓÚÜÑ]{4,})(?![A-Za-zÁÉÍÓÚÜÑáéíóúüñ])/g, SIGLAS = /^(IESS|ACESS|ARCSA|ISSFA|ISSPOL|SENAE)$/;
+  function precioDicho(n) {
+    var u = n.lastIndexOf('.') > n.lastIndexOf(',') ? '.' : ',', i = n.lastIndexOf(u), dec = '', ent = n;
+    if (i > -1 && n.length - i - 1 <= 2) { dec = n.slice(i + 1); ent = n.slice(0, i); }
+    ent = ent.replace(/[.,]/g, '');
+    if (/^0+$/.test(dec)) dec = '';
+    if (ent === '1' && !dec) return '1 dólar';
+    return ent + (dec ? ',' + dec : '') + ' dólares';
+  }
   function horaDicha(h, mi, conArticulo) {
     if (h > 24 || mi > 59) return (conArticulo ? 'las ' : '') + h + ':' + (mi < 10 ? '0' : '') + mi;
     if (h === 24) h = 0;
@@ -60,9 +68,11 @@
     t = String(t == null ? '' : t);
     var n = String(d.nombre || '').trim();
     if (n && PRON) t = t.replace(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), PRON);
-    t = t.replace(MAY, function (m, a, w) { return a + w.charAt(0) + w.slice(1).toLowerCase(); });
+    t = t.replace(MAY, function (m, a, w) { return SIGLAS.test(w) ? a + w : a + w.charAt(0) + w.slice(1).toLowerCase(); });
     /* cosas que las voces leen mal (se arregla solo lo que se DICE; en pantalla no cambia nada) */
     /* horas: 0:00 → «medianoche», 12:00 → «mediodía», 9:00 → «9 de la mañana», 18:30 → «6 y media de la tarde» */
+    t = t.replace(/\b(\d{1,2})\s?(a\.?m\.?|p\.?m\.?)(?![A-Za-z])/gi, function (m, h, ap) { return h + (/^a/i.test(ap) ? ' de la mañana' : (+h >= 7 && +h < 12 ? ' de la noche' : ' de la tarde')); });
+    t = t.replace(/\b(\d{1,2})h(\d{2})\b/g, '$1:$2');
     t = t.replace(/\b(?:las|la)\s+(\d{1,2}):(\d{2})\b/g, function (m, h, mi) { return horaDicha(+h, +mi, true); });
     t = t.replace(/\b(\d{1,2}):(\d{2})\b/g, function (m, h, mi) { return horaDicha(+h, +mi, false); });
     /* teléfonos: dígito por dígito, en grupos («0 9 8, 7 6 5, 4 3 2 1») en vez de «setecientos sesenta y cinco…» */
@@ -73,10 +83,10 @@
     t = t.replace(/\b([\w.\-]+)@([\w\-]+(?:\.[\w\-]+)+)\b/g, function (m, u, dom) { return (u + ' arroba ' + dom).replace(/\./g, ' punto ').replace(/_/g, ' guion bajo ').replace(/-/g, ' guion '); });
     t = t.replace(/\bwww\.([\w\-]+(?:\.[\w\-]+)+)\b/gi, function (m, dom) { return ('www.' + dom).replace(/\./g, ' punto '); });
     /* dinero, abreviaturas y direcciones */
-    t = t.replace(/\$\s?(\d+(?:[.,]\d{1,2})?)/g, function (m, n) { return (n === '1' ? '1 dólar' : n.replace('.', ',') + ' dólares'); });
+    t = t.replace(/\$\s?(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)(?![\d])/g, function (m, n) { return precioDicho(n); });
     t = t.replace(/\bAv\.\s?/g, 'Avenida ').replace(/\bEdif\.\s?/g, 'Edificio ').replace(/\bOf\.\s?/g, 'Oficina ').replace(/\bCdla\.\s?/g, 'Ciudadela ').replace(/\bUrb\.\s?/g, 'Urbanización ').replace(/\bMz\.\s?/g, 'Manzana ').replace(/\bDra\.\s?/g, 'Doctora ').replace(/\bDr\.\s?/g, 'Doctor ').replace(/\bKm\.?\s?(?=\d)/gi, 'kilómetro ').replace(/\bS\/N\b/gi, 'sin número').replace(/\bS\.A\.?/g, 'sociedad anónima').replace(/\bC\.A\.?/g, 'compañía anónima');
     t = t.replace(/(mañana|tarde|noche|madrugada|mediodía|medianoche)\s?-\s?(?=\d|medianoche|mediodía)/g, '$1 a ').replace(/\b(\d{1,2})\s?-\s?(\d{1,2})(?=\s(?:personas|días|dias|horas|meses|años|sesiones|fotos|minutos|semanas|veces|pisos))/g, '$1 a $2');
-    t = t.replace(/\b([A-Za-z])(\d{1,3})\s?-\s?(\d{1,3})\b/g, '$1 $2 guion $3').replace(/\b(\d{1,3})\s?-\s?(\d{1,3})\b/g, '$1 guion $2');
+    t = t.replace(/\b([A-Za-z])(\d{1,3})\s?-\s?(\d{1,3})(?![\d-])/g, '$1 $2 guion $3').replace(/(^|[^\d-])(\d{1,3})\s?-\s?(\d{1,3})(?![\d-])/g, '$1$2 guion $3');
     t = t.replace(/\s&\s/g, ' y ').replace(/(\d)\s?%/g, '$1 por ciento');
     return t;
   }
