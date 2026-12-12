@@ -295,7 +295,8 @@
      No repite: si no te oye 2 veces seguidas, o no te entiende 2 veces, se apaga y lo dice en letras. «gracias», «chao», «eso es todo» lo apagan. */
   var turnoVoz = 0, detener = false;
   /* 2.2 · la voz dice «a la una», no «a las 1» */
-  function vozHora(t) { return String(t || '').replace(/\b(las|Las)\s+0?1(?=(:\d\d)?\b)/g, function (z, a) { return (a === 'Las' ? 'La' : 'la') + ' 1'; }).replace(/\b(a|A) las 1:00\b/g, '$1 la 1'); }
+  var SIGLAS = /^(CNEL|IESS|SRI|ANT|CNT|IVA|USD|RUC|PDF|WIFI|EMAPAG|ETAPA|BIESS|ATM|ID|TV|GPS|DNI|EE ?UU)$/;
+  function vozHora(t) { return String(t || '').replace(/[A-ZÁÉÍÓÚÑ]{2,}(?:[ ]+[A-ZÁÉÍÓÚÑ]{1,})+/g, function (run) { return run.split(/([ ]+)/).map(function (w) { return /^\s+$/.test(w) || SIGLAS.test(w) ? w : w.toLowerCase(); }).join('').replace(/^./, function (c) { return c.toUpperCase(); }); }).replace(/\b([A-ZÁÉÍÓÚÑ]{4,})\b/g, function (w) { return /[AEIOUÁÉÍÓÚ]/.test(w) && !SIGLAS.test(w) ? w.charAt(0) + w.slice(1).toLowerCase() : w; }) /* 2.4 · no deletrear MAYÚSCULAS */.replace(/\b(las|Las)\s+0?1(?=(:\d\d)?\b)/g, function (z, a) { return (a === 'Las' ? 'La' : 'la') + ' 1'; }).replace(/\b(a|A) las 1:00\b/g, '$1 la 1'); }
   function responder(html, voz, botones, seguirEscuchando, g) {
     ULT.html = html; ULT.voz = voz || html.replace(/<[^>]+>/g, ''); /* 1.8.0 · «repite» */
     if (MNT) botones = MNT.botones(html, botones); /* 1.10.0 */
