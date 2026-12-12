@@ -179,6 +179,7 @@
     document.querySelectorAll("#pasosCompra li").forEach(function (li) { var n = +li.dataset.p; li.className = n < p ? "hecho" : n === p ? "ahora" : ""; });
     if (p === 3) { pintarPago(); pintarAcepto(); estadoEnviar(); }
     $("pasosCompra").scrollIntoView({ behavior: "smooth", block: "start" });
+    programarBorrador();
   }
   document.addEventListener("click", function (e) { var b = e.target.closest("[data-ir]"); if (b && b.closest("#formCompra")) { e.preventDefault(); irA(+b.dataset.ir); } });
   $("pasosCompra").addEventListener("click", function (e) { var li = e.target.closest("li"); if (li && +li.dataset.p < estado.paso) irA(+li.dataset.p); });
@@ -333,7 +334,7 @@
     img.onerror = function () { I.aviso("No pudimos leer esa imagen. Prueba con otra foto.", "error"); };
     img.src = url;
   });
-  function mostrarListo(t) { $("zonaSubir").querySelector("b").textContent = "✓ " + t; var e = $("btnElegir"); if (e) e.textContent = "📷 Cambiar foto"; estadoEnviar(); }
+  function mostrarListo(t) { $("zonaSubir").querySelector("b").textContent = "✓ " + t; var e = $("btnElegir"); if (e) e.textContent = "📷 Cambiar foto"; estadoEnviar(); programarBorrador(); }
   /* 1.8.0 (41): el botón dice qué falta y se enciende solo cuando todo está listo */
   function estadoEnviar() {
     var b = $("btnEnviar"); if (!b) return;
@@ -352,7 +353,7 @@
     var c = I.config || {}, l = String(c.anexo_sistemas == null ? "iasyn-medico,aurosanax-erp" : c.anexo_sistemas).split(",").map(function (x) { return x.trim(); });
     return K.leer().some(function (x) { return l.indexOf(x.s) >= 0; });
   }
-  function enlaceLegal(k) { return '<a class="mas" style="margin:0;display:inline" href="' + legalUrl(k) + '" target="_blank" rel="noopener">' + LEGAL[k][2] + "</a> (versión " + esc(legalVer(k)) + ")"; }
+  function enlaceLegal(k) { return '<a class="mas" style="margin:0;display:inline" data-legal="' + k + '" href="' + legalUrl(k) + '" target="_blank" rel="noopener">' + LEGAL[k][2] + "</a> (versión " + esc(legalVer(k)) + ")"; }
   function pintarAcepto() {
     if (!aceptOn()) return;
     var sp = $("acepto").parentNode.querySelector("span");
@@ -432,13 +433,72 @@
     }); }).then(function (r) {
       if (r && r.ok) {
         var totalReal = r.a_pagar != null ? r.a_pagar : r.total != null ? r.total : P0.ahora;
+        try { sessionStorage.removeItem(BORR); } catch (e) {}
         K.vaciar();
         location.href = "gracias.html?c=" + encodeURIComponent(r.codigo) + "&t=" + encodeURIComponent(totalReal) + "&p=" + encodeURIComponent(uno ? items[0].sistema + " " + items[0].opcion : items.length + " productos") + (p.aCta ? "&a=" + encodeURIComponent(p.aCta.banco + " ****" + String(p.aCta.numero).slice(-4)) : "") + (p.porWa ? "&wa=1" : "");
       } else { if (r && r.actualizar) setTimeout(function () { location.reload(); }, 3500); I.aviso((r && r.mensaje) || "No pudimos enviar tu compra. Inténtalo otra vez.", "error"); b.disabled = false; b.textContent = "Enviar compra"; $("veloResumen").classList.add("oculto"); }
     }).catch(function (e) { I.aviso(e && e.legal ? "No pudimos cargar el texto del contrato. Revisa tu conexión e inténtalo otra vez." : "Sin internet por ahora. Revisa tu conexión e inténtalo otra vez.", "error"); b.disabled = false; b.textContent = "Enviar compra"; });
   });
 
-  pintarAgregar(); pintarCarrito(); irA(1);
+  /* 1.11.3 · La compra no se pierde. Si la página se recarga (el teléfono cierra la pestaña, el cliente sale y vuelve), todo sigue donde estaba:
+     paso, datos, medio de pago, modalidad y foto del comprobante. Solo vive en esta pestaña (sessionStorage) y se borra al enviar.
+     Las casillas de aceptación NO se recuperan: se marcan de nuevo a propósito (la aceptación es un acto actual, con la versión vigente). */
+  var BORR = "iasyn_compra_borrador", tBorr = 0;
+  function guardarBorrador() {
+    try {
+      if (!K.leer().length) { sessionStorage.removeItem(BORR); return; }
+      var d = { t: Date.now(), paso: Math.min(estado.paso, 3), c: {}, medio: estado.medioUsuario ? estado.medio : "", cta: estado.cta == null ? null : estado.cta, mod: $("selModalidad").value, wa: $("porWa").checked };
+      CAMPOS.concat(["nota"]).forEach(function (k) { d.c[k] = $(k).value; });
+      try { d.f = estado.archivo || null; sessionStorage.setItem(BORR, JSON.stringify(d)); }
+      catch (e) { d.f = null; sessionStorage.setItem(BORR, JSON.stringify(d)); } /* si la foto no cabe, se guarda lo demás */
+    } catch (e) {}
+  }
+  function programarBorrador() { clearTimeout(tBorr); tBorr = setTimeout(guardarBorrador, 300); }
+  function restaurarBorrador() {
+    var d = null; try { d = JSON.parse(sessionStorage.getItem(BORR) || "null"); } catch (e) {}
+    if (!d || !K.leer().length || q.get("s") || q.get("t") || Date.now() - (d.t || 0) > 12 * 3600 * 1000) return 1; /* si llega desde un botón «Comprar», empieza por el carrito */
+    CAMPOS.concat(["nota"]).forEach(function (k) { if (d.c && d.c[k]) $(k).value = d.c[k]; });
+    if (d.medio) { estado.medio = d.medio; estado.medioUsuario = true; }
+    if (d.cta != null) estado.cta = d.cta;
+    if (d.mod) { var sm = $("selModalidad"); Array.prototype.forEach.call(sm.options, function (o) { if (o.value === d.mod) sm.value = d.mod; }); }
+    $("porWa").checked = !!d.wa;
+    if (d.f && d.f.b64) {
+      estado.archivo = d.f;
+      if (/^image\//.test(d.f.tipo || "")) { $("vista").src = "data:" + d.f.tipo + ";base64," + d.f.b64; $("vista").classList.remove("oculto"); }
+      mostrarListo(/pdf/i.test(d.f.tipo || "") ? "PDF listo: " + (d.f.nombre || "") : "Comprobante listo");
+    }
+    return d.paso || 1;
+  }
+  $("formCompra").addEventListener("input", programarBorrador); $("formCompra").addEventListener("change", programarBorrador);
+  document.addEventListener("click", function (e) { if (e.target.closest("#formCompra")) programarBorrador(); });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") guardarBorrador(); });
+  window.addEventListener("pagehide", guardarBorrador);
+
+  /* 1.11.3 · El contrato, la privacidad y el anexo se leen aquí mismo (el texto que se firma), sin salir de la compra */
+  function limpiarNodo(n) {
+    n.querySelectorAll("script,style,iframe,object,embed,link,form").forEach(function (x) { x.remove(); });
+    n.querySelectorAll("*").forEach(function (x) { Array.prototype.slice.call(x.attributes).forEach(function (a) { if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) x.removeAttribute(a.name); }); });
+    return n;
+  }
+  function cerrarLegal() { $("veloLegal").classList.add("oculto"); var a = document.activeElement; if (a && a.blur) a.blur(); }
+  function verLegal(k) {
+    var cuerpo = $("legalCuerpo");
+    $("tLegal").textContent = LEGAL[k][2] + " · versión " + legalVer(k); $("legalAbrir").href = legalUrl(k);
+    cuerpo.innerHTML = '<p class="nota">Cargando el texto…</p>'; $("veloLegal").classList.remove("oculto"); $("veloLegal").querySelector(".caja-resumen").scrollTop = 0; $("cerrarLegal2").focus();
+    fetch(legalUrl(k), { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (h) {
+      var doc = new DOMParser().parseFromString(h, "text/html"), n = doc.getElementById("texto-legal"); if (!n) throw 0;
+      var res = doc.querySelector(".card"); cuerpo.innerHTML = "";
+      if (res) cuerpo.appendChild(limpiarNodo(res.cloneNode(true)));
+      var tx = limpiarNodo(n.cloneNode(true)); tx.removeAttribute("id"); cuerpo.appendChild(tx);
+    }).catch(function () { cerrarLegal(); window.open(legalUrl(k), "_blank", "noopener"); });
+  }
+  document.addEventListener("click", function (e) { var a = e.target.closest("a[data-legal]"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); verLegal(a.getAttribute("data-legal")); });
+  $("cerrarLegal").addEventListener("click", cerrarLegal); $("cerrarLegal2").addEventListener("click", cerrarLegal);
+  $("veloLegal").addEventListener("click", function (e) { if (e.target === this) cerrarLegal(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("veloLegal").classList.contains("oculto")) cerrarLegal(); });
+
+  var paso0 = 1;
+  pintarAgregar(); paso0 = restaurarBorrador(); pintarCarrito(); irA(paso0);
   document.addEventListener("iasyn:listo", function () { pintarAgregar(); pintarCarrito(); });
   I.listo.then(function () { pintarAgregar(); pintarCarrito(); });
   /* Versión del sistema (para el carrito con varios productos hace falta 1.5.0) */

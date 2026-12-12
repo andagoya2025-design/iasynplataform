@@ -74,6 +74,8 @@
 <p class="nota centro" style="margin-top:10px">Tus datos se usan solo para tu compra, tu comprobante de venta y tu instalación.</p></div>
 </form></div></section>
 </main>
+<div class="velo-compra oculto" id="veloLegal" role="dialog" aria-modal="true" aria-labelledby="tLegal"><div class="caja-resumen caja-legal"><div class="legal-cab"><h3 id="tLegal">Texto legal</h3><button class="btn btn-gris btn-peq" type="button" id="cerrarLegal" aria-label="Cerrar">✕ Cerrar</button></div><div id="legalCuerpo"></div>
+<div class="fila-pasos"><a class="btn btn-borde" id="legalAbrir" target="_blank" rel="noopener" href="#">Abrir en otra pestaña</a><button class="btn btn-oro" type="button" id="cerrarLegal2">Volver a mi compra</button></div></div></div>
 <div class="velo-compra oculto" id="veloResumen" role="dialog" aria-modal="true" aria-labelledby="tResumen"><div class="caja-resumen"><h3 id="tResumen">Revisa tu compra</h3><div id="resumenCompra"></div>
 <div class="fila-pasos"><button class="btn btn-gris" type="button" id="btnCorregir">Corregir</button><button class="btn btn-oro" type="button" id="btnConfirmar">Enviar compra</button></div></div></div>
 
@@ -95,6 +97,8 @@
 .fila-pasos{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:16px}.fila-pasos .btn{flex:1;min-width:140px;text-align:center}
 .velo-compra{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:120;display:grid;place-items:center;padding:16px}
 .caja-resumen{background:var(--fondo2,#151922);border:1px solid var(--oro);border-radius:18px;padding:20px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.caja-legal{max-width:760px}.legal-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-20px;z-index:1;background:var(--fondo2,#151922);padding:8px 0;margin-bottom:6px;border-bottom:1px solid var(--linea)}.legal-cab h3{margin:0;font-size:1rem}
+#legalCuerpo{font-size:.92rem;line-height:1.6}#legalCuerpo h2{font-size:1.02rem;color:var(--oro);margin:18px 0 4px}#legalCuerpo p,#legalCuerpo li{margin:4px 0}#legalCuerpo ul,#legalCuerpo ol{padding-left:20px}#legalCuerpo .card{border:1px solid var(--linea);border-radius:12px;padding:10px 14px;margin:0 0 10px;background:rgba(255,255,255,.03)}#legalCuerpo .card h2{margin-top:0}#legalCuerpo .falta{background:rgba(217,182,88,.18);border-radius:6px;padding:0 4px}
 .res-fila{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--linea);font-size:.93rem}.res-fila b{text-align:right}
 .confianza{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 14px;margin:14px 0 12px;padding:12px 14px;border-radius:14px;border:1px solid var(--linea);font-size:.86rem;opacity:.92}
 .formas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:4px 0 14px}
@@ -140,5 +144,5 @@
 <script src="js/datos.js?v=1.11.0"></script>
 <script src="js/iasyn.js?v=1.11.0"></script>
 <script src="js/app.js?v=1.8.0"></script>
-<script src="js/comprar.js?v=1.11.2"></script></body>
+<script src="js/comprar.js?v=1.11.3"></script></body>
 </html>
