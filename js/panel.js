@@ -9,7 +9,7 @@
   var SECCIONES = [
     ["resumen", "Resumen"], ["mipagina", "🌐 Mi página"], ["pagos", "💰 Pagos por revisar"], ["tarjetas", "Tarjetas"], ["ventas", "Ventas"], ["cotizaciones", "📝 Cotizaciones"], ["clientes", "Clientes"],
     ["licencias", "🔑 Licencias"], ["instalar", "🏥 Instalar clínica nueva"], ["instalarrest", "🍔 Instalar restaurante nuevo"], ["instalarmax", "🤖 Instalar asistente Max"], ["instalarodo", "🦷 Instalar consultorio nuevo"], ["instalartienda", "👗 Instalar tienda nueva"], ["citas", "Citas"], ["precios", "Precios"], ["contenido", "Textos de la página"],
-    ["aceptaciones", "📜 Aceptaciones"], ["cuentas", "Cuentas bancarias"], ["config", "Configuración"], ["usuarios", "Usuarios"], ["bitacora", "Bitácora"]
+    ["interruptores", "⚙️ Contrato y avisos"], ["aceptaciones", "📜 Aceptaciones"], ["cuentas", "Cuentas bancarias"], ["config", "Configuración"], ["usuarios", "Usuarios"], ["bitacora", "Bitácora"]
   ];
   var TEXTOS = [
     ["inicio_lineas", "Inicio · línea superior", "Sistemas de gestión · Desarrollo web · Automatización · Inteligencia artificial"],
@@ -30,6 +30,7 @@
     ["citas", "🗓️", "Tu agenda", "1 · Tu semana normal · 2 · Excepciones del mes (calendario)", ["agenda_dias", "agenda_desde", "agenda_hasta", "agenda_minutos", "agenda_dias_adelante", "agenda_almuerzo_desde", "agenda_almuerzo_hasta", "agenda_sab_desde", "agenda_sab_hasta", "agenda_cerrados", "agenda_abiertos", "agenda_horas_cerradas"]],
     ["citas_modo", "💬", "Cómo atiendes las citas", "En línea, presencial o por llamada, y tu dirección", ["agenda_linea", "agenda_presencial", "agenda_llamada", "agenda_direccion"]],
     ["redes", "📣", "Redes sociales", "Tus redes de IASYN · salen en el pie de la tienda", ["facebook", "instagram", "tiktok", "video_nosotros"]],
+    ["contratos", "📜", "Contratos, renovaciones y límites", "Interruptores: aceptación del contrato, avisos de vencimiento y límites de cambios de tarjetas", ["aceptacion_activa", "anexo_sistemas", "renovacion_activa", "renovacion_avisos", "renovacion_aviso_dueno", "renovacion_hora", "limites_activos", "lim_imagenes_elite", "lim_logos_elite", "lim_textos_elite", "aceptacion_guardar_navegador", "contrato_version", "privacidad_version", "anexo_version", "contrato_hash", "privacidad_hash", "anexo_hash"]],
     ["pruebas", "▶️", "Míralo funcionando", "La prueba de cada sistema antes de comprar", "ejemplo_"],
     ["instal", "🛠️", "Instaladores", "Para instalar clínicas nuevas", ["url_instalador_medico", "url_molde_medico"]],
     ["avanzado", "🔒", "Seguridad", "Protege la entrada a tu panel", ["intentos_max", "intentos_minutos"]]
@@ -37,7 +38,7 @@
   var CFG_IMPORTANTES = ["empresa", "whatsapp", "correo"];
   /* 1.10.17 · PLATAFORMA: interruptores Sí/No de «🛒 Cómo vendo» (la tienda y el script 1.10.2 los respetan) */
   var HORAS_AG = ["agenda_desde", "agenda_hasta", "agenda_almuerzo_desde", "agenda_almuerzo_hasta", "agenda_sab_desde", "agenda_sab_hasta"], CAL_OCULTO = ["agenda_cerrados", "agenda_abiertos", "agenda_horas_cerradas"];
-  var CFG_SINO = ["venta_2a", "venta_3a", "venta_50", "agenda_linea", "agenda_presencial", "agenda_llamada"];
+  var CFG_SINO = ["venta_2a", "venta_3a", "venta_50", "agenda_linea", "agenda_presencial", "agenda_llamada", "aceptacion_activa", "renovacion_activa", "renovacion_aviso_dueno", "limites_activos", "aceptacion_guardar_navegador"]; /* 1.10.37: interruptores nuevos */
   var CFG_NUM = ["descuento_pago_completo", "mult_2a", "mult_3a", "agenda_minutos", "agenda_dias_adelante", "intentos_max", "intentos_minutos", "dias_historial_cliente"];
   /* clave: [paso, mínimo, máximo, texto después] */
   var CFG_PASO = { mult_2a: [0.1, 1, 10, "años"], mult_3a: [0.5, 1, 10, "años"], descuento_pago_completo: [1, 0, 90, "%"], agenda_minutos: [5, 10, 240, "min"], agenda_dias_adelante: [1, 1, 365, "días"],
@@ -66,7 +67,7 @@
       .then(function (r) { if (r && r.sesion === false) { salir(true); throw new Error("sesion"); } return r; });
   }
   /* Lecturas rápidas: muestra al instante lo último que se vio y actualiza por detrás */
-  var LECTURAS = ["resumen", "tarjetas", "ventas", "cotizaciones", "clientes", "licencias", "citas", "precios", "contenido", "config", "usuarios", "bitacora", "aceptaciones"];
+  var LECTURAS = ["resumen", "tarjetas", "ventas", "cotizaciones", "clientes", "licencias", "citas", "precios", "contenido", "config", "usuarios", "bitacora", "aceptaciones", "interruptores"];
   var CACHE = {};
   function leer(accion) {
     var h = {}, sec = S.sec, obj = { then: function (fn) { h.fn = fn; return obj; }, catch: function (f) { h.err = f; return obj; } };
@@ -198,7 +199,7 @@
   $("btnSalir").onclick = function () { salir(false); };
   /* 1.10.23 · VERSIONES siempre a la vista (pedido del dueño 08/12): panel + script que está corriendo en Google.
      Si el script es más viejo que el que este panel espera, avisa «Pega el script X». Subir SCRIPT_ESPERADO cada vez que se entrega un script nuevo. */
-  var PANEL_V = "1.10.36", SCRIPT_ESPERADO = "1.11.0";
+  var PANEL_V = "1.10.37", SCRIPT_ESPERADO = "1.11.0";
   function cmpV(a, b) { a = String(a || "0").split(".").map(Number); b = String(b || "0").split(".").map(Number); for (var i = 0; i < 3; i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
   function pintarVersiones() {
     var el = $("versiones"); if (!el) return;
@@ -1092,6 +1093,37 @@
         $("gUsu").onclick = function () { api("guardarUsuario", { nombre: $("nuNombre").value, usuario: $("nuUsuario").value, clave: $("nuClave").value, rol: $("nuRol").value }).then(ok).catch(falla); };
         document.querySelectorAll("[data-clave]").forEach(function (b) { b.onclick = function () { var c = prompt("Nueva clave para " + b.dataset.clave + " (mínimo 8 caracteres):"); if (c) api("guardarUsuario", { usuario: b.dataset.clave, clave: c }).then(ok).catch(falla); }; });
         document.querySelectorAll("[data-act]").forEach(function (b) { b.onclick = function () { api("guardarUsuario", { usuario: b.dataset.act, activo: b.dataset.v }).then(ok).catch(falla); }; });
+      }).catch(falla);
+    },
+    /* 1.10.37 · ⚙️ Contrato y avisos: los 3 interruptores a la vista, con dos botones Sí / No (sin escribir nada) */
+    interruptores: function () {
+      leer("config").then(function (r) {
+        if (S.sec !== "interruptores") return;
+        var C = {}; (r.datos || []).forEach(function (c) { C[c.clave] = String(c.valor == null ? "" : c.valor); });
+        if (!("aceptacion_activa" in C)) { $("sec").innerHTML = '<div class="item"><p class="meta">Esto necesita el script 1.11.0 en Apps Script. Si ya lo pegaste, entra una vez a «Configuración» y vuelve.</p></div>'; return; }
+        var ON = function (k) { return String(C[k] || "").trim().toLowerCase().replace("í", "i") === "si"; };
+        var T = [
+          ["aceptacion_activa", "📜", "Aceptación del contrato", "Si está en SÍ, el cliente tiene que marcar «Acepto» antes de pagar. Queda guardada la prueba y le llega una copia por correo."],
+          ["renovacion_activa", "🔔", "Avisos de renovación", "Si está en SÍ, cada día a las 8 se avisa por correo a los clientes cuya licencia está por vencer o venció. Antes de encenderlo, mira a quién avisaría con «🔔 Renovaciones» en Licencias."],
+          ["limites_activos", "🎴", "Límites de cambios en tarjetas", "Si está en SÍ, cada tarjeta Premium Elite tiene un máximo de imágenes, logos y textos que puede cambiar al mes."]
+        ];
+        $("sec").innerHTML = '<div class="item"><h3>⚙️ Contrato y avisos</h3><p class="meta">Tres interruptores. Toca <b>Sí</b> para encender o <b>No</b> para apagar. Se guarda al instante.</p></div>' +
+          T.map(function (t) {
+            var on = ON(t[0]);
+            return '<div class="item" data-int="' + t[0] + '"><h3>' + t[1] + " " + t[2] + ' <span class="meta">· ' + (on ? "ENCENDIDO" : "apagado") + '</span></h3><p class="meta">' + t[3] + '</p>' +
+              '<div class="cfg-sino" role="group"><button type="button" class="' + (on ? "si" : "") + '" data-int-v="sí" aria-pressed="' + on + '">✔ Sí</button><button type="button" class="' + (on ? "" : "si") + '" data-int-v="no" aria-pressed="' + !on + '">✖ No</button></div></div>';
+          }).join("") + '<div class="item"><p class="meta">Los textos legales y los días de aviso se ven en «Configuración › 📜 Contratos, renovaciones y límites». Quién aceptó qué, en «📜 Aceptaciones».</p></div>';
+        document.querySelectorAll("[data-int-v]").forEach(function (b) {
+          b.onclick = function () {
+            var caja = b.closest("[data-int]"), k = caja.dataset.int, v = b.dataset.intV;
+            if (b.classList.contains("si")) return;
+            caja.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+            api("guardarConfig", { datos: (function () { var o = {}; o[k] = v; return o; })() }).then(function (x) {
+              if (x && x.ok !== false) { CACHE = {}; aviso("✓ " + (v === "sí" ? "Encendido" : "Apagado")); ir("interruptores"); }
+              else { caja.querySelectorAll("button").forEach(function (y) { y.disabled = false; }); aviso((x && x.mensaje) || "No se pudo guardar.", "error"); }
+            }).catch(function () { caja.querySelectorAll("button").forEach(function (y) { y.disabled = false; }); falla(); });
+          };
+        });
       }).catch(falla);
     },
     /* 1.10.36 · 📜 Aceptaciones: la prueba de quién aceptó qué versión (solo lectura; viene de la hoja «Aceptaciones») */
