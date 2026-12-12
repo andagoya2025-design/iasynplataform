@@ -8,7 +8,7 @@
 <title>Tarjeta digital</title>
 <meta name="theme-color" content="#0b1f4b">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="../assets/tarjeta.css?v=1.10.7">
+<link rel="stylesheet" href="../assets/tarjeta.css?v=1.10.13">
 <style>
 .esp{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px;color:#5b6378;font:17px/1.5 system-ui,sans-serif}
 .esp b{display:block;color:#151a2d;font-size:20px;margin-bottom:6px}
@@ -49,17 +49,17 @@
     window.DATOS = Object.assign({}, r.datos || {}, r.plan ? { plan: r.plan } : {});
     instalable(window.DATOS);
     if (window.DATOS.diseno === 'voz') return dibujarVoz(); // Tarjeta con voz 1.0.1 (las demás siguen igual)
-    const s = document.createElement('script'); s.src = '../assets/tarjeta.js?v=1.10.7';
+    const s = document.createElement('script'); s.src = '../assets/tarjeta.js?v=1.10.13';
     s.onload = () => { setTimeout(() => escritorio(window.DATOS), 50); qrTarjeta(); }; // después de que el motor dibuje la tarjeta
     document.body.appendChild(s);
   }
   /* 1.10.12 · «QR de mi tarjeta» (botón nuevo; el QR de WhatsApp no cambia) */
-  function qrTarjeta() { const q = document.createElement('script'); q.src = '../assets/tarjeta-qrurl.js?v=1.0.0'; document.body.appendChild(q); }
+  function qrTarjeta() { ['tarjeta-qrurl.js?v=1.0.0', 'tarjeta-logo.js?v=1.0.0'].forEach(f => { const q = document.createElement('script'); q.src = '../assets/' + f; document.body.appendChild(q); }); } /* + 1.10.13 · logo con respaldo (iniciales) */
   /* Tarjeta con voz: usa su propio diseño y su asistente (solo lee los datos de la tarjeta; no guarda nada) */
   function dibujarVoz() {
     const viejo = document.querySelector('link[href*="tarjeta.css"]'); if (viejo) viejo.remove();
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '../assets/tarjeta-voz.css?v=1.0.5'; document.head.appendChild(l);
-    const cola = ['../assets/asis-motor.js?v=1.0.1', '../assets/asis-voz.js?v=1.2.6', '../assets/tarjeta-mente.js?v=1.0.1', '../assets/tarjeta-voz.js?v=1.0.9'];
+    const cola = ['../assets/asis-motor.js?v=1.0.1', '../assets/asis-voz.js?v=1.2.6', '../assets/tarjeta-mente.js?v=1.0.1', '../assets/tarjeta-voz.js?v=1.0.10'];
     const sig = () => { const u = cola.shift(); if (!u) { qrTarjeta(); return setTimeout(() => escritorio(window.DATOS), 50); }
       const s = document.createElement('script'); s.src = u; s.onload = sig; s.onerror = () => fallo('Revisa tu conexión a internet.'); document.body.appendChild(s); };
     sig();

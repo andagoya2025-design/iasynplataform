@@ -1,7 +1,7 @@
 /* IASYN Tarjetas 1.10.7 - 6 disenos (1.10.7: + profesional). El diseno se elige con html[data-d]. 1.10.0: Guardar contacto grande, Escuchar la tarjeta, 🎙️ por servicio. */
 /* 1.10.2 · las letras ya no se importan aquí: tarjeta.js baja SOLO las del diseño y la letra elegidos (antes 8 familias) */
 *{box-sizing:border-box;min-width:0}
-html{--bg:#f1f3f8;--card:#fff;--ink:#151a2d;--soft:#5b6378;--line:#e1e5ef;--ff:"Red Hat Text",system-ui,sans-serif;--fh:"Red Hat Display",system-ui,sans-serif;--rad:22px}
+html{--bg:#f1f3f8;--card:#fff;--ink:#151a2d;--soft:#4d5468;--line:#e1e5ef;--ff:"Red Hat Text",system-ui,sans-serif;--fh:"Red Hat Display",system-ui,sans-serif;--rad:22px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--ff)}
 .tc{max-width:440px;margin:0 auto;padding:14px 14px 28px}
 h1,h2{font-family:var(--fh);margin:0}
@@ -56,7 +56,7 @@ h2{font-weight:700;font-size:20px;margin-bottom:10px}
 [data-d=elegante] .b.main svg,[data-d=elegante] .b.main small{color:#111}
 
 /* 3. MINIMAL: blanco limpio */
-[data-d=minimal]{--bg:#fff;--card:#fff;--ink:#111;--soft:#6b6b6b;--line:#ececec;--ff:"Inter",system-ui,sans-serif;--fh:"Inter",system-ui,sans-serif;--rad:14px}
+[data-d=minimal]{--bg:#fff;--card:#fff;--ink:#111;--soft:#5c5c5c;--line:#ececec;--ff:"Inter",system-ui,sans-serif;--fh:"Inter",system-ui,sans-serif;--rad:14px}
 [data-d=minimal] .h{background:none;color:var(--ink);box-shadow:none;border-radius:0;text-align:center}
 [data-d=minimal] .h::after,[data-d=minimal] .h::before{display:none}
 [data-d=minimal] .hi{padding:28px 8px 8px}
@@ -82,8 +82,8 @@ h2{font-weight:700;font-size:20px;margin-bottom:10px}
 [data-d=portada] .t{border-color:var(--line);color:var(--soft)}
 
 /* 5. VIBRANTE: degradado en movimiento y vidrio */
-[data-d=vibrante]{--ink:#fff;--soft:rgba(255,255,255,.78);--line:rgba(255,255,255,.22);--card:rgba(255,255,255,.12);--ff:"Poppins",system-ui,sans-serif;--fh:"Poppins",system-ui,sans-serif}
-[data-d=vibrante] body{background:linear-gradient(135deg,var(--c1),var(--c2),var(--c1));background-size:300% 300%;animation:mv 12s ease infinite;min-height:100vh}
+[data-d=vibrante]{--ink:#fff;--soft:rgba(255,255,255,.9);--line:rgba(255,255,255,.22);--card:rgba(255,255,255,.12);--ff:"Poppins",system-ui,sans-serif;--fh:"Poppins",system-ui,sans-serif}
+[data-d=vibrante] body{background:linear-gradient(rgba(0,0,0,.24),rgba(0,0,0,.24)),linear-gradient(135deg,var(--c1),var(--c2),var(--c1));background-size:100% 100%,300% 300%;animation:mv 12s ease infinite;min-height:100vh}
 @keyframes mv{50%{background-position:100% 50%}}
 [data-d=vibrante] .h{background:rgba(255,255,255,.14);border:1px solid var(--line);box-shadow:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 [data-d=vibrante] .h::after{border-color:rgba(255,255,255,.12)}

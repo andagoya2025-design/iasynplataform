@@ -1,4 +1,4 @@
-/* IASYN · TARJETA CON VOZ 1.0.9 (11/12/2026) · 1.0.8: mente nueva (tarjeta-mente.js): menos errores, conversación continua con memoria de la visita, cortesía, siempre un botón siguiente, FAQ/precio por servicio/tono (Premium Elite), aviso «ábrela en el navegador» · 1.0.7 (08/12/2026) · 1.0.7: libera la voz trabada al abrir · 1.0.6 (08/12/2026) · 1.0.6: si el teléfono NO tiene voz instalada (p. ej. Huawei sin servicios de Google), la tarjeta lo dice en vez de quedarse callada · 1.0.5 (05/12/2026) · 1.0.5: «Guardar contacto» grande debajo de WhatsApp (como los otros 5 diseños) · 1.0.4 (05/12/2026) · 1.0.4: «▶ Escuchar la tarjeta» primero y resaltado (antes era el último botón y quedaba escondido) · 1.0.3 (05/12/2026) · 1.0.3: modo «solo asistente» (window.TARJETA_SOLO_ASISTENTE) para poner la voz en los otros 5 diseños; voz 1.2.6 · 1.0.2: iPhone igual que el Asistente Personal 1.2.3 y Aura: el micrófono se abre en el MISMO toque («Te escucho» y escucha); el saludo va en letras · 1.0.1: voz 1.2.3
+/* IASYN · TARJETA CON VOZ 1.0.10 (12/12/2026) · 1.0.10: «domicilio/envíos/delivery» sin FAQ → «no sé»; compartir con nombre y frase · 1.0.9 (11/12/2026) · 1.0.8: mente nueva (tarjeta-mente.js): menos errores, conversación continua con memoria de la visita, cortesía, siempre un botón siguiente, FAQ/precio por servicio/tono (Premium Elite), aviso «ábrela en el navegador» · 1.0.7 (08/12/2026) · 1.0.7: libera la voz trabada al abrir · 1.0.6 (08/12/2026) · 1.0.6: si el teléfono NO tiene voz instalada (p. ej. Huawei sin servicios de Google), la tarjeta lo dice en vez de quedarse callada · 1.0.5 (05/12/2026) · 1.0.5: «Guardar contacto» grande debajo de WhatsApp (como los otros 5 diseños) · 1.0.4 (05/12/2026) · 1.0.4: «▶ Escuchar la tarjeta» primero y resaltado (antes era el último botón y quedaba escondido) · 1.0.3 (05/12/2026) · 1.0.3: modo «solo asistente» (window.TARJETA_SOLO_ASISTENTE) para poner la voz en los otros 5 diseños; voz 1.2.6 · 1.0.2: iPhone igual que el Asistente Personal 1.2.3 y Aura: el micrófono se abre en el MISMO toque («Te escucho» y escucha); el saludo va en letras · 1.0.1: voz 1.2.3
    Lee window.DATOS (mismos campos que las tarjetas de siempre + voz, asistente) y dibuja la tarjeta «Voz Premium».
    El asistente responde SOLO con los datos de la tarjeta. Sin IA, sin memoria, sin base de datos: no guarda ni escribe nada.
    Usa AsisMotor (entendimiento) y AsisVoz (hablar y escuchar, receta iPhone de Aura) sin cambios. */
@@ -215,7 +215,7 @@
   /* ---------- compartir ---------- */
   $('#sh').addEventListener('click', function () {
     var u = location.href.indexOf('http') === 0 ? location.href.replace(/([?&])(k|d)=[^&]*&?/g, '$1').replace(/[?&]$/, '') : '';
-    if (navigator.share && u) { navigator.share({ title: d.nombre || 'Tarjeta digital', text: (d.rubro || '') + ' · Tarjeta con voz', url: u }).catch(function () {}); return; }
+    if (navigator.share && u) { navigator.share({ title: d.nombre || 'Tarjeta digital', text: [[d.nombre, d.rubro].filter(Boolean).join(' · '), d.frase, 'Tarjeta con voz'].filter(Boolean).join('\n'), url: u }).catch(function () {}); return; }
     if (u && navigator.clipboard) navigator.clipboard.writeText(u).then(function () { aviso('Enlace copiado'); }, function () { aviso('No se pudo copiar'); });
     else aviso('Disponible cuando esté publicada');
   });
@@ -501,8 +501,10 @@
     }
     if (!I && FAQ.length) { var f = ME.faq(n, FAQ, SERV); if (f) I = { id: 'faq', ks: [f.k] }; }
     if (!I && top.s < 2 && ME.fuera(n) && !(d.plan !== 'basica' && ME.servicios(n, SERV).length)) I = { id: 'fuera' };
+    /* 1.0.10 · domicilio / envíos / delivery: si la tarjeta no lo dice (ni FAQ ni servicio), se dice «no sé» y se manda a WhatsApp (antes respondía la lista de servicios o el horario) */
+    if (!I && /\b(domicilios?|delivery|envios?|a mi casa|a la casa)\b/.test(n) && !(d.plan !== 'basica' && ME.servicios(n, SERV).length)) I = { id: 'nose' };
     if (!I) { var E = entender(q, n); if (E && E.multi) { I = E; } else I = E; }
-    if (!I) { r = armar({ id: 'nose' }, q, n); I = { id: 'nose' }; recordar(I, r); r.id = 'nose'; r = conPaso(r, I); if (USTED) r.t = ME.usted(r.t); return r; }
+    if (!I || I.id === 'nose') { r = armar({ id: 'nose' }, q, n); I = { id: 'nose' }; recordar(I, r); r.id = 'nose'; r = conPaso(r, I); if (USTED) r.t = ME.usted(r.t); return r; }
     if (I.multi) {
       var rs = I.multi.map(function (x) { return armar(x, q, n); }), t = rs.map(function (x, j) { var tx = x.t; return j ? tx.replace(/ ¿(Te muestro cómo llegar|Quieres [^?]*|Te lo agendo)\?/g, '') : tx.replace(/ ¿(Te muestro cómo llegar|Quieres [^?]*|Te lo agendo)\?/g, ''); }).join(' ');
       var ac = []; rs.forEach(function (x) { (x.a || []).forEach(function (y) { if (y && ac.length < 3 && !ac.some(function (z) { return z.h === y.h && z.b === y.b; })) ac.push(y); }); });

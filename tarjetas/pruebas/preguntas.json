@@ -3496,6 +3496,102 @@
     }
    ],
    "reserva": false
+  },
+  {
+   "n": 322,
+   "tarjeta": "pan",
+   "tipo": "fuera",
+   "q": "¿Vienen a domicilio?",
+   "e": "nose|fuera",
+   "reserva": false
+  },
+  {
+   "n": 323,
+   "tarjeta": "pan",
+   "tipo": "fuera",
+   "q": "¿Van a mi casa?",
+   "e": "nose|fuera",
+   "reserva": false
+  },
+  {
+   "n": 324,
+   "tarjeta": "pan",
+   "tipo": "fuera",
+   "q": "¿Hacen envíos a otra ciudad?",
+   "e": "nose|fuera",
+   "reserva": false
+  },
+  {
+   "n": 325,
+   "tarjeta": "pan",
+   "tipo": "fuera",
+   "q": "¿Tienen delivery?",
+   "e": "nose|fuera",
+   "reserva": false
+  },
+  {
+   "n": 326,
+   "tarjeta": "pan",
+   "tipo": "fuera",
+   "q": "¿Atienden a domicilio?",
+   "e": "nose|fuera",
+   "reserva": false
+  },
+  {
+   "n": 327,
+   "tarjeta": "pan",
+   "tipo": "fuera",
+   "q": "¿Aceptan tarjeta de crédito?",
+   "e": "nose|fuera",
+   "reserva": false
+  },
+  {
+   "n": 328,
+   "tarjeta": "plom",
+   "tipo": "fuera",
+   "q": "¿Vienen a domicilio?",
+   "e": "nose|fuera",
+   "reserva": false
+  },
+  {
+   "n": 329,
+   "tarjeta": "plom",
+   "tipo": "fuera",
+   "q": "¿Van a mi casa?",
+   "e": "nose|fuera",
+   "reserva": false
+  },
+  {
+   "n": 330,
+   "tarjeta": "plom",
+   "tipo": "fuera",
+   "q": "¿Hacen envíos a otra ciudad?",
+   "e": "nose|fuera",
+   "reserva": false
+  },
+  {
+   "n": 331,
+   "tarjeta": "plom",
+   "tipo": "fuera",
+   "q": "¿Tienen delivery?",
+   "e": "nose|fuera",
+   "reserva": false
+  },
+  {
+   "n": 332,
+   "tarjeta": "plom",
+   "tipo": "fuera",
+   "q": "¿Atienden a domicilio?",
+   "e": "nose|fuera",
+   "reserva": false
+  },
+  {
+   "n": 333,
+   "tarjeta": "plom",
+   "tipo": "fuera",
+   "q": "¿Aceptan tarjeta de crédito?",
+   "e": "nose|fuera",
+   "reserva": false
   }
  ]
 }

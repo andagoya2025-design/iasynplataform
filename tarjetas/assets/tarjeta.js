@@ -18,7 +18,7 @@
   const c1 = d.colorPrincipal || '#0b1f4b', c2 = d.colorAcento || '#e0115f';
   const r = document.documentElement;
   r.style.setProperty('--c1', c1); r.style.setProperty('--c2', c2);
-  r.style.setProperty('--on', lum(c2) > .45 ? '#111' : '#fff');
+  r.style.setProperty('--on', lum(c2) > .30 ? '#111' : '#fff');
   r.dataset.d = dis;
   /* Estilos extra (todos opcionales; sin ellos la tarjeta se ve como siempre) */
   const OP = { fuente: ['moderna','elegante','redonda','fuerte','clasica'], botones: ['redondo','cuadrado','pildora'], estiloBoton: ['relleno','borde','sombra'], fondo: ['color','degradado','foto'] };
@@ -149,7 +149,7 @@ ${d.firma ? `<footer class="f">${esc(d.firma)}</footer>` : ''}
     const u = location.href.startsWith('http') ? location.href.replace(/([?&])(k|d)=[^&]*&?/g, '$1').replace(/[?&]$/, '') : '';
     const sp = sh.querySelector('span'), t0 = sp.textContent;
     try {
-      if (navigator.share && u) { await navigator.share({ title: d.nombre || 'Tarjeta digital', text: d.rubro || '', url: u }); return; }
+      if (navigator.share && u) { await navigator.share({ title: d.nombre || 'Tarjeta digital', text: [[d.nombre, d.rubro].filter(Boolean).join(' · '), d.frase].filter(Boolean).join('\n'), url: u }); return; }
       if (u) { await navigator.clipboard.writeText(u); sp.textContent = 'Link copiado'; }
       else sp.textContent = 'Disponible cuando esté publicada';
     } catch (e) { sp.textContent = 'No se pudo compartir'; }
@@ -193,7 +193,7 @@ ${d.firma ? `<footer class="f">${esc(d.firma)}</footer>` : ''}
   if (conVoz && document.getElementById('tvoz')) {
     window.TARJETA_SOLO_ASISTENTE = true;
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'assets/tarjeta-asistente.css?v=1.10.0'; document.head.appendChild(l);
-    const cola = ['assets/asis-motor.js?v=1.0.1', 'assets/asis-voz.js?v=1.2.6', 'assets/tarjeta-mente.js?v=1.0.1', 'assets/tarjeta-voz.js?v=1.0.9'];
+    const cola = ['assets/asis-motor.js?v=1.0.1', 'assets/asis-voz.js?v=1.2.6', 'assets/tarjeta-mente.js?v=1.0.1', 'assets/tarjeta-voz.js?v=1.0.10'];
     const sig = () => { const u = cola.shift(); if (!u) return; const s = document.createElement('script'); s.src = base + u; s.onload = sig; document.body.appendChild(s); };
     sig();
   }
