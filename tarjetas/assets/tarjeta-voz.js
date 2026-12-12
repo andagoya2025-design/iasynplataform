@@ -49,7 +49,12 @@
     t = String(t == null ? '' : t);
     var n = String(d.nombre || '').trim();
     if (n && PRON) t = t.replace(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), PRON);
-    return t.replace(MAY, function (m, a, w) { return a + w.charAt(0) + w.slice(1).toLowerCase(); });
+    t = t.replace(MAY, function (m, a, w) { return a + w.charAt(0) + w.slice(1).toLowerCase(); });
+    /* cosas que las voces leen mal: «$25» → «25 dólares», «Av.» → «Avenida», «N24-15» (dirección de Quito) → «N 24 guion 15», «Of.», «Edif.», «Km» */
+    t = t.replace(/\$\s?(\d+(?:[.,]\d{1,2})?)/g, function (m, n) { return (n === '1' ? '1 dólar' : n.replace('.', ',') + ' dólares'); });
+    t = t.replace(/\bAv\.\s?/g, 'Avenida ').replace(/\bEdif\.\s?/g, 'Edificio ').replace(/\bOf\.\s?/g, 'Oficina ');
+    t = t.replace(/\b([A-Za-z])(\d{1,3})\s?-\s?(\d{1,3})\b/g, '$1 $2 guion $3');
+    return t;
   }
 
   /* ---------- íconos ---------- */
