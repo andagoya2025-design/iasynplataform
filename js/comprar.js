@@ -190,6 +190,8 @@
   function datosOk() {
     if (/\d/.test(v("nombre"))) return falta("nombre", "Tu nombre no puede llevar números. Escríbelo solo con letras.");
     if (!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' .-]{3,}$/.test(v("nombre")) || !/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}/.test(v("nombre"))) return falta("nombre", "Escribe tu nombre y apellido (solo letras).");
+    /* 1.11.1 · nombre completo obligatorio: al menos 2 palabras de 2 letras o más (nombre y apellido) */
+    if (v("nombre").split(/\s+/).filter(function (w) { return w.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, "").length >= 2; }).length < 2) return falta("nombre", "Escribe tu nombre completo: nombres y apellidos, como en tu cédula.");
     if (I.soloNumeros(v("celular")).length < 9) return falta("celular", "Revisa tu número de celular.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("correo"))) return falta("correo", "Revisa tu correo.");
     var pc = v("correo").toLowerCase().split("@"), TIPO = { "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gmail.con": "gmail.com", "gmail.co": "gmail.com", "hotmial.com": "hotmail.com", "hotmal.com": "hotmail.com", "hotmail.con": "hotmail.com", "outlok.com": "outlook.com", "yahoo.con": "yahoo.com", "yaho.com": "yahoo.com" };
@@ -342,7 +344,7 @@
   function pintarAcepto() {
     if (!aceptOn()) return;
     var sp = $("acepto").parentNode.querySelector("span");
-    sp.innerHTML = "Acepto el " + enlaceLegal("contrato") + " y la " + enlaceLegal("privacidad") + ".";
+    sp.innerHTML = "Declaro que soy el titular del negocio o su representante autorizado, y acepto el " + enlaceLegal("contrato") + " y la " + enlaceLegal("privacidad") + ".";
     $("txtAnexo").innerHTML = "Acepto el " + enlaceLegal("anexo") + ".";
     $("filaAnexo").classList.toggle("oculto", !necesitaAnexo());
   }

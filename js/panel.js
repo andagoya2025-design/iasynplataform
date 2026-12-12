@@ -9,7 +9,7 @@
   var SECCIONES = [
     ["resumen", "Resumen"], ["mipagina", "🌐 Mi página"], ["pagos", "💰 Pagos por revisar"], ["tarjetas", "Tarjetas"], ["ventas", "Ventas"], ["cotizaciones", "📝 Cotizaciones"], ["clientes", "Clientes"],
     ["licencias", "🔑 Licencias"], ["instalar", "🏥 Instalar clínica nueva"], ["instalarrest", "🍔 Instalar restaurante nuevo"], ["instalarmax", "🤖 Instalar asistente Max"], ["instalarodo", "🦷 Instalar consultorio nuevo"], ["instalartienda", "👗 Instalar tienda nueva"], ["citas", "Citas"], ["precios", "Precios"], ["contenido", "Textos de la página"],
-    ["cuentas", "Cuentas bancarias"], ["config", "Configuración"], ["usuarios", "Usuarios"], ["bitacora", "Bitácora"]
+    ["aceptaciones", "📜 Aceptaciones"], ["cuentas", "Cuentas bancarias"], ["config", "Configuración"], ["usuarios", "Usuarios"], ["bitacora", "Bitácora"]
   ];
   var TEXTOS = [
     ["inicio_lineas", "Inicio · línea superior", "Sistemas de gestión · Desarrollo web · Automatización · Inteligencia artificial"],
@@ -66,7 +66,7 @@
       .then(function (r) { if (r && r.sesion === false) { salir(true); throw new Error("sesion"); } return r; });
   }
   /* Lecturas rápidas: muestra al instante lo último que se vio y actualiza por detrás */
-  var LECTURAS = ["resumen", "tarjetas", "ventas", "cotizaciones", "clientes", "licencias", "citas", "precios", "contenido", "config", "usuarios", "bitacora"];
+  var LECTURAS = ["resumen", "tarjetas", "ventas", "cotizaciones", "clientes", "licencias", "citas", "precios", "contenido", "config", "usuarios", "bitacora", "aceptaciones"];
   var CACHE = {};
   function leer(accion) {
     var h = {}, sec = S.sec, obj = { then: function (fn) { h.fn = fn; return obj; }, catch: function (f) { h.err = f; return obj; } };
@@ -198,7 +198,7 @@
   $("btnSalir").onclick = function () { salir(false); };
   /* 1.10.23 · VERSIONES siempre a la vista (pedido del dueño 08/12): panel + script que está corriendo en Google.
      Si el script es más viejo que el que este panel espera, avisa «Pega el script X». Subir SCRIPT_ESPERADO cada vez que se entrega un script nuevo. */
-  var PANEL_V = "1.10.35", SCRIPT_ESPERADO = "1.11.0";
+  var PANEL_V = "1.10.36", SCRIPT_ESPERADO = "1.11.0";
   function cmpV(a, b) { a = String(a || "0").split(".").map(Number); b = String(b || "0").split(".").map(Number); for (var i = 0; i < 3; i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
   function pintarVersiones() {
     var el = $("versiones"); if (!el) return;
@@ -1093,6 +1093,26 @@
         document.querySelectorAll("[data-clave]").forEach(function (b) { b.onclick = function () { var c = prompt("Nueva clave para " + b.dataset.clave + " (mínimo 8 caracteres):"); if (c) api("guardarUsuario", { usuario: b.dataset.clave, clave: c }).then(ok).catch(falla); }; });
         document.querySelectorAll("[data-act]").forEach(function (b) { b.onclick = function () { api("guardarUsuario", { usuario: b.dataset.act, activo: b.dataset.v }).then(ok).catch(falla); }; });
       }).catch(falla);
+    },
+    /* 1.10.36 · 📜 Aceptaciones: la prueba de quién aceptó qué versión (solo lectura; viene de la hoja «Aceptaciones») */
+    aceptaciones: function () {
+      leer("aceptaciones").then(function (r) {
+        if (!r || r.ok === false) { $("sec").innerHTML = '<div class="item"><p class="meta">Esta pantalla necesita el script 1.11.0 en Apps Script.</p></div>'; return; }
+        var D = r.datos || [], h12 = function (x) { return x ? esc(String(x).slice(0, 12)) + "…" : "—"; };
+        function pintar(q) {
+          q = String(q || "").toLowerCase().trim();
+          var V = D.filter(function (a) { return !q || [a.codigo, a.nombre, a.identificacion, a.correo, a.celular].join(" ").toLowerCase().indexOf(q) >= 0; });
+          $("lstAcep").innerHTML = V.length ? V.map(function (a) {
+            return '<div class="item"><h3>' + esc(a.nombre || "—") + ' <span class="meta">· ' + esc(a.identificacion || "") + '</span></h3>' +
+              '<p class="meta">Compra <b>' + esc(a.codigo) + '</b> · ' + esc(a.fecha) + '</p>' +
+              '<p class="meta">📧 ' + esc(a.correo || "—") + ' · 📱 ' + esc(a.celular || "—") + ' · ' + esc(a.ciudad || "") + (a.pais ? ", " + esc(a.pais) : "") + '</p>' +
+              '<p class="meta">📜 Contrato <b>' + esc(a.contrato_version) + '</b> (huella ' + h12(a.contrato_hash) + ') · Privacidad <b>' + esc(a.privacidad_version) + '</b> (' + h12(a.privacidad_hash) + ')' + (a.anexo_version ? ' · Anexo <b>' + esc(a.anexo_version) + '</b> (' + h12(a.anexo_hash) + ')' : "") + '</p>' +
+              '<p class="meta">✓ Casillas: ' + esc(a.casillas || "—") + (a.navegador ? " · " + esc(String(a.navegador).slice(0, 60)) : "") + "</p></div>";
+          }).join("") : '<div class="item"><p class="meta">' + (D.length ? "No hay coincidencias." : "Todavía no hay aceptaciones. Aparecen aquí cuando enciendas «aceptacion_activa» y alguien compre.") + "</p></div>";
+        }
+        $("sec").innerHTML = '<div class="item"><h3>📜 Aceptaciones de contrato</h3><p class="meta" style="margin:2px 0 10px">Prueba de quién aceptó qué versión y cuándo. Solo lectura (' + D.length + '). La hoja «Aceptaciones» de tu Google Sheet es el respaldo.</p><div class="campo"><label for="qAcep">Buscar por nombre, cédula, correo o código</label><input id="qAcep" placeholder="Buscar…"></div></div><div id="lstAcep"></div>';
+        $("qAcep").oninput = function () { pintar(this.value); }; pintar("");
+      }).catch(function () { $("sec").innerHTML = '<div class="item"><p class="meta">No se pudo cargar. Si el script de Apps Script es anterior al 1.11.0, esta pantalla necesita actualizarlo. Si no, revisa tu conexión.</p></div>'; });
     },
     bitacora: function () {
       leer("bitacora").then(function (r) {
