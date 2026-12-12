@@ -1,4 +1,4 @@
-/* IASYN · TARJETA CON VOZ 1.0.10 (12/12/2026) · 1.0.10: «domicilio/envíos/delivery» sin FAQ → «no sé»; compartir con nombre y frase · 1.0.9 (11/12/2026) · 1.0.8: mente nueva (tarjeta-mente.js): menos errores, conversación continua con memoria de la visita, cortesía, siempre un botón siguiente, FAQ/precio por servicio/tono (Premium Elite), aviso «ábrela en el navegador» · 1.0.7 (08/12/2026) · 1.0.7: libera la voz trabada al abrir · 1.0.6 (08/12/2026) · 1.0.6: si el teléfono NO tiene voz instalada (p. ej. Huawei sin servicios de Google), la tarjeta lo dice en vez de quedarse callada · 1.0.5 (05/12/2026) · 1.0.5: «Guardar contacto» grande debajo de WhatsApp (como los otros 5 diseños) · 1.0.4 (05/12/2026) · 1.0.4: «▶ Escuchar la tarjeta» primero y resaltado (antes era el último botón y quedaba escondido) · 1.0.3 (05/12/2026) · 1.0.3: modo «solo asistente» (window.TARJETA_SOLO_ASISTENTE) para poner la voz en los otros 5 diseños; voz 1.2.6 · 1.0.2: iPhone igual que el Asistente Personal 1.2.3 y Aura: el micrófono se abre en el MISMO toque («Te escucho» y escucha); el saludo va en letras · 1.0.1: voz 1.2.3
+/* IASYN · TARJETA CON VOZ 1.0.11 (12/12/2026) · 1.0.11: «pronuncia» (cómo suena el nombre) · 1.0.10: «domicilio/envíos/delivery» sin FAQ → «no sé»; compartir con nombre y frase · 1.0.9 (11/12/2026) · 1.0.8: mente nueva (tarjeta-mente.js): menos errores, conversación continua con memoria de la visita, cortesía, siempre un botón siguiente, FAQ/precio por servicio/tono (Premium Elite), aviso «ábrela en el navegador» · 1.0.7 (08/12/2026) · 1.0.7: libera la voz trabada al abrir · 1.0.6 (08/12/2026) · 1.0.6: si el teléfono NO tiene voz instalada (p. ej. Huawei sin servicios de Google), la tarjeta lo dice en vez de quedarse callada · 1.0.5 (05/12/2026) · 1.0.5: «Guardar contacto» grande debajo de WhatsApp (como los otros 5 diseños) · 1.0.4 (05/12/2026) · 1.0.4: «▶ Escuchar la tarjeta» primero y resaltado (antes era el último botón y quedaba escondido) · 1.0.3 (05/12/2026) · 1.0.3: modo «solo asistente» (window.TARJETA_SOLO_ASISTENTE) para poner la voz en los otros 5 diseños; voz 1.2.6 · 1.0.2: iPhone igual que el Asistente Personal 1.2.3 y Aura: el micrófono se abre en el MISMO toque («Te escucho» y escucha); el saludo va en letras · 1.0.1: voz 1.2.3
    Lee window.DATOS (mismos campos que las tarjetas de siempre + voz, asistente) y dibuja la tarjeta «Voz Premium».
    El asistente responde SOLO con los datos de la tarjeta. Sin IA, sin memoria, sin base de datos: no guarda ni escribe nada.
    Usa AsisMotor (entendimiento) y AsisVoz (hablar y escuchar, receta iPhone de Aura) sin cambios. */
@@ -39,6 +39,16 @@
   var GAL = (d.galeria || []).filter(Boolean);
   var nombre = d.nombre || 'este negocio';
   var corto = String(nombre).length > 28 ? 'nosotros' : nombre;
+  /* 1.0.11 · pronunciación: si el dueño escribió «cómo se pronuncia» su nombre, la VOZ usa esa grafía (en pantalla sigue el nombre original) */
+  var PRON = String(d.pronuncia || '').replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 .\-]/g, '').trim().slice(0, 60);
+  function dec(t) {
+    var n = String(d.nombre || '').trim(); if (!n) return t;
+    var dicho = PRON;
+    /* sin «pronuncia»: un nombre TODO EN MAYÚSCULAS (AUROSANAX) lo deletrea la voz del celular → se dice como palabra (Aurosanax) */
+    if (!dicho && /[A-ZÁÉÍÓÚÑ]{4,}/.test(n) && n === n.toUpperCase()) dicho = n.toLowerCase().replace(/(^|\s)(\S)/g, function (m, x, y) { return x + y.toUpperCase(); });
+    if (!dicho) return t;
+    return String(t).replace(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), dicho);
+  }
 
   /* ---------- íconos ---------- */
   var I = {
@@ -536,7 +546,7 @@
   function contestar(r) {
     if (r.presentar) r = presentacion();
     var m = burbuja('bot', '<span class="escribiendo"><i></i><i></i><i></i></span>');
-    setTimeout(function () { m.innerHTML = pintar(r); bajar(); V.hablar(r.t); }, 420);
+    setTimeout(function () { m.innerHTML = pintar(r); bajar(); V.hablar(dec(r.t)); }, 420);
   }
   function preguntar(q, mostrado) {
     q = String(q || '').trim(); if (!q) return;
@@ -563,7 +573,7 @@
     if (!saludado) { saludado = true; abrir(); var s = saludo(); burbuja('bot', pintar(s));
       /* iPhone (receta de Aura): el micrófono solo se abre desde el toque; abrirlo después del saludo hablado lo deja sordo */
       if (V.IOS) { escuchar(false); return; }
-      V.hablar(s.t, function () { escuchar(true); }); if (!V.puedeHablar) escuchar(); return; }
+      V.hablar(dec(s.t), function () { escuchar(true); }); if (!V.puedeHablar) escuchar(); return; }
     escuchar(false);
   });
   $('#bMic').addEventListener('click', function () { if (!V.oyendo) escuchar(false); });
