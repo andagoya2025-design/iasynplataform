@@ -330,6 +330,11 @@ dialog:not([open]){display:none}dialog[open]{display:block}
 .okbox small{color:#2d6a45}
 .ayuda.waok{background:#1fa855;color:#fff;border-radius:16px;min-height:52px;line-height:52px}
 .ayuda{display:block;text-align:center;margin-top:14px;color:var(--soft);font-weight:600;min-height:44px;line-height:44px}
+/* 1.10.15 · flujo de compra */
+.pasos-fin{margin:12px 0 4px;padding-left:22px;font-size:15px;line-height:1.5}.pasos-fin li{margin:4px 0}.pasos-fin li.hecho{color:#3ddc84;font-weight:700}
+.copiar-cod{display:inline-block;margin-left:6px;min-height:34px;padding:0 12px;border:1px solid #bfe8cf;border-radius:10px;background:#fff;color:#14532d;font-weight:700;font-size:13px;cursor:pointer}
+.guardando{margin:10px 0 0}.guardando[hidden]{display:none!important}.guardando .gbar{height:10px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden}.guardando .gbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#d4af37,#1fa855);transition:width .35s ease}.guardando p{margin:6px 0 0;font-size:14px;font-weight:600;text-align:center}
+input.vale{border-color:#1fa855!important;box-shadow:0 0 0 2px rgba(31,168,85,.30)!important}
 .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:#eef1f7;color:var(--ink);font-size:20px}
 </style>
 <div class="dock">
@@ -347,12 +352,13 @@ dialog:not([open]){display:none}dialog[open]{display:block}
   <div class="fin" id="paso1">
     <label id="boxPin">Crea una clave de 4 números <small>con tu WhatsApp y esta clave vuelves a tu diseño desde cualquier teléfono</small><input id="pin" type="tel" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" autocomplete="off"></label>
     <p id="pinAviso" class="hint" style="display:none;margin:-4px 0 8px;font-size:13px;color:#ffd166;font-weight:600" role="status">Ojo: esa clave es fácil de adivinar. Si quieres, elige otra; puedes seguir con esta y guardarla tú.</p>
-    <label class="acepto"><input type="checkbox" id="acepto"> <span>Acepto la <a href="../../privacidad.html" target="_blank" rel="noopener">política de privacidad</a> y los <a href="../../terminos.html" target="_blank" rel="noopener">términos</a>. Mis datos (nombre, WhatsApp, ubicación y servicios) se guardan para hacer y publicar mi tarjeta.</span></label>
+    <label class="acepto"><input type="checkbox" id="acepto"> <span>Acepto la <a id="lnkPriv" href="../../legal/privacidad-P-1.0.html" target="_blank" rel="noopener">política de privacidad</a> y el <a id="lnkCont" href="../../legal/contrato-L-1.0.html" target="_blank" rel="noopener">contrato de licencia</a>. Mis datos (nombre, WhatsApp, ubicación y servicios) se guardan para hacer y publicar mi tarjeta.</span></label>
     <button class="pay" id="bGuardar" type="button">Guardar mi diseño y pagar</button>
     <p class="err" id="err1" role="alert"></p>
   </div>
   <div class="fin" id="paso2" hidden>
-    <div class="okbox">✓ <b>Tu diseño quedó guardado</b><br><small>Código: <b id="okId"></b> · vuelve a él con tu WhatsApp y tu clave</small></div>
+    <div class="okbox">✓ <b>Tu diseño quedó guardado</b><br><small>Código: <b id="okId"></b> <button type="button" id="bCopiarCod" class="copiar-cod">Copiar código</button> · vuelve a él con tu WhatsApp y tu clave</small></div>
+    <ol class="pasos-fin" id="pasosFin" hidden><li class="hecho">Tu diseño quedó guardado</li><li>Paga y sube la foto de tu comprobante con el botón de abajo</li><li>Cuando confirmemos tu pago, te llegan el link y el QR de tu tarjeta por WhatsApp</li></ol>
     <div class="revisa" id="revisa" hidden><b>👀 Revisa y prueba tu tarjeta antes de pagar</b>
       <div class="mtel"><iframe id="frameRev" title="Así quedó tu tarjeta" allow="microphone; autoplay"></iframe></div>
       <div class="rfila"><a id="aProbar" target="_blank" rel="noopener">▶ Probar mi tarjeta</a><button type="button" id="bCambiar">✏️ Cambiar algo</button></div></div>
@@ -1217,6 +1223,7 @@ function irAPagar(conDiseno) {
   }
   $('paso1').hidden = true; $('paso2').hidden = false;
   if (conDiseno) $('okId').textContent = G.id;
+  if ($('pasosFin')) $('pasosFin').hidden = !(conDiseno && G.id); /* 1.10.15 */
   /* Antes de pagar: ver cómo quedó y probarla (la tarjeta real guardada, con su voz si es «Tarjeta con voz») */
   $('revisa').hidden = !(conDiseno && G.id);
   if (conDiseno && G.id) { callarVistas(); $('frameRev').srcdoc = ultimo; $('aProbar').href = '../t/?id=' + encodeURIComponent(G.id) + '&k=' + encodeURIComponent(G.clave || ''); }
@@ -1229,6 +1236,7 @@ function avisoGaleria() {
   p.textContent = '📸 Envíanos también las fotos de tu galería por WhatsApp: las ponemos en tu tarjeta.'; ok.appendChild(p);
 }
 function sinSistema() {
+  if ($('pasosFin')) $('pasosFin').hidden = true; /* 1.10.15 */
   /* No se pudo guardar en el sistema: no se pierde la venta. Envía su diseño por WhatsApp y paga igual. */
   document.querySelector('#paso2 .okbox').innerHTML = '<b>¡Casi listo!</b><br><small>1) Envíanos tu diseño por WhatsApp con el botón verde. 2) Paga y sube tu comprobante.</small>';
   $('aWa').href = `https://wa.me/${waNum(CONFIG.whatsapp)}?text=${encodeURIComponent(resumenWa())}`;
@@ -1389,6 +1397,58 @@ if (window.preciosTarjetas) preciosTarjetas(P => {
   $('bTxt').textContent = `Tienes un diseño sin terminar: «${D.nombre}»${G.id ? ' (ya guardado)' : ''}. ¿Quieres seguir con él o empezar uno nuevo?`;
   setTimeout(() => abrirCuadro($('dlgB')), 300);
 })();
+/* ===== 1.10.15 · FLUJO DE COMPRA (solo agrega; no toca guardar() ni f01Enviar) ===== */
+/* a) Enlaces legales a la versión VIGENTE (la que eligió el dueño en Panel › Configuración: contrato_version / privacidad_version).
+      La tienda la deja en este teléfono (iasyn_publico_v2) al cargar precios; si no hay nada, quedan L-1.0 / P-1.0. */
+function enlacesLegales() {
+  try {
+    const c = ((JSON.parse(localStorage.getItem('iasyn_publico_v2') || 'null') || {}).d || {}).config || {};
+    const v = (x, re) => (re.test(String(x || '')) ? String(x) : '');
+    const lc = v(c.contrato_version, /^L-\d+\.\d+$/), lp = v(c.privacidad_version, /^P-\d+\.\d+$/);
+    if (lc && $('lnkCont')) $('lnkCont').href = '../../legal/contrato-' + lc + '.html';
+    if (lp && $('lnkPriv')) $('lnkPriv').href = '../../legal/privacidad-' + lp + '.html';
+  } catch (e) {}
+}
+enlacesLegales(); setTimeout(enlacesLegales, 4000);
+/* b) Marca verde en vivo: nombre y WhatsApp correctos (antes solo se avisaba al final) */
+function marcarVivo() {
+  try {
+    const n = fm.elements.nombre, w = fm.elements.whatsapp;
+    if (n) n.classList.toggle('vale', String(D.nombre || '').trim().length >= 2);
+    if (w) w.classList.toggle('vale', !!String(D.whatsapp || '').trim() && celOk(D.whatsapp, D.pais));
+  } catch (e) {}
+}
+['input', 'change'].forEach(ev => fm.addEventListener(ev, () => setTimeout(marcarVivo, 0)));
+marcarVivo();
+/* c) Copiar el código del diseño */
+$('bCopiarCod').addEventListener('click', () => {
+  const c = $('okId').textContent.trim(); if (!c) return;
+  const ok = () => { $('bCopiarCod').textContent = '✓ Copiado'; setTimeout(() => { $('bCopiarCod').textContent = 'Copiar código'; }, 2000); };
+  try { navigator.clipboard.writeText(c).then(ok, () => { window.prompt('Copia tu código:', c); }); } catch (e) { window.prompt('Copia tu código:', c); }
+});
+/* d) Progreso visible al guardar: avanza por etapas mientras el botón está ocupado; llega a 100 % solo si se guardó.
+      Se basa en el estado del botón (disabled), así no toca el guardado seguro. */
+(function () {
+  const b = $('bGuardar'); if (!b) return;
+  const caja = document.createElement('div'); caja.className = 'guardando'; caja.hidden = true; caja.setAttribute('role', 'status'); caja.setAttribute('aria-live', 'polite');
+  caja.innerHTML = '<div class="gbar"><i></i></div><p></p>'; b.insertAdjacentElement('afterend', caja);
+  const barra = caja.querySelector('i'), txt = caja.querySelector('p');
+  let t0 = 0, tm = 0, enCurso = false;
+  const etapas = [[0, 'Preparando tu diseño…'], [1200, 'Subiendo tu logo y fotos…'], [4000, 'Guardando en el sistema…'], [12000, 'Casi listo, la conexión está lenta…']];
+  function pintar() {
+    const s = Date.now() - t0, pct = Math.min(92, 8 + 84 * (1 - Math.exp(-s / 5000)));
+    barra.style.width = pct.toFixed(0) + '%';
+    let e = etapas[0][1]; etapas.forEach(x => { if (s >= x[0]) e = x[1]; }); txt.textContent = e + ' ' + pct.toFixed(0) + ' %';
+  }
+  function empezar() { if (enCurso) return; enCurso = true; t0 = Date.now(); caja.hidden = false; pintar(); tm = setInterval(pintar, 250); }
+  function terminar() {
+    if (!enCurso) return; enCurso = false; clearInterval(tm);
+    if (!$('paso2').hidden) { barra.style.width = '100%'; txt.textContent = '✓ Listo 100 %'; setTimeout(() => { caja.hidden = true; }, 1500); }
+    else caja.hidden = true;
+  }
+  new MutationObserver(() => { b.disabled ? empezar() : terminar(); }).observe(b, { attributes: true, attributeFilter: ['disabled'] });
+})();
+
 }
 </script>
 <script src="../../js/app.js?v=1.8.0"></script>

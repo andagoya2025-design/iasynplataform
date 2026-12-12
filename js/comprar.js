@@ -354,7 +354,17 @@
     return K.leer().some(function (x) { return l.indexOf(x.s) >= 0; });
   }
   function enlaceLegal(k) { return '<a class="mas" style="margin:0;display:inline" data-legal="' + k + '" href="' + legalUrl(k) + '" target="_blank" rel="noopener">' + LEGAL[k][2] + "</a> (versión " + esc(legalVer(k)) + ")"; }
+  /* 1.11.4 · «Estás comprando: …» justo encima de las casillas, para saber qué se acepta (siempre visible en el paso 3) */
+  function pintarEstasComprando() {
+    try {
+      var lab = $("acepto").parentNode, p = $("estasComprando");
+      if (!p) { p = document.createElement("p"); p.id = "estasComprando"; p.className = "nota"; p.style.margin = "14px 0 0"; lab.parentNode.insertBefore(p, lab); }
+      var L = K.leer();
+      p.innerHTML = L.length ? "🛒 <b>Estás comprando:</b> " + L.map(function (x) { var l = K.linea(x); return ((x.n || 1) > 1 ? x.n + " × " : "") + esc(l.sistema) + (l.opcion !== l.sistema ? " · " + esc(l.opcion) : ""); }).join(", ") + " · <b>" + I.dinero(total()) + "</b>" : "";
+    } catch (e) {}
+  }
   function pintarAcepto() {
+    pintarEstasComprando();
     if (!aceptOn()) return;
     var sp = $("acepto").parentNode.querySelector("span");
     sp.innerHTML = "Declaro que soy el titular del negocio o su representante autorizado, y acepto el " + enlaceLegal("contrato") + " y la " + enlaceLegal("privacidad") + ".";
