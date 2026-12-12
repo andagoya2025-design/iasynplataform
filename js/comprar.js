@@ -77,12 +77,15 @@
   function verTarjeta(id) { try { var g = JSON.parse(localStorage.getItem("iasyn-crear-id") || "null"); if (g && g.id === id && g.clave) return "tarjetas/t/?id=" + encodeURIComponent(id) + "&k=" + encodeURIComponent(g.clave); } catch (e) {} return ""; }
   /* 1.9.9 · páginas para «← Volver» */
   var PAGS = { "iasyn-medico": "iasyn-medico.html", "mipedido": "mipedido.html", "toque-urbano": "toque-urbano.html", "agenda-de-citas": "agenda-de-citas.html", "tarjeta-digital": "tarjetas/", "tarjeta-servicio": "tarjetas/", "asistente-personal": "inteligencia-artificial.html#asistente-personal" };
+  /* 1.11.2 · cuánto ahorra el cliente con 2 o 3 años (se calcula con los multiplicadores del panel, no con texto fijo) */
+  function anios(did) { return parseInt(did, 10) || 1; }
+  function ahorroDe(base, did) { var n = anios(did), bruto = base * n, a = Math.round(bruto - base * I.mult(did)); return { a: a, p: bruto > 0 ? Math.round(a / bruto * 100) : 0, n: n }; }
   function durNombre(id) { var d = D.duracion.filter(function (x) { return x.id === id; })[0]; return d ? d.nombre : id; }
   function tarjetasDur(x, i, S) {
     var base = I.precio(x.s, x.o), lista = I.durs(); if (lista.length < 2) return "";
     return '<div class="durs" role="group" aria-label="¿Por cuánto tiempo?"><small class="nota" style="font-weight:700;letter-spacing:.3px">¿POR CUÁNTO TIEMPO?</small>' + lista.map(function (d) {
       var precio = base * I.mult(d.id), ahorro = d.id === "3a" ? base * 3 - precio : 0;
-      var sub = d.id === "3a" && ahorro > 0 ? '<small class="ahorro">Ahorras ' + I.dinero(ahorro) + " · " + (ahorro >= base ? "1 año gratis" : "precio especial") + "</small>" : "<small>" + esc(d.nota || "") + "</small>";
+      var sub = d.id === "3a" && ahorro > 0 ? '<small class="ahorro">Ahorras ' + I.dinero(ahorro) + " · " + (ahorro >= base ? "1 año gratis" : "precio especial") + "</small>" : (function () { var ah = ahorroDe(base, d.id); return ah.a > 0 ? '<small class="ahorro">Ahorras ' + I.dinero(ah.a) + " (" + ah.p + " %)</small>" : "<small>" + (ah.n > 1 ? "Usas " + ah.n + " años" : esc(d.nota || "")) + "</small>"; })();
       return '<button type="button" class="dur' + (x.d === d.id ? " sel" : "") + '" data-dur="' + i + '" data-d="' + d.id + '" aria-pressed="' + (x.d === d.id) + '"><span><b>' + esc(d.nombre) + (d.id === "3a" && ahorro > 0 ? '<em class="tag">⭐ MEJOR PRECIO</em>' : "") + "</b>" + sub + "</span><i>" + I.dinero(precio) + "</i></button>";
     }).join("") + "</div>";
   }
@@ -96,7 +99,7 @@
     $("lineas").innerHTML = L.length ? L.map(function (x, i) {
       var l = K.linea(x), s = sistemaDe(x.s), pv = x.t ? verTarjeta(x.t) : "";
       return '<div class="linea"><div><h4>' + esc(l.sistema) + "</h4><small>" + esc(l.opcion) + (l.unico ? (esElite(x) ? " · incluye 1 año" : " · pago único") : " · licencia " + esc(durNombre(x.d || "1a")).toLowerCase()) + (x.t ? " · diseño «" + esc(x.t) + "»" : x.wa ? " · diseño por WhatsApp" : "") + "</small>" +
-        (pv ? '<small><a href="' + esc(pv) + '" target="_blank" rel="noopener" style="font-weight:700">👀 Ver y probar mi tarjeta</a></small>' : "") + '</div><div class="sub">' + I.dinero(l.subtotal) + (l.unico ? (esElite(x) ? "<small class=\"nota\" style=\"display:block;font-weight:500;font-size:.75rem\">1 año incluido</small>" : "") : "<small class=\"nota\" style=\"display:block;font-weight:500;font-size:.75rem\">pago único</small>") + "</div>" +
+        (pv ? '<small><a href="' + esc(pv) + '" target="_blank" rel="noopener" style="font-weight:700">👀 Ver y probar mi tarjeta</a></small>' : "") + '</div><div class="sub">' + I.dinero(l.subtotal) + (l.unico ? (esElite(x) ? "<small class=\"nota\" style=\"display:block;font-weight:500;font-size:.75rem\">1 año incluido</small>" : "") : "<small class=\"nota\" style=\"display:block;font-weight:500;font-size:.75rem\">por " + esc(durNombre(x.d || "1a")).toLowerCase() + "</small>") + "</div>" +
         (l.unico ? "" : tarjetasDur(x, i, s)) +
         '<div class="ctl"><button type="button" class="quitar" data-quitar="' + i + '">🗑 Quitar</button></div>' + (K.disponible(x) ? "" : '<p class="nota" style="grid-column:1/-1;color:#ffb4a8;margin:0">⚠️ Esta opción no está a la venta en línea por ahora. Quítala para continuar o <a target="_blank" rel="noopener" style="color:#57d896;font-weight:700" href="' + linkConsulta(s, x.o) + '">consúltala por WhatsApp</a>.</p>') + "</div>";
     }).join("") + (L.length > 1 ? '<button type="button" class="quitar" id="btnVaciar" style="justify-self:end">Vaciar carrito</button>' : "") :
@@ -140,13 +143,22 @@
     $("tDuracion").classList.toggle("oculto", !!s.unico); $("opDuracion").classList.toggle("oculto", !!s.unico || disenar);
     $("opTamano").innerHTML = s.opciones.map(function (o) {
       if (!I.disponible(s.id, o.id)) return '<button type="button" class="opcion" disabled style="opacity:.5;cursor:not-allowed"><b>' + o.nombre + "</b><span>Consultar</span><small>no disponible en línea</small></button>";
-      return '<button type="button" class="opcion' + (o.id === estado.o ? " sel" : "") + '" data-o="' + o.id + '"><b>' + o.nombre + "</b><span>" + I.dinero(I.precio(s.id, o.id)) + "</span><small>" + (s.unico ? "pago único" : "por 1 año") + "</small></button>";
+      return '<button type="button" class="opcion' + (o.id === estado.o ? " sel" : "") + '" data-o="' + o.id + '"><b>' + o.nombre + "</b><span" + (s.unico ? "" : ' class="ref"') + ">" + I.dinero(I.precio(s.id, o.id)) + "</span><small>" + (s.unico ? "pago único" : "por año · referencia") + "</small></button>";
     }).join("");
     if (!I.vende(estado.d)) estado.d = "1a";
+    var baseD = I.disponible(s.id, estado.o) ? I.precio(s.id, estado.o) : 0;
     $("opDuracion").innerHTML = I.durs().map(function (d) {
-      var pr = I.disponible(s.id, estado.o) ? I.dinero(I.precio(s.id, estado.o) * I.mult(d.id)) : "";
-      return '<button type="button" class="opcion' + (d.id === estado.d ? " sel" : "") + '" data-d="' + d.id + '"><b>' + d.nombre + "</b>" + (pr ? "<span>" + pr + "</span>" : "") + "<small>" + d.nota + "</small></button>";
+      var pr = baseD ? I.dinero(baseD * I.mult(d.id)) : "", ah = ahorroDe(baseD, d.id);
+      var nota = d.id === "1a" ? esc(d.nota || "") : (ah.a > 0 ? "Usas " + ah.n + " años · ahorras " + I.dinero(ah.a) + " (" + ah.p + " %)" : "Usas " + ah.n + " años");
+      return '<button type="button" class="opcion' + (d.id === estado.d ? " sel" : "") + '" data-d="' + d.id + '"><b>' + d.nombre + "</b>" + (pr ? "<span>" + pr + "</span>" : "") + '<small' + (d.id !== "1a" && ah.a > 0 ? ' class="ahorro"' : "") + ">" + nota + "</small></button>";
     }).join("");
+    /* 1.11.2 · un solo recuadro con lo que se agrega y cuánto cuesta, para que no haya dos precios compitiendo */
+    var ra = $("aAgregar"), okA = !disenar && opD.length && I.disponible(s.id, estado.o);
+    ra.classList.toggle("oculto", !okA);
+    if (okA) {
+      var oSel = s.opciones.filter(function (o) { return o.id === estado.o; })[0] || {}, tot = s.unico ? I.precio(s.id, estado.o) : baseD * I.mult(estado.d);
+      ra.innerHTML = "<span>Se agrega al carrito<small class=\"nota\" style=\"display:block\">" + esc(s.nombre) + (oSel.nombre && oSel.nombre !== s.nombre ? " · " + esc(oSel.nombre) : "") + (s.unico ? " · pago único" : " · " + esc(durNombre(estado.d).toLowerCase())) + "</small></span><b>" + I.dinero(tot) + "</b>";
+    }
   }
   $("selSistema").addEventListener("change", function () { estado.s = this.value; estado.o = ""; pintarAgregar(); });
   $("agregarMas").addEventListener("click", function (e) {

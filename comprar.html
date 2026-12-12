@@ -17,6 +17,7 @@
 <link rel="icon" href="iconos/favicon.png">
 <link rel="apple-touch-icon" href="iconos/icono-192.png"><link rel="manifest" href="manifest-cliente.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IASYN"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/iasyn.css?v=1.11.0">
+<style>.opcion span.ref{font-size:1.05rem;font-weight:700;color:var(--texto)}.opcion small.ahorro{color:var(--verde);font-weight:700}#aAgregar{margin:6px 0 4px;gap:6px 12px;flex-wrap:wrap}#aAgregar>span{flex:1 1 150px}#aAgregar small{font-size:.8rem}#aAgregar b{white-space:nowrap}</style>
 </head>
 <body>
 <header class="cabecera"><div class="contenedor">
@@ -44,6 +45,7 @@
 <a class="btn btn-oro" id="aDisenar" href="tarjetas/crear/">Diseñar mi tarjeta →</a></div>
 <div class="opciones" id="opTamano"></div>
 <h3 id="tDuracion" style="font-size:1rem">Duración de la licencia</h3><div class="opciones" id="opDuracion"></div>
+<div class="total oculto" id="aAgregar" aria-live="polite"></div>
 <button class="btn btn-borde" type="button" id="btnAgregar" style="margin-top:12px">🛒 Agregar al carrito</button>
 </details>
 <div class="fila-pasos"><a class="btn btn-gris" href="precios.html">Seguir comprando</a><button class="btn btn-oro" type="button" data-ir="2" id="ir2">Continuar →</button></div></div>
@@ -138,5 +140,5 @@
 <script src="js/datos.js?v=1.11.0"></script>
 <script src="js/iasyn.js?v=1.11.0"></script>
 <script src="js/app.js?v=1.8.0"></script>
-<script src="js/comprar.js?v=1.11.1"></script></body>
+<script src="js/comprar.js?v=1.11.2"></script></body>
 </html>
