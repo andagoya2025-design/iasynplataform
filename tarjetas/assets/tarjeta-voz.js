@@ -1,4 +1,4 @@
-/* IASYN · TARJETA CON VOZ 1.0.11 (12/12/2026) · 1.0.11: «pronuncia» (cómo suena el nombre) · 1.0.10: «domicilio/envíos/delivery» sin FAQ → «no sé»; compartir con nombre y frase · 1.0.9 (11/12/2026) · 1.0.8: mente nueva (tarjeta-mente.js): menos errores, conversación continua con memoria de la visita, cortesía, siempre un botón siguiente, FAQ/precio por servicio/tono (Premium Elite), aviso «ábrela en el navegador» · 1.0.7 (08/12/2026) · 1.0.7: libera la voz trabada al abrir · 1.0.6 (08/12/2026) · 1.0.6: si el teléfono NO tiene voz instalada (p. ej. Huawei sin servicios de Google), la tarjeta lo dice en vez de quedarse callada · 1.0.5 (05/12/2026) · 1.0.5: «Guardar contacto» grande debajo de WhatsApp (como los otros 5 diseños) · 1.0.4 (05/12/2026) · 1.0.4: «▶ Escuchar la tarjeta» primero y resaltado (antes era el último botón y quedaba escondido) · 1.0.3 (05/12/2026) · 1.0.3: modo «solo asistente» (window.TARJETA_SOLO_ASISTENTE) para poner la voz en los otros 5 diseños; voz 1.2.6 · 1.0.2: iPhone igual que el Asistente Personal 1.2.3 y Aura: el micrófono se abre en el MISMO toque («Te escucho» y escucha); el saludo va en letras · 1.0.1: voz 1.2.3
+/* IASYN · TARJETA CON VOZ 1.0.11 (12/12/2026) · 1.0.11: la VOZ dice bien mayúsculas, horas, teléfonos, correos, precios, direcciones; campo «pronuncia» · 1.0.10: «domicilio/envíos/delivery» sin FAQ → «no sé»; compartir con nombre y frase · 1.0.9 (11/12/2026) · 1.0.8: mente nueva (tarjeta-mente.js): menos errores, conversación continua con memoria de la visita, cortesía, siempre un botón siguiente, FAQ/precio por servicio/tono (Premium Elite), aviso «ábrela en el navegador» · 1.0.7 (08/12/2026) · 1.0.7: libera la voz trabada al abrir · 1.0.6 (08/12/2026) · 1.0.6: si el teléfono NO tiene voz instalada (p. ej. Huawei sin servicios de Google), la tarjeta lo dice en vez de quedarse callada · 1.0.5 (05/12/2026) · 1.0.5: «Guardar contacto» grande debajo de WhatsApp (como los otros 5 diseños) · 1.0.4 (05/12/2026) · 1.0.4: «▶ Escuchar la tarjeta» primero y resaltado (antes era el último botón y quedaba escondido) · 1.0.3 (05/12/2026) · 1.0.3: modo «solo asistente» (window.TARJETA_SOLO_ASISTENTE) para poner la voz en los otros 5 diseños; voz 1.2.6 · 1.0.2: iPhone igual que el Asistente Personal 1.2.3 y Aura: el micrófono se abre en el MISMO toque («Te escucho» y escucha); el saludo va en letras · 1.0.1: voz 1.2.3
    Lee window.DATOS (mismos campos que las tarjetas de siempre + voz, asistente) y dibuja la tarjeta «Voz Premium».
    El asistente responde SOLO con los datos de la tarjeta. Sin IA, sin memoria, sin base de datos: no guarda ni escribe nada.
    Usa AsisMotor (entendimiento) y AsisVoz (hablar y escuchar, receta iPhone de Aura) sin cambios. */
@@ -45,15 +45,39 @@
      mayúsculas seguidas pasa a «Palabra» (el nombre, los servicios, la dirección…); las siglas cortas (SRI, IVA, RUC) se dejan. Escriba el
      cliente como escriba (MAYÚSCULA, minúscula o mixta), se dice igual. Si puso «cómo se pronuncia», eso reemplaza el nombre. En pantalla no cambia nada. */
   var MAY = /(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ])([A-ZÁÉÍÓÚÜÑ]{4,})(?![A-Za-zÁÉÍÓÚÜÑáéíóúüñ])/g;
+  function horaDicha(h, mi, conArticulo) {
+    if (h > 24 || mi > 59) return (conArticulo ? 'las ' : '') + h + ':' + (mi < 10 ? '0' : '') + mi;
+    if (h === 24) h = 0;
+    if (h === 0 && mi === 0) return 'medianoche';
+    if (h === 12 && mi === 0) return 'mediodía';
+    var h12 = h % 12 === 0 ? 12 : h % 12, parte = h < 12 ? 'de la mañana' : (h < 19 ? 'de la tarde' : 'de la noche');
+    if (h === 0) parte = 'de la madrugada';
+    var min = mi === 0 ? '' : (mi === 30 ? ' y media' : ' y ' + mi);
+    var art = conArticulo ? (h12 === 1 ? 'la ' : 'las ') : '';
+    return art + (h12 === 1 && conArticulo ? 'una' : h12) + min + ' ' + parte;
+  }
   function dec(t) {
     t = String(t == null ? '' : t);
     var n = String(d.nombre || '').trim();
     if (n && PRON) t = t.replace(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), PRON);
     t = t.replace(MAY, function (m, a, w) { return a + w.charAt(0) + w.slice(1).toLowerCase(); });
-    /* cosas que las voces leen mal: «$25» → «25 dólares», «Av.» → «Avenida», «N24-15» (dirección de Quito) → «N 24 guion 15», «Of.», «Edif.», «Km» */
+    /* cosas que las voces leen mal (se arregla solo lo que se DICE; en pantalla no cambia nada) */
+    /* horas: 0:00 → «medianoche», 12:00 → «mediodía», 9:00 → «9 de la mañana», 18:30 → «6 y media de la tarde» */
+    t = t.replace(/\b(?:las|la)\s+(\d{1,2}):(\d{2})\b/g, function (m, h, mi) { return horaDicha(+h, +mi, true); });
+    t = t.replace(/\b(\d{1,2}):(\d{2})\b/g, function (m, h, mi) { return horaDicha(+h, +mi, false); });
+    /* teléfonos: dígito por dígito, en grupos («0 9 8, 7 6 5, 4 3 2 1») en vez de «setecientos sesenta y cinco…» */
+    var dig = function (g) { return g.split('').join(' '); };
+    t = t.replace(/(\+?\d{2,3}[ -])?\b(0?\d{2,3})[ -](\d{3})[ -](\d{3,4})\b/g, function (m, p, a, b, c) { return (p ? dig(p.replace(/\D/g, '')) + ', ' : '') + dig(a) + ', ' + dig(b) + ', ' + dig(c); });
+    t = t.replace(/\b(0\d{9})\b/g, function (m, n) { return dig(n.slice(0, 3)) + ', ' + dig(n.slice(3, 6)) + ', ' + dig(n.slice(6)); });
+    /* correos y direcciones web */
+    t = t.replace(/\b([\w.\-]+)@([\w\-]+(?:\.[\w\-]+)+)\b/g, function (m, u, dom) { return (u + ' arroba ' + dom).replace(/\./g, ' punto ').replace(/_/g, ' guion bajo ').replace(/-/g, ' guion '); });
+    t = t.replace(/\bwww\.([\w\-]+(?:\.[\w\-]+)+)\b/gi, function (m, dom) { return ('www.' + dom).replace(/\./g, ' punto '); });
+    /* dinero, abreviaturas y direcciones */
     t = t.replace(/\$\s?(\d+(?:[.,]\d{1,2})?)/g, function (m, n) { return (n === '1' ? '1 dólar' : n.replace('.', ',') + ' dólares'); });
-    t = t.replace(/\bAv\.\s?/g, 'Avenida ').replace(/\bEdif\.\s?/g, 'Edificio ').replace(/\bOf\.\s?/g, 'Oficina ');
-    t = t.replace(/\b([A-Za-z])(\d{1,3})\s?-\s?(\d{1,3})\b/g, '$1 $2 guion $3');
+    t = t.replace(/\bAv\.\s?/g, 'Avenida ').replace(/\bEdif\.\s?/g, 'Edificio ').replace(/\bOf\.\s?/g, 'Oficina ').replace(/\bCdla\.\s?/g, 'Ciudadela ').replace(/\bUrb\.\s?/g, 'Urbanización ').replace(/\bMz\.\s?/g, 'Manzana ').replace(/\bDra\.\s?/g, 'Doctora ').replace(/\bDr\.\s?/g, 'Doctor ').replace(/\bKm\.?\s?(?=\d)/gi, 'kilómetro ').replace(/\bS\/N\b/gi, 'sin número').replace(/\bS\.A\.?/g, 'sociedad anónima').replace(/\bC\.A\.?/g, 'compañía anónima');
+    t = t.replace(/(mañana|tarde|noche|madrugada|mediodía|medianoche)\s?-\s?(?=\d|medianoche|mediodía)/g, '$1 a ').replace(/\b(\d{1,2})\s?-\s?(\d{1,2})(?=\s(?:personas|días|dias|horas|meses|años|sesiones|fotos|minutos|semanas|veces|pisos))/g, '$1 a $2');
+    t = t.replace(/\b([A-Za-z])(\d{1,3})\s?-\s?(\d{1,3})\b/g, '$1 $2 guion $3').replace(/\b(\d{1,3})\s?-\s?(\d{1,3})\b/g, '$1 guion $2');
+    t = t.replace(/\s&\s/g, ' y ').replace(/(\d)\s?%/g, '$1 por ciento');
     return t;
   }
 
