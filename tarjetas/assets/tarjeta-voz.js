@@ -41,13 +41,15 @@
   var corto = String(nombre).length > 28 ? 'nosotros' : nombre;
   /* 1.0.11 · pronunciación: si el dueño escribió «cómo se pronuncia» su nombre, la VOZ usa esa grafía (en pantalla sigue el nombre original) */
   var PRON = String(d.pronuncia || '').replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 .\-]/g, '').trim().slice(0, 60);
+  /* La VOZ del celular deletrea lo que está TODO EN MAYÚSCULAS (AUROSANAX → «a u r o…»). Antes de hablar, cualquier palabra de 4 o más
+     mayúsculas seguidas pasa a «Palabra» (el nombre, los servicios, la dirección…); las siglas cortas (SRI, IVA, RUC) se dejan. Escriba el
+     cliente como escriba (MAYÚSCULA, minúscula o mixta), se dice igual. Si puso «cómo se pronuncia», eso reemplaza el nombre. En pantalla no cambia nada. */
+  var MAY = /(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ])([A-ZÁÉÍÓÚÜÑ]{4,})(?![A-Za-zÁÉÍÓÚÜÑáéíóúüñ])/g;
   function dec(t) {
-    var n = String(d.nombre || '').trim(); if (!n) return t;
-    var dicho = PRON;
-    /* sin «pronuncia»: un nombre TODO EN MAYÚSCULAS (AUROSANAX) lo deletrea la voz del celular → se dice como palabra (Aurosanax) */
-    if (!dicho && /[A-ZÁÉÍÓÚÑ]{4,}/.test(n) && n === n.toUpperCase()) dicho = n.toLowerCase().replace(/(^|\s)(\S)/g, function (m, x, y) { return x + y.toUpperCase(); });
-    if (!dicho) return t;
-    return String(t).replace(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), dicho);
+    t = String(t == null ? '' : t);
+    var n = String(d.nombre || '').trim();
+    if (n && PRON) t = t.replace(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), PRON);
+    return t.replace(MAY, function (m, a, w) { return a + w.charAt(0) + w.slice(1).toLowerCase(); });
   }
 
   /* ---------- íconos ---------- */
