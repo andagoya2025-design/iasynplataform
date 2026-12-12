@@ -345,6 +345,7 @@ dialog:not([open]){display:none}dialog[open]{display:block}
   <div class="resumen" id="resumen" aria-live="polite"></div>
   <div class="fin" id="paso1">
     <label id="boxPin">Crea una clave de 4 números <small>con tu WhatsApp y esta clave vuelves a tu diseño desde cualquier teléfono</small><input id="pin" type="tel" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" autocomplete="off"></label>
+    <p id="pinAviso" class="hint" style="display:none;margin:-4px 0 8px;font-size:13px;color:#8a5a00" role="status">Ojo: esa clave es fácil de adivinar. Si quieres, elige otra; puedes seguir con esta y guardarla tú.</p>
     <label class="acepto"><input type="checkbox" id="acepto"> <span>Acepto la <a href="../../privacidad.html" target="_blank" rel="noopener">política de privacidad</a> y los <a href="../../terminos.html" target="_blank" rel="noopener">términos</a>. Mis datos (nombre, WhatsApp, ubicación y servicios) se guardan para hacer y publicar mi tarjeta.</span></label>
     <button class="pay" id="bGuardar" type="button">Guardar mi diseño y pagar</button>
     <p class="err" id="err1" role="alert"></p>
@@ -1234,6 +1235,7 @@ function sinSistema() {
   $('aPay').textContent = '2 · Pagar y subir mi comprobante →';
   irAPagar(false);
 }
+$('pin').addEventListener('input', () => { const v = $('pin').value; $('pinAviso').style.display = (/^\d{4}$/.test(v) && pinFacil(v)) ? 'block' : 'none'; });
 const pinFacil = p => /^(\d)\1{3}$/.test(p) || '01234567890'.includes(p) || '09876543210'.includes(p) || ['1212','2121','1122','2211','1313','1010','0101','2580','0852','6969','1004','2000','1230','4321'].includes(p);
 $('bGuardar').addEventListener('click', () => {
   const b = $('bGuardar'), pin = $('pin').value.replace(/\D/g, '') || ultimoPin;
@@ -1241,7 +1243,6 @@ $('bGuardar').addEventListener('click', () => {
   $('err1').textContent = '';
   if (!G.id && !/^\d{4}$/.test(pin)) { errorEn('err1', 'Escribe una clave de 4 números (la usarás para volver a tu diseño).'); $('pin').focus(); return; }
   /* 1.10.13 · claves muy fáciles de adivinar (el WhatsApp de la tarjeta es público): 0000, 1234, 2580… */
-  if (!G.id && pinFacil(pin)) { errorEn('err1', 'Esa clave es muy fácil de adivinar. Elige otra de 4 números (no 1234, 0000, 1111…).'); $('pin').focus(); return; }
   /* 1.10.0 · 98: consentimiento antes de guardar los datos en la hoja */
   if (!$('acepto').checked) { errorEn('err1', 'Marca la casilla de privacidad para guardar tu diseño.'); $('acepto').focus(); return; }
   b.disabled = true; b.textContent = 'Guardando tu diseño…';
