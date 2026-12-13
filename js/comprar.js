@@ -377,7 +377,13 @@
   function ocultarPago() { var el = $("bloquePago"); el.hidden = true; el.classList.add("oculto"); $("datosPago").textContent = ""; $("formas").textContent = ""; $("btnPayphone").removeAttribute("href"); }
   function contratoVigente() { return !!(estado.contrato && $("acepto").checked && estado.contrato.firma === firmaContrato()); }
   function invalidarContrato() { estado.intentoContrato = (estado.intentoContrato || 0) + 1; estado.contrato = null; $("acepto").checked = false; $("aceptoAnexo").checked = false; ocultarPago(); $("estadoContrato").textContent = ""; }
-  function sincronizarContrato() { var marcado = $("acepto").checked; invalidarContrato(); if (!marcado || estado.paso !== 3) { estadoEnviar(); return; } $("acepto").checked = true; var intento = estado.intentoContrato, firma = firmaContrato(); $("estadoContrato").textContent = "Verificando las condiciones…"; estadoEnviar(); armarAceptacion().then(function(ac){ if (intento !== estado.intentoContrato) return; if (!$("acepto").checked || firma !== firmaContrato()) { invalidarContrato(); estadoEnviar(); return; } estado.contrato = { firma: firma, evidencia: ac }; $("estadoContrato").textContent = "Condiciones aceptadas. Puedes continuar al pago."; $("bloquePago").hidden = false; $("bloquePago").classList.remove("oculto"); pintarPago(); estadoEnviar(); }).catch(function(){ if (intento !== estado.intentoContrato) return; invalidarContrato(); $("estadoContrato").textContent = "No se pudieron verificar las condiciones. Inténtalo nuevamente."; estadoEnviar(); }); }
+  function datosContratacion(ac, id) {
+    var P = plan(), d = {intencion_id:id,aceptacion:ac,total:P.total,a_pagar:P.ahora,saldo:P.saldo,descuento:P.descuento,modalidad:v("selModalidad")};
+    CAMPOS.forEach(function(k){d[k]=v(k);});
+    d.items=K.leer().map(function(x){var s=sistemaDe(x.s),o=s.opciones.filter(function(y){return y.id===x.o;})[0],du=D.duracion.filter(function(y){return y.id===x.d;})[0]||D.duracion[0];return {sistema_id:x.s,sistema:s.nombre,opcion_id:x.o,opcion:o.nombre,duracion_id:s.unico?"1a":du.id,duracion:s.unico?"Pago único":du.nombre,cantidad:x.n||1,tarjeta_id:x.t||"",cot:x.cot||"",k:x.k||""};});
+    return d;
+  }
+  function sincronizarContrato() { var marcado = $("acepto").checked; invalidarContrato(); if (!marcado || estado.paso !== 3) { estadoEnviar(); return; } $("acepto").checked = true; var intento = estado.intentoContrato, firma = firmaContrato(); $("estadoContrato").textContent = "Verificando las condiciones…"; estadoEnviar(); armarAceptacion().then(function(ac){ if (intento !== estado.intentoContrato || !$("acepto").checked || firma !== firmaContrato()) throw {legal:true}; var id=Array.from(crypto.getRandomValues(new Uint8Array(16)),function(b){return ("0"+b.toString(16)).slice(-2);}).join(""); return I.api("prepararContratacion",datosContratacion(ac,id)).then(function(r){if(!r||!r.ok||r.intencion_id!==id||!(Date.parse(r.vence_utc)>Date.now())) throw {legal:true};return {ac:ac,id:id,vence:r.vence_utc};}); }).then(function(x){ if (intento !== estado.intentoContrato) return; if (!$("acepto").checked || firma !== firmaContrato()) { invalidarContrato(); estadoEnviar(); return; } estado.contrato = { firma: firma, evidencia: x.ac, id:x.id, vence:x.vence }; $("estadoContrato").textContent = "Condiciones aceptadas. Puedes continuar al pago."; $("bloquePago").hidden = false; $("bloquePago").classList.remove("oculto"); pintarPago(); estadoEnviar(); }).catch(function(){ if (intento !== estado.intentoContrato) return; invalidarContrato(); $("estadoContrato").textContent = "No se pudieron verificar las condiciones. Inténtalo nuevamente."; estadoEnviar(); }); }
   function huellaLegal(k) {
     return fetch(legalUrl(k), { cache: "no-store" }).then(function (r) { if (!r.ok) throw { legal: true }; return r.text(); }).then(function (h) {
       var n = new DOMParser().parseFromString(h, "text/html").getElementById("texto-legal"); if (!n) throw { legal: true };
@@ -431,7 +437,7 @@
   $("btnCorregir").addEventListener("click", function () { $("veloResumen").classList.add("oculto"); });
   $("veloResumen").addEventListener("click", function (e) { if (e.target === this) this.classList.add("oculto"); });
   $("btnConfirmar").addEventListener("click", function () {
-    var p = estado.envio; if (!p) return; if (!contratoVigente()) { $("veloResumen").classList.add("oculto"); invalidarContrato(); estadoEnviar(); I.aviso("Las condiciones o los datos cambiaron. Acepta nuevamente.", "error"); return; }
+    var p = estado.envio; if (!p || $("btnConfirmar").disabled) return; if (!contratoVigente()) { $("veloResumen").classList.add("oculto"); invalidarContrato(); estadoEnviar(); I.aviso("Las condiciones o los datos cambiaron. Acepta nuevamente.", "error"); return; }
     if (!I.conectado()) { I.aviso("Estamos actualizando el sistema. Escríbenos por WhatsApp.", "error"); return; }
     var b = $("btnConfirmar"); b.disabled = true; b.textContent = "Enviando…";
     var L0 = K.leer();
@@ -440,10 +446,11 @@
     var items = L.map(function (x) { var s = sistemaDe(x.s), o = s.opciones.filter(function (y) { return y.id === x.o; })[0], d = D.duracion.filter(function (y) { return y.id === x.d; })[0] || D.duracion[0];
       return { sistema_id: x.s, sistema: s.nombre, opcion_id: x.o, opcion: o.nombre, duracion_id: s.unico ? "1a" : d.id, duracion: s.unico ? "Pago único" : d.nombre, cantidad: x.n || 1, tarjeta_id: x.t || "", cot: x.cot || "", k: x.k || "" }; });
     var P0 = plan(), tot = P0.total;
+    var intencion = estado.contrato.id;
     Promise.resolve(estado.contrato.evidencia).then(function (ac) { return I.api("crearCompra", {
       items: items,
       /* compatibilidad con el script anterior (si aún no se actualiza, viaja el primer producto) */
-      sistema_id: items[0].sistema_id, sistema: items[0].sistema, opcion_id: items[0].opcion_id, opcion: items[0].opcion, duracion_id: items[0].duracion_id, duracion: items[0].duracion, tarjeta_id: items[0].tarjeta_id, total: tot,
+      sistema_id: items[0].sistema_id, sistema: items[0].sistema, opcion_id: items[0].opcion_id, opcion: items[0].opcion, duracion_id: items[0].duracion_id, duracion: items[0].duracion, tarjeta_id: items[0].tarjeta_id, total: tot, a_pagar:P0.ahora, saldo:P0.saldo, descuento:P0.descuento, intencion_id:intencion,
       medio: estado.medio, modalidad: v("selModalidad"), nombre: v("nombre"), celular: v("celular"), correo: v("correo"),
       negocio: v("negocio"), ruc: v("ruc"), ciudad: v("ciudad"), nota: (notaPago + v("nota")).slice(0, 400), archivo: estado.archivo, comprobante_whatsapp: p.porWa, aceptacion: ac || undefined
     }); }).then(function (r) {
