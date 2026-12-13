@@ -1,4 +1,4 @@
-/* IASYN · agenda una cita · v1.1.0 (1.10.0: modalidades desde el panel) */
+/* IASYN · agenda una cita · v1.1.1 (1.10.0: modalidades desde el panel) */
 (function () {
   "use strict";
   var I = window.IASYN, D = window.IASYN_DATOS;
@@ -67,6 +67,16 @@
   $("mesSig").onclick = function () { vista.setMonth(vista.getMonth() + 1); pintarMes(); };
   $("cInteres").innerHTML = D.sistemas.filter(function (s) { return !s.oculto; }).map(function (s) { return "<option>" + s.nombre + "</option>"; }).join("") + "<option>Odontología</option>" + D.servicios.map(function (s) { return "<option>" + s.nombre + "</option>"; }).join("") + "<option>Asesoría general</option>";
   var pre = new URLSearchParams(location.search).get("i"); if (pre) $("cInteres").value = pre;
+  /* 1.10.2 · lo escrito se guarda en esta pestaña: si sale a leer la privacidad o recarga, vuelve y sigue donde estaba */
+  var B = window.IASYN_BORRADOR;
+  if (B) B.iniciar({ campos: pre ? ["cNombre", "cCelular", "cModo", "cNota"] : ["cNombre", "cCelular", "cInteres", "cModo", "cNota"],
+    extra: { get: function () { return sel.fecha ? { f: sel.fecha, h: sel.hora } : null; },
+      set: function (v) {
+        if (sel.fecha || !v || !v.f) return;
+        var d = new Date(v.f + "T12:00"); if (isNaN(d) || d < hoy || horasDe(v.f).length === 0) return;
+        sel.fecha = v.f; if (v.h && horasDe(v.f).indexOf(v.h) >= 0) sel.hora = v.h;
+        vista = new Date(d.getFullYear(), d.getMonth(), 1); pintarMes(); pintarHoras();
+      } } });
 
   $("formCita").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -83,7 +93,7 @@
         if (r && r.ok) {
           var p = sel.fecha.split("-");
           I.aviso("Tu cita quedó agendada para el " + p[2] + "/" + p[1] + " a las " + sel.hora + ". Te escribiremos un día antes.");
-          ocupados[sel.fecha + " " + sel.hora] = 1; sel.hora = ""; $("formCita").reset(); pintarMes(); pintarHoras();
+          ocupados[sel.fecha + " " + sel.hora] = 1; sel.hora = ""; $("formCita").reset(); if (B) B.borrar(); pintarMes(); pintarHoras();
         } else { I.aviso((r && r.mensaje) || "Esa hora acaba de ocuparse. Elige otra.", "error"); cargarOcupados().then(function () { pintarMes(); pintarHoras(); }); }
       }).catch(function () { b.disabled = false; b.textContent = "Agendar mi cita"; I.aviso("Sin internet por ahora. Inténtalo otra vez.", "error"); });
   });
@@ -99,10 +109,11 @@
     el.innerHTML = L.map(function (x) { return '<option value="' + x[0] + '">' + x[1].replace(/</g, "&lt;") + "</option>"; }).join("");
     if (L.some(function (x) { return x[0] === antes; })) el.value = antes;
     var cm = $("campoModo"); if (cm) cm.classList.toggle("oculto", L.length < 2 && !dir);
+    if (window.IASYN_BORRADOR) window.IASYN_BORRADOR.restaurar();
   }
 
   pintarMes();
   modos();
   document.addEventListener("iasyn:listo", function () { pintarMes(); pintarHoras(); modos(); });
-  I.listo.then(function () { modos(); return cargarOcupados(); }).then(function () { pintarMes(); pintarHoras(); });
+  I.listo.then(function () { modos(); return cargarOcupados(); }).then(function () { pintarMes(); pintarHoras(); if (B) B.restaurarExtra(); });
 })();

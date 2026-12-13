@@ -77,11 +77,13 @@
     api("instalar", { empresa: v("iEmpresa"), nombre: v("iNombre"), usuario: usuario, clave: clave }).then(function (r) {
       b.disabled = false; b.textContent = "Instalar ahora";
       if (!r || !r.ok) { aviso((r && r.mensaje) || "No se pudo instalar. Inténtalo otra vez.", "error"); return verificar(); }
-      $("iClave").value = ""; $("iClave2").value = "";
+      $("iClave").value = ""; $("iClave2").value = ""; if (B) B.borrar();
       aviso("¡Instalación completa! Ya puedes ingresar con el usuario «" + usuario + "».");
       verificar();
     }).catch(function () { b.disabled = false; b.textContent = "Instalar ahora"; aviso("Sin conexión por ahora. Inténtalo otra vez.", "error"); });
   });
+  /* 1.1.1 · lo escrito (empresa, nombre, usuario) se guarda en esta pestaña; las claves NUNCA */
+  var B = window.IASYN_BORRADOR; if (B) B.iniciar({ campos: ["iEmpresa", "iNombre", "iUsuario"] });
   $("btnRevisar").addEventListener("click", verificar);
   verificar();
 })();
