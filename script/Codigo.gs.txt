@@ -153,7 +153,7 @@ function doPost(e) {
   try {
     switch (d.accion) {
       case "prepararContratacion": return salida(prepararContratacion(d));
-      case "crearCompra": return salida(f01DespuesVenta(cotDespues(crearCompra(d), "", "aceptada")));
+      case "crearCompra": { var rc = crearCompra(d); return salida(rc && rc.repetida ? rc : f01DespuesVenta(cotDespues(rc, "", "aceptada"))); }
       case "crearCita": return salida(crearCita(d));
       case "crearCotizacion": return salida(cotCrear(d)); // 1.10.11
       case "verCotizacion": return salida(cotVer(d.codigo, d.k)); // 1.10.11
@@ -446,16 +446,21 @@ function crearCompra(d) {
       if (!/^[a-f0-9]{32}$/.test(id)) return {ok:false,mensaje:"Falta la aceptación registrada antes del pago."};
       var R = buscarFila("IntencionesContrato","id",id);
       if (!R) return {ok:false,mensaje:"No encontramos la aceptación registrada."};
-      if (R.o.venta_reservada) return {ok:false,reconciliar:true,mensaje:"Esta contratación ya tiene un envío registrado o en revisión. No vuelvas a pagar; contacta a IASYN para verificarlo."};
+
       var S = snapshotContratacion(d,mapa("Configuracion","clave","valor"));
       if (!S.ok) return S;
       if (!(Date.parse(R.o.vence_utc)>Date.now()) || R.o.huella!==S.huella || R.o.snapshot!==S.snapshot || JSON.stringify(I)!==JSON.stringify(JSON.parse(S.snapshot).items) || JSON.stringify(PP)!==JSON.stringify(S.plan)) return {ok:false,reconciliar:true,mensaje:"La oferta cambió o venció. Si ya pagaste, contacta a IASYN antes de repetir el pago."};
+      if (R.o.venta_reservada) {
+        var existente = buscarFila("Ventas","codigo",R.o.venta_reservada);
+        if (existente) return {ok:true,codigo:R.o.venta_reservada,total:PP.total,a_pagar:PP.a_pagar,saldo:PP.saldo,descuento:PP.descuento,items:I,repetida:true};
+        return {ok:false,reconciliar:true,mensaje:"Existe una operación interrumpida. No repitas el pago. Solicita la recuperación de la compra."};
+      }
       cod = codigo("V");
       for(var n=0;n<10 && buscarFila("Ventas","codigo",cod);n++) cod=codigo("V");
       if(buscarFila("Ventas","codigo",cod)) return {ok:false,mensaje:"No fue posible reservar la compra."};
       poner(R,"IntencionesContrato","venta_reservada",cod);
       SpreadsheetApp.flush();
-    } else { cod = codigo("V"); }
+    } else { return {ok:false,mensaje:"La contratación electrónica requiere una aceptación registrada."}; }
     if (ACE) guardarAceptacion(cod, d, ACE.reg); // 1.11.0: primero la prueba; si no se puede guardar, no se crea la compra
     var f = porWa ? { getId: function () { return ""; } } : carpeta("IASYN · Comprobantes").createFile(Utilities.newBlob(Utilities.base64Decode(d.archivo.b64), tipo, cod + (tipo === "application/pdf" ? ".pdf" : ".jpg")));
     agregar("Ventas", { codigo: cod, fecha: ahora(), estado: "Por confirmar", sistema_id: varios ? "carrito" : uno.sistema_id, sistema: varios ? I.length + " productos" : uno.sistema,
