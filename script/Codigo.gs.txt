@@ -30,7 +30,7 @@ var HOJAS = {
   Cotizaciones: ["codigo", "fecha", "estado", "nombre", "celular", "correo", "negocio", "ciudad", "tipo", "necesidades", "dominio_deseado", "tiene_dominio", "precio_pagina", "precio_dominio", "total", "nota", "k", "venta", "dominio_estado", "enviada", "historial"],
   Tarjetas: ["id", "fecha", "actualizada", "estado", "plan", "nombre", "celular", "pin", "clave", "datos", "logo", "portada", "fondo", "venta", "publicada", "galeria", "f01_op", "url_publica", "id_carpeta", "url_carpeta", "id_propietario"], // 1.10.10: al final, se agregan solas
   /* 1.11.0 · prueba de que el cliente aceptó (una fila por compra; no se borra ni se edita desde el panel) */
-  IntencionesContrato: ["id", "fecha_utc", "vence_utc", "huella", "snapshot", "evidencia"],
+  IntencionesContrato: ["id", "fecha_utc", "vence_utc", "huella", "snapshot", "evidencia", "venta_reservada"],
   Aceptaciones: ["codigo", "fecha", "contrato_version", "contrato_hash", "privacidad_version", "privacidad_hash", "anexo_version", "anexo_hash", "casillas", "nombre", "identificacion", "correo", "celular", "ciudad", "pais", "navegador"],
   /* 1.11.0 · uso mensual de cambios por tarjeta + extras que da el dueño (valen solo ese mes) */
   LimitesTarjeta: ["tarjeta_id", "mes", "imagenes", "logos", "textos", "extra_imagenes", "extra_logos", "extra_textos", "nota"]
@@ -439,7 +439,21 @@ function crearCompra(d) {
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   var cod;
   try {
-    cod = codigo("V");
+    if (ACE || d.intencion_id) {
+      var id = String(d.intencion_id || "");
+      if (!/^[a-f0-9]{32}$/.test(id)) return {ok:false,mensaje:"Falta la aceptación registrada antes del pago."};
+      var R = buscarFila("IntencionesContrato","id",id);
+      if (!R) return {ok:false,mensaje:"No encontramos la aceptación registrada."};
+      if (R.o.venta_reservada) return {ok:false,reconciliar:true,mensaje:"Esta contratación ya tiene un envío registrado o en revisión. No vuelvas a pagar; contacta a IASYN para verificarlo."};
+      var S = snapshotContratacion(d,mapa("Configuracion","clave","valor"));
+      if (!S.ok) return S;
+      if (!(Date.parse(R.o.vence_utc)>Date.now()) || R.o.huella!==S.huella || R.o.snapshot!==S.snapshot || JSON.stringify(I)!==JSON.stringify(JSON.parse(S.snapshot).items) || JSON.stringify(PP)!==JSON.stringify(S.plan)) return {ok:false,reconciliar:true,mensaje:"La oferta cambió o venció. Si ya pagaste, contacta a IASYN antes de repetir el pago."};
+      cod = codigo("V");
+      for(var n=0;n<10 && buscarFila("Ventas","codigo",cod);n++) cod=codigo("V");
+      if(buscarFila("Ventas","codigo",cod)) return {ok:false,mensaje:"No fue posible reservar la compra."};
+      poner(R,"IntencionesContrato","venta_reservada",cod);
+      SpreadsheetApp.flush();
+    } else { cod = codigo("V"); }
     if (ACE) guardarAceptacion(cod, d, ACE.reg); // 1.11.0: primero la prueba; si no se puede guardar, no se crea la compra
     var f = porWa ? { getId: function () { return ""; } } : carpeta("IASYN · Comprobantes").createFile(Utilities.newBlob(Utilities.base64Decode(d.archivo.b64), tipo, cod + (tipo === "application/pdf" ? ".pdf" : ".jpg")));
     agregar("Ventas", { codigo: cod, fecha: ahora(), estado: "Por confirmar", sistema_id: varios ? "carrito" : uno.sistema_id, sistema: varios ? I.length + " productos" : uno.sistema,
