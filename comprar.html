@@ -29,7 +29,7 @@
 
 <section class="portada portada-mini"><div class="contenedor"><span class="etiqueta">Comprar</span><h1>Tu compra en <em>3 pasos</em></h1><p>Revisa tu orden, completa tus datos y selecciona el medio de pago. Los sistemas con almacenamiento en la nube del cliente requieren una cuenta de Google compatible. Consulta las condiciones de licencia y privacidad antes de contratar.</p></div></section>
 <section style="padding-top:0"><div class="contenedor" style="max-width:760px">
-<ol class="pasos-compra" id="pasosCompra"><li data-p="1"><i>1</i><span>Carrito</span></li><li data-p="2"><i>2</i><span>Tus datos</span></li><li data-p="3"><i>3</i><span>Pago</span></li></ol>
+<ol class="pasos-compra" id="pasosCompra"><li data-p="1"><i>1</i><span>Carrito</span></li><li data-p="2"><i>2</i><span>Tus datos</span></li><li data-p="3"><i>3</i><span>Contratación y pago</span></li></ol>
 <form class="form" id="formCompra" novalidate>
 <div class="tarjeta paso-compra" data-paso="1"><a class="volver-compra" id="volverCompra" href="sistemas.html">← Volver a los sistemas</a><h3>🛒 Tu carrito</h3>
 <p class="nota oculto" id="notaTarjeta" style="color:var(--verde);font-weight:600;margin:8px 0"></p>
@@ -57,9 +57,14 @@
 <div class="dos"><div class="campo"><label for="ruc">Cédula o RUC (para tu comprobante de venta)</label><input id="ruc" inputmode="numeric" required><small class="nota" style="display:block;margin-top:4px">🔒 Solo para tu comprobante de venta. No lo compartimos.</small></div><div class="campo"><label for="ciudad">Ciudad</label><input id="ciudad" required></div></div>
 <div class="campo"><label for="nota">Nota (opcional)</label><textarea id="nota" rows="2"></textarea></div>
 <p class="nota">Guardamos tus datos en este dispositivo para tu próxima compra.</p></div>
-<div class="fila-pasos"><button class="btn btn-gris" type="button" data-ir="1">← Carrito</button><button class="btn btn-oro" type="button" data-ir="3">Continuar al pago →</button></div></div>
+<div class="fila-pasos"><button class="btn btn-gris" type="button" data-ir="1">← Carrito</button><button class="btn btn-oro" type="button" data-ir="3">Revisar condiciones →</button></div></div>
 
-<div class="tarjeta paso-compra oculto" data-paso="3"><h3>💳 Paga como prefieras</h3>
+<div class="tarjeta paso-compra oculto" data-paso="3"><h3>Revisa y acepta tu contratación</h3>
+<div id="bloqueAceptacion" style="padding:16px;border:1px solid var(--oro);border-radius:14px;margin:12px 0"><p class="nota">Consulta las condiciones aplicables antes de acceder a los medios de pago.</p>
+<label class="nota" style="display:flex;gap:10px;align-items:flex-start;margin-top:14px"><input type="checkbox" id="acepto" style="margin-top:4px;flex-shrink:0"> <span>Acepto los <a class="mas" style="margin:0;display:inline" href="terminos.html" target="_blank">términos de licencia</a> y la <a class="mas" style="margin:0;display:inline" href="privacidad.html" target="_blank">política de privacidad</a>.</span></label>
+<div class="oculto" id="filaAnexo" hidden aria-hidden="true"><input type="checkbox" id="aceptoAnexo" hidden tabindex="-1"><span id="txtAnexo"></span></div>
+<p id="estadoContrato" class="nota" role="status" aria-live="polite"></p></div>
+<div id="bloquePago" class="oculto" hidden><h3>Medios de pago</h3>
 <div class="confianza confianza-pago"><span>🏦 Pagas directo a la cuenta de la empresa</span><span>🧾 Comprobante de venta con tu cédula o RUC</span><span>📧 Comprobante a tu correo</span><span>💬 Ayuda por WhatsApp</span></div><p class="nota" style="margin:6px 0 12px">Total a pagar: <b id="total3" style="color:var(--oro)">$0</b></p>
 <div class="formas" id="formas"></div>
 <div class="datos-pago" id="datosPago"><p class="nota">Cargando nuestras cuentas…</p></div>
@@ -68,9 +73,7 @@
 <label class="subir" id="zonaSubir" for="archivo" style="margin-top:14px"><b>Sube la foto de tu comprobante</b><small>Tómala con la cámara o elígela de tus fotos o archivos (foto o PDF).</small><span class="btn btn-oro btn-peq" id="btnElegir" style="margin-top:12px">📷 Elegir foto</span><img id="vista" class="oculto" alt="Comprobante"></label>
 <input type="file" id="archivo" accept="image/*,application/pdf" class="oculto">
 <label class="nota porwa" style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;cursor:pointer"><input type="checkbox" id="porWa" style="margin-top:3px;width:20px;height:20px;flex-shrink:0;accent-color:var(--oro)"> <span><b>Prefiero enviar mi comprobante por WhatsApp</b><br>Al terminar te abrimos WhatsApp con el mensaje listo; solo adjuntas la foto.</span></label>
-<label class="nota" style="display:flex;gap:10px;align-items:flex-start;margin-top:14px"><input type="checkbox" id="acepto" style="margin-top:4px;flex-shrink:0"> <span>Acepto los <a class="mas" style="margin:0;display:inline" href="terminos.html" target="_blank">términos de licencia</a> y la <a class="mas" style="margin:0;display:inline" href="privacidad.html" target="_blank">política de privacidad</a>.</span></label>
-<div class="oculto" id="filaAnexo"><label class="nota" style="display:flex;gap:10px;align-items:flex-start;margin-top:10px"><input type="checkbox" id="aceptoAnexo" style="margin-top:4px;flex-shrink:0"> <span id="txtAnexo"></span></label></div>
-<div class="fila-pasos"><button class="btn btn-gris" type="button" data-ir="2">← Mis datos</button><button class="btn btn-oro" id="btnEnviar" type="submit">Revisar y enviar</button></div>
+</div><div class="fila-pasos"><button class="btn btn-gris" type="button" data-ir="2">← Mis datos</button><button class="btn btn-oro" id="btnEnviar" type="submit">Revisar y enviar</button></div>
 <p class="nota centro" style="margin-top:10px">Tus datos se usan solo para tu compra, tu comprobante de venta y tu instalación.</p></div>
 </form></div></section>
 </main>
