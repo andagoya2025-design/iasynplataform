@@ -386,11 +386,11 @@
       .catch(function () { throw { legal: true }; });
   }
   function armarAceptacion() {
-    if (!aceptOn()) return Promise.resolve(null);
+    if (!aceptOn()) return Promise.reject({ legal: true });
     var ks = ["contrato", "privacidad"].concat(necesitaAnexo() ? ["anexo"] : []);
     return Promise.all(ks.map(huellaLegal)).then(function (hs) {
       var o = { navegador: String(navigator.userAgent || "").slice(0, 200) };
-      ks.forEach(function (k, i) { o[k] = { acepto: true, version: legalVer(k), hash: hs[i] }; });
+      ks.forEach(function (k, i) { var esperado = String((I.config || {})[k + "_hash"] || "").trim().toLowerCase(); if (!/^[0-9a-f]{64}$/.test(esperado) || esperado !== hs[i]) throw { legal: true }; o[k] = { acepto: true, version: legalVer(k), hash: hs[i] }; });
       return o;
     });
   }
@@ -485,6 +485,8 @@
     }
     return d.paso || 1;
   }
+  function revisarCambioContrato() { if (estado.contrato && !contratoVigente()) { invalidarContrato(); estadoEnviar(); } }
+  $("formCompra").addEventListener("input", revisarCambioContrato); $("formCompra").addEventListener("change", revisarCambioContrato);
   $("formCompra").addEventListener("input", programarBorrador); $("formCompra").addEventListener("change", programarBorrador);
   document.addEventListener("click", function (e) { if (e.target.closest("#formCompra")) programarBorrador(); });
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") guardarBorrador(); });
