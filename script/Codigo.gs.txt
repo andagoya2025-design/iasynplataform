@@ -30,6 +30,7 @@ var HOJAS = {
   Cotizaciones: ["codigo", "fecha", "estado", "nombre", "celular", "correo", "negocio", "ciudad", "tipo", "necesidades", "dominio_deseado", "tiene_dominio", "precio_pagina", "precio_dominio", "total", "nota", "k", "venta", "dominio_estado", "enviada", "historial"],
   Tarjetas: ["id", "fecha", "actualizada", "estado", "plan", "nombre", "celular", "pin", "clave", "datos", "logo", "portada", "fondo", "venta", "publicada", "galeria", "f01_op", "url_publica", "id_carpeta", "url_carpeta", "id_propietario"], // 1.10.10: al final, se agregan solas
   /* 1.11.0 · prueba de que el cliente aceptó (una fila por compra; no se borra ni se edita desde el panel) */
+  IntencionesContrato: ["id", "fecha_utc", "vence_utc", "huella", "snapshot", "evidencia"],
   Aceptaciones: ["codigo", "fecha", "contrato_version", "contrato_hash", "privacidad_version", "privacidad_hash", "anexo_version", "anexo_hash", "casillas", "nombre", "identificacion", "correo", "celular", "ciudad", "pais", "navegador"],
   /* 1.11.0 · uso mensual de cambios por tarjeta + extras que da el dueño (valen solo ese mes) */
   LimitesTarjeta: ["tarjeta_id", "mes", "imagenes", "logos", "textos", "extra_imagenes", "extra_logos", "extra_textos", "nota"]
@@ -151,6 +152,7 @@ function doPost(e) {
   try { d = JSON.parse((e && e.postData && e.postData.contents) || "{}"); } catch (x) { return salida({ ok: false, mensaje: "Solicitud no válida." }); }
   try {
     switch (d.accion) {
+      case "prepararContratacion": return salida(prepararContratacion(d));
       case "crearCompra": return salida(f01DespuesVenta(cotDespues(crearCompra(d), "", "aceptada")));
       case "crearCita": return salida(crearCita(d));
       case "crearCotizacion": return salida(cotCrear(d)); // 1.10.11
@@ -492,6 +494,41 @@ function verAceptacion(d, items, cfg) {
   }
   reg.navegador = cfgSi(cfg.aceptacion_guardar_navegador, true) ? limpio(A.navegador, 200) : "";
   return { ok: true, reg: reg };
+}
+/* Candidato: evidencia previa al pago, separada del historial de ventas.
+   No habilita medios de pago ni altera configuraciones por sí solo. */
+function snapshotContratacion(d, cfg) {
+  var campos = ["nombre", "celular", "correo", "negocio", "ruc", "ciudad"];
+  var identidad = campos.map(function(k){return String(d[k] == null ? "" : d[k]).trim();});
+  if (identidad.some(function(x,i){return x.length > 200 || (i < 4 && !x);})) return {ok:false,mensaje:"Revisa los datos del comprador."};
+  if (!Array.isArray(d.items) || !d.items.length || d.items.length > 10) return {ok:false,mensaje:"Revisa el carrito."};
+  var C = itemsDeCompra(d,cfg);
+  if (C.error) return {ok:false,mensaje:C.error};
+  var P = planPago(C.items,C.total,d.modalidad,cfg);
+  if (!isFinite(P.total) || P.total <= 0 || !isFinite(P.a_pagar) || P.a_pagar <= 0 || !isFinite(P.saldo) || P.saldo < 0) return {ok:false,mensaje:"Importe no válido."};
+  var A = verAceptacion(d,C.items,cfg);
+  if (!A || !A.ok) return A || {ok:false,mensaje:"Contratación no habilitada."};
+  if (typeof d.total !== "number" || r2(d.total) !== P.total || typeof d.a_pagar !== "number" || r2(d.a_pagar) !== P.a_pagar || typeof d.saldo !== "number" || r2(d.saldo) !== P.saldo || typeof d.descuento !== "number" || r2(d.descuento) !== P.descuento) return {ok:false,actualizar:true,mensaje:"Los importes cambiaron. Revisa tu pedido."};
+  var snapshot = JSON.stringify({moneda:"USD",pais:"EC",identidad:identidad,modalidad:String(d.modalidad || ""),items:C.items,plan:P,documentos:{contrato:A.reg.contrato,privacidad:A.reg.privacidad,anexo:A.reg.anexo}});
+  return {ok:true,snapshot:snapshot,huella:f01Digest(snapshot),evidencia:A.reg,plan:P};
+}
+function prepararContratacion(d) {
+  var id = String(d.intencion_id || "");
+  if (!/^[a-f0-9]{32}$/.test(id)) return {ok:false,mensaje:"Identificador no válido."};
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var S = snapshotContratacion(d,mapa("Configuracion","clave","valor"));
+    if (!S.ok) return S;
+    var anterior = buscarFila("IntencionesContrato","id",id);
+    if (anterior) {
+      if (anterior.o.huella !== S.huella || anterior.o.snapshot !== S.snapshot || !(Date.parse(anterior.o.vence_utc) > Date.now())) return {ok:false,mensaje:"La aceptación cambió o venció. Vuelve a aceptar."};
+      return {ok:true,intencion_id:id,vence_utc:anterior.o.vence_utc};
+    }
+    var fecha = new Date(), vence = new Date(fecha.getTime()+30*60000).toISOString();
+    agregar("IntencionesContrato",{id:id,fecha_utc:fecha.toISOString(),vence_utc:vence,huella:S.huella,snapshot:S.snapshot,evidencia:JSON.stringify(S.evidencia)});
+    SpreadsheetApp.flush();
+    return {ok:true,intencion_id:id,vence_utc:vence};
+  } finally {lock.releaseLock();}
 }
 function guardarAceptacion(cod, d, reg) {
   agregar("Aceptaciones", { codigo: cod, fecha: ahora(), contrato_version: reg.contrato.version, contrato_hash: reg.contrato.hash, privacidad_version: reg.privacidad.version, privacidad_hash: reg.privacidad.hash,
