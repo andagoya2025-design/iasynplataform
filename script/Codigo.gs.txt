@@ -523,6 +523,8 @@ function verAceptacion(d, items, cfg) {
     if (!/^[0-9a-f]{64}$/.test(h)) return { ok: false, aceptacion: true, actualizar: true, mensaje: "No pudimos comprobar el texto que aceptaste. Recarga la página e inténtalo otra vez." };
     if (!/^[0-9a-f]{64}$/.test(hv) || hv !== h) return { ok: false, aceptacion: true, actualizar: true, mensaje: "El texto de " + por + " cambió. Recarga la página, léelo y vuelve a marcar la casilla." };
     reg[k] = { version: ver, hash: h };
+    if(typeof a.texto!=="string"||a.texto.length>30000||f01Digest(a.texto)!==h)return {ok:false,aceptacion:true,mensaje:"No se pudo conservar el texto aceptado."};
+    reg[k+"_texto"]=a.texto;
   }
   reg.navegador = cfgSi(cfg.aceptacion_guardar_navegador, true) ? limpio(A.navegador, 200) : "";
   return { ok: true, reg: reg };
@@ -594,8 +596,40 @@ function expedienteLegal(cod) {
     var manifest={schema:"IASYN-EVIDENCIA-1",venta:cod,intencion:T.id,fecha_utc:T.fecha_utc,huella:T.huella,contratacion:snap,evidencia:ev,aceptacion:A};
     var json=JSON.stringify(manifest,null,2), name="01_EVIDENCIA_"+base+".json";
     var file=expedienteTextoUnico(folder,name,json);
-    return {ok:true,codigo:cod,carpeta:folder.getUrl(),evidencia:file.getUrl(),documentos_completos:false};
+    var docs=[["contrato","02_CONTRATO"],["privacidad","03_PRIVACIDAD"],["anexo","04_ANEXO"]], archivos=[];
+    docs.forEach(function(pair){
+      var doc=snap.documentos[pair[0]];if(!doc)return;
+      var texto=ev[pair[0]+"_texto"];
+      if(typeof texto!=="string"||f01Digest(texto)!==doc.hash)throw Error("Texto original no archivado: "+pair[0]);
+      if(!/^[A-Z]-[0-9]+\.[0-9]+$/.test(doc.version))throw Error("Versión inválida");
+      var stem=pair[1]+"_"+base+"_"+doc.version;
+      expedienteTextoUnico(folder,stem+".txt",texto);
+      archivos.push(expedientePdfUnico(folder,stem+".pdf",pair[1]+" · "+doc.version,texto));
+    });
+    archivos.push(expedientePdfUnico(folder,"05_CONSTANCIA_"+base+".pdf","Constancia de aceptación electrónica",json));
+    var lista=archivos.map(function(f){return {nombre:f.getName(),id:f.getId(),sha256:expedienteHashBytes(f.getBlob().getBytes())};});
+    lista.push({nombre:file.getName(),id:file.getId(),sha256:expedienteHashBytes(file.getBlob().getBytes())});
+    expedienteTextoUnico(folder,"06_MANIFIESTO_"+base+".json",JSON.stringify({venta:cod,archivos:lista},null,2));
+    return {ok:true,codigo:cod,carpeta:folder.getUrl(),evidencia:file.getUrl(),documentos_completos:true};
   }finally{lock.releaseLock();}
+}
+function expedienteHashBytes(bytes){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,bytes).map(function(b){return ("0"+((b+256)%256).toString(16)).slice(-2);}).join("");}
+function expedientePdfUnico(folder,nombre,titulo,texto){
+  var esc=function(v){return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");};
+  var fuente=JSON.stringify([titulo,texto]), huella=f01Digest(fuente);
+  var it=folder.getFilesByName(nombre), metaNombre=nombre+".sha256.json";
+  if(it.hasNext()){
+    var f=f01Privado(it.next());if(it.hasNext())throw Error("PDF duplicado");
+    var meta=folder.getFilesByName(metaNombre);if(!meta.hasNext())throw Error("PDF sin manifiesto; requiere revisión");
+    var m=JSON.parse(f01Privado(meta.next()).getBlob().getDataAsString("UTF-8"));
+    if(meta.hasNext()||m.fuente!==huella||m.pdf!==expedienteHashBytes(f.getBlob().getBytes()))throw Error("PDF alterado");
+    return f;
+  }
+  var html='<html><head><meta charset="UTF-8"></head><body style="font-family:Arial;font-size:11pt"><h1>'+esc(titulo)+'</h1><div style="white-space:pre-wrap;word-wrap:break-word">'+esc(texto)+'</div></body></html>';
+  var blob=Utilities.newBlob(html,"text/html","documento.html").getAs(MimeType.PDF).setName(nombre);
+  var f=f01Privado(folder.createFile(blob));
+  expedienteTextoUnico(folder,metaNombre,JSON.stringify({fuente:huella,pdf:expedienteHashBytes(f.getBlob().getBytes())}));
+  return f;
 }
 function expedienteTextoUnico(folder,nombre,contenido){
   f01Privado(folder);
