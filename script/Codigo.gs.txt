@@ -374,7 +374,7 @@ function catalogoVenta() {
   return o;
 }
 /* 1.10.12: un número de Configuración puede venir como «1,6», «1.6» o (si la hoja lo convirtió) como fecha: se lee con cuidado y, si no sirve, se usa el valor de fábrica */
-function numCfg(v, def) { if (typeof v === "number" && isFinite(v) && v > 0) return v; var n = Number(String(v == null ? "" : v).trim().replace(",", ".")); return isFinite(n) && n > 0 && n < 20 ? n : def; }
+function numCfg(v, def) { if (typeof v === "number" && isFinite(v) && v > 0 && v < 20) return v; var n = Number(String(v == null ? "" : v).trim().replace(",", ".")); return isFinite(n) && n > 0 && n < 20 ? n : def; }
 function itemsDeCompra(d, cfg) {
   var lista = Array.isArray(d.items) && d.items.length ? d.items : [{ sistema_id: d.sistema_id, opcion_id: d.opcion_id, duracion_id: d.duracion_id, duracion: d.duracion, cantidad: 1, tarjeta_id: d.tarjeta_id, sistema: d.sistema, opcion: d.opcion }];
   if (lista.length > 10) return { error: "Tu carrito tiene demasiados productos (máximo 10). Haz dos compras." };
@@ -386,7 +386,9 @@ function itemsDeCompra(d, cfg) {
     /* 1.10.6 · la renovación Elite es de UNA tarjeta: tiene que venir con su código */
     if (it.sistema_id === "tarjeta-servicio" && it.opcion_id === "renovacion" && !(/^[a-z0-9-]{1,40}$/.test(String(it.tarjeta_id || "")) && filaTarjeta(String(it.tarjeta_id)))) return { error: "Para renovar, ábrelo desde «Mi Tarjeta» (así sabemos cuál es tu tarjeta)." };
     var dur = ["1a", "2a", "3a", "sv"].indexOf(it.duracion_id) >= 0 ? it.duracion_id : "1a";
-    var unico = String(it.duracion || "") === "Pago único" || PAGO_UNICO.indexOf(String(it.sistema_id)) >= 0;
+    var unico = PAGO_UNICO.indexOf(String(it.sistema_id)) >= 0;
+    if (it.cantidad != null && it.cantidad !== 1) return {error:"Cantidad no válida."};
+    if (!unico && it.duracion_id && ["1a","2a","3a","sv"].indexOf(it.duracion_id)<0) return {error:"Duración no válida."};
     if (unico) dur = "1a";
     if (dur === "sv" || (dur === "2a" && String(cfg.venta_2a || "").toLowerCase() === "no") || (dur === "3a" && String(cfg.venta_3a || "").toLowerCase() === "no")) return { error: "La licencia de " + NOMBRE_DURACION[dur] + " ya no está a la venta. Elige otra duración en tu carrito." };
     var mult = dur === "3a" ? numCfg(cfg.mult_3a, 2) : dur === "2a" ? numCfg(cfg.mult_2a, 1.6) : 1;
@@ -522,7 +524,7 @@ function snapshotContratacion(d, cfg) {
   if (!isFinite(P.total) || P.total <= 0 || !isFinite(P.a_pagar) || P.a_pagar <= 0 || !isFinite(P.saldo) || P.saldo < 0) return {ok:false,mensaje:"Importe no válido."};
   var A = verAceptacion(d,C.items,cfg);
   if (!A || !A.ok) return A || {ok:false,mensaje:"Contratación no habilitada."};
-  if (typeof d.total !== "number" || r2(d.total) !== P.total || typeof d.a_pagar !== "number" || r2(d.a_pagar) !== P.a_pagar || typeof d.saldo !== "number" || r2(d.saldo) !== P.saldo || typeof d.descuento !== "number" || r2(d.descuento) !== P.descuento) return {ok:false,actualizar:true,mensaje:"Los importes cambiaron. Revisa tu pedido."};
+  if (!Number.isFinite(d.total) || r2(d.total) !== P.total || !Number.isFinite(d.a_pagar) || r2(d.a_pagar) !== P.a_pagar || !Number.isFinite(d.saldo) || r2(d.saldo) !== P.saldo || !Number.isFinite(d.descuento) || r2(d.descuento) !== P.descuento) return {ok:false,actualizar:true,mensaje:"Los importes cambiaron. Revisa tu pedido."};
   var snapshot = JSON.stringify({moneda:"USD",pais:"EC",identidad:identidad,modalidad:String(d.modalidad || ""),items:C.items,plan:P,documentos:{contrato:A.reg.contrato,privacidad:A.reg.privacidad,anexo:A.reg.anexo}});
   return {ok:true,snapshot:snapshot,huella:f01Digest(snapshot),evidencia:A.reg,plan:P};
 }
