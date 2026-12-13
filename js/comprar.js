@@ -387,8 +387,9 @@
   function huellaLegal(k) {
     return fetch(legalUrl(k), { cache: "no-store" }).then(function (r) { if (!r.ok) throw { legal: true }; return r.text(); }).then(function (h) {
       var n = new DOMParser().parseFromString(h, "text/html").getElementById("texto-legal"); if (!n) throw { legal: true };
-      return crypto.subtle.digest("SHA-256", new TextEncoder().encode((n.textContent || "").replace(/\s+/g, " ").trim()));
-    }).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); })
+      var texto=(n.textContent || "").replace(/\s+/g, " ").trim();
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto)).then(function(b){return {texto:texto,hash:Array.prototype.map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2);}).join("")};});
+    })
       .catch(function () { throw { legal: true }; });
   }
   function armarAceptacion() {
@@ -396,7 +397,7 @@
     var ks = ["contrato", "privacidad"].concat(necesitaAnexo() ? ["anexo"] : []);
     return Promise.all(ks.map(huellaLegal)).then(function (hs) {
       var o = { navegador: String(navigator.userAgent || "").slice(0, 200) };
-      ks.forEach(function (k, i) { var esperado = String((I.config || {})[k + "_hash"] || "").trim().toLowerCase(); if (!/^[0-9a-f]{64}$/.test(esperado) || esperado !== hs[i]) throw { legal: true }; o[k] = { acepto: true, version: legalVer(k), hash: hs[i] }; });
+      ks.forEach(function (k, i) { var esperado = String((I.config || {})[k + "_hash"] || "").trim().toLowerCase(); if (!/^[0-9a-f]{64}$/.test(esperado) || esperado !== hs[i].hash) throw { legal: true }; o[k] = { acepto: true, version: legalVer(k), hash: hs[i].hash, texto:hs[i].texto }; });
       return o;
     });
   }
