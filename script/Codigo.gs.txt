@@ -30,7 +30,7 @@ var HOJAS = {
   Cotizaciones: ["codigo", "fecha", "estado", "nombre", "celular", "correo", "negocio", "ciudad", "tipo", "necesidades", "dominio_deseado", "tiene_dominio", "precio_pagina", "precio_dominio", "total", "nota", "k", "venta", "dominio_estado", "enviada", "historial"],
   Tarjetas: ["id", "fecha", "actualizada", "estado", "plan", "nombre", "celular", "pin", "clave", "datos", "logo", "portada", "fondo", "venta", "publicada", "galeria", "f01_op", "url_publica", "id_carpeta", "url_carpeta", "id_propietario"], // 1.10.10: al final, se agregan solas
   /* 1.11.0 · prueba de que el cliente aceptó (una fila por compra; no se borra ni se edita desde el panel) */
-  IntencionesContrato: ["id", "fecha_utc", "vence_utc", "huella", "snapshot", "evidencia", "venta_reservada"],
+  IntencionesContrato: ["id", "fecha_utc", "vence_utc", "huella", "snapshot", "evidencia", "venta_reservada", "envio_hash"],
   Aceptaciones: ["codigo", "fecha", "contrato_version", "contrato_hash", "privacidad_version", "privacidad_hash", "anexo_version", "anexo_hash", "casillas", "nombre", "identificacion", "correo", "celular", "ciudad", "pais", "navegador"],
   /* 1.11.0 · uso mensual de cambios por tarjeta + extras que da el dueño (valen solo ese mes) */
   LimitesTarjeta: ["tarjeta_id", "mes", "imagenes", "logos", "textos", "extra_imagenes", "extra_logos", "extra_textos", "nota"]
@@ -454,19 +454,25 @@ function crearCompra(d) {
         var duplicada = filas("IntencionesContrato").some(function(x){return x.id!==id && x.huella===S.huella && x.snapshot===S.snapshot && x.venta_reservada && Date.parse(x.vence_utc)>Date.now();});
         if (duplicada) return {ok:false,reconciliar:true,mensaje:"Ya existe un envío equivalente en revisión. No repitas el pago; contacta a IASYN."};
       }
+      var envioHash = f01Digest(JSON.stringify([porWa, tipo, porWa ? "" : String(d.archivo.b64), String(d.medio || ""), String(d.nota || "")]));
+      if (R.o.venta_reservada && R.o.envio_hash !== envioHash) return {ok:false,reconciliar:true,mensaje:"El envío reservado no coincide. Contacta a IASYN."};
       if (R.o.venta_reservada) {
         var existente = buscarFila("Ventas","codigo",R.o.venta_reservada);
         if (existente) return {ok:true,codigo:R.o.venta_reservada,total:PP.total,a_pagar:PP.a_pagar,saldo:PP.saldo,descuento:PP.descuento,items:I,repetida:true};
-        return {ok:false,reconciliar:true,mensaje:"Existe una operación interrumpida. No repitas el pago. Solicita la recuperación de la compra."};
-      }
+        cod = R.o.venta_reservada;
+      } else {
       cod = codigo("V");
       for(var n=0;n<10 && buscarFila("Ventas","codigo",cod);n++) cod=codigo("V");
       if(buscarFila("Ventas","codigo",cod)) return {ok:false,mensaje:"No fue posible reservar la compra."};
+      poner(R,"IntencionesContrato","envio_hash",envioHash);
       poner(R,"IntencionesContrato","venta_reservada",cod);
       SpreadsheetApp.flush();
+      }
     } else { return {ok:false,mensaje:"La contratación electrónica requiere una aceptación registrada."}; }
-    if (ACE) guardarAceptacion(cod, d, ACE.reg); // 1.11.0: primero la prueba; si no se puede guardar, no se crea la compra
-    var f = porWa ? { getId: function () { return ""; } } : carpeta("IASYN · Comprobantes").createFile(Utilities.newBlob(Utilities.base64Decode(d.archivo.b64), tipo, cod + (tipo === "application/pdf" ? ".pdf" : ".jpg")));
+    if (ACE && !buscarFila("Aceptaciones","codigo",cod)) guardarAceptacion(cod, d, ACE.reg);
+    SpreadsheetApp.flush();
+    var f = porWa ? { getId: function () { return ""; } } : comprobanteReanudable(cod,d.archivo.b64,tipo);
+    if (!f) return {ok:false,reconciliar:true,mensaje:"El comprobante reservado requiere revisión. No repitas el pago."};
     agregar("Ventas", { codigo: cod, fecha: ahora(), estado: "Por confirmar", sistema_id: varios ? "carrito" : uno.sistema_id, sistema: varios ? I.length + " productos" : uno.sistema,
       opcion_id: varios ? "" : uno.opcion_id, opcion: limpio(varios ? I.map(function (x) { return x.sistema + " " + x.opcion; }).join(" + ") : uno.opcion, 300),
       duracion_id: varios ? "" : uno.duracion_id, duracion: varios ? "" : uno.duracion,
@@ -554,6 +560,13 @@ function prepararContratacion(d) {
     SpreadsheetApp.flush();
     return {ok:true,intencion_id:id,vence_utc:vence};
   } finally {lock.releaseLock();}
+}
+function comprobanteReanudable(cod,b64,tipo) {
+  var folder=carpeta("IASYN · Comprobantes"), nombre=cod+(tipo==="application/pdf"?".pdf":".jpg"), bytes=Utilities.base64Decode(b64), files=folder.getFilesByName(nombre);
+  if (!files.hasNext()) return folder.createFile(Utilities.newBlob(bytes,tipo,nombre));
+  var f=files.next();
+  if(files.hasNext() || Utilities.base64Encode(f.getBlob().getBytes())!==Utilities.base64Encode(bytes)) return null;
+  return f;
 }
 function guardarAceptacion(cod, d, reg) {
   agregar("Aceptaciones", { codigo: cod, fecha: ahora(), contrato_version: reg.contrato.version, contrato_hash: reg.contrato.hash, privacidad_version: reg.privacidad.version, privacidad_hash: reg.privacidad.hash,
