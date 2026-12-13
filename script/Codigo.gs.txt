@@ -204,6 +204,7 @@ function doPost(e) {
       case "vencimientos": return salida(u.rol === "Administrador" ? revisarVencimientos(true, true) : { ok: false, mensaje: "Solo el administrador." }); // 1.11.0: vista previa, no envía nada
       case "revisarVencimientos": { if (u.rol !== "Administrador") return salida({ ok: false, mensaje: "Solo el administrador." }); var rv = revisarVencimientos(false, true); asegurarRevisionDiaria(); return salida(rv); } // 1.11.0: envía los avisos de hoy
       case "darExtraTarjeta": return salida(darExtraTarjeta(d, u)); // 1.11.0
+      case "expedienteLegal": return salida(u.rol === "Administrador" ? expedienteLegal(d.codigo) : {ok:false,mensaje:"Solo el administrador."});
       case "aceptaciones": return salida({ ok: true, datos: filas("Aceptaciones").reverse().slice(0, 300) }); // 1.11.0: solo lectura
       case "tarjetas": return salida({ ok: true, datos: filas("Tarjetas").reverse().map(function (t) { delete t.pin; delete t.datos; return t; }), base: urlTarjetas() });
       case "publicarTarjeta": return salida(publicarTarjeta(d, u));
@@ -567,6 +568,44 @@ function comprobanteReanudable(cod,b64,tipo) {
   var f=files.next();
   if(files.hasNext() || Utilities.base64Encode(f.getBlob().getBytes())!==Utilities.base64Encode(bytes)) return null;
   return f;
+}
+/* Expediente privado: conserva el registro original, no reemplaza documentos jurídicos.
+   Solo se ejecuta desde el editor, o mediante una acción administrativa autenticada.
+   No comparte archivos ni modifica el almacenamiento F01 existente. */
+function expedienteLegal(cod) {
+  cod=String(cod||"").trim().toUpperCase();
+  if(!/^V-\d{6}-[A-Z0-9]{5}$/.test(cod)) throw Error("Código inválido");
+  var lock=LockService.getScriptLock();lock.waitLock(20000);
+  try {
+    var vs=filas("Ventas").filter(function(x){return x.codigo===cod;});
+    var ins=filas("IntencionesContrato").filter(function(x){return x.venta_reservada===cod;});
+    var acs=filas("Aceptaciones").filter(function(x){return x.codigo===cod;});
+    if(vs.length!==1||ins.length!==1||acs.length!==1) throw Error("Expediente no inequívoco");
+    var V=vs[0], T=ins[0], A=acs[0];
+    if(f01Digest(T.snapshot)!==T.huella) throw Error("Huella de contratación inválida");
+    var snap=JSON.parse(T.snapshot), ev=JSON.parse(T.evidencia);
+    ["contrato","privacidad","anexo"].forEach(function(k){
+      var doc=snap.documentos[k], e=ev[k];
+      if(JSON.stringify(doc)!==JSON.stringify(e)|| (doc && (A[k+"_version"]!==doc.version||A[k+"_hash"]!==doc.hash)))throw Error("Evidencia inconsistente: "+k);
+    });
+    var root=f01Privado(DriveApp.getFolderById(f01Props().getProperty("F01_BACKUP_ROOT_ID")));
+    var folder=f01Privado(f01Folder(f01Privado(f01Folder(root,"Expedientes legales EC")),cod));
+    var base=f01Etiqueta(V.nombre,"Cliente").replace(/ /g,"_")+"_"+cod;
+    var manifest={schema:"IASYN-EVIDENCIA-1",venta:cod,intencion:T.id,fecha_utc:T.fecha_utc,huella:T.huella,contratacion:snap,evidencia:ev,aceptacion:A};
+    var json=JSON.stringify(manifest,null,2), name="01_EVIDENCIA_"+base+".json";
+    var file=expedienteTextoUnico(folder,name,json);
+    return {ok:true,codigo:cod,carpeta:folder.getUrl(),evidencia:file.getUrl(),documentos_completos:false};
+  }finally{lock.releaseLock();}
+}
+function expedienteTextoUnico(folder,nombre,contenido){
+  f01Privado(folder);
+  var it=folder.getFilesByName(nombre);
+  if(it.hasNext()){
+    var f=f01Privado(it.next());
+    if(it.hasNext()||f.getBlob().getDataAsString("UTF-8")!==contenido)throw Error("Evidencia existente diferente; no se sobrescribe");
+    return f;
+  }
+  return f01Privado(folder.createFile(nombre,contenido,MimeType.PLAIN_TEXT));
 }
 function guardarAceptacion(cod, d, reg) {
   agregar("Aceptaciones", { codigo: cod, fecha: ahora(), contrato_version: reg.contrato.version, contrato_hash: reg.contrato.hash, privacidad_version: reg.privacidad.version, privacidad_hash: reg.privacidad.hash,
