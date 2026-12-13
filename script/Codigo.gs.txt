@@ -450,6 +450,10 @@ function crearCompra(d) {
       var S = snapshotContratacion(d,mapa("Configuracion","clave","valor"));
       if (!S.ok) return S;
       if (!(Date.parse(R.o.vence_utc)>Date.now()) || R.o.huella!==S.huella || R.o.snapshot!==S.snapshot || JSON.stringify(I)!==JSON.stringify(JSON.parse(S.snapshot).items) || JSON.stringify(PP)!==JSON.stringify(S.plan)) return {ok:false,reconciliar:true,mensaje:"La oferta cambió o venció. Si ya pagaste, contacta a IASYN antes de repetir el pago."};
+      if (!R.o.venta_reservada) {
+        var duplicada = filas("IntencionesContrato").some(function(x){return x.id!==id && x.huella===S.huella && x.snapshot===S.snapshot && x.venta_reservada && Date.parse(x.vence_utc)>Date.now();});
+        if (duplicada) return {ok:false,reconciliar:true,mensaje:"Ya existe un envío equivalente en revisión. No repitas el pago; contacta a IASYN."};
+      }
       if (R.o.venta_reservada) {
         var existente = buscarFila("Ventas","codigo",R.o.venta_reservada);
         if (existente) return {ok:true,codigo:R.o.venta_reservada,total:PP.total,a_pagar:PP.a_pagar,saldo:PP.saldo,descuento:PP.descuento,items:I,repetida:true};
