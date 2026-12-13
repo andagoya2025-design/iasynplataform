@@ -378,7 +378,7 @@
   function contratoVigente() { return !!(estado.contrato && $("acepto").checked && estado.contrato.firma === firmaContrato() && Date.parse(estado.contrato.vence)>Date.now()); }
   function invalidarContrato() { clearTimeout(estado.timerContrato); estado.intentoContrato = (estado.intentoContrato || 0) + 1; estado.contrato = null; $("acepto").checked = false; $("aceptoAnexo").checked = false; ocultarPago(); $("estadoContrato").textContent = ""; }
   function datosContratacion(ac, id) {
-    var P = plan(), d = {intencion_id:id,aceptacion:ac,total:P.total,a_pagar:P.ahora,saldo:P.saldo,descuento:P.descuento,modalidad:v("selModalidad")};
+    var P = plan(), d = {intencion_id:id,aceptacion:ac,total:P.total,a_pagar:P.ahora,saldo:P.saldo,descuento:P.descuento,modalidad:P.modalidad};
     CAMPOS.forEach(function(k){d[k]=v(k);});
     d.items=K.leer().map(function(x){var s=sistemaDe(x.s),o=s.opciones.filter(function(y){return y.id===x.o;})[0],du=D.duracion.filter(function(y){return y.id===x.d;})[0]||D.duracion[0];return {sistema_id:x.s,sistema:s.nombre,opcion_id:x.o,opcion:o.nombre,duracion_id:s.unico?"1a":du.id,duracion:s.unico?"Pago único":du.nombre,cantidad:x.n||1,tarjeta_id:x.t||"",cot:x.cot||"",k:x.k||""};});
     return d;
@@ -451,7 +451,7 @@
       items: items,
       /* compatibilidad con el script anterior (si aún no se actualiza, viaja el primer producto) */
       sistema_id: items[0].sistema_id, sistema: items[0].sistema, opcion_id: items[0].opcion_id, opcion: items[0].opcion, duracion_id: items[0].duracion_id, duracion: items[0].duracion, tarjeta_id: items[0].tarjeta_id, total: tot, a_pagar:P0.ahora, saldo:P0.saldo, descuento:P0.descuento, intencion_id:intencion,
-      medio: estado.medio, modalidad: v("selModalidad"), nombre: v("nombre"), celular: v("celular"), correo: v("correo"),
+      medio: estado.medio, modalidad: P0.modalidad, nombre: v("nombre"), celular: v("celular"), correo: v("correo"),
       negocio: v("negocio"), ruc: v("ruc"), ciudad: v("ciudad"), nota: (notaPago + v("nota")).slice(0, 400), archivo: estado.archivo, comprobante_whatsapp: p.porWa, aceptacion: ac || undefined
     }); }).then(function (r) {
       if (r && r.ok) {
