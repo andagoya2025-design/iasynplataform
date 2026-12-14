@@ -1182,6 +1182,7 @@ function pintarResumen() {
     : 'Cambios después de entregada: <b>' + dineroTarjeta(PRECIO_EXTRA) + '</b> cada uno.';
   el.innerHTML = `<b class="r-tit">🧾 Resumen de tu compra</b>
     <div class="r-fila"><span>Tarjeta digital · <b>${esc(pl[1])}</b></span><b>${esc(pl[2])}</b></div>
+    ${String(D.nombre || '').trim() ? `<div class="r-fila"><span>Tarjeta de: <b>${esc(String(D.nombre).trim())}</b></span></div>` : ''}
     <ul>${lleva.map(x => `<li>${x}</li>`).join('')}</ul>
     <p>${pago}</p><p>${camb}</p>
     <div class="r-fila r-total"><span>Pagas hoy</span><b>${esc(pl[2])} <small>precio final</small></b></div>`;

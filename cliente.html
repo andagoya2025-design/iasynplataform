@@ -92,6 +92,8 @@
     if (!mias.length || !I.conectado || !I.conectado()) { if (!mias.length) $("mias").innerHTML = ""; return; }
     I.api("misCompras", { codigos: mias }).then(function (r) {
       if (!r || !r.ok || !r.datos) return;
+      /* 1.15.0 · si una compra ya no existe (p. ej. se borró una prueba), se quita sola de este dispositivo */
+      var vivas = r.datos.map(function (x) { return x.codigo; }), antes = mias.length; mias = mias.filter(function (c) { return vivas.indexOf(c) >= 0; }); if (mias.length !== antes) guardarMias();
       var dias = Number((I.config || {}).dias_historial_cliente || 90), lim = Date.now() - dias * 864e5;
       var viejas = r.datos.filter(function (x) { var t = Date.parse(String(x.fecha || "").replace(" ", "T")); return terminada(x) && t && t < lim; }).map(function (x) { return x.codigo; });
       if (viejas.length) { mias = mias.filter(function (c) { return viejas.indexOf(c) < 0; }); guardarMias(); }

@@ -5,7 +5,7 @@
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.14.1";
+var VERSION = "1.15.0";
 // 1.11.0 · (11/12) ACEPTACIÓN DEL CONTRATO CON PRUEBA (hoja «Aceptaciones», interruptor «aceptacion_activa» = no) y LÍMITES DE CAMBIOS de tarjetas por mes (hoja «LimitesTarjeta», interruptor «limites_activos» = no). Todo lo variable vive en la hoja Configuracion. Correos del cliente y del dueño: sin cambios (correoCliente, avisar, tablaItems, reenviarCorreo, claveCliente idénticas).
 var VERSION_CATALOGO = "1.10.11"; // 1.10.11: IASYN Médico 1/2/3 médicos y licencia de 2 años (una sola migración, no toca precios que ya cambiaste).
 // 1.10.12 · Multiplicadores de 2/3 años leídos con cuidado (si la hoja guarda 1,6 como fecha o texto, usa el valor de fábrica y no cobra $0). Cotizaciones: freno general contra abuso del formulario (máx. 20 solicitudes por hora en total y 3 por correo) para no gastar la cuota de correo ni escribir a terceros. Nada más cambia.
@@ -92,9 +92,10 @@ var CONFIG_INICIAL = [
   ["renovacion_activa", "no", "Avisar por correo a los clientes cuando su licencia está por vencer o venció (sí/no). Déjalo en «no» hasta confirmar los días con tu abogado"],
   ["renovacion_avisos", "30,7,1,0,-3", "Días que faltan para avisar (0 = vence hoy, -3 = ya venció hace 3 días). Un aviso por cada número"],
   ["renovacion_aviso_dueno", "sí", "Mandarte un resumen de los avisos del día (y quiénes no tienen correo)"],
-  ["renovacion_hora", "8", "Hora del día (0 a 23, Guayaquil) en que se hace la revisión"]
+  ["renovacion_hora", "8", "Hora del día (0 a 23, Guayaquil) en que se hace la revisión"],
+  ["renovacion_baja", "", "Correos de clientes que pidieron NO recibir avisos de renovación (separados por coma). Al escribirlo, ya no se les envía"]
 ];
-var CLAVES_1110 = ["aceptacion_activa", "contrato_version", "contrato_hash", "anexo_version", "anexo_hash", "privacidad_version", "privacidad_hash", "anexo_sistemas", "aceptacion_guardar_navegador", "limites_activos", "lim_imagenes_elite", "lim_logos_elite", "lim_textos_elite", "renovacion_activa", "renovacion_avisos", "renovacion_aviso_dueno", "renovacion_hora"];
+var CLAVES_1110 = ["renovacion_baja", "aceptacion_activa", "contrato_version", "contrato_hash", "anexo_version", "anexo_hash", "privacidad_version", "privacidad_hash", "anexo_sistemas", "aceptacion_guardar_navegador", "limites_activos", "lim_imagenes_elite", "lim_logos_elite", "lim_textos_elite", "renovacion_activa", "renovacion_avisos", "renovacion_aviso_dueno", "renovacion_hora"];
 /* 1.11.0 · agrega a la hoja Configuracion las claves nuevas que falten (no cambia las que ya existen) */
 function asegurarConfigNueva() {
   var cfg = mapa("Configuracion", "clave", "valor");
@@ -664,9 +665,12 @@ function expedienteLegal(cod) {
     var cliente=f01Etiqueta(((snap.identidad||[])[4]||"")+" "+((snap.identidad||[])[0]||""),"Cliente"); // 1.13.1: Expedientes legales EC / <cedula nombre> / <compra>
     var folder=f01Privado(f01Folder(f01Privado(expedienteCarpetaCliente(f01Privado(f01Folder(root,"Expedientes legales EC")),(snap.identidad||[])[4],cliente)),cod)); // 1.14.0: por cédula
     var base=f01Etiqueta(snap.identidad[0],"Cliente").replace(/ /g,"_")+"_"+cod+"_"+Utilities.formatDate(new Date(T.fecha_utc),"America/Guayaquil","yyyy-MM-dd");
+    /* 1.15.0 · expedientes nuevos: técnicos en «verificacion» y PDF premium. Los viejos (ya tienen 01_EVIDENCIA afuera) siguen igual. */
+    var viejo=folder.getFilesByName("01_EVIDENCIA_"+base+".json").hasNext(), vf=viejo?folder:f01Privado(f01Folder(folder,"verificacion"));
+    var pdfo=function(tipo,extra){if(viejo)return null;var o={vf:vf,tipo:tipo,cod:cod,T:T,snap:snap};for(var k in (extra||{}))o[k]=extra[k];return o;};
     var manifest={schema:"IASYN-EVIDENCIA-1",venta:cod,intencion:T.id,fecha_utc:T.fecha_utc,huella:T.huella,contratacion:snap,evidencia:ev,aceptacion:A};
     var json=JSON.stringify(manifest,null,2), name="01_EVIDENCIA_"+base+".json";
-    var file=expedienteTextoUnico(folder,name,json);
+    var file=expedienteTextoUnico(vf,name,json);
     var docs=[["contrato","02_CONTRATO"],["privacidad","03_PRIVACIDAD"],["anexo","04_ANEXO"],["condiciones","09_CONDICIONES"]], archivos=[];
     docs.forEach(function(pair){
       var doc=snap.documentos[pair[0]];if(!doc)return;
@@ -674,19 +678,19 @@ function expedienteLegal(cod) {
       if(typeof texto!=="string"||f01Digest(texto)!==doc.hash)throw Error("Texto original no archivado: "+pair[0]);
       if(!/^[A-Z]-[0-9]+\.[0-9]+$/.test(doc.version))throw Error("Versión inválida");
       var stem=pair[1]+"_"+base+"_"+doc.version;
-      archivos.push(expedienteTextoUnico(folder,stem+".txt",texto));
-      archivos.push(expedientePdfUnico(folder,stem+".pdf",pair[1]+" · "+doc.version,texto));
+      archivos.push(expedienteTextoUnico(vf,stem+".txt",texto));
+      archivos.push(expedientePdfUnico(folder,stem+".pdf",pair[1]+" · "+doc.version,texto,pdfo("doc",{clave:pair[0],version:doc.version,hash:doc.hash})));
     });
-    archivos.push(expedientePdfUnico(folder,"05_CONSTANCIA_"+base+".pdf","Constancia de aceptación electrónica",constanciaLegible(cod,T,snap)));
-    archivos.push(expedientePdfUnico(folder,"06_RESUMEN_"+base+".pdf","Resumen de contratación",resumenLegible(cod,snap)));
+    archivos.push(expedientePdfUnico(folder,"05_CONSTANCIA_"+base+".pdf","Constancia de aceptación electrónica",constanciaLegible(cod,T,snap),pdfo("constancia")));
+    archivos.push(expedientePdfUnico(folder,"06_RESUMEN_"+base+".pdf","Resumen de contratación",resumenLegible(cod,snap),pdfo("resumen")));
     if(V.comprobante) archivos.push(expedienteReciboUnico(folder,V.comprobante,base));
     if(V.comprobante2) archivos.push(expedienteReciboUnico(folder,V.comprobante2,base,"07B_COMPROBANTE_SALDO_",String(V.comprobante2).slice(-6))); // 1.14.0
     var lista=archivos.map(function(f){return {nombre:f.getName(),id:f.getId(),sha256:expedienteHashBytes(f.getBlob().getBytes())};});
     lista.push({nombre:file.getName(),id:file.getId(),sha256:expedienteHashBytes(file.getBlob().getBytes())});
     var mobj={venta:cod,comprobante:V.comprobante?"archivado":"pendiente de entrega externa",archivos:lista}; if(V.comprobante2) mobj={venta:cod,comprobante:mobj.comprobante,comprobante_saldo:"archivado",archivos:lista}; // 1.14.0
-    var mtxt=JSON.stringify(mobj,null,2), mnom="08_MANIFIESTO_"+base+".json", mit=folder.getFilesByName(mnom);
+    var mtxt=JSON.stringify(mobj,null,2), mnom="08_MANIFIESTO_"+base+".json", mit=vf.getFilesByName(mnom);
     if(mit.hasNext() && f01Privado(mit.next()).getBlob().getDataAsString("UTF-8")!==mtxt) mnom="08_MANIFIESTO_"+base+"_"+Utilities.formatDate(new Date(),"UTC","yyyyMMdd'T'HHmmss'Z'")+".json"; // 1.13.1: no se reemplaza, se agrega una version nueva
-    expedienteTextoUnico(folder,mnom,mtxt);
+    expedienteTextoUnico(vf,mnom,mtxt);
     return {ok:true,codigo:cod,carpeta:folder.getUrl(),evidencia:file.getUrl(),documentos_completos:true,comprobante_archivado:!!V.comprobante};
   }finally{lock.releaseLock();}
 }
@@ -758,13 +762,67 @@ function constanciaLegible(cod,T,snap){
 function resumenLineas(snap){var P=snap.plan||{},L=(snap.items||[]).map(function(x){return "- "+(x.cantidad>1?x.cantidad+" × ":"")+x.sistema+(x.opcion&&x.opcion!==x.sistema?" · "+x.opcion:"")+(x.duracion?" · "+x.duracion:"")+(x.subtotal!=null?" · $"+x.subtotal:"");});
   L.push("Total: $"+P.total+" "+(snap.moneda||"USD")+(P.descuento?" (descuento $"+P.descuento+")":"")+" · Paga ahora: $"+P.a_pagar+(P.saldo?" · Saldo: $"+P.saldo:"")+(snap.modalidad?" · "+snap.modalidad:""));return L;}
 function resumenLegible(cod,snap){return ["RESUMEN DE CONTRATACIÓN · "+cod,"","Cliente: "+((snap.identidad||[])[0]||"")+" · "+((snap.identidad||[])[4]||""),""].concat(resumenLineas(snap)).join("\n");}
-function expedientePdfUnico(folder,nombre,titulo,texto){
+/* 1.15.0 · PDF premium del expediente (paleta de la plataforma). El texto de cada documento es EXACTAMENTE el aceptado:
+   solo se separa en títulos, párrafos y viñetas con las marcas de su versión; si algo no calza, sale en bloque (nunca se altera). */
+var EXP_MARCAS = {"L-1.4": [["h", "1. Quién vende"], ["p", "El proveedor es ANIBAL ARMANDO VELASCO S"], ["h", "2. Qué compras"], ["p", "Una licencia de uso del sistema, tarjeta"], ["h", "3. Lo que no se puede hacer"], ["p", "Copiar, descompilar, modificar, revender"], ["h", "4. Propiedad intelectual"], ["p", "El programa, su código, diseño, bases, d"], ["h", "5. Pago, entrega, vigencia y renovación"], ["p", "El Cliente paga el precio de su compra. "], ["h", "6. Servicios aparte (instalación, capaci"], ["p", "Su precio y alcance están escritos por s"], ["h", "7. Soporte, compatibilidad y garantía"], ["p", "Soporte por WhatsApp en horario hábil, p"], ["h", "8. Responsabilidad"], ["l", "Si el Cliente es un negocio o revendedor"], ["l", "IASYN no responde por pérdidas causadas "], ["l", "Lo que no esté limitado aquí se rige por"], ["h", "9. Sistemas de salud y tus datos"], ["p", "Solo si compras un sistema de salud (por"], ["p", "Tus datos (todos los sistemas): son del "], ["h", "10. Devolución, garantía y reclamos"], ["p", "Los derechos de devolución y de garantía"], ["h", "11. Compras desde el exterior"], ["p", "Por ahora, IASYN atiende compras de clie"], ["h", "12. Datos personales y confidencialidad"], ["p", "Los datos del Cliente se tratan según la"], ["h", "13. Aceptación electrónica y prueba"], ["p", "El Cliente acepta marcando la casilla an"], ["h", "14. Cambios, controversias y reclamos"], ["p", "IASYN puede publicar versiones nuevas; c"], ["h", "15. Falta de pago"], ["p", "Si el Cliente no paga el saldo o la reno"], ["h", "16. Terminación"], ["p", "El Cliente puede dejar de usar el Sistem"], ["h", "17. Caso fortuito o fuerza mayor"], ["p", "Ninguna de las partes responde por demor"], ["h", "18. Avisos"], ["p", "Los avisos entre las partes se envían po"], ["h", "19. Cesión"], ["p", "El Cliente no puede ceder ni transferir "], ["h", "20. Acuerdo completo"], ["p", "Este contrato, las condiciones particula"], ["h", "21. Responsabilidades del Cliente"], ["p", "Conforme a la Ley Orgánica de Defensa de"], ["l", "Antes de pagar, revisa la descripción, e"], ["l", "Da datos verdaderos y propios, o de quie"], ["l", "Es el único responsable de lo que carga "], ["l", "Cuida sus usuarios y claves. Lo que se h"], ["l", "Cumple las leyes de su propia actividad "], ["l", "Usa equipos, navegador e internet propio"], ["p", "Esta cláusula no limita los derechos que"], ["h", "22. Datos, seguridad e incidentes"], ["l", "IASYN aplica medidas de seguridad razona"], ["l", "Ningún sistema conectado a internet es i"], ["l", "Si IASYN conoce un incidente que afecte "], ["l", "El Cliente guarda sus claves en reserva,"], ["l", "El Cliente exporta o respalda su informa"], ["p", "Esta cláusula no limita los derechos que"]], "L-1.3": [["h", "1. Quién vende"], ["p", "El proveedor es ANIBAL ARMANDO VELASCO S"], ["h", "2. Qué compras"], ["p", "Una licencia de uso del sistema, tarjeta"], ["h", "3. Lo que no se puede hacer"], ["p", "Copiar, descompilar, modificar, revender"], ["h", "4. Propiedad intelectual"], ["p", "El programa, su código, diseño, bases, d"], ["h", "5. Pago, entrega, vigencia y renovación"], ["p", "El Cliente paga el precio de su compra. "], ["h", "6. Servicios aparte (instalación, capaci"], ["p", "Su precio y alcance están escritos por s"], ["h", "7. Soporte, compatibilidad y garantía"], ["p", "Soporte por WhatsApp en horario hábil, p"], ["h", "8. Responsabilidad"], ["l", "Si el Cliente es un negocio o revendedor"], ["l", "IASYN no responde por pérdidas causadas "], ["l", "Lo que no esté limitado aquí se rige por"], ["h", "9. Sistemas de salud y tus datos"], ["p", "Solo si compras un sistema de salud (por"], ["p", "Tus datos (todos los sistemas): son del "], ["h", "10. Devolución, garantía y reclamos"], ["p", "Los derechos de devolución y de garantía"], ["h", "11. Compras desde el exterior"], ["p", "Por ahora, IASYN atiende compras de clie"], ["h", "12. Datos personales y confidencialidad"], ["p", "Los datos del Cliente se tratan según la"], ["h", "13. Aceptación electrónica y prueba"], ["p", "El Cliente acepta marcando la casilla an"], ["h", "14. Cambios, controversias y reclamos"], ["p", "IASYN puede publicar versiones nuevas; c"], ["h", "15. Falta de pago"], ["p", "Si el Cliente no paga el saldo o la reno"], ["h", "16. Terminación"], ["p", "El Cliente puede dejar de usar el Sistem"], ["h", "17. Caso fortuito o fuerza mayor"], ["p", "Ninguna de las partes responde por demor"], ["h", "18. Avisos"], ["p", "Los avisos entre las partes se envían po"], ["h", "19. Cesión"], ["p", "El Cliente no puede ceder ni transferir "], ["h", "20. Acuerdo completo"], ["p", "Este contrato, las condiciones particula"], ["h", "21. Responsabilidades del Cliente"], ["p", "Conforme a la Ley Orgánica de Defensa de"], ["l", "Antes de pagar, revisa la descripción, e"], ["l", "Da datos verdaderos y propios, o de quie"], ["l", "Es el único responsable de lo que carga "], ["l", "Cuida sus usuarios y claves. Lo que se h"], ["l", "Cumple las leyes de su propia actividad "], ["l", "Usa equipos, navegador e internet propio"], ["p", "Esta cláusula no limita los derechos que"]], "C-1.2": [["h", "1. Quién vende"], ["p", "ANIBAL ARMANDO VELASCO SANCHEZ, RUC 1204"], ["h", "2. Qué compras y cómo se entrega"], ["p", "Compras lo que muestra el resumen de tu "], ["h", "3. Precio y pago"], ["p", "Precio en dólares de los Estados Unidos."], ["h", "4. Prueba antes de comprar y tus respons"], ["p", "Antes de pagar debes revisar la descripc"], ["h", "5. Devolución, cambio o cesación"], ["p", "Si eres consumidor según la ley, puedes "], ["l", "Sistemas (licencias): al devolver se des"], ["l", "Tarjetas digitales: son un diseño person"], ["l", "Páginas web y trabajos a medida: se cobr"], ["l", "Dominios: no se devuelven, porque se pag"], ["l", "Renovaciones: se descuenta el tiempo ya "], ["p", "Si compras como negocio o revendedor que"], ["h", "6. Cómo pedirla"], ["p", "Por escrito, dentro del plazo, por Whats"], ["h", "7. Reembolso"], ["p", "Cuando corresponda, en dinero, por el mi"], ["h", "8. Confirmación y copia"], ["p", "Al aceptar recibes por correo la copia d"]], "C-1.1": [["h", "1. Quién vende"], ["p", "ANIBAL ARMANDO VELASCO SANCHEZ, RUC 1204"], ["h", "2. Qué compras y cómo se entrega"], ["p", "Compras lo que muestra el resumen de tu "], ["h", "3. Precio y pago"], ["p", "Precio en dólares de los Estados Unidos."], ["h", "4. Prueba antes de comprar y tus respons"], ["p", "Antes de pagar debes revisar la descripc"], ["h", "5. Devolución, cambio o cesación"], ["p", "Si eres consumidor según la ley, puedes "], ["l", "Sistemas (licencias): al devolver se des"], ["l", "Tarjetas digitales: son un diseño person"], ["l", "Páginas web y trabajos a medida: se cobr"], ["l", "Dominios: no se devuelven, porque se pag"], ["l", "Renovaciones: se descuenta el tiempo ya "], ["p", "Si compras como negocio o revendedor que"], ["h", "6. Cómo pedirla"], ["p", "Por escrito, dentro del plazo, por Whats"], ["h", "7. Reembolso"], ["p", "Cuando corresponda, en dinero, por el mi"], ["h", "8. Confirmación y copia"], ["p", "Al aceptar recibes por correo la copia d"]], "P-1.2": [["h", "1. Quién es responsable"], ["p", "ANIBAL ARMANDO VELASCO SANCHEZ, RUC 1204"], ["h", "2. Qué datos pedimos"], ["p", "Nombre, cédula o RUC, celular, correo, c"], ["h", "3. Para qué y con qué base legal"], ["p", "Para ejecutar tu compra y el contrato (p"], ["h", "4. Con quién los compartimos"], ["p", "Solo con proveedores que hacen posible e"], ["h", "5. Cuánto tiempo"], ["p", "Mientras tengas licencia y el tiempo que"], ["h", "6. Tus derechos"], ["p", "Puedes acceder, rectificar, eliminar, op"], ["h", "7. Seguridad, voz, menores y cambios"], ["p", "Aplicamos medidas de seguridad razonable"]], "D-1.1": [["h", "1. Roles y objeto"], ["p", "El Cliente declara ser el titular de la "], ["h", "2. Datos tratados"], ["p", "Datos de salud (categoría especial: hist"], ["h", "3. Qué hace y qué no hace IASYN"], ["p", "IASYN no vende ni usa los datos para pub"], ["h", "4. Qué hace el Cliente"], ["p", "Tener una base legal y el consentimiento"], ["h", "5. Seguridad y vulneraciones"], ["p", "IASYN aplica medidas adecuadas al riesgo"], ["h", "6. Proveedores y transferencias"], ["p", "IASYN usa Google (Apps Script, Drive, Ma"], ["h", "7. Derechos de los pacientes"], ["p", "Las solicitudes de los pacientes se diri"], ["h", "8. Salida, eliminación, auditoría y resp"], ["p", "Al terminar la relación contractual, el "]]};
+var EXP_NOMBRES = {contrato:"Contrato de licencia de uso de software",privacidad:"Política de privacidad",anexo:"Anexo de datos de pacientes",condiciones:"Condiciones de la compra"};
+function expEsc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function expFormato(texto,ver){
+  var m=EXP_MARCAS[ver]; if(!m) return null;
+  var pos=0, ini=[];
+  for(var i=0;i<m.length;i++){var j=texto.indexOf(m[i][1],pos); if(j<0||(i===0&&j!==0)) return null; ini.push(j); pos=j+m[i][1].length;}
+  var out="";
+  for(var k=0;k<m.length;k++){var x=expEsc(texto.slice(ini[k],k+1<m.length?ini[k+1]:texto.length).trim());
+    out+=m[k][0]==="h"?'<h2 style="font-size:12.5pt;color:#12151c;margin:16px 0 5px;padding-bottom:3px;border-bottom:1px solid #e6d9b3">'+x+'</h2>'
+      :m[k][0]==="l"?'<p style="margin:3px 0 3px 16px">&#8226; '+x+'</p>':'<p style="margin:5px 0;text-align:justify">'+x+'</p>';}
+  return out;
+}
+function expCabecera(cod){
+  return '<table style="width:100%;border-collapse:collapse;background:#12151c"><tr><td style="padding:14px 18px"><span style="font-size:19pt;font-weight:bold;color:#d4af37">&#9670; IASYN DIGITAL</span><br><span style="color:#9aa0ab;font-size:8pt;letter-spacing:2px">SOFTWARE · ECUADOR</span></td>'+
+    '<td style="padding:14px 18px;text-align:right;color:#9aa0ab;font-size:8.5pt">Expediente de contratación<br><b style="color:#ece8dc;font-size:11pt">'+expEsc(cod)+'</b></td></tr></table><div style="height:4px;background:#d4af37"></div>';
+}
+function expCliente(o){
+  var id=(o.snap&&o.snap.identidad)||[], f=new Date(o.T.fecha_utc), it=(o.snap&&o.snap.items)||[], P=(o.snap&&o.snap.plan)||{};
+  var compra=it.map(function(x){return expEsc(x.sistema+(x.opcion&&x.opcion!==x.sistema?" · "+x.opcion:""));}).join(" + ");
+  return '<table style="width:100%;border-collapse:collapse;margin:12px 0;border:1px solid #e6d9b3;background:#fbf8ef;font-size:9.5pt"><tr>'+
+    '<td style="padding:8px 12px;width:50%;vertical-align:top"><span style="color:#8a7a4a;font-size:7.5pt;letter-spacing:1px">ACEPTADO POR</span><br><b>'+expEsc(id[0])+'</b> · C.I./RUC '+expEsc(id[4])+'<br>'+expEsc(id[3])+(id[5]?' · '+expEsc(id[5]):'')+'</td>'+
+    '<td style="padding:8px 12px;vertical-align:top"><span style="color:#8a7a4a;font-size:7.5pt;letter-spacing:1px">FECHA Y HORA DE ACEPTACIÓN</span><br><b>'+Utilities.formatDate(f,"America/Guayaquil","dd/MM/yyyy HH:mm:ss")+'</b> (Ecuador)<br>'+compra+(P.total!=null?' · <b>$'+expEsc(P.total)+'</b>':'')+'</td></tr></table>';
+}
+function expPie(t){return '<div style="margin-top:20px;border-top:2px solid #d4af37;padding-top:7px;font-size:7.5pt;color:#666">'+t+'</div>';}
+function expedienteHtml(titulo,texto,o){
+  var cab='<html><head><meta charset="UTF-8"></head><body style="font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#222;line-height:1.45">'+expCabecera(o.cod);
+  if(o.tipo==="doc"){
+    var cuerpo=expFormato(texto,o.version)||'<div style="white-space:pre-wrap;word-wrap:break-word;text-align:justify">'+expEsc(texto)+'</div>';
+    return cab+'<h1 style="font-size:17pt;color:#12151c;margin:14px 0 2px">'+expEsc(EXP_NOMBRES[o.clave]||titulo)+'</h1><div style="color:#a8862a;font-weight:bold">Versión '+expEsc(o.version)+'</div>'+expCliente(o)+cuerpo+
+      expPie('Código de verificación (SHA-256) del texto aceptado: <span style="font-family:monospace">'+expEsc(o.hash)+'</span><br>El texto exacto y su sello están en la carpeta «verificacion» de este expediente. IASYN DIGITAL · Ecuador')+'</body></html>';
+  }
+  var id=(o.snap&&o.snap.identidad)||[], D=(o.snap&&o.snap.documentos)||{}, f=new Date(o.T.fecha_utc), it=(o.snap&&o.snap.items)||[], P=(o.snap&&o.snap.plan)||{};
+  var filas=it.map(function(x){return '<tr><td style="padding:6px 8px;border-bottom:1px solid #eee">'+expEsc((x.cantidad>1?x.cantidad+" × ":"")+x.sistema+(x.opcion&&x.opcion!==x.sistema?" · "+x.opcion:"")+(x.duracion?" · "+x.duracion:""))+'</td><td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right">$'+expEsc(x.subtotal)+'</td></tr>';}).join("");
+  var tabla='<table style="width:100%;border-collapse:collapse;font-size:9.5pt;margin:10px 0"><tr style="background:#12151c;color:#ece8dc"><th style="padding:7px 8px;text-align:left">Producto</th><th style="padding:7px 8px;text-align:right">Valor</th></tr>'+filas+
+    '<tr><td style="padding:7px 8px"><b>Total</b>'+(P.descuento?' (descuento $'+expEsc(P.descuento)+')':'')+'</td><td style="padding:7px 8px;text-align:right"><b>$'+expEsc(P.total)+'</b></td></tr>'+
+    '<tr><td style="padding:4px 8px;color:#555">Paga ahora'+(P.saldo?' · saldo $'+expEsc(P.saldo):'')+'</td><td style="padding:4px 8px;text-align:right;color:#555">$'+expEsc(P.a_pagar)+'</td></tr></table>';
+  if(o.tipo==="constancia"){
+    var docs=[["Contrato de licencia","contrato"],["Política de privacidad","privacidad"],["Anexo de datos de pacientes","anexo"],["Condiciones de la compra","condiciones"]].filter(function(x){return D[x[1]];}).map(function(x){var d=D[x[1]];
+      return '<tr><td style="padding:6px 8px;border-bottom:1px solid #eee">'+x[0]+'</td><td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:center">'+expEsc(d.version)+'</td><td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:7pt">'+expEsc(d.hash)+'</td></tr>';}).join("");
+    return cab+'<div style="border:2px solid #d4af37;margin:18px 0;padding:22px 26px;text-align:center">'+
+      '<div style="font-size:20pt;color:#12151c;font-weight:bold">Constancia de aceptación electrónica</div><div style="color:#a8862a;letter-spacing:3px;font-size:8.5pt;margin:5px 0 16px">CONTRATACIÓN ELECTRÓNICA · ECUADOR</div>'+
+      '<div>Se deja constancia de que</div><div style="font-size:17pt;font-weight:bold;margin:6px 0">'+expEsc(id[0])+'</div><div>C.I./RUC <b>'+expEsc(id[4])+'</b> · '+expEsc(id[3])+(id[5]?' · '+expEsc(id[5]):'')+'</div>'+
+      '<div style="margin-top:12px">aceptó electrónicamente, antes de pagar, el <b>'+Utilities.formatDate(f,"America/Guayaquil","dd/MM/yyyy")+' a las '+Utilities.formatDate(f,"America/Guayaquil","HH:mm:ss")+'</b> (hora de Ecuador), los documentos indicados abajo para la compra <b>'+expEsc(o.cod)+'</b>.</div></div>'+tabla+
+      '<table style="width:100%;border-collapse:collapse;font-size:9.5pt;margin-top:8px"><tr style="background:#12151c;color:#ece8dc"><th style="padding:7px 8px;text-align:left">Documento</th><th style="padding:7px 8px">Versión</th><th style="padding:7px 8px;text-align:left">Código de verificación (SHA-256)</th></tr>'+docs+'</table>'+
+      '<p style="font-size:9pt;color:#444;margin-top:12px">El Cliente marcó la casilla de aceptación antes de pagar, declaró ser el titular del negocio o su representante autorizado, haber revisado lo que compra y la prueba cuando existe, haber leído las Condiciones de la compra y asumir sus responsabilidades como Cliente ('+(conCl22((D.contrato||{}).version)?'cláusulas 21 y 22':'cláusula 21')+' del contrato).</p>'+
+      '<p style="font-size:8pt;color:#666">Correo: '+expEsc(id[2])+' · Celular: '+expEsc(id[1])+'<br>Huella del registro de contratación: <span style="font-family:monospace">'+expEsc(o.T.huella)+'</span></p>'+
+      expPie('Documento generado automáticamente por IASYN DIGITAL. La evidencia completa y sus sellos están en la carpeta «verificacion» de este expediente.')+'</body></html>';
+  }
+  return cab+'<h1 style="font-size:17pt;color:#12151c;margin:14px 0 2px">Resumen de contratación</h1><div style="color:#a8862a;font-weight:bold">Compra '+expEsc(o.cod)+'</div>'+expCliente(o)+tabla+(o.snap&&o.snap.modalidad?'<p>Modalidad: '+expEsc(o.snap.modalidad)+'</p>':'')+
+    expPie('IASYN DIGITAL · Ecuador')+'</body></html>';
+}
+function expedientePdfUnico(folder,nombre,titulo,texto,o){ // 1.15.0: o = diseño premium + carpeta «verificacion» (null = como antes)
   var esc=function(v){return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");};
   var fuente=JSON.stringify([titulo,texto]), huella=f01Digest(fuente);
-  var it=folder.getFilesByName(nombre), metaNombre=nombre+".sha256.json";
+  var mf=(o&&o.vf)||folder, it=folder.getFilesByName(nombre), metaNombre=nombre+".sha256.json";
   if(it.hasNext()){
     var f=f01Privado(it.next());if(it.hasNext())throw Error("PDF duplicado");
-    var meta=folder.getFilesByName(metaNombre);
+    var meta=mf.getFilesByName(metaNombre);
     if(meta.hasNext()){
       var m=JSON.parse(f01Privado(meta.next()).getBlob().getDataAsString("UTF-8"));
       if(meta.hasNext()||m.fuente!==huella||m.pdf!==expedienteHashBytes(f.getBlob().getBytes()))throw Error("PDF alterado");
@@ -772,10 +830,10 @@ function expedientePdfUnico(folder,nombre,titulo,texto){
     }
     f.setName(nombre.replace(/\.pdf$/,"")+"_SIN_MANIFIESTO_"+Utilities.formatDate(new Date(),"UTC","yyyyMMdd'T'HHmmss'Z'")+".pdf"); // 1.14.0: se corto a medias; se conserva y se rehace
   }
-  var html='<html><head><meta charset="UTF-8"></head><body style="font-family:Arial;font-size:11pt"><h1>'+esc(titulo)+'</h1><div style="white-space:pre-wrap;word-wrap:break-word">'+esc(texto)+'</div></body></html>';
+  var html=o?expedienteHtml(titulo,texto,o):'<html><head><meta charset="UTF-8"></head><body style="font-family:Arial;font-size:11pt"><h1>'+esc(titulo)+'</h1><div style="white-space:pre-wrap;word-wrap:break-word">'+esc(texto)+'</div></body></html>';
   var blob=Utilities.newBlob(html,"text/html","documento.html").getAs(MimeType.PDF).setName(nombre);
   var f=f01Privado(folder.createFile(blob));
-  expedienteTextoUnico(folder,metaNombre,JSON.stringify({fuente:huella,pdf:expedienteHashBytes(f.getBlob().getBytes())}));
+  expedienteTextoUnico(mf,metaNombre,JSON.stringify({fuente:huella,pdf:expedienteHashBytes(f.getBlob().getBytes())}));
   return f;
 }
 function expedienteTextoUnico(folder,nombre,contenido){
@@ -799,9 +857,9 @@ function correoAceptacion(to, cod, reg, d, items, tot) { // correo APARTE (usa c
     var f = [["Contrato de licencia", "contrato", reg.contrato], ["Política de privacidad", "privacidad", reg.privacidad]];
     if (reg.anexo) f.push(["Anexo de datos de pacientes", "anexo-datos", reg.anexo]);
     if (reg.condiciones) f.push(["Condiciones de la compra", "condiciones-compra", reg.condiciones]); // 1.13.1
-    var li = f.map(function (x) { return '<li><a href="' + urlLegal(x[1], x[2].version) + '">' + x[0] + "</a> · versión " + x[2].version + '<br><span style="color:#777;font-size:12px">Huella: ' + x[2].hash.slice(0, 16) + "…</span></li>"; }).join("");
-    var quien = d ? "<p><b>Aceptado por:</b> " + limpio(d.nombre, 120) + " · cédula/RUC " + limpio(d.ruc, 20) + " · " + limpio(d.negocio, 120) + "<br><b>Fecha y hora:</b> " + Utilities.formatDate(new Date(), "America/Guayaquil", "dd/MM/yyyy HH:mm:ss") + " (Ecuador)" + (items ? "<br><b>Compra:</b> " + textoItems(items).join(" + ").slice(0, 400) + " · <b>$" + tot + "</b>" : "") + "</p>" : "";
-    correoCliente(to, "Tu aceptación · compra " + cod, "<h2>Guardamos tu aceptación</h2>" + quien + "<p>Al pagar la compra <b>" + cod + "</b> aceptaste estos documentos. Cada enlace abre la versión exacta que aceptaste:</p><ul>" + li + "</ul><p>Al aceptar declaraste que revisaste lo que compras y asumiste tus responsabilidades como Cliente (" + (conCl22(reg.contrato && reg.contrato.version) ? "cláusulas 21 y 22" : "cláusula 21") + " del contrato). Guarda este correo como tu copia.</p>");
+    var li = f.map(function (x) { return '<li style="margin:4px 0"><a href="' + urlLegal(x[1], x[2].version) + '" style="color:#12151c;font-weight:bold">' + x[0] + "</a> · versión " + x[2].version + '<br><span style="color:#777;font-size:12px">Código de verificación: ' + x[2].hash.slice(0, 16) + "…</span></li>"; }).join(""); // 1.15.0
+    var quien = d ? '<div style="background:#fbf8ef;border:1px solid #e6d9b3;border-radius:10px;padding:12px 14px;margin:0 0 12px"><b>' + limpio(d.nombre, 120) + "</b> · C.I./RUC " + limpio(d.ruc, 20) + "<br>" + limpio(d.negocio, 120) + '<br><span style="color:#666">' + Utilities.formatDate(new Date(), "America/Guayaquil", "dd/MM/yyyy · HH:mm:ss") + " (Ecuador)</span></div>" + (items ? tablaItems(items, tot) : "") : ""; // 1.15.0: diseño premium
+    correoCliente(to, "Tu aceptación · compra " + cod, '<h2 style="margin:0 0 12px;color:#12151c">Guardamos tu aceptación</h2>' + quien + "<p>Al pagar la compra <b>" + cod + "</b> aceptaste estos documentos. Cada enlace abre la versión exacta que aceptaste:</p><ul style=\"padding-left:18px\">" + li + "</ul><p>Al aceptar declaraste que revisaste lo que compras y asumiste tus responsabilidades como Cliente (" + (conCl22(reg.contrato && reg.contrato.version) ? "cláusulas 21 y 22" : "cláusula 21") + " del contrato). Este correo es parte de tu compra " + cod + "; guárdalo como tu copia.</p>");
   } catch (e) { try { bitacora("sistema", "correo", "No se pudo enviar la copia de aceptación: " + String(e).slice(0, 150)); } catch (x) {} }
 }
 
@@ -1401,13 +1459,20 @@ function correoCliente(to, asunto, html, cel) { // 1.10.8: cel (opcional) → bo
   try {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(to || ""))) return false;
     var ct = cel ? claveCliente(cel) : "";
-    if (ct) html += '<p><a href="' + urlCliente() + "?t=" + ct + '" style="display:inline-block;background:#1f2937;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">📋 Ver todas mis compras</a></p><p style="color:#777;font-size:12px">Guarda este correo: con estos botones ves tus compras desde cualquier teléfono, aunque borres el historial.</p>';
+    if (ct) html += '<p><a href="' + urlCliente() + "?t=" + ct + '" style="display:inline-block;background:#12151c;color:#d4af37;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:bold">📋 Ver todas mis compras</a></p><p style="color:#777;font-size:12px">Guarda este correo: con estos botones ves tus compras desde cualquier teléfono, aunque borres el historial.</p>';
     var cfg = mapa("Configuracion", "clave", "valor"), emp = cfg.empresa || "IASYN";
     MailApp.sendEmail({ to: String(to), subject: emp + " · " + asunto, name: emp, replyTo: cfg.correo || undefined,
-      htmlBody: '<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#1a1a1a">' + html +
-        '<p style="color:#777;font-size:12px;margin-top:24px">' + emp + (cfg.whatsapp ? " · WhatsApp " + cfg.whatsapp : "") + "</p></div>" });
+      htmlBody: marcoCorreo(html, cfg) }); // 1.15.0: marco premium (solo diseño)
     return true;
   } catch (e) { try { bitacora("sistema", "correo", "No se pudo enviar al cliente: " + String(e).slice(0, 200)); } catch (x) {} return false; }
+}
+/* 1.15.0 · marco premium de todos los correos al cliente (paleta de la plataforma). Pie mínimo: IASYN DIGITAL + botón de WhatsApp. */
+function marcoCorreo(html, cfg) {
+  var wa = celularOk((cfg || {}).whatsapp || "");
+  return '<div style="margin:0;padding:14px 8px;background:#eef0f5"><div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:auto">' +
+    '<div style="background:#12151c;border-radius:14px 14px 0 0;padding:18px 22px;border-bottom:4px solid #d4af37"><span style="font-size:20px;font-weight:bold;color:#d4af37;letter-spacing:.5px">&#9670; IASYN DIGITAL</span></div>' +
+    '<div style="background:#ffffff;border-radius:0 0 14px 14px;padding:22px 22px 18px;color:#1a1a1a;font-size:15px;line-height:1.5">' + html + '</div>' +
+    '<p style="text-align:center;font-size:12px;color:#777;margin:14px 0 4px">IASYN DIGITAL' + (wa ? ' · <a href="https://wa.me/' + wa + '" style="color:#a8862a;font-weight:bold;text-decoration:none">&#128172; Escríbenos por WhatsApp</a>' : '') + '</p></div></div>';
 }
 function tablaItems(items, total) {
   return '<table style="width:100%;border-collapse:collapse;margin:10px 0">' + items.map(function (x) {
@@ -2124,11 +2189,13 @@ function vencimientos(cfg) {
 }
 function textoVenc(x) { return x.negocio || x.cliente || x.codigo; }
 function correoRenovacion(x, cfg) {
+  if (String(cfg.renovacion_baja || "").toLowerCase().split(/[\s,;]+/).indexOf(String(x.correo || "").toLowerCase()) >= 0) return true; // 1.15.0: pidió no recibir avisos
   var wa = celularOk(cfg.whatsapp), nombre = limpio(String(x.cliente || "").split(" ")[0], 40) || "hola";
   var asunto = x.dias < 0 ? "Tu licencia venció · " + x.sistema : "Tu licencia vence pronto · " + x.sistema;
   var html = "<h2>Hola, " + nombre + "</h2><p>" + x.mensaje + "</p><p><b>" + x.sistema + (x.opcion ? " · " + x.opcion : "") + "</b><br>Vence: <b>" + x.vence + "</b></p>" +
     (wa ? '<p><a href="https://wa.me/' + wa + "?text=" + encodeURIComponent("Hola, quiero renovar mi licencia " + x.codigo) + '" style="display:inline-block;background:#1f9d55;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Renovar por WhatsApp</a></p>' : "") +
-    '<p style="color:#777;font-size:12px">Código de tu licencia: ' + x.codigo + "</p>";
+    '<p style="color:#777;font-size:12px">Código de tu licencia: ' + x.codigo + "</p>" +
+    '<p style="color:#777;font-size:12px">Si no quieres recibir más avisos de renovación, responde BAJA a este correo.</p>'; // 1.15.0 · LCE art. 50
   return correoCliente(x.correo, asunto, html);
 }
 function revisarVencimientos(simular, forzar) {
