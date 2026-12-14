@@ -5,7 +5,7 @@
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.14.0";
+var VERSION = "1.14.1";
 // 1.11.0 · (11/12) ACEPTACIÓN DEL CONTRATO CON PRUEBA (hoja «Aceptaciones», interruptor «aceptacion_activa» = no) y LÍMITES DE CAMBIOS de tarjetas por mes (hoja «LimitesTarjeta», interruptor «limites_activos» = no). Todo lo variable vive en la hoja Configuracion. Correos del cliente y del dueño: sin cambios (correoCliente, avisar, tablaItems, reenviarCorreo, claveCliente idénticas).
 var VERSION_CATALOGO = "1.10.11"; // 1.10.11: IASYN Médico 1/2/3 médicos y licencia de 2 años (una sola migración, no toca precios que ya cambiaste).
 // 1.10.12 · Multiplicadores de 2/3 años leídos con cuidado (si la hoja guarda 1,6 como fecha o texto, usa el valor de fábrica y no cobra $0). Cotizaciones: freno general contra abuso del formulario (máx. 20 solicitudes por hora en total y 3 por correo) para no gastar la cuota de correo ni escribir a terceros. Nada más cambia.
@@ -204,7 +204,7 @@ function doPost(e) {
       case "vencimientos": return salida(u.rol === "Administrador" ? revisarVencimientos(true, true) : { ok: false, mensaje: "Solo el administrador." }); // 1.11.0: vista previa, no envía nada
       case "revisarVencimientos": { if (u.rol !== "Administrador") return salida({ ok: false, mensaje: "Solo el administrador." }); var rv = revisarVencimientos(false, true); asegurarRevisionDiaria(); return salida(rv); } // 1.11.0: envía los avisos de hoy
       case "darExtraTarjeta": return salida(darExtraTarjeta(d, u)); // 1.11.0
-      case "expedienteLegal": return salida(u.rol === "Administrador" ? expedienteLegal(d.codigo) : {ok:false,mensaje:"Solo el administrador."});
+      case "expedienteLegal": return salida(u.rol === "Administrador" ? rehacerExpediente(d.codigo) : {ok:false,mensaje:"Solo el administrador."}); // 1.14.1: completa y guarda el enlace
       case "aceptaciones": return salida({ ok: true, datos: filas("Aceptaciones").reverse().slice(0, 300) }); // 1.11.0: solo lectura
       case "tarjetas": return salida({ ok: true, datos: filas("Tarjetas").reverse().map(function (t) { delete t.pin; delete t.datos; return t; }), base: urlTarjetas() });
       case "publicarTarjeta": return salida(publicarTarjeta(d, u));
@@ -660,7 +660,7 @@ function expedienteLegal(cod) {
       var doc=snap.documentos[k], e=ev[k];
       if(JSON.stringify(doc)!==JSON.stringify(e)|| (doc && (k!=="condiciones" || A.condiciones_version) && (A[k+"_version"]!==doc.version||A[k+"_hash"]!==doc.hash)))throw Error("Evidencia inconsistente: "+k); // 1.14.0: condiciones se comparan si la fila las tiene
     });
-    var root=f01Privado(DriveApp.getFolderById(f01Props().getProperty("F01_BACKUP_ROOT_ID")));
+    var root=f01Privado(expedienteRaiz()); // 1.14.1: carpeta privada propia si F01_BACKUP_ROOT_ID no existe
     var cliente=f01Etiqueta(((snap.identidad||[])[4]||"")+" "+((snap.identidad||[])[0]||""),"Cliente"); // 1.13.1: Expedientes legales EC / <cedula nombre> / <compra>
     var folder=f01Privado(f01Folder(f01Privado(expedienteCarpetaCliente(f01Privado(f01Folder(root,"Expedientes legales EC")),(snap.identidad||[])[4],cliente)),cod)); // 1.14.0: por cédula
     var base=f01Etiqueta(snap.identidad[0],"Cliente").replace(/ /g,"_")+"_"+cod+"_"+Utilities.formatDate(new Date(T.fecha_utc),"America/Guayaquil","yyyy-MM-dd");
@@ -691,6 +691,31 @@ function expedienteLegal(cod) {
   }finally{lock.releaseLock();}
 }
 /* 1.14.0 · cuando el cliente sube el comprobante del saldo, el expediente se completa (solo compras con aceptación registrada) */
+/* 1.14.1 · raíz privada de los expedientes. Usa F01_BACKUP_ROOT_ID si existe; si no, crea (una sola vez) «IASYN · Expedientes legales (privado)» en Mi unidad. */
+function expedienteRaiz(){
+  var p=PropertiesService.getScriptProperties(), b=p.getProperty("F01_BACKUP_ROOT_ID");
+  if(b) return DriveApp.getFolderById(b);
+  var id=p.getProperty("EXPEDIENTES_ROOT_ID");
+  if(id){ try{ var f=DriveApp.getFolderById(id); if(!f.isTrashed()) return f; }catch(e){} }
+  var lock=LockService.getScriptLock(); lock.waitLock(20000);
+  try{
+    id=p.getProperty("EXPEDIENTES_ROOT_ID");
+    if(id){ try{ var g=DriveApp.getFolderById(id); if(!g.isTrashed()) return g; }catch(e){} }
+    var n=DriveApp.createFolder("IASYN · Expedientes legales (privado)");
+    p.setProperty("EXPEDIENTES_ROOT_ID", n.getId());
+    bitacora("sistema","expediente legal","Carpeta privada de expedientes creada en Mi unidad");
+    return n;
+  } finally { lock.releaseLock(); }
+}
+/* 1.14.1 · rehacer el expediente desde el panel (solo administrador). No borra nada: completa lo que falte. */
+function rehacerExpediente(cod){
+  cod=String(cod||"").trim().toUpperCase();
+  if(!/^V-\d{6}-[A-Z0-9]{5}$/.test(cod)) return {ok:false,mensaje:"Código no válido."};
+  if(!buscarFila("IntencionesContrato","venta_reservada",cod)) return {ok:false,mensaje:"Esta compra no tiene aceptación registrada (es anterior al contrato electrónico)."};
+  expedienteDespuesCompra(cod);
+  var r=buscarFila("IntencionesContrato","venta_reservada",cod), e=r?String(r.o.expediente_estado||""):"", u=r?String(r.o.expediente_url||""):"";
+  return e==="REVISAR"||!u ? {ok:false,mensaje:"No se pudo armar el expediente. Revisa la Bitácora (última línea «expediente legal»)."} : {ok:true,estado:e,url:u};
+}
 function expedienteDespuesSaldo(cod){ try{ if(!buscarFila("IntencionesContrato","venta_reservada",cod)) return; }catch(e){ return; } expedienteDespuesCompra(cod); }
 /* 1.14.0 · Expedientes legales EC / <cédula nombre>: si el nombre se corrigió, se usa la carpeta que ya empieza con esa cédula. No mueve ni renombra nada. */
 function expedienteCarpetaCliente(parent,ced,etiqueta){

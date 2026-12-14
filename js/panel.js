@@ -1155,6 +1155,15 @@
       }).catch(falla);
     }
   };
+  /* 1.10.39 · «🔁 Rehacer expediente» (script 1.14.1): completa el expediente legal en Drive y muestra el botón 📁 */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-rehacer]"); if (!b) return;
+    b.disabled = true; b.textContent = "Armando expediente…";
+    api("expedienteLegal", { codigo: b.dataset.rehacer }).then(function (x) {
+      if (!x || !x.ok) { b.disabled = false; b.textContent = "🔁 Rehacer expediente"; return aviso((x && x.mensaje) || "No se pudo.", "error"); }
+      CACHE = {}; aviso("Expediente listo ✅"); ir("ventas");
+    }).catch(function () { b.disabled = false; b.textContent = "🔁 Rehacer expediente"; falla(); });
+  });
   /* 1.10.29 · acciones de «📝 Cotizaciones» */
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest(".item.cot [data-a]"); if (!b) return;
@@ -1274,7 +1283,7 @@
     var its = itemsVenta(x), tarj = its.filter(function (i) { return i.tarjeta_id; });
     var btns = "";
     /* 1.10.38 · expediente legal en Drive (solo administrador; script 1.14.0) */
-    var expd = x.expediente_url ? '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(x.expediente_url) + '">📁 Expediente</a>' : (x.expediente_estado === "REVISAR" ? '<span class="chip rojo">Expediente por revisar</span>' : "");
+    var expd = x.expediente_url ? '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(x.expediente_url) + '">📁 Expediente</a>' : (x.expediente_estado === "REVISAR" ? '<button class="btn btn-borde btn-peq" data-rehacer="' + esc(x.codigo) + '">🔁 Rehacer expediente</button>' : "");
     if (pend) btns = '<button class="btn btn-verde btn-peq" data-conf="' + esc(x.codigo) + '">🏦 Verificar pago</button>' +
       '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + wa(x.celular, "Hola " + x.nombre + " 👋 Recibimos tu compra " + x.codigo + " por " + dinero(x.total) + ". ¿Nos envías la foto del comprobante por aquí para confirmarla más rápido? 🙏\n\n📦 Sigue tu compra: " + SEG + encodeURIComponent(x.codigo)) + '">Pedir comprobante</a>' +
       '<button class="btn btn-gris btn-peq" data-rech="' + esc(x.codigo) + '" data-cel="' + esc(x.celular) + '" data-nom="' + esc(x.nombre) + '">Rechazar</button>';
