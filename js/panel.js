@@ -199,7 +199,7 @@
   $("btnSalir").onclick = function () { salir(false); };
   /* 1.10.23 · VERSIONES siempre a la vista (pedido del dueño 08/12): panel + script que está corriendo en Google.
      Si el script es más viejo que el que este panel espera, avisa «Pega el script X». Subir SCRIPT_ESPERADO cada vez que se entrega un script nuevo. */
-  var PANEL_V = "1.10.41", SCRIPT_ESPERADO = "1.15.0"; // 1.10.40: etiqueta al día (antes decía 1.10.37) y avisa si el script es anterior a 1.14.1
+  var PANEL_V = "1.10.42", SCRIPT_ESPERADO = "1.15.0"; // 1.10.40: etiqueta al día (antes decía 1.10.37) y avisa si el script es anterior a 1.14.1
   function cmpV(a, b) { a = String(a || "0").split(".").map(Number); b = String(b || "0").split(".").map(Number); for (var i = 0; i < 3; i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
   function pintarVersiones() {
     var el = $("versiones"); if (!el) return;
@@ -1286,7 +1286,8 @@
     var expd = x.expediente_url ? '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(x.expediente_url) + '">📁 Expediente</a>' : (x.expediente_estado === "REVISAR" ? '<button class="btn btn-borde btn-peq" data-rehacer="' + esc(x.codigo) + '">🔁 Rehacer expediente</button>' : "");
     if (pend) btns = '<button class="btn btn-verde btn-peq" data-conf="' + esc(x.codigo) + '">🏦 Verificar pago</button>' +
       '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + wa(x.celular, "Hola " + x.nombre + " 👋 Recibimos tu compra " + x.codigo + " por " + dinero(x.total) + ". ¿Nos envías la foto del comprobante por aquí para confirmarla más rápido? 🙏\n\n📦 Sigue tu compra: " + SEG + encodeURIComponent(x.codigo)) + '">Pedir comprobante</a>' +
-      '<button class="btn btn-gris btn-peq" data-rech="' + esc(x.codigo) + '" data-cel="' + esc(x.celular) + '" data-nom="' + esc(x.nombre) + '">Rechazar</button>';
+      '';
+    var rech = pend ? '<button class="btn btn-peq btn-rojo vp-rech" data-rech="' + esc(x.codigo) + '" data-cel="' + esc(x.celular) + '" data-nom="' + esc(x.nombre) + '">✕ Rechazar</button>' : ""; // 1.10.42
     var soloTarj = tarj.length && tarj.length === its.length;
     var sinPub = tarj.filter(function (i) { return (TJ[i.tarjeta_id] || {}).estado !== "Publicada"; }).length, varias = tarj.length > 1;
     var btnTar = (col === "pagada" || col === "prep" || (col === "entregada" && sinPub)) && tarj.length ? tarj.map(function (i) { var T = TJ[i.tarjeta_id] || {}, B = TARJ, N = varias ? " «" + esc(T.nombre || i.tarjeta_id) + "»" : "";
@@ -1307,24 +1308,31 @@
     btns += '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + wa(x.celular, "Hola " + x.nombre + ", te escribe IASYN sobre tu compra " + x.codigo + ".\n📦 Síguela aquí: " + SEG + encodeURIComponent(x.codigo)) + '">💬 WhatsApp</a>';
     if (/@/.test(String(x.correo || "")) && !/rechaz|anulad/i.test(String(x.estado))) btns += '<button class="btn btn-borde btn-peq" data-reenviar="' + esc(x.codigo) + '" data-correo="' + esc(x.correo) + '">📧 Reenviar correo</button>'; /* 1.10.28 */
     btns += expd; // 1.10.38
+    btns += rech; // 1.10.42: al final y separado
     /* 1.8.0 (48): «Anular» separado, abajo y en rojo, para no tocarlo por error */
     var peligro = (col === "pagada" || col === "prep" || col === "entregada") && x.estado === "Confirmada" ? '<div class="zona-peligro"><button class="btn btn-peq btn-rojo" data-anular="' + esc(x.codigo) + '" data-tarj="' + tarj.length + '">⛔ Anular venta</button></div>' : "";
-    return '<div data-buscar="' + esc([x.ruc, x.correo, String(x.celular || "").replace(/\D/g, "")].join(" ")) + '" class="item ven' + (pend ? " pend" : "") + '" data-col="' + col + '" data-cod="' + esc(x.codigo) + '" data-nom="' + esc(x.nombre) + '" data-cel="' + esc(x.celular) + '" data-tot="' + esc(dinero(x.total)) + '">' +
-      '<div class="cab"><div><h3>' + esc(x.nombre) + " · " + esc(x.negocio) + '</h3><div class="meta"><b style="color:var(--oro)">' + dinero(x.total) + "</b> · " + esc(x.codigo) + " · " + esc(fechaBonita(x.fecha)) + "</div></div>" + chipEstado(x.estado === "Confirmada" ? pasoV(x) : x.estado) + "</div>" +
-      '<ul class="its">' + its.map(function (i) { return "<li><span>" + ((i.cantidad || 1) > 1 ? i.cantidad + " × " : "") + esc(i.sistema) + (i.opcion && i.opcion !== i.sistema ? " · " + esc(i.opcion) : "") + (i.duracion && i.duracion !== "1 año" ? " · " + esc(duracionVista(i)) : "") + (i.tarjeta_id ? " · tarjeta «" + esc((TJ[i.tarjeta_id] || {}).nombre || i.tarjeta_id) + "»" : "") + "</span><b>" + dinero(i.subtotal) + "</b></li>"; }).join("") + "</ul>" +
-      '<div class="meta">' + esc(x.medio) + (x.modalidad && x.modalidad !== "Pago completo" ? " · " + esc(x.modalidad) : "") + " · " + esc(x.celular) + " · " + esc(x.correo) + (x.ruc ? " · RUC/CI " + esc(x.ruc) : "") + (x.ciudad ? " · " + esc(x.ciudad) : "") + "</div>" +
+    /* 1.10.42 · tarjeta premium: misma información, ordenada en cabecera + 3 bloques + barra de botones */
+    var comprado = '<ul class="its">' + its.map(function (i) { return "<li><span>" + ((i.cantidad || 1) > 1 ? i.cantidad + " × " : "") + esc(i.sistema) + (i.opcion && i.opcion !== i.sistema ? " · <b>" + esc(i.opcion) + "</b>" : "") + (i.duracion && i.duracion !== "1 año" ? " · " + esc(duracionVista(i)) : "") + (i.tarjeta_id ? " · tarjeta «" + esc((TJ[i.tarjeta_id] || {}).nombre || i.tarjeta_id) + "»" : "") + "</span><b>" + dinero(i.subtotal) + "</b></li>"; }).join("") + "</ul>" +
+      '<div class="meta">💳 ' + esc(x.medio) + (x.modalidad && x.modalidad !== "Pago completo" ? " · " + esc(x.modalidad) : "") + "</div>" +
       (pa ? '<div class="meta pago-a">🏦 Dijo que pagó a: <b>' + esc(pa[1]) + "</b></div>" : "") +
       (porWa && !x.comprobante && pend ? '<div class="meta pago-wa">📲 Envía el comprobante por WhatsApp · revisa tu chat</div>' : "") +
-      (pend ? '<div class="meta pago-bloq">⛔ <b>No actives nada hasta ver el dinero en tu cuenta.</b></div>' : "") +
       (num(x.a_pagar) && num(x.a_pagar) < num(x.total) && pend ? '<div class="meta pago-a">💵 Paga ahora <b>' + dinero(x.a_pagar) + '</b> · saldo ' + dinero(num(x.total) - num(x.a_pagar)) + ' antes de entregar (' + esc(x.modalidad) + ')</div>' : "") +
       (x.estado === "Confirmada" && num(x.saldo) > 0 ? '<div class="meta pago-a">💵 Pagado <b>' + dinero(x.pagado) + '</b> · Saldo pendiente <b>' + dinero(x.saldo) + '</b>' + (x.saldo_revision === "sí" ? ' · <b style="color:#57d896">📲 El cliente envió el pago del saldo</b>' + (x.comprobante2 ? ' · <a target="_blank" rel="noopener" style="color:#57d896" href="https://drive.google.com/file/d/' + encodeURIComponent(x.comprobante2) + '/view">ver foto</a>' : "") : "") + "</div>" : "") +
-      (x.revision_cliente === "ok" ? '<div class="meta" style="color:#57d896"><i class="tilde" aria-hidden="true"></i> <b>El cliente dice: todo bien, publícala</b></div>' : x.revision_cliente === "cambios" ? '<div class="meta" style="color:#f0b35a">✏️ <b>El cliente pide cambios:</b> ' + esc(x.revision_nota) + "</div>" : "") + /* 1.10.14 */
+      (x.revision_cliente === "ok" ? '<div class="meta" style="color:#57d896"><i class="tilde" aria-hidden="true"></i> <b>El cliente dice: todo bien, publícala</b></div>' : x.revision_cliente === "cambios" ? '<div class="meta" style="color:#f0b35a">✏️ <b>El cliente pide cambios:</b> ' + esc(x.revision_nota) + "</div>" : "") +
       (x.estado === "Confirmada" && /^https:\/\//.test(x.url_entrega || "") ? '<div class="meta">🔗 Enlace entregado: <a target="_blank" rel="noopener" style="color:#57d896" href="' + esc(x.url_entrega) + '">' + esc(String(x.url_entrega).replace(/^https:\/\//, "").slice(0, 60)) + "</a></div>" : "") +
-      (x.entrega_prueba === "sí" ? '<div class="meta" style="color:#f0b35a">🧪 <b>Entrega de prueba</b> · el cliente no fue avisado</div>' : "") + /* 1.10.32 */
-      (notaLimpia ? '<div class="meta">Nota: ' + esc(notaLimpia) + "</div>" : "") + (x.licencia && !(tarj.length && tarj.length === its.length) ? '<div class="meta">Licencia: <b>' + esc(x.licencia) + "</b></div>" : "") + (x.motivo ? '<div class="meta">Motivo: ' + esc(x.motivo) + "</div>" : "") +
-      (x.historial ? '<details class="hist"><summary>Historial</summary><pre>' + esc(x.historial) + "</pre></details>" : "") +
-      '<div class="comp">' + (x.comprobante ? '<a target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + encodeURIComponent(x.comprobante) + '/view"><img loading="lazy" alt="Comprobante" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(x.comprobante) + '&sz=w400" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'btn btn-gris btn-peq\',textContent:\'Ver comprobante\'}))"></a>' : "") +
-      '<div class="fila-btn btns-venta">' + btns + "</div>" + peligro + "</div></div>";
+      (x.entrega_prueba === "sí" ? '<div class="meta" style="color:#f0b35a">🧪 <b>Entrega de prueba</b> · el cliente no fue avisado</div>' : "") +
+      (notaLimpia ? '<div class="meta">📝 Nota: ' + esc(notaLimpia) + "</div>" : "") + (x.licencia && !(tarj.length && tarj.length === its.length) ? '<div class="meta">🔑 Licencia: <b>' + esc(x.licencia) + "</b></div>" : "") + (x.motivo ? '<div class="meta">Motivo: ' + esc(x.motivo) + "</div>" : "") +
+      (pend ? '<div class="meta pago-bloq vp-aviso">⛔ <b>No actives nada hasta ver el dinero en tu cuenta.</b></div>' : "");
+    var cliente = '<div class="vp-dato">' + (x.celular ? "📱 " + esc(x.celular) + "<br>" : "") + (x.correo ? "✉️ " + esc(x.correo) + "<br>" : "") + (x.ruc ? "🪪 C.I./RUC " + esc(x.ruc) + "<br>" : "") + (x.ciudad ? "📍 " + esc(x.ciudad) : "") + "</div>";
+    var foto = x.comprobante ? '<a class="vp-foto" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + encodeURIComponent(x.comprobante) + '/view" title="Toca para ampliar"><img loading="lazy" alt="Comprobante" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(x.comprobante) + '&sz=w400" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'btn btn-gris btn-peq\',textContent:\'Ver comprobante\'}))"><small>Toca para ampliar</small></a>' : '<div class="meta">' + (porWa ? "📲 Llega por WhatsApp" : "Sin foto") + "</div>";
+    return '<div data-buscar="' + esc([x.ruc, x.correo, String(x.celular || "").replace(/\D/g, "")].join(" ")) + '" class="item ven vp' + (pend ? " pend" : "") + '" data-col="' + col + '" data-cod="' + esc(x.codigo) + '" data-nom="' + esc(x.nombre) + '" data-cel="' + esc(x.celular) + '" data-tot="' + esc(dinero(x.total)) + '">' +
+      '<div class="vp-cab"><div class="vp-quien"><h3>' + esc(x.nombre) + '</h3><div class="meta">' + esc(x.negocio) + (x.ciudad ? " · " + esc(x.ciudad) : "") + "</div>" + chipEstado(x.estado === "Confirmada" ? pasoV(x) : x.estado) + "</div>" +
+      '<div class="vp-monto"><b>' + dinero(x.total) + "</b><div>" + esc(x.codigo) + " · " + esc(fechaBonita(x.fecha)) + "</div></div></div>" +
+      '<div class="vp-cuerpo"><div class="vp-b"><div class="vp-et">LO QUE COMPRÓ</div>' + comprado + "</div>" +
+      '<div class="vp-b"><div class="vp-et">CLIENTE</div>' + cliente + "</div>" +
+      '<div class="vp-b"><div class="vp-et">COMPROBANTE</div>' + foto + "</div></div>" +
+      '<div class="comp vp-acc"><div class="fila-btn btns-venta">' + btns + "</div>" + peligro + "</div>" +
+      (x.historial ? '<details class="hist vp-hist"><summary>🕓 Historial</summary><pre>' + esc(x.historial) + "</pre></details>" : "") + "</div>";
   }
   /* 1.10.33 · Premium Elite no es «pago único»: incluye 1 año y después se renueva (el dato guardado no cambia) */
   function duracionVista(i) { return i.duracion === "Pago único" && /elite/i.test(String(i.opcion || "") + " " + String(i.opcion_id || "")) && /tarjeta/i.test(String(i.sistema || "")) ? "incluye 1 año · luego se renueva" : i.duracion; }
