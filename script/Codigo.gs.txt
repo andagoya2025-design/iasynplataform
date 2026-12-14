@@ -5,7 +5,7 @@
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.15.0";
+var VERSION = "1.16.0";
 // 1.11.0 · (11/12) ACEPTACIÓN DEL CONTRATO CON PRUEBA (hoja «Aceptaciones», interruptor «aceptacion_activa» = no) y LÍMITES DE CAMBIOS de tarjetas por mes (hoja «LimitesTarjeta», interruptor «limites_activos» = no). Todo lo variable vive en la hoja Configuracion. Correos del cliente y del dueño: sin cambios (correoCliente, avisar, tablaItems, reenviarCorreo, claveCliente idénticas).
 var VERSION_CATALOGO = "1.10.11"; // 1.10.11: IASYN Médico 1/2/3 médicos y licencia de 2 años (una sola migración, no toca precios que ya cambiaste).
 // 1.10.12 · Multiplicadores de 2/3 años leídos con cuidado (si la hoja guarda 1,6 como fecha o texto, usa el valor de fábrica y no cobra $0). Cotizaciones: freno general contra abuso del formulario (máx. 20 solicitudes por hora en total y 3 por correo) para no gastar la cuota de correo ni escribir a terceros. Nada más cambia.
@@ -20,7 +20,7 @@ var HOJAS = {
   Configuracion: ["clave", "valor", "descripcion"],
   Contenido: ["clave", "texto"],
   Precios: ["sistema_id", "opcion_id", "sistema", "opcion", "precio", "activo"],
-  Ventas: ["codigo", "fecha", "estado", "sistema_id", "sistema", "opcion_id", "opcion", "duracion_id", "duracion", "total", "medio", "modalidad", "nombre", "celular", "correo", "negocio", "ruc", "ciudad", "nota", "comprobante", "revisado_por", "fecha_revision", "motivo", "licencia", "items", "avance", "historial", "a_pagar", "pagado", "saldo", "comprobante2", "saldo_revision", "enlaces_tarjetas", "revision_cliente", "revision_nota", "revision_fecha", "url_entrega", "entrega_prueba", "fecha_entrega"], // 1.10.14: revisión del cliente · 1.10.15: enlace de entrega y entrega de prueba (columnas nuevas, se agregan solas)
+  Ventas: ["codigo", "fecha", "estado", "sistema_id", "sistema", "opcion_id", "opcion", "duracion_id", "duracion", "total", "medio", "modalidad", "nombre", "celular", "correo", "negocio", "ruc", "ciudad", "nota", "comprobante", "revisado_por", "fecha_revision", "motivo", "licencia", "items", "avance", "historial", "a_pagar", "pagado", "saldo", "comprobante2", "saldo_revision", "enlaces_tarjetas", "revision_cliente", "revision_nota", "revision_fecha", "url_entrega", "entrega_prueba", "fecha_entrega", "factura_sri"], // 1.16.0: N.º de factura del SRI (columna nueva, se agrega sola) · 1.10.14: revisión del cliente · 1.10.15: enlace de entrega y entrega de prueba (columnas nuevas, se agregan solas)
   Clientes: ["id", "fecha", "nombre", "celular", "correo", "negocio", "ruc", "ciudad"],
   Licencias: ["codigo", "fecha", "cliente", "negocio", "celular", "sistema", "opcion", "duracion", "inicio", "vence", "estado", "venta", "total",
     "activa", "producto_tipo", "nivel", "usuarios", "gmail", "url_exec", "instalado", "ultima_conexion", "version", "nota", "avisos", "avisos_vence"], // 1.10.0: columnas nuevas (se agregan solas, por nombre)
@@ -180,6 +180,7 @@ function doPost(e) {
       case "rechazarVenta": return salida(cotDespues(rechazarVenta(d, u), d.codigo, "liberar"));
       case "avanceVenta": return salida(avanceVenta(d, u)); // 1.5.0
       case "enlaceEntrega": return salida(enlaceEntrega(d, u)); // 1.10.15
+      case "facturaSri": return salida(u.rol === "Administrador" ? facturaSri(d, u) : { ok: false, mensaje: "Solo el administrador." }); // 1.16.0: guarda el N.º de factura del SRI de una venta
       case "cobrarSaldo": return salida(f01DespuesVenta(cotDespues(cobrarSaldo(d, u), d.codigo, "saldo"), d.codigo)); // 1.9.0 · 1.14.0 cotización «Pagada» al cobrar el saldo
       case "anularVenta": return salida(f01DespuesVenta(cotDespues(pausarTarjetasAnuladas(anularVenta(d, u), u), d.codigo, "liberar"), d.codigo)); // 1.5.0
       case "clientes": return salida({ ok: true, datos: filas("Clientes").reverse() });
@@ -1146,6 +1147,22 @@ function enlaceEntrega(d, u) {
     poner(r, "Ventas", "url_entrega", enl); historial(r, V, (enl ? (antes ? "Enlace de entrega cambiado" : "Enlace de entrega agregado") : "Enlace de entrega quitado") + " (" + u.usuario + ")");
     bitacora(u.usuario, "enlace de entrega", V.codigo + (enl ? " · " + enl : " · quitado"));
     return { ok: true, url_entrega: enl, celular: V.celular, nombre: V.nombre, tipo: tipoVenta(V), prueba: V.entrega_prueba === "sí" };
+  } finally { lock.releaseLock(); }
+}
+/* 1.16.0 · N.º de factura del SRI de una venta (formato 001-001-000000123). Solo administrador. Vacío = quitar. No toca nada más. */
+function facturaSri(d, u) {
+  var num = String(d.numero == null ? "" : d.numero).trim();
+  if (num && !/^\d{3}-\d{3}-\d{9}$/.test(num)) return { ok: false, mensaje: "El número debe verse así: 001-001-000000123." };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var r = buscarFila("Ventas", "codigo", d.codigo); if (!r) return { ok: false, mensaje: "No encontramos esa venta." };
+    var V = r.o;
+    if (V.estado !== "Confirmada") return { ok: false, mensaje: "La factura se anota cuando la venta ya está confirmada." };
+    var antes = String(V.factura_sri || "");
+    if (num === antes) return { ok: true, repetida: true, factura_sri: num };
+    poner(r, "Ventas", "factura_sri", num); historial(r, V, (num ? (antes ? "Factura SRI cambiada a " : "Factura SRI ") + num : "Factura SRI quitada (era " + antes + ")") + " (" + u.usuario + ")");
+    bitacora(u.usuario, "factura SRI", V.codigo + (num ? " · " + num : " · quitada"));
+    return { ok: true, factura_sri: num };
   } finally { lock.releaseLock(); }
 }
 /* 1.9.0 · Saldo: el cliente sube la foto del segundo pago (o avisa que la manda por WhatsApp) y el dueño lo cobra en el panel */

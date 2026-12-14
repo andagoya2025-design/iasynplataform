@@ -199,7 +199,7 @@
   $("btnSalir").onclick = function () { salir(false); };
   /* 1.10.23 · VERSIONES siempre a la vista (pedido del dueño 08/12): panel + script que está corriendo en Google.
      Si el script es más viejo que el que este panel espera, avisa «Pega el script X». Subir SCRIPT_ESPERADO cada vez que se entrega un script nuevo. */
-  var PANEL_V = "1.10.42", SCRIPT_ESPERADO = "1.15.0"; // 1.10.40: etiqueta al día (antes decía 1.10.37) y avisa si el script es anterior a 1.14.1
+  var PANEL_V = "1.10.43", SCRIPT_ESPERADO = "1.16.0"; // 1.10.40: etiqueta al día (antes decía 1.10.37) y avisa si el script es anterior a 1.14.1
   function cmpV(a, b) { a = String(a || "0").split(".").map(Number); b = String(b || "0").split(".").map(Number); for (var i = 0; i < 3; i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
   function pintarVersiones() {
     var el = $("versiones"); if (!el) return;
@@ -1155,6 +1155,37 @@
       }).catch(falla);
     }
   };
+  /* 1.10.43 · «🧾 Datos para el SRI»: lo que se copia y pega en Facturador SRI → Emisión → Factura, en el mismo orden de esa pantalla.
+     Solo copia datos de la venta; no emite nada. Después se anota el N.º de factura (script 1.16.0). */
+  var SRI_COD = { "iasyn-medico": "IASYN-MEDICO", "aurosanax-erp": "IASYN-MEDICO", "mipedido": "MIPEDIDO", "agenda-de-citas": "AGENDA-DE-CITAS", "toque-urbano": "WEB DE BOUTIQUE",
+    "pagina-odontologia": "WEB-ODONTOLOGIA", "pagina-clinica": "PAGINAS-WEB", "cotizacion": "PAGINAS-WEB", "tarjeta-digital": "TARJETA-DIGITAL", "tarjeta-servicio": "TARJETA-SERVICIO" };
+  function codSRI(i) { var k = String(i.sistema_id || ""); return SRI_COD[k] || (/asistente/i.test(k + " " + (i.sistema || "")) ? "ASISTENTE-PERSONAL" : ""); }
+  function dlgSRI(x) {
+    var its = itemsVenta(x), id = String(x.ruc || "").replace(/\D/g, ""), tipo = id.length === 10 ? "Cédula" : id.length === 13 ? "RUC" : "Pasaporte / ID exterior";
+    var fila = function (et, val, nota, sinCopia) { return '<div class="sri-f"><div class="sri-t"><span>' + esc(et) + "</span><b>" + (val === "" || val == null ? '<i class="sri-vacio">— (déjalo vacío)</i>' : esc(val)) + "</b>" + (nota ? "<small>" + esc(nota) + "</small>" : "") + "</div>" + (val === "" || val == null || sinCopia ? "" : '<button type="button" class="btn btn-borde btn-peq" data-copiar="' + esc(val) + '">📋</button>') + "</div>"; };
+    var h = '<h3>🧾 Datos para el SRI</h3><p class="nota">Venta <b>' + esc(x.codigo) + "</b>. En el SRI: <b>Emisión → Factura</b>. Arriba: Establecimiento <b>001</b>, Punto de emisión <b>001</b>. Copia de arriba hacia abajo.</p>";
+    h += '<div class="sri-sec">ADQUIRENTE (el cliente)</div>' + fila("Identificación", id || x.ruc || "", "luego toca la lupa 🔍") + fila("Tipo identificación", tipo, "elígelo de la lista del SRI", true) + fila("Razón social", x.nombre) + fila("Dirección", x.ciudad || "", "no tenemos la dirección exacta; la ciudad basta") + fila("Teléfono", String(x.celular || "")) + fila("Correo electrónico", x.correo || "", "ahí le llega la factura");
+    h += '<div class="sri-sec">DETALLE</div>';
+    its.forEach(function (i, n) { var c = codSRI(i), q = i.cantidad || 1, pu = Math.round(num(i.subtotal) / q * 100) / 100; h += '<div class="sri-item"><b>' + (its.length > 1 ? "Producto " + (n + 1) + " · " : "") + esc(i.sistema) + (i.opcion && i.opcion !== i.sistema ? " · " + esc(i.opcion) : "") + "</b>" +
+      (c ? fila("Código principal", c, "búscalo con este código") : fila("Código principal", "— sin código", "no está en tu lista del SRI: elige el producto a mano", true)) + fila("Cantidad", String(q)) + fila("Precio unitario", pu.toFixed(2), "cambia el 1,00 por este valor · IVA 0 %") + "</div>"; });
+    h += '<div class="sri-sec">FORMAS DE PAGO</div>' + fila("Forma de pago", "Otros con utilización del sistema financiero", "botón de ese nombre") + fila("Valor", num(x.total).toFixed(2));
+    h += '<div class="sri-sec">CAMPOS ADICIONALES</div>' + fila("Nombre", "Compra", "«+ Añadir campo adicional»") + fila("Descripción", x.codigo);
+    h += '<div class="sri-sec">DESPUÉS DE EMITIR</div><div class="campo"><label for="sriN">N.º de factura que te dio el SRI</label><input id="sriN" inputmode="numeric" autocomplete="off" placeholder="001-001-000000123" value="' + esc(x.factura_sri || "") + '"></div><p class="nota" id="sriAv" style="min-height:18px"></p>' +
+      '<div class="fila-btn" style="margin-top:8px"><button class="btn btn-verde" type="button" id="sriOk">Guardar número</button><button class="btn btn-gris" type="button" id="sriNo">Cerrar</button></div>';
+    var v = document.createElement("div"); v.className = "dlg-avisar"; v.innerHTML = '<div class="dlg-caja sri-caja">' + h + "</div>"; document.body.appendChild(v);
+    var inp = v.querySelector("#sriN"), av = v.querySelector("#sriAv"), ok = v.querySelector("#sriOk");
+    inp.addEventListener("input", function () { var d = inp.value.replace(/\D/g, "").slice(0, 15); inp.value = d.length > 6 ? d.slice(0, 3) + "-" + d.slice(3, 6) + (d.length > 6 ? "-" + d.slice(6) : "") : d.length > 3 ? d.slice(0, 3) + "-" + d.slice(3) : d; av.textContent = ""; });
+    v.addEventListener("click", function (e) { if (e.target === v || e.target.id === "sriNo") v.remove(); });
+    ok.addEventListener("click", function () {
+      var n = inp.value.trim(); if (n && !/^\d{3}-\d{3}-\d{9}$/.test(n)) { av.textContent = "Debe verse así: 001-001-000000123."; return; }
+      ok.disabled = true; ok.textContent = "Guardando…";
+      api("facturaSri", { codigo: x.codigo, numero: n }).then(function (r) {
+        if (!r || !r.ok) { ok.disabled = false; ok.textContent = "Guardar número"; av.textContent = (r && r.mensaje) || "No se pudo guardar. ¿Pegaste el script 1.16.0?"; return; }
+        CACHE = {}; v.remove(); aviso(n ? "Factura anotada ✅" : "Número quitado"); ir(S.sec === "pagos" ? "pagos" : "ventas");
+      }).catch(function () { ok.disabled = false; ok.textContent = "Guardar número"; av.textContent = "Sin conexión. Inténtalo otra vez."; });
+    });
+  }
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-sri]"); if (!b) return; var x = VV[b.dataset.sri]; if (x) dlgSRI(x); });
   /* 1.10.39 · «🔁 Rehacer expediente» (script 1.14.1): completa el expediente legal en Drive y muestra el botón 📁 */
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-rehacer]"); if (!b) return;
@@ -1308,6 +1339,7 @@
     btns += '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + wa(x.celular, "Hola " + x.nombre + ", te escribe IASYN sobre tu compra " + x.codigo + ".\n📦 Síguela aquí: " + SEG + encodeURIComponent(x.codigo)) + '">💬 WhatsApp</a>';
     if (/@/.test(String(x.correo || "")) && !/rechaz|anulad/i.test(String(x.estado))) btns += '<button class="btn btn-borde btn-peq" data-reenviar="' + esc(x.codigo) + '" data-correo="' + esc(x.correo) + '">📧 Reenviar correo</button>'; /* 1.10.28 */
     btns += expd; // 1.10.38
+    VV[x.codigo] = x; if (x.estado === "Confirmada") btns += '<button type="button" class="btn btn-borde btn-peq" data-sri="' + esc(x.codigo) + '">🧾 ' + (x.factura_sri ? "Factura " + esc(x.factura_sri) : "Datos para el SRI") + "</button>"; // 1.10.43
     btns += rech; // 1.10.42: al final y separado
     /* 1.8.0 (48): «Anular» separado, abajo y en rojo, para no tocarlo por error */
     var peligro = (col === "pagada" || col === "prep" || col === "entregada") && x.estado === "Confirmada" ? '<div class="zona-peligro"><button class="btn btn-peq btn-rojo" data-anular="' + esc(x.codigo) + '" data-tarj="' + tarj.length + '">⛔ Anular venta</button></div>' : "";
@@ -1336,7 +1368,7 @@
   }
   /* 1.10.33 · Premium Elite no es «pago único»: incluye 1 año y después se renueva (el dato guardado no cambia) */
   function duracionVista(i) { return i.duracion === "Pago único" && /elite/i.test(String(i.opcion || "") + " " + String(i.opcion_id || "")) && /tarjeta/i.test(String(i.sistema || "")) ? "incluye 1 año · luego se renueva" : i.duracion; }
-  var TJ = {};
+  var TJ = {}, VV = {};
   function ventas(soloPend) {
     if (S.verScript == null && S.token) { S.verScript = ""; api("resumen").then(function (r) { if (r && r.ok && r.datos && r.datos.version) { S.verScript = r.datos.version; if (S.sec === "ventas" || S.sec === "pagos") ir(S.sec); } }).catch(function () {}); }
     if (!CACHE.tarjetas) api("tarjetas").then(function (rt) { if (rt && rt.ok) { CACHE.tarjetas = rt; if (S.sec === "ventas" || S.sec === "pagos") ir(S.sec); } }).catch(function () {});

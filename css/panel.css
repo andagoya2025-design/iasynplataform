@@ -318,3 +318,16 @@ section.columna-ven{padding:0}
 @media(max-width:430px){.barra-sup{gap:7px}.barra-sup .btn-peq,.barra-sup #btnRecargar{padding:6px 10px}}
 @media(max-width:600px){.vp-cab{padding:14px}.vp-monto{text-align:left;width:100%}.vp-cuerpo{grid-template-columns:1fr}.vp-b{border-right:0!important;border-bottom:1px solid var(--linea);padding:12px 14px}.vp-b:nth-child(3){border-top:0}
  .comp.vp-acc{padding:12px 14px}.comp.vp-acc .btns-venta .btn{flex:1 1 calc(50% - 8px);white-space:normal;text-align:center;justify-content:center}.comp.vp-acc .btns-venta .btn-verde:first-child{flex-basis:100%}.comp.vp-acc .vp-rech{margin-left:0;flex-basis:100%!important}.vp-hist{padding:0 14px 12px}}
+/* 1.10.43 · «🧾 Datos para el SRI» */
+.sri-caja{max-width:480px;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sri-sec{margin:14px 0 6px;font-size:.72rem;letter-spacing:.12em;color:var(--oro);font-weight:700}
+.sri-f{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;margin-bottom:6px;border:1px solid rgba(217,182,88,.22);border-radius:12px;background:#0e1a2c}
+.sri-t{min-width:0;display:flex;flex-direction:column;gap:2px}
+.sri-t span{font-size:.72rem;color:#aab3c2}
+.sri-t b{font-size:.95rem;color:#f4f1e8;word-break:break-word}
+.sri-t small{font-size:.72rem;color:#8e98a8}
+.sri-vacio{font-weight:400;color:#8e98a8}
+.sri-item{padding:8px;margin-bottom:8px;border-radius:14px;background:rgba(217,182,88,.05)}
+.sri-item>b{display:block;margin:0 2px 6px;font-size:.85rem;color:var(--oro)}
+.sri-caja input#sriN{width:100%;min-height:44px;border-radius:12px;border:1px solid rgba(217,182,88,.45);background:#0e1a2c;color:#f4f1e8;padding:0 12px;font:inherit}
+@media(max-width:430px){.sri-caja{padding:16px}}
