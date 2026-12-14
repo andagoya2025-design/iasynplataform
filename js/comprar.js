@@ -1,4 +1,4 @@
-/* IASYN · comprar · v1.9.9 (venta configurable desde el panel; sin cuotas; 1 sistema por línea; duración en tarjetas) · antes v1.9.0 · carrito en 3 pasos (Carrito → Tus datos → Pago), como MiPedido */
+/* IASYN · comprar · 1.16.0: compras desde Estados Unidos (interruptor venta_eeuu) · v1.9.9 (venta configurable desde el panel; sin cuotas; 1 sistema por línea; duración en tarjetas) · antes v1.9.0 · carrito en 3 pasos (Carrito → Tus datos → Pago), como MiPedido */
 (function () {
   "use strict";
   var I = window.IASYN, D = window.IASYN_DATOS, K = I.carrito;
@@ -90,6 +90,7 @@
     }).join("") + "</div>";
   }
   function pintarCarrito() {
+    try { pintarPais(); } catch (e) {} /* 1.16.0 */
     var L = K.leer(), cambio = false;
     /* 1.9.9 · un sistema por línea y solo duraciones que el dueño vende (lo viejo guardado en el teléfono se ajusta solo) */
     L.forEach(function (x) { var S = sistemaDe(x.s); if (!S || S.unico) return; if ((x.n || 1) !== 1) { x.n = 1; cambio = true; } if (!I.vende(x.d || "1a")) { x.d = "1a"; cambio = true; } });
@@ -186,33 +187,66 @@
 
   /* ---------- Paso 2: datos (se recuerdan en el teléfono, como MiPedido) ---------- */
   var CAMPOS = ["nombre", "celular", "correo", "negocio", "ruc", "ciudad"];
-  try { var g = JSON.parse(localStorage.getItem(DATOS) || "{}"), puso = false; CAMPOS.forEach(function (k) { if (g[k] && !$(k).value) { $(k).value = g[k]; puso = true; } }); if (puso) avisoGuardados(g); } catch (e) {}
+  /* 1.16.0 · Compras desde Estados Unidos (solo si el dueño enciende «venta_eeuu» en el panel). Ecuador queda igual que antes. */
+  var EXTRA = ["pais", "region"], TODOS = CAMPOS.concat(EXTRA);
+  var ESTADOS_US = [["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],["CA","California"],["CO","Colorado"],["CT","Connecticut"],["DE","Delaware"],["DC","District of Columbia"],["FL","Florida"],["GA","Georgia"],["HI","Hawaii"],["ID","Idaho"],["IL","Illinois"],["IN","Indiana"],["IA","Iowa"],["KS","Kansas"],["KY","Kentucky"],["LA","Louisiana"],["ME","Maine"],["MD","Maryland"],["MA","Massachusetts"],["MI","Michigan"],["MN","Minnesota"],["MS","Mississippi"],["MO","Missouri"],["MT","Montana"],["NE","Nebraska"],["NV","Nevada"],["NH","New Hampshire"],["NJ","New Jersey"],["NM","New Mexico"],["NY","New York"],["NC","North Carolina"],["ND","North Dakota"],["OH","Ohio"],["OK","Oklahoma"],["OR","Oregon"],["PA","Pennsylvania"],["RI","Rhode Island"],["SC","South Carolina"],["SD","South Dakota"],["TN","Tennessee"],["TX","Texas"],["UT","Utah"],["VT","Vermont"],["VA","Virginia"],["WA","Washington"],["WV","West Virginia"],["WI","Wisconsin"],["WY","Wyoming"],["PR","Puerto Rico"]];
+  (function () { var r = $("region"); ESTADOS_US.forEach(function (x) { var o = document.createElement("option"); o.value = x[0]; o.textContent = x[1]; r.appendChild(o); }); })();
+  function cfgSi(k) { var a = String((I.config || {})[k] || "").toLowerCase(); return a === "sí" || a === "si"; }
+  function eeuuOn() { return cfgSi("venta_eeuu"); }
+  function exterior() { return $("pais").value === "US" && eeuuOn(); }
+  function regionNom() { var c = $("region").value, e = ESTADOS_US.filter(function (x) { return x[0] === c; })[0]; return e ? e[1] : ""; }
+  function ciudadEnvio() { return exterior() && regionNom() ? v("ciudad") + ", " + regionNom() : v("ciudad"); }
+  function docLimpio() { return exterior() ? v("ruc").toUpperCase().replace(/[\s.]/g, "") : v("ruc"); }
+  function docMostrar() { return exterior() ? docLimpio() : I.soloNumeros(v("ruc")); }
+  function docNombre() { return exterior() ? "pasaporte" : "cédula o RUC"; } /* 1.16.0: desde EE. UU. solo pasaporte (no se guarda licencia de conducir) */
+  /* lo que viaja al servidor además de los 6 datos de siempre (el script valida lo mismo) */
+  function datosPais(o) {
+    var ext = exterior();
+    o.pais_cod = ext ? "US" : "EC"; o.pais = ext ? "Estados Unidos" : "Ecuador"; o.region = ext ? $("region").value : ""; o.tipo_documento = ext ? "Pasaporte" : "";
+    o.ruc = docLimpio(); o.ciudad = ciudadEnvio(); return o;
+  }
+  function pintarPais() {
+    if (!eeuuOn()) $("pais").value = "EC";
+    var ext = exterior();
+    $("filaPais").classList.toggle("oculto", !eeuuOn()); $("campoRegion").classList.toggle("oculto", !ext); $("notaExterior").classList.toggle("oculto", !ext);
+    $("lblRuc").textContent = ext ? "Pasaporte (para tu comprobante)" : "Cédula o RUC (para tu comprobante de venta)";
+    $("ruc").setAttribute("inputmode", ext ? "text" : "numeric"); $("ruc").placeholder = ext ? "Número de tu pasaporte" : "";
+    $("nombre").placeholder = ext ? "Nombres y apellidos, como en tu pasaporte" : "Nombres y apellidos, como en tu cédula";
+    $("celular").placeholder = ext ? "+1 201 555 0123" : "";
+  }
+  try { var g = JSON.parse(localStorage.getItem(DATOS) || "{}"), puso = false; TODOS.forEach(function (k) { if (g[k] && (!$(k).value || $(k).tagName === "SELECT")) { $(k).value = g[k]; if (CAMPOS.indexOf(k) >= 0) puso = true; } }); if (!$("pais").value) $("pais").value = "EC"; if (puso) avisoGuardados(g); } catch (e) {}
   /* 1.8.0 (37): si el dispositivo recordó datos de otra persona, se ven y se borran con un toque */
   function avisoGuardados(g) {
     var d = $("datosGuardados"); if (!d) return;
     d.innerHTML = "📋 Usamos los datos guardados en este dispositivo" + (g.nombre ? " (<b>" + esc(g.nombre) + "</b>)" : "") + '. <button type="button" class="link-borrar" id="btnBorrarDatos">¿No eres tú? Borrar mis datos</button>';
     d.classList.remove("oculto");
     $("btnBorrarDatos").addEventListener("click", function () {
-      CAMPOS.forEach(function (k) { $(k).value = ""; limpiarError(k); }); try { localStorage.removeItem(DATOS); } catch (e) {}
+      TODOS.forEach(function (k) { $(k).value = ""; limpiarError(k); }); $("pais").value = "EC"; pintarPais(); try { localStorage.removeItem(DATOS); } catch (e) {}
       d.textContent = "✓ Listo, borramos los datos guardados. Escribe los tuyos."; $("nombre").focus();
     });
   }
   function limpiarError(id) { var el = $(id); el.removeAttribute("aria-invalid"); var e = el.parentNode.querySelector(".err-campo"); if (e) e.remove(); }
-  CAMPOS.forEach(function (k) { $(k).addEventListener("input", function () { limpiarError(k); }); });
+  TODOS.forEach(function (k) { $(k).addEventListener("input", function () { limpiarError(k); }); $(k).addEventListener("change", function () { limpiarError(k); }); });
+  $("pais").addEventListener("change", function () { limpiarError("ruc"); pintarPais(); });
   function v(id) { return $(id).value.trim(); }
   function datosOk() {
     if (/\d/.test(v("nombre"))) return falta("nombre", "Tu nombre no puede llevar números. Escríbelo solo con letras.");
     if (!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' .-]{3,}$/.test(v("nombre")) || !/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}/.test(v("nombre"))) return falta("nombre", "Escribe tu nombre y apellido (solo letras).");
     /* 1.11.1 · nombre completo obligatorio: al menos 2 palabras de 2 letras o más (nombre y apellido) */
     if (v("nombre").split(/\s+/).filter(function (w) { return w.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, "").length >= 2; }).length < 2) return falta("nombre", "Escribe tu nombre completo: nombres y apellidos, como en tu cédula.");
-    if (I.soloNumeros(v("celular")).length < 9) return falta("celular", "Revisa tu número de celular.");
+    var ext = exterior();
+    if (I.soloNumeros(v("celular")).length < (ext ? 10 : 9)) return falta("celular", ext ? "Escribe tu celular con el código del país, por ejemplo +1 201 555 0123." : "Revisa tu número de celular.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("correo"))) return falta("correo", "Revisa tu correo.");
     var pc = v("correo").toLowerCase().split("@"), TIPO = { "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gmail.con": "gmail.com", "gmail.co": "gmail.com", "hotmial.com": "hotmail.com", "hotmal.com": "hotmail.com", "hotmail.con": "hotmail.com", "outlok.com": "outlook.com", "yahoo.con": "yahoo.com", "yaho.com": "yahoo.com" };
     if (TIPO[pc[1]]) return falta("correo", "¿Quisiste escribir " + pc[0] + "@" + TIPO[pc[1]] + "?");
     if (!v("negocio") || v("negocio").replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, "").length < 3 || /^(.)\1+$/.test(v("negocio").replace(/\s/g, "").toLowerCase()) || /^(..)\1+.?$/.test(v("negocio").replace(/\s/g, "").toLowerCase())) return falta("negocio", "Escribe el nombre real de tu negocio o tu profesión.");
-    var nd = I.soloNumeros(v("ruc")).length; if (nd !== 10 && nd !== 13) return falta("ruc", "Escribe tu cédula (10 números) o tu RUC (13 números).");
+    if (ext) {
+      if (necesitaAnexo()) return falta("pais", "Los sistemas médicos (IASYN Médico) se venden solo en Ecuador por ahora. Quítalo del carrito para comprar desde Estados Unidos.");
+      if (!$("region").value) return falta("region", "Elige tu estado.");
+      if (!/^[A-Z0-9-]{5,20}$/.test(docLimpio())) return falta("ruc", "Escribe el número de tu pasaporte (de 5 a 20 letras o números).");
+    } else { var nd = I.soloNumeros(v("ruc")).length; if (nd !== 10 && nd !== 13) return falta("ruc", "Escribe tu cédula (10 números) o tu RUC (13 números)."); }
     if (!v("ciudad")) return falta("ciudad", "Escribe tu ciudad.");
-    try { var o = {}; CAMPOS.forEach(function (k) { o[k] = v(k); }); localStorage.setItem(DATOS, JSON.stringify(o)); } catch (e) {}
+    try { var o = {}; TODOS.forEach(function (k) { o[k] = v(k); }); localStorage.setItem(DATOS, JSON.stringify(o)); } catch (e) {}
     return true;
   }
   function falta(id, msg) {
@@ -346,7 +380,7 @@
 
   /* 1.11.0 · Aceptación con prueba. Solo actúa si la hoja Configuracion tiene aceptacion_activa = sí; si no, todo queda como antes.
      El navegador manda la versión y la huella SHA-256 del texto que el cliente pudo leer; el script las comprueba y las guarda. */
-  var LEGAL = { contrato: ["contrato", "L-1.4", "Contrato de licencia"], privacidad: ["privacidad", "P-1.2", "Política de privacidad"], anexo: ["anexo-datos", "D-1.1", "Anexo de datos de pacientes"], condiciones: ["condiciones-compra", "C-1.2", "Condiciones de la compra"] };
+  var LEGAL = { contrato: ["contrato", "L-1.4", "Contrato de licencia"], privacidad: ["privacidad", "P-1.2", "Política de privacidad"], anexo: ["anexo-datos", "D-1.1", "Anexo de datos de pacientes"], condiciones: ["condiciones-compra", "C-1.2", "Condiciones de la compra"], eeuu: ["condiciones-eeuu", "E-1.0", "Condiciones para compras desde Estados Unidos"] }; // 1.16.0: eeuu
   function aceptOn() { var a = String((I.config || {}).aceptacion_activa || "").toLowerCase(); return a === "sí" || a === "si"; }
   function legalVer(k) { return String((I.config || {})[k + "_version"] || LEGAL[k][1]); }
   function legalUrl(k) { return "legal/" + LEGAL[k][0] + "-" + legalVer(k) + ".html"; }
@@ -371,18 +405,18 @@
     pintarEstasComprando();
     if (!aceptOn()) return;
     var sp = $("acepto").parentNode.querySelector("span");
-    sp.innerHTML = "Yo, <b>" + esc(nombreBonito()) + "</b>, con cédula o RUC <b>" + esc(I.soloNumeros(v("ruc"))) + "</b>, compro <b>" + queCompra() + "</b> por <b>" + I.dinero(total()) + "</b>. Revisé lo que compro y la prueba cuando existe, leí las " + enlaceLegal("condiciones") + " y asumo mis responsabilidades como Cliente, incluido el cuidado de mis claves y equipos. Declaro que soy el titular del negocio o su representante autorizado, y acepto el " + enlaceLegal("contrato") + " y la " + enlaceLegal("privacidad") + (necesitaAnexo() ? ", así como el " + enlaceLegal("anexo") : "") + ".";
+    sp.innerHTML = "Yo, <b>" + esc(nombreBonito()) + "</b>, con " + docNombre() + " <b>" + esc(docMostrar()) + "</b>" + (exterior() ? ", de " + esc(ciudadEnvio()) + ", Estados Unidos," : ",") + " compro <b>" + queCompra() + "</b> por <b>" + I.dinero(total()) + "</b>. Revisé lo que compro y la prueba cuando existe, leí las " + enlaceLegal(exterior() ? "eeuu" : "condiciones") + " y asumo mis responsabilidades como Cliente, incluido el cuidado de mis claves y equipos. Declaro que soy el titular del negocio o su representante autorizado, y acepto el " + enlaceLegal("contrato") + " y la " + enlaceLegal("privacidad") + (necesitaAnexo() ? ", así como el " + enlaceLegal("anexo") : "") + ".";
     $("txtAnexo").innerHTML = "Acepto el " + enlaceLegal("anexo") + ".";
     $("filaAnexo").classList.add("oculto");
   }
   function anexoPendiente() { return aceptOn() && necesitaAnexo() && !$("acepto").checked; }
-  function firmaContrato() { return JSON.stringify([K.leer(), plan(), v("selModalidad"), CAMPOS.map(v), aceptOn(), ["contrato","privacidad","anexo","condiciones"].map(legalVer), necesitaAnexo(), ["contrato","privacidad","anexo","condiciones"].map(function(k){return String((I.config || {})[k+"_hash"] || "");})]); }
+  function firmaContrato() { return JSON.stringify([K.leer(), plan(), v("selModalidad"), TODOS.map(v), aceptOn(), ["contrato","privacidad","anexo","condiciones","eeuu"].map(legalVer), necesitaAnexo(), ["contrato","privacidad","anexo","condiciones","eeuu"].map(function(k){return String((I.config || {})[k+"_hash"] || "");})]); }
   function ocultarPago() { var el = $("bloquePago"); el.hidden = true; el.classList.add("oculto"); $("datosPago").textContent = ""; $("formas").textContent = ""; $("btnPayphone").removeAttribute("href"); }
   function contratoVigente() { return !!(estado.contrato && $("acepto").checked && estado.contrato.firma === firmaContrato() && Date.parse(estado.contrato.vence)>Date.now()); }
   function invalidarContrato() { clearTimeout(estado.timerContrato); estado.intentoContrato = (estado.intentoContrato || 0) + 1; estado.contrato = null; $("acepto").checked = false; $("aceptoAnexo").checked = false; ocultarPago(); $("estadoContrato").textContent = ""; }
   function datosContratacion(ac, id) {
     var P = plan(), d = {intencion_id:id,aceptacion:ac,total:P.total,a_pagar:P.ahora,saldo:P.saldo,descuento:P.descuento,modalidad:P.modalidad};
-    CAMPOS.forEach(function(k){d[k]=v(k);});
+    CAMPOS.forEach(function(k){d[k]=v(k);}); datosPais(d); // 1.16.0
     d.items=K.leer().map(function(x){var s=sistemaDe(x.s),o=s.opciones.filter(function(y){return y.id===x.o;})[0],du=D.duracion.filter(function(y){return y.id===x.d;})[0]||D.duracion[0];return {sistema_id:x.s,sistema:s.nombre,opcion_id:x.o,opcion:o.nombre,duracion_id:s.unico?"1a":du.id,duracion:s.unico?"Pago único":du.nombre,cantidad:x.n||1,tarjeta_id:x.t||"",cot:x.cot||"",k:x.k||""};});
     return d;
   }
@@ -397,7 +431,7 @@
   }
   function armarAceptacion() {
     if (!aceptOn()) return Promise.reject({ legal: true });
-    var ks = ["contrato", "privacidad", "condiciones"].concat(necesitaAnexo() ? ["anexo"] : []); // 1.13.1: las Condiciones tambien con huella
+    var ks = ["contrato", "privacidad", exterior() ? "eeuu" : "condiciones"].concat(necesitaAnexo() ? ["anexo"] : []); // 1.16.0: EE. UU. acepta sus Condiciones en lugar de las de Ecuador // 1.13.1: las Condiciones tambien con huella
     return Promise.all(ks.map(huellaLegal)).then(function (hs) {
       var o = { navegador: String(navigator.userAgent || "").slice(0, 200) };
       ks.forEach(function (k, i) { var esperado = String((I.config || {})[k + "_hash"] || "").trim().toLowerCase(); if (!/^[0-9a-f]{64}$/.test(esperado) || esperado !== hs[i].hash) throw { legal: true }; o[k] = { acepto: true, version: legalVer(k), hash: hs[i].hash, texto:hs[i].texto }; });
@@ -432,8 +466,9 @@
       '<div class="res-fila"><span>Negocio</span><b>' + esc(v("negocio")) + "</b></div>" +
       '<div class="res-fila"><span>WhatsApp</span><b>' + esc(v("celular")) + "</b></div>" +
       '<div class="res-fila"><span>Correo</span><b>' + esc(v("correo")) + "</b></div>" +
-      '<div class="res-fila"><span>Cédula / RUC</span><b>' + esc(maskDoc(v("ruc"))) + "</b></div>" +
-      '<div class="res-fila"><span>Ciudad</span><b>' + esc(v("ciudad")) + "</b></div>" +
+      '<div class="res-fila"><span>' + (exterior() ? "Pasaporte" : "Cédula / RUC") + '</span><b>' + esc(exterior() ? (docLimpio().length > 4 ? "****" + docLimpio().slice(-4) : docLimpio()) : maskDoc(v("ruc"))) + "</b></div>" +
+      '<div class="res-fila"><span>Ciudad</span><b>' + esc(ciudadEnvio()) + "</b></div>" +
+      (exterior() ? '<div class="res-fila"><span>País</span><b>🇺🇸 Estados Unidos</b></div>' : "") +
       (L.some(esElite) ? '<p class="nota" style="margin-top:10px">⭐ Premium Elite incluye 1 año de edición. Después, si quieres seguir editándola tú, renuévala' + renovTxt() + ".</p>" : "") +
       '<p class="nota" style="margin-top:10px">🔒 Tu compra se activa cuando confirmemos el pago en nuestra cuenta. Te avisamos por WhatsApp apenas lo verifiquemos.</p>';
     $("veloResumen").classList.remove("oculto");
@@ -460,13 +495,13 @@
       return { sistema_id: x.s, sistema: s.nombre, opcion_id: x.o, opcion: o.nombre, duracion_id: s.unico ? "1a" : d.id, duracion: s.unico ? "Pago único" : d.nombre, cantidad: x.n || 1, tarjeta_id: x.t || "", cot: x.cot || "", k: x.k || "" }; });
     var P0 = plan(), tot = P0.total;
     var intencion = estado.contrato.id, PG = progreso();
-    Promise.resolve(estado.contrato.evidencia).then(function (ac) { return I.api("crearCompra", {
+    Promise.resolve(estado.contrato.evidencia).then(function (ac) { return I.api("crearCompra", datosPais({
       items: items,
       /* compatibilidad con el script anterior (si aún no se actualiza, viaja el primer producto) */
       sistema_id: items[0].sistema_id, sistema: items[0].sistema, opcion_id: items[0].opcion_id, opcion: items[0].opcion, duracion_id: items[0].duracion_id, duracion: items[0].duracion, tarjeta_id: items[0].tarjeta_id, total: tot, a_pagar:P0.ahora, saldo:P0.saldo, descuento:P0.descuento, intencion_id:intencion,
       medio: estado.medio, modalidad: P0.modalidad, nombre: v("nombre"), celular: v("celular"), correo: v("correo"),
       negocio: v("negocio"), ruc: v("ruc"), ciudad: v("ciudad"), nota: (notaPago + v("nota")).slice(0, 400), archivo: estado.archivo, comprobante_whatsapp: p.porWa, aceptacion: ac || undefined
-    }); }).then(function (r) {
+    })); }).then(function (r) {
       if (r && r.ok) {
         var totalReal = r.a_pagar != null ? r.a_pagar : r.total != null ? r.total : P0.ahora;
         try { sessionStorage.removeItem(BORR); } catch (e) {}
@@ -484,7 +519,7 @@
     try {
       if (!K.leer().length) { sessionStorage.removeItem(BORR); return; }
       var d = { t: Date.now(), paso: Math.min(estado.paso, 3), c: {}, medio: estado.medioUsuario ? estado.medio : "", cta: estado.cta == null ? null : estado.cta, mod: $("selModalidad").value, wa: $("porWa").checked };
-      CAMPOS.concat(["nota"]).forEach(function (k) { d.c[k] = $(k).value; });
+      TODOS.concat(["nota"]).forEach(function (k) { d.c[k] = $(k).value; });
       try { d.f = estado.archivo || null; sessionStorage.setItem(BORR, JSON.stringify(d)); }
       catch (e) { d.f = null; sessionStorage.setItem(BORR, JSON.stringify(d)); } /* si la foto no cabe, se guarda lo demás */
     } catch (e) {}
@@ -493,7 +528,7 @@
   function restaurarBorrador() {
     var d = null; try { d = JSON.parse(sessionStorage.getItem(BORR) || "null"); } catch (e) {}
     if (!d || !K.leer().length || q.get("s") || q.get("t") || Date.now() - (d.t || 0) > 12 * 3600 * 1000) return 1; /* si llega desde un botón «Comprar», empieza por el carrito */
-    CAMPOS.concat(["nota"]).forEach(function (k) { if (d.c && d.c[k]) $(k).value = d.c[k]; });
+    TODOS.concat(["nota"]).forEach(function (k) { if (d.c && d.c[k]) $(k).value = d.c[k]; });
     if (d.medio) { estado.medio = d.medio; estado.medioUsuario = true; }
     if (d.cta != null) estado.cta = d.cta;
     if (d.mod) { var sm = $("selModalidad"); Array.prototype.forEach.call(sm.options, function (o) { if (o.value === d.mod) sm.value = d.mod; }); }
@@ -521,7 +556,7 @@
   function cerrarLegal() { $("veloLegal").classList.add("oculto"); var a = document.activeElement; if (a && a.blur) a.blur(); }
   function verLegal(k) {
     var cuerpo = $("legalCuerpo");
-    $("tLegal").textContent = LEGAL[k][2] + " · versión " + legalVer(k) + (v("nombre") ? " · lo aceptas como " + nombreBonito() + (v("ruc") ? " (" + I.soloNumeros(v("ruc")) + ")" : "") : ""); $("legalAbrir").href = legalUrl(k);
+    $("tLegal").textContent = LEGAL[k][2] + " · versión " + legalVer(k) + (v("nombre") ? " · lo aceptas como " + nombreBonito() + (v("ruc") ? " (" + docMostrar() + ")" : "") : ""); $("legalAbrir").href = legalUrl(k);
     cuerpo.innerHTML = '<p class="nota">Cargando el texto…</p>'; $("veloLegal").classList.remove("oculto"); $("veloLegal").querySelector(".caja-resumen").scrollTop = 0; $("cerrarLegal2").focus();
     fetch(legalUrl(k), { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (h) {
       var doc = new DOMParser().parseFromString(h, "text/html"), n = doc.getElementById("texto-legal"); if (!n) throw 0;

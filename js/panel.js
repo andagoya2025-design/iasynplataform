@@ -199,7 +199,7 @@
   $("btnSalir").onclick = function () { salir(false); };
   /* 1.10.23 · VERSIONES siempre a la vista (pedido del dueño 08/12): panel + script que está corriendo en Google.
      Si el script es más viejo que el que este panel espera, avisa «Pega el script X». Subir SCRIPT_ESPERADO cada vez que se entrega un script nuevo. */
-  var PANEL_V = "1.10.43", SCRIPT_ESPERADO = "1.16.0"; // 1.10.40: etiqueta al día (antes decía 1.10.37) y avisa si el script es anterior a 1.14.1
+  var PANEL_V = "1.10.44", SCRIPT_ESPERADO = "1.17.0"; // 1.10.40: etiqueta al día (antes decía 1.10.37) y avisa si el script es anterior a 1.14.1
   function cmpV(a, b) { a = String(a || "0").split(".").map(Number); b = String(b || "0").split(".").map(Number); for (var i = 0; i < 3; i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
   function pintarVersiones() {
     var el = $("versiones"); if (!el) return;
@@ -1109,7 +1109,8 @@
           ["renovacion_activa", "🔔", "Avisos de renovación", "Si está en SÍ, cada día a las 8 se avisa por correo a los clientes cuya licencia está por vencer o venció. Antes de encenderlo, mira a quién avisaría con «🔔 Renovaciones» en Licencias."],
           ["limites_activos", "🎴", "Límites de cambios en tarjetas", "Si está en SÍ, cada tarjeta Premium Elite tiene un máximo de imágenes, logos y textos que puede cambiar al mes."]
         ];
-        $("sec").innerHTML = '<div class="item"><h3>⚙️ Contrato y avisos</h3><p class="meta">Tres interruptores. Toca <b>Sí</b> para encender o <b>No</b> para apagar. Se guarda al instante.</p></div>' +
+        if ("venta_eeuu" in C) T.push(["venta_eeuu", "🇺🇸", "Ventas a Estados Unidos", "Si está en SÍ, en la compra aparece el país: Ecuador o Estados Unidos. Desde EE. UU. se pide estado y pasaporte (no licencia de conducir). Los sistemas médicos siguen solo para Ecuador."]); // 1.10.44
+        $("sec").innerHTML = '<div class="item"><h3>⚙️ Contrato y avisos</h3><p class="meta">' + (T.length === 4 ? "Cuatro" : "Tres") + ' interruptores. Toca <b>Sí</b> para encender o <b>No</b> para apagar. Se guarda al instante.</p></div>' +
           T.map(function (t) {
             var on = ON(t[0]);
             return '<div class="item" data-int="' + t[0] + '"><h3>' + t[1] + " " + t[2] + ' <span class="meta">· ' + (on ? "ENCENDIDO" : "apagado") + '</span></h3><p class="meta">' + t[3] + '</p>' +
@@ -1161,10 +1162,11 @@
     "pagina-odontologia": "WEB-ODONTOLOGIA", "pagina-clinica": "PAGINAS-WEB", "cotizacion": "PAGINAS-WEB", "tarjeta-digital": "TARJETA-DIGITAL", "tarjeta-servicio": "TARJETA-SERVICIO" };
   function codSRI(i) { var k = String(i.sistema_id || ""); return SRI_COD[k] || (/asistente/i.test(k + " " + (i.sistema || "")) ? "ASISTENTE-PERSONAL" : ""); }
   function dlgSRI(x) {
-    var its = itemsVenta(x), id = String(x.ruc || "").replace(/\D/g, ""), tipo = id.length === 10 ? "Cédula" : id.length === 13 ? "RUC" : "Pasaporte / ID exterior";
+    var ext = !!x.pais && x.pais !== "Ecuador"; // 1.10.44: compra desde el exterior
+    var its = itemsVenta(x), id = ext ? String(x.ruc || "").trim() : String(x.ruc || "").replace(/\D/g, ""), tipo = ext ? (x.tipo_documento === "Pasaporte" ? "Pasaporte" : "Identificación del exterior") : id.length === 10 ? "Cédula" : id.length === 13 ? "RUC" : "Pasaporte / ID exterior";
     var fila = function (et, val, nota, sinCopia) { return '<div class="sri-f"><div class="sri-t"><span>' + esc(et) + "</span><b>" + (val === "" || val == null ? '<i class="sri-vacio">— (déjalo vacío)</i>' : esc(val)) + "</b>" + (nota ? "<small>" + esc(nota) + "</small>" : "") + "</div>" + (val === "" || val == null || sinCopia ? "" : '<button type="button" class="btn btn-borde btn-peq" data-copiar="' + esc(val) + '">📋</button>') + "</div>"; };
     var h = '<h3>🧾 Datos para el SRI</h3><p class="nota">Venta <b>' + esc(x.codigo) + "</b>. En el SRI: <b>Emisión → Factura</b>. Arriba: Establecimiento <b>001</b>, Punto de emisión <b>001</b>. Copia de arriba hacia abajo.</p>";
-    h += '<div class="sri-sec">ADQUIRENTE (el cliente)</div>' + fila("Identificación", id || x.ruc || "", "luego toca la lupa 🔍") + fila("Tipo identificación", tipo, "elígelo de la lista del SRI", true) + fila("Razón social", x.nombre) + fila("Dirección", x.ciudad || "", "no tenemos la dirección exacta; la ciudad basta") + fila("Teléfono", String(x.celular || "")) + fila("Correo electrónico", x.correo || "", "ahí le llega la factura");
+    h += '<div class="sri-sec">ADQUIRENTE (el cliente)</div>' + fila("Identificación", id || x.ruc || "", "luego toca la lupa 🔍") + fila("Tipo identificación", tipo, "elígelo de la lista del SRI", true) + fila("Razón social", x.nombre) + fila("Dirección", (x.ciudad || "") + (ext ? ", " + x.pais : ""), "no tenemos la dirección exacta; la ciudad basta") + fila("Teléfono", String(x.celular || "")) + fila("Correo electrónico", x.correo || "", "ahí le llega la factura");
     h += '<div class="sri-sec">DETALLE</div>';
     its.forEach(function (i, n) { var c = codSRI(i), q = i.cantidad || 1, pu = Math.round(num(i.subtotal) / q * 100) / 100; h += '<div class="sri-item"><b>' + (its.length > 1 ? "Producto " + (n + 1) + " · " : "") + esc(i.sistema) + (i.opcion && i.opcion !== i.sistema ? " · " + esc(i.opcion) : "") + "</b>" +
       (c ? fila("Código principal", c, "búscalo con este código") : fila("Código principal", "— sin código", "no está en tu lista del SRI: elige el producto a mano", true)) + fila("Cantidad", String(q)) + fila("Precio unitario", pu.toFixed(2), "cambia el 1,00 por este valor · IVA 0 %") + "</div>"; });
@@ -1355,10 +1357,10 @@
       (x.entrega_prueba === "sí" ? '<div class="meta" style="color:#f0b35a">🧪 <b>Entrega de prueba</b> · el cliente no fue avisado</div>' : "") +
       (notaLimpia ? '<div class="meta">📝 Nota: ' + esc(notaLimpia) + "</div>" : "") + (x.licencia && !(tarj.length && tarj.length === its.length) ? '<div class="meta">🔑 Licencia: <b>' + esc(x.licencia) + "</b></div>" : "") + (x.motivo ? '<div class="meta">Motivo: ' + esc(x.motivo) + "</div>" : "") +
       (pend ? '<div class="meta pago-bloq vp-aviso">⛔ <b>No actives nada hasta ver el dinero en tu cuenta.</b></div>' : "");
-    var cliente = '<div class="vp-dato">' + (x.celular ? "📱 " + esc(x.celular) + "<br>" : "") + (x.correo ? "✉️ " + esc(x.correo) + "<br>" : "") + (x.ruc ? "🪪 C.I./RUC " + esc(x.ruc) + "<br>" : "") + (x.ciudad ? "📍 " + esc(x.ciudad) : "") + "</div>";
+    var cliente = '<div class="vp-dato">' + (x.celular ? "📱 " + esc(x.celular) + "<br>" : "") + (x.correo ? "✉️ " + esc(x.correo) + "<br>" : "") + (x.ruc ? "🪪 " + (x.pais && x.pais !== "Ecuador" ? esc(x.tipo_documento || "ID") : "C.I./RUC") + " " + esc(x.ruc) + "<br>" : "") + (x.ciudad ? "📍 " + esc(x.ciudad) : "") + (x.pais && x.pais !== "Ecuador" ? "<br>🌎 " + esc(x.pais) : "") + "</div>";
     var foto = x.comprobante ? '<a class="vp-foto" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + encodeURIComponent(x.comprobante) + '/view" title="Toca para ampliar"><img loading="lazy" alt="Comprobante" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(x.comprobante) + '&sz=w400" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'btn btn-gris btn-peq\',textContent:\'Ver comprobante\'}))"><small>Toca para ampliar</small></a>' : '<div class="meta">' + (porWa ? "📲 Llega por WhatsApp" : "Sin foto") + "</div>";
     return '<div data-buscar="' + esc([x.ruc, x.correo, String(x.celular || "").replace(/\D/g, "")].join(" ")) + '" class="item ven vp' + (pend ? " pend" : "") + '" data-col="' + col + '" data-cod="' + esc(x.codigo) + '" data-nom="' + esc(x.nombre) + '" data-cel="' + esc(x.celular) + '" data-tot="' + esc(dinero(x.total)) + '">' +
-      '<div class="vp-cab"><div class="vp-quien"><h3>' + esc(x.nombre) + '</h3><div class="meta">' + esc(x.negocio) + (x.ciudad ? " · " + esc(x.ciudad) : "") + "</div>" + chipEstado(x.estado === "Confirmada" ? pasoV(x) : x.estado) + "</div>" +
+      '<div class="vp-cab"><div class="vp-quien"><h3>' + esc(x.nombre) + '</h3><div class="meta">' + esc(x.negocio) + (x.ciudad ? " · " + esc(x.ciudad) : "") + (x.pais && x.pais !== "Ecuador" ? " · 🇺🇸 " + esc(x.pais) : "") + "</div>" + chipEstado(x.estado === "Confirmada" ? pasoV(x) : x.estado) + "</div>" +
       '<div class="vp-monto"><b>' + dinero(x.total) + "</b><div>" + esc(x.codigo) + " · " + esc(fechaBonita(x.fecha)) + "</div></div></div>" +
       '<div class="vp-cuerpo"><div class="vp-b"><div class="vp-et">LO QUE COMPRÓ</div>' + comprado + "</div>" +
       '<div class="vp-b"><div class="vp-et">CLIENTE</div>' + cliente + "</div>" +

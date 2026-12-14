@@ -54,7 +54,9 @@
 <p class="nota datos-guardados oculto" id="datosGuardados"></p>
 <div class="form" style="margin-top:12px"><div class="dos"><div class="campo"><label for="nombre">Nombre completo</label><input id="nombre" autocomplete="name" placeholder="Nombres y apellidos, como en tu cédula" required></div><div class="campo"><label for="celular">Celular (WhatsApp)</label><input id="celular" type="tel" autocomplete="tel" required></div></div>
 <div class="dos"><div class="campo"><label for="correo">Correo</label><input id="correo" type="email" autocomplete="email" required></div><div class="campo"><label for="negocio">Negocio o profesión</label><input id="negocio" required></div></div>
-<div class="dos"><div class="campo"><label for="ruc">Cédula o RUC (para tu comprobante de venta)</label><input id="ruc" inputmode="numeric" required><small class="nota" style="display:block;margin-top:4px">🔒 Solo para tu comprobante de venta. No lo compartimos.</small></div><div class="campo"><label for="ciudad">Ciudad</label><input id="ciudad" required></div></div>
+<div class="dos oculto" id="filaPais"><div class="campo"><label for="pais">País</label><select id="pais"><option value="EC">🇪🇨 Ecuador</option><option value="US">🇺🇸 Estados Unidos</option></select></div><div class="campo oculto" id="campoRegion"><label for="region">Estado</label><select id="region"><option value="">Elige tu estado</option></select></div></div>
+<p class="nota oculto" id="notaExterior" style="margin:-4px 0 10px">🌎 Compras desde Estados Unidos: precio en dólares. Los sistemas médicos (IASYN Médico) se venden solo en Ecuador por ahora.</p>
+<div class="dos"><div class="campo"><label for="ruc" id="lblRuc">Cédula o RUC (para tu comprobante de venta)</label><input id="ruc" inputmode="numeric" required><small class="nota" style="display:block;margin-top:4px">🔒 Solo para tu comprobante de venta. No lo compartimos.</small></div><div class="campo"><label for="ciudad">Ciudad</label><input id="ciudad" required></div></div>
 <div class="campo"><label for="nota">Nota (opcional)</label><textarea id="nota" rows="2"></textarea></div>
 <p class="nota">Guardamos tus datos en este dispositivo para tu próxima compra.</p></div>
 <div class="fila-pasos"><button class="btn btn-gris" type="button" data-ir="1">← Carrito</button><button class="btn btn-oro" type="button" data-ir="3">Revisar condiciones →</button></div></div>
@@ -147,5 +149,5 @@
 <script src="js/datos.js?v=1.11.0"></script>
 <script src="js/iasyn.js?v=1.11.0"></script>
 <script src="js/app.js?v=1.8.0"></script>
-<script src="js/comprar.js?v=1.15.2"></script></body>
+<script src="js/comprar.js?v=1.16.0"></script></body>
 </html>
