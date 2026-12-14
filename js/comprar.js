@@ -339,14 +339,14 @@
   /* 1.8.0 (41): el botón dice qué falta y se enciende solo cuando todo está listo */
   function estadoEnviar() {
     var b = $("btnEnviar"); if (!b) return;
-    var t = !contratoVigente() ? "Acepta las condiciones para continuar" : !estado.archivo && !$("porWa").checked ? "Sube tu comprobante para continuar" : "";
+    var t = !contratoVigente() ? (estado.contrato && !(Date.parse(estado.contrato.vence) > Date.now()) ? "Vuelve a marcar la casilla" : "Acepta las condiciones para continuar") : !estado.archivo && !$("porWa").checked ? "Sube tu comprobante para continuar" : "";
     b.classList.toggle("apagado", !!t); b.setAttribute("aria-disabled", t ? "true" : "false"); b.textContent = t || "Revisar y enviar";
   }
   $("porWa").addEventListener("change", estadoEnviar); $("acepto").addEventListener("change", sincronizarContrato);
 
   /* 1.11.0 · Aceptación con prueba. Solo actúa si la hoja Configuracion tiene aceptacion_activa = sí; si no, todo queda como antes.
      El navegador manda la versión y la huella SHA-256 del texto que el cliente pudo leer; el script las comprueba y las guarda. */
-  var LEGAL = { contrato: ["contrato", "L-1.3", "Contrato de licencia"], privacidad: ["privacidad", "P-1.2", "Política de privacidad"], anexo: ["anexo-datos", "D-1.1", "Anexo de datos de pacientes"], condiciones: ["condiciones-compra", "C-1.1", "Condiciones de la compra"] };
+  var LEGAL = { contrato: ["contrato", "L-1.4", "Contrato de licencia"], privacidad: ["privacidad", "P-1.2", "Política de privacidad"], anexo: ["anexo-datos", "D-1.1", "Anexo de datos de pacientes"], condiciones: ["condiciones-compra", "C-1.2", "Condiciones de la compra"] };
   function aceptOn() { var a = String((I.config || {}).aceptacion_activa || "").toLowerCase(); return a === "sí" || a === "si"; }
   function legalVer(k) { return String((I.config || {})[k + "_version"] || LEGAL[k][1]); }
   function legalUrl(k) { return "legal/" + LEGAL[k][0] + "-" + legalVer(k) + ".html"; }
@@ -371,7 +371,7 @@
     pintarEstasComprando();
     if (!aceptOn()) return;
     var sp = $("acepto").parentNode.querySelector("span");
-    sp.innerHTML = "Yo, <b>" + esc(nombreBonito()) + "</b>, con cédula o RUC <b>" + esc(I.soloNumeros(v("ruc"))) + "</b>, compro <b>" + queCompra() + "</b> por <b>" + I.dinero(total()) + "</b>. Revisé lo que compro y la prueba cuando existe, leí las " + enlaceLegal("condiciones") + " y asumo mis responsabilidades como Cliente. Declaro que soy el titular del negocio o su representante autorizado, y acepto el " + enlaceLegal("contrato") + " y la " + enlaceLegal("privacidad") + (necesitaAnexo() ? ", así como el " + enlaceLegal("anexo") : "") + ".";
+    sp.innerHTML = "Yo, <b>" + esc(nombreBonito()) + "</b>, con cédula o RUC <b>" + esc(I.soloNumeros(v("ruc"))) + "</b>, compro <b>" + queCompra() + "</b> por <b>" + I.dinero(total()) + "</b>. Revisé lo que compro y la prueba cuando existe, leí las " + enlaceLegal("condiciones") + " y asumo mis responsabilidades como Cliente, incluido el cuidado de mis claves y equipos. Declaro que soy el titular del negocio o su representante autorizado, y acepto el " + enlaceLegal("contrato") + " y la " + enlaceLegal("privacidad") + (necesitaAnexo() ? ", así como el " + enlaceLegal("anexo") : "") + ".";
     $("txtAnexo").innerHTML = "Acepto el " + enlaceLegal("anexo") + ".";
     $("filaAnexo").classList.add("oculto");
   }

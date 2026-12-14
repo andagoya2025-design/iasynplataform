@@ -98,7 +98,7 @@
 <script>
 (function(){
   var I=window.IASYN,$=function(i){return document.getElementById(i)},q=new URLSearchParams(location.search),c=q.get("c")||"",k=q.get("k")||"";
-  var ESTADOS={Nueva:"⏳ Preparando tu precio",Cotizada:"💬 Lista para ti",Aceptada:"🧾 Pago en revisión",Pagada:"✅ Pagada",Rechazada:"Cerrada"};
+  var ESTADOS={Nueva:"⏳ Preparando tu precio",Cotizada:"💬 Lista para ti",Aceptada:"🧾 Pago en revisión","Pagada 50 %":"💵 Pagada 50 % · falta el saldo",Pagada:"✅ Pagada",Rechazada:"Cerrada"};
   function err(m){$("vCarga").classList.add("oculto");$("vErr").classList.remove("oculto");if(m)$("errMsg").textContent=m;document.dispatchEvent(new Event("iasyn:listo"))}
   function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(x){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[x]})}
   function fila(a,b,t){return '<div class="cot-fila'+(t?" tot":"")+'"><span>'+a+'</span><b>'+b+'</b></div>'}
@@ -120,7 +120,7 @@
     }
     $("filas").innerHTML=f;$("nota").textContent=x.nota||"";
     if(x.tipo==="dominio"){$("bDom").classList.remove("oculto");
-      $("domTxt").textContent=x.estado==="Pagada"?(x.dominio_estado==="Conectado"?"✅ Tu dominio ya está conectado a tu página.":"🔧 Estamos conectando tu dominio. Te avisamos cuando esté listo."):"Cotizamos tu dominio junto con la página. Se conecta después del pago.";}
+      $("domTxt").textContent=/^Pagada/.test(x.estado)?(x.dominio_estado==="Conectado"?"✅ Tu dominio ya está conectado a tu página.":"🔧 Estamos conectando tu dominio. Te avisamos cuando esté listo."):"Cotizamos tu dominio junto con la página. Se conecta después del pago.";}
     var a="";
     if(x.pagable)a+='<a class="btn btn-oro" href="comprar.html?cot='+encodeURIComponent(x.codigo)+'&k='+encodeURIComponent(k)+'">'+(x.estado==="Aceptada"?"Ver mi pago":"Aceptar y pagar")+'</a>';
     a+='<a class="btn btn-verde" target="_blank" rel="noopener" href="'+esc(wa)+'">Preguntar por WhatsApp</a>';

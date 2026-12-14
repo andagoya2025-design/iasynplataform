@@ -5,7 +5,7 @@
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.13.1";
+var VERSION = "1.14.0";
 // 1.11.0 · (11/12) ACEPTACIÓN DEL CONTRATO CON PRUEBA (hoja «Aceptaciones», interruptor «aceptacion_activa» = no) y LÍMITES DE CAMBIOS de tarjetas por mes (hoja «LimitesTarjeta», interruptor «limites_activos» = no). Todo lo variable vive en la hoja Configuracion. Correos del cliente y del dueño: sin cambios (correoCliente, avisar, tablaItems, reenviarCorreo, claveCliente idénticas).
 var VERSION_CATALOGO = "1.10.11"; // 1.10.11: IASYN Médico 1/2/3 médicos y licencia de 2 años (una sola migración, no toca precios que ya cambiaste).
 // 1.10.12 · Multiplicadores de 2/3 años leídos con cuidado (si la hoja guarda 1,6 como fecha o texto, usa el valor de fábrica y no cobra $0). Cotizaciones: freno general contra abuso del formulario (máx. 20 solicitudes por hora en total y 3 por correo) para no gastar la cuota de correo ni escribir a terceros. Nada más cambia.
@@ -31,7 +31,7 @@ var HOJAS = {
   Tarjetas: ["id", "fecha", "actualizada", "estado", "plan", "nombre", "celular", "pin", "clave", "datos", "logo", "portada", "fondo", "venta", "publicada", "galeria", "f01_op", "url_publica", "id_carpeta", "url_carpeta", "id_propietario"], // 1.10.10: al final, se agregan solas
   /* 1.11.0 · prueba de que el cliente aceptó (una fila por compra; no se borra ni se edita desde el panel) */
   IntencionesContrato: ["id", "fecha_utc", "vence_utc", "huella", "snapshot", "evidencia", "venta_reservada", "envio_hash", "expediente_estado", "expediente_url"],
-  Aceptaciones: ["codigo", "fecha", "contrato_version", "contrato_hash", "privacidad_version", "privacidad_hash", "anexo_version", "anexo_hash", "casillas", "nombre", "identificacion", "correo", "celular", "ciudad", "pais", "navegador"],
+  Aceptaciones: ["codigo", "fecha", "contrato_version", "contrato_hash", "privacidad_version", "privacidad_hash", "anexo_version", "anexo_hash", "casillas", "nombre", "identificacion", "correo", "celular", "ciudad", "pais", "navegador", "condiciones_version", "condiciones_hash"], // 1.14.0: + condiciones
   /* 1.11.0 · uso mensual de cambios por tarjeta + extras que da el dueño (valen solo ese mes) */
   LimitesTarjeta: ["tarjeta_id", "mes", "imagenes", "logos", "textos", "extra_imagenes", "extra_logos", "extra_textos", "nota"]
 };
@@ -166,7 +166,7 @@ function doPost(e) {
       case "todasMisCompras": return salida(todasMisCompras(d)); // 1.10.7: enlace personal «📋 Todas tus compras»
       case "estadoCompra": return salida(estadoCompra(d.codigo)); // 1.4.3
       case "revisionCliente": return salida(revisionCliente(d)); // 1.10.14
-      case "pagarSaldo": return salida(f01DespuesVenta(pagarSaldo(d), String(d.codigo || "").trim().toUpperCase())); // 1.9.0
+      case "pagarSaldo": { var cps = String(d.codigo || "").trim().toUpperCase(), rps = f01DespuesVenta(pagarSaldo(d), cps); if (rps && rps.ok) expedienteDespuesSaldo(cps); return salida(rps); } // 1.9.0 · 1.14.0 expediente con el comprobante del saldo
       case "validarLicencia": return salida(validarLicencia(d)); // 1.10.0: paso 1 del instalador
       case "amarrarLicencia": return salida(amarrarLicencia(d)); // 1.10.0: al terminar de instalar (una sola vez)
     }
@@ -174,12 +174,12 @@ function doPost(e) {
     if (!u) return salida({ ok: false, sesion: false, mensaje: "Tu sesión terminó. Ingresa otra vez." });
     switch (d.accion) {
       case "resumen": return salida(resumen());
-      case "ventas": return salida({ ok: true, datos: filas("Ventas").reverse() });
+      case "ventas": return salida({ ok: true, datos: ventasConExpediente(filas("Ventas").reverse(), u) }); // 1.14.0
       case "confirmarVenta": return salida(f01DespuesVenta(cotDespues(confirmarVenta(d, u), d.codigo, "pagada"), d.codigo));
       case "rechazarVenta": return salida(cotDespues(rechazarVenta(d, u), d.codigo, "liberar"));
       case "avanceVenta": return salida(avanceVenta(d, u)); // 1.5.0
       case "enlaceEntrega": return salida(enlaceEntrega(d, u)); // 1.10.15
-      case "cobrarSaldo": return salida(f01DespuesVenta(cobrarSaldo(d, u), d.codigo)); // 1.9.0
+      case "cobrarSaldo": return salida(f01DespuesVenta(cotDespues(cobrarSaldo(d, u), d.codigo, "saldo"), d.codigo)); // 1.9.0 · 1.14.0 cotización «Pagada» al cobrar el saldo
       case "anularVenta": return salida(f01DespuesVenta(cotDespues(pausarTarjetasAnuladas(anularVenta(d, u), u), d.codigo, "liberar"), d.codigo)); // 1.5.0
       case "clientes": return salida({ ok: true, datos: filas("Clientes").reverse() });
       case "clavesClientes": return salida(clavesClientes()); // 1.10.7: el panel arma «📋 Todas tus compras» en cada WhatsApp
@@ -325,6 +325,20 @@ function activarLegal1131() {
     bitacora("sistema", "legal", "Condiciones de la compra C-1.1 activadas con huella");
   } finally { lock.releaseLock(); }
 }
+/* 1.14.0 · contrato L-1.4 (cl. 22 datos, seguridad e incidentes) y Condiciones C-1.2. Una sola vez; respeta cambios posteriores del panel. */
+function activarLegal1140() {
+  var pr = PropertiesService.getScriptProperties();
+  if (pr.getProperty("legal_ec_1140") === "1" || pr.getProperty("legal_ec_1120") !== "1" || !instalado()) return;
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    if (pr.getProperty("legal_ec_1140") === "1") return;
+    var fijar = function (k, val) { var r = buscarFila("Configuracion", "clave", k); if (r) poner(r, "Configuracion", "valor", val); else agregar("Configuracion", { clave: k, valor: val }); };
+    fijar("contrato_version", "L-1.4"); fijar("contrato_hash", "8aece1ff4f1c7009541f74aad2769d56ec68b7565bec06e8799c5b956f8a1234");
+    fijar("condiciones_version", "C-1.2"); fijar("condiciones_hash", "aae6588206832e6ba81cb904dd63492e4f3bd758fa99d0147af1b3ea34fc5ba0");
+    SpreadsheetApp.flush(); pr.setProperty("legal_ec_1140", "1"); borrarCachePublico();
+    bitacora("sistema", "legal", "Contrato L-1.4 y Condiciones C-1.2 activados");
+  } finally { lock.releaseLock(); }
+}
 function activarLegalEcuador() {
   var pr = PropertiesService.getScriptProperties();
   if (pr.getProperty("legal_ec_1120") === "1" || !instalado()) return;
@@ -345,6 +359,7 @@ function publico() {
   activarLegalEcuador(); // 1.12.0
   activarLegal1130(); // 1.13.0
   activarLegal1131(); // 1.13.1
+  activarLegal1140(); // 1.14.0
   var c = CacheService.getScriptCache(), g = c.get("publico");
   if (g) return JSON.parse(g);
   migrarCatalogo();
@@ -431,10 +446,12 @@ function itemsDeCompra(d, cfg) {
   var cat = catalogoVenta(), out = [], total = 0;
   for (var i = 0; i < lista.length; i++) {
     var it = lista[i] || {}, k = String(it.sistema_id || "") + "|" + String(it.opcion_id || ""), c = cat[k];
-    if (String(it.sistema_id || "") === "cotizacion") { var qc = cotParaCompra(it); if (qc.error) return { error: qc.error }; out.push(qc.item); total += qc.item.subtotal; continue; } // 1.10.11: página web cotizada
+    if (String(it.sistema_id || "") === "cotizacion") { var qc = cotParaCompra(it, d); if (qc.error) return { error: qc.error }; out.push(qc.item); total += qc.item.subtotal; continue; } // 1.10.11: página web cotizada
     if (!c || !(c.precio >= 0)) return { error: "«" + limpio(it.sistema || it.sistema_id, 60) + " " + limpio(it.opcion || it.opcion_id, 40) + "» ya no está disponible. Quítalo del carrito." };
     /* 1.10.6 · la renovación Elite es de UNA tarjeta: tiene que venir con su código */
     if (it.sistema_id === "tarjeta-servicio" && it.opcion_id === "renovacion" && !(/^[a-z0-9-]{1,40}$/.test(String(it.tarjeta_id || "")) && filaTarjeta(String(it.tarjeta_id)))) return { error: "Para renovar, ábrelo desde «Mi Tarjeta» (así sabemos cuál es tu tarjeta)." };
+    /* 1.14.0 · una tarjeta solo se compra, renueva o amplía con el WhatsApp con que se diseñó */
+    if (/^[a-z0-9-]{1,40}$/.test(String(it.tarjeta_id || "")) && d && celularOk(d.celular)) { var Tj = filaTarjeta(String(it.tarjeta_id)); if (!Tj) return { error: "No encontramos esa tarjeta. Ábrela otra vez desde «Mi Tarjeta»." }; if (Tj.celular && celularOk(Tj.celular) !== celularOk(d.celular)) return { error: "Esta tarjeta se diseñó con otro WhatsApp. Escribe el mismo número con que la diseñaste, o escríbenos al 0986535080." }; }
     var dur = ["1a", "2a", "3a", "sv"].indexOf(it.duracion_id) >= 0 ? it.duracion_id : "1a";
     var unico = PAGO_UNICO.indexOf(String(it.sistema_id)) >= 0;
     if (it.cantidad != null && it.cantidad !== 1) return {error:"Cantidad no válida."};
@@ -497,14 +514,16 @@ function crearCompra(d) {
       var R = buscarFila("IntencionesContrato","id",id);
       if (!R) return {ok:false,mensaje:"No encontramos la aceptación registrada."};
 
+      var envioHash = f01Digest(JSON.stringify([porWa, tipo, porWa ? "" : String(d.archivo.b64), String(d.medio || ""), String(d.nota || "")]));
+      if (R.o.venta_reservada && R.o.envio_hash === envioHash && buscarFila("Ventas","codigo",R.o.venta_reservada)) return {ok:true,codigo:R.o.venta_reservada,total:PP.total,a_pagar:PP.a_pagar,saldo:PP.saldo,descuento:PP.descuento,items:I,repetida:true}; // 1.14.0: ya llegó
       var S = snapshotContratacion(d,mapa("Configuracion","clave","valor"));
       if (!S.ok) return S;
+      if (!(Date.parse(R.o.vence_utc)>Date.now())) return {ok:false,reconciliar:true,mensaje:"Tu aceptación venció. Vuelve a marcar la casilla y envía otra vez. Si ya pagaste, usa el mismo comprobante: no tienes que pagar de nuevo."}; // 1.14.0
       if (!(Date.parse(R.o.vence_utc)>Date.now()) || R.o.huella!==S.huella || R.o.snapshot!==S.snapshot || JSON.stringify(I)!==JSON.stringify(JSON.parse(S.snapshot).items) || JSON.stringify(PP)!==JSON.stringify(S.plan)) return {ok:false,reconciliar:true,mensaje:"La oferta cambió o venció. Si ya pagaste, contacta a IASYN antes de repetir el pago."};
       if (!R.o.venta_reservada) {
         var duplicada = filas("IntencionesContrato").some(function(x){return x.id!==id && x.huella===S.huella && x.snapshot===S.snapshot && x.venta_reservada && Date.parse(x.vence_utc)>Date.now();});
         if (duplicada) return {ok:false,reconciliar:true,mensaje:"Ya existe un envío equivalente en revisión. No repitas el pago; contacta a IASYN."};
       }
-      var envioHash = f01Digest(JSON.stringify([porWa, tipo, porWa ? "" : String(d.archivo.b64), String(d.medio || ""), String(d.nota || "")]));
       if (R.o.venta_reservada && R.o.envio_hash !== envioHash) return {ok:false,reconciliar:true,mensaje:"El envío reservado no coincide. Contacta a IASYN."};
       if (R.o.venta_reservada) {
         var existente = buscarFila("Ventas","codigo",R.o.venta_reservada);
@@ -604,11 +623,13 @@ function prepararContratacion(d) {
     if (!S.ok) return S;
     var anterior = buscarFila("IntencionesContrato","id",id);
     if (anterior) {
-      if (anterior.o.huella !== S.huella || anterior.o.snapshot !== S.snapshot || !(Date.parse(anterior.o.vence_utc) > Date.now())) return {ok:false,mensaje:"La aceptación cambió o venció. Vuelve a aceptar."};
+      if (anterior.o.huella !== S.huella || anterior.o.snapshot !== S.snapshot || !(Date.parse(anterior.o.vence_utc) > Date.now())) return {ok:false,mensaje:"Tu aceptación venció o cambió. Vuelve a marcar la casilla."};
       return {ok:true,intencion_id:id,vence_utc:anterior.o.vence_utc};
     }
-    var fecha = new Date(), vence = new Date(fecha.getTime()+30*60000).toISOString();
-    agregar("IntencionesContrato",{id:id,fecha_utc:fecha.toISOString(),vence_utc:vence,huella:S.huella,snapshot:S.snapshot,evidencia:JSON.stringify(S.evidencia)});
+    var fecha = new Date(), vence = new Date(fecha.getTime()+24*3600000).toISOString(); // 1.14.0: 24 horas (antes 30 minutos)
+    var evj = JSON.stringify(S.evidencia);
+    if (evj.length > 49000 || String(S.snapshot).length > 49000) { bitacora("sistema", "aceptación", "Texto legal demasiado largo para una celda (" + evj.length + "). Revisar."); return {ok:false,mensaje:"No pudimos registrar tu aceptación. Escríbenos por WhatsApp al 0986535080."}; } // 1.14.0: límite de 50.000 por celda
+    agregar("IntencionesContrato",{id:id,fecha_utc:fecha.toISOString(),vence_utc:vence,huella:S.huella,snapshot:S.snapshot,evidencia:evj});
     SpreadsheetApp.flush();
     return {ok:true,intencion_id:id,vence_utc:vence};
   } finally {lock.releaseLock();}
@@ -637,11 +658,11 @@ function expedienteLegal(cod) {
     var snap=JSON.parse(T.snapshot), ev=JSON.parse(T.evidencia);
     ["contrato","privacidad","anexo","condiciones"].forEach(function(k){
       var doc=snap.documentos[k], e=ev[k];
-      if(JSON.stringify(doc)!==JSON.stringify(e)|| (doc && k!=="condiciones" && (A[k+"_version"]!==doc.version||A[k+"_hash"]!==doc.hash)))throw Error("Evidencia inconsistente: "+k);
+      if(JSON.stringify(doc)!==JSON.stringify(e)|| (doc && (k!=="condiciones" || A.condiciones_version) && (A[k+"_version"]!==doc.version||A[k+"_hash"]!==doc.hash)))throw Error("Evidencia inconsistente: "+k); // 1.14.0: condiciones se comparan si la fila las tiene
     });
     var root=f01Privado(DriveApp.getFolderById(f01Props().getProperty("F01_BACKUP_ROOT_ID")));
     var cliente=f01Etiqueta(((snap.identidad||[])[4]||"")+" "+((snap.identidad||[])[0]||""),"Cliente"); // 1.13.1: Expedientes legales EC / <cedula nombre> / <compra>
-    var folder=f01Privado(f01Folder(f01Privado(f01Folder(f01Privado(f01Folder(root,"Expedientes legales EC")),cliente)),cod));
+    var folder=f01Privado(f01Folder(f01Privado(expedienteCarpetaCliente(f01Privado(f01Folder(root,"Expedientes legales EC")),(snap.identidad||[])[4],cliente)),cod)); // 1.14.0: por cédula
     var base=f01Etiqueta(snap.identidad[0],"Cliente").replace(/ /g,"_")+"_"+cod+"_"+Utilities.formatDate(new Date(T.fecha_utc),"America/Guayaquil","yyyy-MM-dd");
     var manifest={schema:"IASYN-EVIDENCIA-1",venta:cod,intencion:T.id,fecha_utc:T.fecha_utc,huella:T.huella,contratacion:snap,evidencia:ev,aceptacion:A};
     var json=JSON.stringify(manifest,null,2), name="01_EVIDENCIA_"+base+".json";
@@ -659,13 +680,25 @@ function expedienteLegal(cod) {
     archivos.push(expedientePdfUnico(folder,"05_CONSTANCIA_"+base+".pdf","Constancia de aceptación electrónica",constanciaLegible(cod,T,snap)));
     archivos.push(expedientePdfUnico(folder,"06_RESUMEN_"+base+".pdf","Resumen de contratación",resumenLegible(cod,snap)));
     if(V.comprobante) archivos.push(expedienteReciboUnico(folder,V.comprobante,base));
+    if(V.comprobante2) archivos.push(expedienteReciboUnico(folder,V.comprobante2,base,"07B_COMPROBANTE_SALDO_",String(V.comprobante2).slice(-6))); // 1.14.0
     var lista=archivos.map(function(f){return {nombre:f.getName(),id:f.getId(),sha256:expedienteHashBytes(f.getBlob().getBytes())};});
     lista.push({nombre:file.getName(),id:file.getId(),sha256:expedienteHashBytes(file.getBlob().getBytes())});
-    var mtxt=JSON.stringify({venta:cod,comprobante:V.comprobante?"archivado":"pendiente de entrega externa",archivos:lista},null,2), mnom="08_MANIFIESTO_"+base+".json", mit=folder.getFilesByName(mnom);
+    var mobj={venta:cod,comprobante:V.comprobante?"archivado":"pendiente de entrega externa",archivos:lista}; if(V.comprobante2) mobj={venta:cod,comprobante:mobj.comprobante,comprobante_saldo:"archivado",archivos:lista}; // 1.14.0
+    var mtxt=JSON.stringify(mobj,null,2), mnom="08_MANIFIESTO_"+base+".json", mit=folder.getFilesByName(mnom);
     if(mit.hasNext() && f01Privado(mit.next()).getBlob().getDataAsString("UTF-8")!==mtxt) mnom="08_MANIFIESTO_"+base+"_"+Utilities.formatDate(new Date(),"UTC","yyyyMMdd'T'HHmmss'Z'")+".json"; // 1.13.1: no se reemplaza, se agrega una version nueva
     expedienteTextoUnico(folder,mnom,mtxt);
     return {ok:true,codigo:cod,carpeta:folder.getUrl(),evidencia:file.getUrl(),documentos_completos:true,comprobante_archivado:!!V.comprobante};
   }finally{lock.releaseLock();}
+}
+/* 1.14.0 · cuando el cliente sube el comprobante del saldo, el expediente se completa (solo compras con aceptación registrada) */
+function expedienteDespuesSaldo(cod){ try{ if(!buscarFila("IntencionesContrato","venta_reservada",cod)) return; }catch(e){ return; } expedienteDespuesCompra(cod); }
+/* 1.14.0 · Expedientes legales EC / <cédula nombre>: si el nombre se corrigió, se usa la carpeta que ya empieza con esa cédula. No mueve ni renombra nada. */
+function expedienteCarpetaCliente(parent,ced,etiqueta){
+  var it=parent.getFoldersByName(etiqueta); if(it.hasNext()){var f=it.next();if(it.hasNext())throw Error("Carpeta de cliente duplicada");return f;}
+  ced=String(ced||"").replace(/\D/g,"");
+  if(ced.length>=10){var todas=parent.getFolders(),hay=[];while(todas.hasNext()){var c=todas.next(),n=String(c.getName());if(n===ced||n.indexOf(ced+" ")===0)hay.push(c);}
+    if(hay.length===1)return hay[0]; if(hay.length>1)throw Error("Varias carpetas con la cédula "+ced);}
+  return parent.createFolder(etiqueta);
 }
 function expedienteDespuesCompra(cod){
   try{
@@ -675,17 +708,18 @@ function expedienteDespuesCompra(cod){
     try{var r=buscarFila("IntencionesContrato","venta_reservada",cod);if(r)poner(r,"IntencionesContrato","expediente_estado","REVISAR");bitacora("sistema","expediente legal",cod+" · "+String(e.message||e).slice(0,160));}catch(ignore){}
   }
 }
-function expedienteReciboUnico(folder,id,base){
+function expedienteReciboUnico(folder,id,base,pre,suf){ // 1.14.0: pre/suf para el comprobante del saldo
   var original=DriveApp.getFileById(id);
   if(original.isTrashed())throw Error("Comprobante original en papelera");
   var blob=original.getBlob(),tipo=blob.getContentType(),ext={"application/pdf":".pdf","image/jpeg":".jpg","image/png":".png","image/webp":".webp"}[tipo];
   if(!ext)throw Error("Formato de comprobante no reconocido");
-  var name="07_COMPROBANTE_"+base+ext, hash=expedienteHashBytes(blob.getBytes()),it=folder.getFilesByName(name);
+  var name=(pre||"07_COMPROBANTE_")+base+(suf?"_"+suf:"")+ext, hash=expedienteHashBytes(blob.getBytes()),it=folder.getFilesByName(name);
   if(it.hasNext()){var f=f01Privado(it.next());if(it.hasNext()||expedienteHashBytes(f.getBlob().getBytes())!==hash)throw Error("Comprobante archivado diferente");return f;}
   return f01Privado(folder.createFile(blob.setName(name)));
 }
 function expedienteHashBytes(bytes){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,bytes).map(function(b){return ("0"+((b+256)%256).toString(16)).slice(-2);}).join("");}
 /* 1.13.0 · constancia y resumen en lenguaje claro (el JSON completo sigue en 01_EVIDENCIA y 08_MANIFIESTO) */
+function conCl22(v){var m=/^L-(\d+)\.(\d+)$/.exec(String(v||""));return !!m&&(Number(m[1])>1||Number(m[2])>=4);} // 1.14.0: L-1.4 en adelante tiene la cl. 22
 function constanciaLegible(cod,T,snap){
   var id=snap.identidad||[],D=snap.documentos||{},f=new Date(T.fecha_utc);
   var L=["CONSTANCIA DE ACEPTACIÓN ELECTRÓNICA · IASYN DIGITAL","","Compra: "+cod,
@@ -693,7 +727,7 @@ function constanciaLegible(cod,T,snap){
     "CLIENTE","Nombre: "+(id[0]||""),"Cédula o RUC: "+(id[4]||""),"Negocio o profesión: "+(id[3]||""),"Correo: "+(id[2]||"")+" · Celular: "+(id[1]||"")+" · Ciudad: "+(id[5]||""),"",
     "LO QUE COMPRÓ"].concat(resumenLineas(snap)).concat(["","DOCUMENTOS ACEPTADOS (versión y código de verificación SHA-256)"]);
   [["Contrato de licencia","contrato"],["Política de privacidad","privacidad"],["Anexo de datos de pacientes","anexo"],["Condiciones de la compra","condiciones"]].forEach(function(x){var o=D[x[1]];if(o)L.push("- "+x[0]+" "+o.version+" · "+o.hash);});
-  L.push("","El Cliente marcó la casilla de aceptación antes de pagar, declaró ser el titular del negocio o su representante autorizado, haber revisado lo que compra y la prueba cuando existe, haber leído las Condiciones de la compra y asumir sus responsabilidades como Cliente (cláusula 21 del contrato).","","Huella del registro de contratación: "+T.huella,"Proveedor: ANIBAL ARMANDO VELASCO SANCHEZ · RUC 1204878795001 · IASYN DIGITAL · Ecuador");
+  L.push("","El Cliente marcó la casilla de aceptación antes de pagar, declaró ser el titular del negocio o su representante autorizado, haber revisado lo que compra y la prueba cuando existe, haber leído las Condiciones de la compra y asumir sus responsabilidades como Cliente "+(conCl22((D.contrato||{}).version)?"(cláusulas 21 y 22 del contrato).":"(cláusula 21 del contrato).")+"","","Huella del registro de contratación: "+T.huella,"Proveedor: ANIBAL ARMANDO VELASCO SANCHEZ · RUC 1204878795001 · IASYN DIGITAL · Ecuador");
   return L.join("\n");
 }
 function resumenLineas(snap){var P=snap.plan||{},L=(snap.items||[]).map(function(x){return "- "+(x.cantidad>1?x.cantidad+" × ":"")+x.sistema+(x.opcion&&x.opcion!==x.sistema?" · "+x.opcion:"")+(x.duracion?" · "+x.duracion:"")+(x.subtotal!=null?" · $"+x.subtotal:"");});
@@ -705,10 +739,13 @@ function expedientePdfUnico(folder,nombre,titulo,texto){
   var it=folder.getFilesByName(nombre), metaNombre=nombre+".sha256.json";
   if(it.hasNext()){
     var f=f01Privado(it.next());if(it.hasNext())throw Error("PDF duplicado");
-    var meta=folder.getFilesByName(metaNombre);if(!meta.hasNext())throw Error("PDF sin manifiesto; requiere revisión");
-    var m=JSON.parse(f01Privado(meta.next()).getBlob().getDataAsString("UTF-8"));
-    if(meta.hasNext()||m.fuente!==huella||m.pdf!==expedienteHashBytes(f.getBlob().getBytes()))throw Error("PDF alterado");
-    return f;
+    var meta=folder.getFilesByName(metaNombre);
+    if(meta.hasNext()){
+      var m=JSON.parse(f01Privado(meta.next()).getBlob().getDataAsString("UTF-8"));
+      if(meta.hasNext()||m.fuente!==huella||m.pdf!==expedienteHashBytes(f.getBlob().getBytes()))throw Error("PDF alterado");
+      return f;
+    }
+    f.setName(nombre.replace(/\.pdf$/,"")+"_SIN_MANIFIESTO_"+Utilities.formatDate(new Date(),"UTC","yyyyMMdd'T'HHmmss'Z'")+".pdf"); // 1.14.0: se corto a medias; se conserva y se rehace
   }
   var html='<html><head><meta charset="UTF-8"></head><body style="font-family:Arial;font-size:11pt"><h1>'+esc(titulo)+'</h1><div style="white-space:pre-wrap;word-wrap:break-word">'+esc(texto)+'</div></body></html>';
   var blob=Utilities.newBlob(html,"text/html","documento.html").getAs(MimeType.PDF).setName(nombre);
@@ -729,7 +766,7 @@ function expedienteTextoUnico(folder,nombre,contenido){
 function guardarAceptacion(cod, d, reg) {
   agregar("Aceptaciones", { codigo: cod, fecha: ahora(), contrato_version: reg.contrato.version, contrato_hash: reg.contrato.hash, privacidad_version: reg.privacidad.version, privacidad_hash: reg.privacidad.hash,
     anexo_version: reg.anexo ? reg.anexo.version : "", anexo_hash: reg.anexo ? reg.anexo.hash : "", casillas: "contrato+privacidad" + (reg.anexo ? "+anexo" : ""),
-    nombre: limpio(d.nombre, 100), identificacion: limpio(d.ruc, 20), correo: limpio(d.correo, 100), celular: limpio(d.celular, 20), ciudad: limpio(d.ciudad, 60), pais: limpio(d.pais, 60), navegador: reg.navegador });
+    nombre: limpio(d.nombre, 100), identificacion: limpio(d.ruc, 20), correo: limpio(d.correo, 100), celular: limpio(d.celular, 20), ciudad: limpio(d.ciudad, 60), pais: limpio(d.pais, 60), navegador: reg.navegador, condiciones_version: reg.condiciones ? reg.condiciones.version : "", condiciones_hash: reg.condiciones ? reg.condiciones.hash : "" }); // 1.14.0
 }
 function urlLegal(prefijo, version) { return String(urlPanel()).replace(/panel(\.html)?([?#].*)?$/, "") + "legal/" + prefijo + "-" + version + ".html"; }
 function correoAceptacion(to, cod, reg, d, items, tot) { // correo APARTE (usa correoCliente tal cual; no cambia ninguna función de correo)
@@ -739,7 +776,7 @@ function correoAceptacion(to, cod, reg, d, items, tot) { // correo APARTE (usa c
     if (reg.condiciones) f.push(["Condiciones de la compra", "condiciones-compra", reg.condiciones]); // 1.13.1
     var li = f.map(function (x) { return '<li><a href="' + urlLegal(x[1], x[2].version) + '">' + x[0] + "</a> · versión " + x[2].version + '<br><span style="color:#777;font-size:12px">Huella: ' + x[2].hash.slice(0, 16) + "…</span></li>"; }).join("");
     var quien = d ? "<p><b>Aceptado por:</b> " + limpio(d.nombre, 120) + " · cédula/RUC " + limpio(d.ruc, 20) + " · " + limpio(d.negocio, 120) + "<br><b>Fecha y hora:</b> " + Utilities.formatDate(new Date(), "America/Guayaquil", "dd/MM/yyyy HH:mm:ss") + " (Ecuador)" + (items ? "<br><b>Compra:</b> " + textoItems(items).join(" + ").slice(0, 400) + " · <b>$" + tot + "</b>" : "") + "</p>" : "";
-    correoCliente(to, "Tu aceptación · compra " + cod, "<h2>Guardamos tu aceptación</h2>" + quien + "<p>Al pagar la compra <b>" + cod + "</b> aceptaste estos documentos. Cada enlace abre la versión exacta que aceptaste:</p><ul>" + li + "</ul><p>Al aceptar declaraste que revisaste lo que compras y asumiste tus responsabilidades como Cliente (cláusula 21 del contrato). Guarda este correo como tu copia.</p>");
+    correoCliente(to, "Tu aceptación · compra " + cod, "<h2>Guardamos tu aceptación</h2>" + quien + "<p>Al pagar la compra <b>" + cod + "</b> aceptaste estos documentos. Cada enlace abre la versión exacta que aceptaste:</p><ul>" + li + "</ul><p>Al aceptar declaraste que revisaste lo que compras y asumiste tus responsabilidades como Cliente (" + (conCl22(reg.contrato && reg.contrato.version) ? "cláusulas 21 y 22" : "cláusula 21") + " del contrato). Guarda este correo como tu copia.</p>");
   } catch (e) { try { bitacora("sistema", "correo", "No se pudo enviar la copia de aceptación: " + String(e).slice(0, 150)); } catch (x) {} }
 }
 
@@ -813,6 +850,18 @@ function crearUsuario(us, nombre, clave, rol) {
   var sal = Utilities.getUuid();
   agregar("Usuarios", { usuario: us, nombre: limpio(nombre, 60), sal: sal, hash: hashClave(sal, clave), rol: rol, activo: "sí", creado: ahora() });
 }
+/* 1.14.0 · el panel ve el enlace del expediente legal de cada venta (solo el administrador) */
+function ventasConExpediente(L, u) {
+  if (!u || u.rol !== "Administrador") return L;
+  try {
+    var h = hoja("IntencionesContrato"), cab = cabecera("IntencionesContrato"), n = h.getLastRow() - 1, iv = cab.indexOf("venta_reservada"), iu = cab.indexOf("expediente_url"), ie = cab.indexOf("expediente_estado");
+    if (n < 1 || iv < 0 || iu < 0 || ie < 0) return L;
+    var cv = h.getRange(2, iv + 1, n, 1).getValues(), cu = h.getRange(2, iu + 1, n, 1).getValues(), ce = h.getRange(2, ie + 1, n, 1).getValues(), m = {};
+    for (var i = 0; i < n; i++) if (cv[i][0]) m[String(cv[i][0])] = { u: String(cu[i][0] || ""), e: String(ce[i][0] || "") };
+    L.forEach(function (v) { var x = m[v.codigo]; if (x) { if (/^https:\/\/drive\.google\.com\//.test(x.u)) v.expediente_url = x.u; v.expediente_estado = x.e; } });
+  } catch (e) {}
+  return L;
+}
 function login(d) {
   var us = String(d.usuario || "").trim().toLowerCase(), c = CacheService.getScriptCache();
   var cfg = mapa("Configuracion", "clave", "valor"), max = Number(cfg.intentos_max || 10), mins = Number(cfg.intentos_minutos || 5);
@@ -836,8 +885,14 @@ function sesion(token) {
   if (!token) return null;
   var c = CacheService.getScriptCache(), v = c.get("t_" + token);
   if (!v) return null;
+  /* 1.14.0 · cada operación revisa que el usuario siga activo y con su rol actual (guardado 2 minutos; guardarUsuario lo borra al instante) */
+  var s = JSON.parse(v), k = "ua_" + s.usuario, a = c.get(k);
+  if (a == null) { var r = buscarFila("Usuarios", "usuario", s.usuario); a = JSON.stringify(r ? { activo: String(r.o.activo).toLowerCase() !== "no", rol: r.o.rol } : { activo: false }); c.put(k, a, 120); }
+  a = JSON.parse(a);
+  if (!a.activo) { c.remove("t_" + token); return null; }
+  if (a.rol && a.rol !== s.rol) { s.rol = a.rol; v = JSON.stringify(s); }
   c.put("t_" + token, v, 21600);
-  return JSON.parse(v);
+  return s;
 }
 function guardarUsuario(d, u) {
   if (u.rol !== "Administrador") return { ok: false, mensaje: "Solo el administrador puede manejar usuarios." };
@@ -856,6 +911,7 @@ function guardarUsuario(d, u) {
       var sal = Utilities.getUuid(); poner(r, "Usuarios", "sal", sal); poner(r, "Usuarios", "hash", hashClave(sal, d.clave));
     }
   }
+  CacheService.getScriptCache().remove("ua_" + us); // 1.14.0: el cambio (desactivar, rol) se aplica al instante
   bitacora(u.usuario, "usuario", us);
   return { ok: true };
 }
@@ -908,13 +964,16 @@ function confirmarVenta(d, u) {
     var cli = buscarFila("Clientes", "celular", V.celular);
     if (!cli) agregar("Clientes", { id: codigo("CL"), fecha: ahora(), nombre: V.nombre, celular: V.celular, correo: V.correo, negocio: V.negocio, ruc: V.ruc, ciudad: V.ciudad });
     var hoy = new Date(), lics = [], primero = null, serv = {}; // 1.10.6: serv = servicios de tarjeta confirmados (renovación/extra)
+    /* 1.14.0 · si una confirmación anterior se cortó a medias, se usan las licencias ya creadas (no se duplican) */
+    var pr19 = PropertiesService.getScriptProperties(), previas = filas("Licencias").filter(function (l) { return l.venta === V.codigo; });
+    if (previas.length) bitacora(u.usuario, "confirmación retomada", V.codigo + " · se usan " + previas.length + " licencias ya creadas");
     itemsDeVenta(V).forEach(function (it) {
       /* 1.10.6 · servicio de tarjeta: la renovación alarga 1 año la licencia que la tarjeta YA tiene; el extra no crea licencia */
-      if (it.sistema_id === "tarjeta-servicio") { if (it.opcion_id === "renovacion") { var rn = renovarTarjeta(it.tarjeta_id, u); if (rn) { lics.push(rn); serv.renovada = rn.vence; } else serv.renovar_a_mano = it.tarjeta_id || true; } else serv.extra = true; return; }
+      if (it.sistema_id === "tarjeta-servicio") { if (it.opcion_id === "renovacion") { var mk = "ren_" + V.codigo + "_" + it.tarjeta_id, yaR = pr19.getProperty(mk); if (yaR) { serv.renovada = yaR; return; } var rn = renovarTarjeta(it.tarjeta_id, u); if (rn) { pr19.setProperty(mk, rn.vence); lics.push(rn); serv.renovada = rn.vence; } else serv.renovar_a_mano = it.tarjeta_id || true; } else serv.extra = true; return; }
       var fin = new Date(hoy); if (it.duracion_id === "3a") fin.setFullYear(fin.getFullYear() + 3); else if (it.duracion_id === "2a") fin.setFullYear(fin.getFullYear() + 2); else fin.setFullYear(fin.getFullYear() + 1);
       var vence = it.duracion_id === "sv" ? "Sin vencimiento" : f(fin);
       if (it.sistema_id === "tarjeta-digital" && it.opcion_id !== "elite") vence = "Sin vencimiento"; // 1.10.6 · Básica y Pro = pago único, no vencen
-      for (var k = 0; k < Math.max(1, Number(it.cantidad) || 1); k++) {
+      for (var k = 0; !previas.length && k < Math.max(1, Number(it.cantidad) || 1); k++) {
         var lic = codigo("IAS");
         agregar("Licencias", { codigo: lic, fecha: ahora(), cliente: V.nombre, negocio: V.negocio, celular: V.celular, sistema: it.sistema, opcion: it.opcion,
           duracion: it.duracion, inicio: f(hoy), vence: vence, estado: "Activa", venta: V.codigo, total: Math.round(Number(it.subtotal) / Math.max(1, Number(it.cantidad) || 1) * 100) / 100,
@@ -924,6 +983,7 @@ function confirmarVenta(d, u) {
         if (!primero) primero = lics[0];
       }
     });
+    previas.forEach(function (l) { lics.push({ codigo: l.codigo, sistema: l.sistema, opcion: l.opcion, vence: l.vence, dur: l.duracion }); }); if (!primero && lics.length) primero = lics[0]; // 1.14.0
     poner(r, "Ventas", "estado", "Confirmada"); poner(r, "Ventas", "revisado_por", u.usuario); poner(r, "Ventas", "fecha_revision", ahora()); poner(r, "Ventas", "licencia", lics.map(function (x) { return x.codigo; }).join(", "));
     poner(r, "Ventas", "avance", "Pago verificado"); historial(r, V, "Pago verificado por " + u.usuario);
     /* 1.9.0: cuánto pagó y cuánto falta (compras viejas sin «a_pagar» = pagó todo) */
@@ -1824,7 +1884,7 @@ function cotTotal(C) { return r2(cotNum(C.precio_pagina) + cotNum(C.precio_domin
 function cotUrl(c, k) { return String(urlPanel()).replace(/panel(\.html)?([?#].*)?$/, "cotizacion") + "?c=" + encodeURIComponent(c) + "&k=" + encodeURIComponent(k); }
 function cotHist(r, txt) { poner(r, "Cotizaciones", "historial", String((r.o.historial ? r.o.historial + "\n" : "") + ahora() + " · " + txt).slice(-2000)); }
 function cotPublica(C) {
-  var con = ["Cotizada", "Aceptada", "Pagada"].indexOf(C.estado) >= 0;
+  var con = ["Cotizada", "Aceptada", "Pagada 50 %", "Pagada"].indexOf(C.estado) >= 0;
   return { codigo: C.codigo, estado: C.estado, cliente: String(C.nombre || "").trim().split(/\s+/)[0], negocio: C.negocio, tipo: C.tipo, necesidades: C.necesidades,
     dominio_deseado: C.dominio_deseado, tiene_dominio: C.tiene_dominio, precio_pagina: con ? cotNum(C.precio_pagina) : "", precio_dominio: con ? cotNum(C.precio_dominio) : "",
     total: con ? cotTotal(C) : "", nota: con ? C.nota : "", dominio_estado: C.dominio_estado || "", pagable: C.estado === "Cotizada" || C.estado === "Aceptada" };
@@ -1902,18 +1962,20 @@ function cotDominio(d, u) {
 }
 function cotCerrar(d, u) {
   var r = buscarFila("Cotizaciones", "codigo", String(d.codigo || "").trim().toUpperCase()); if (!r) return { ok: false, mensaje: "No encontramos esa cotización." };
-  if (["Aceptada", "Pagada"].indexOf(r.o.estado) >= 0) return { ok: false, mensaje: "Ya tiene un pago; no se puede cerrar." };
+  if (["Aceptada", "Pagada 50 %", "Pagada"].indexOf(r.o.estado) >= 0) return { ok: false, mensaje: "Ya tiene un pago; no se puede cerrar." };
   poner(r, "Cotizaciones", "estado", "Rechazada"); cotHist(r, "Cerrada por " + u.usuario + (d.motivo ? ": " + limpio(d.motivo, 120) : "")); bitacora(u.usuario, "cotización cerrada", r.o.codigo);
   return { ok: true };
 }
 /* Línea de compra «Página web · Cotización»: el precio SIEMPRE sale de la hoja, no del navegador */
-function cotParaCompra(it) {
+function cotParaCompra(it, d) { // 1.14.0: d = la compra (para reconocer un reintento de la misma)
   var c = String(it.cot || "").trim().toUpperCase(), k = String(it.k || "").trim().toLowerCase();
   if (!COT_RE.test(c) || !COT_K_RE.test(k)) return { error: "Revisa el enlace de tu cotización." };
   var r = buscarFila("Cotizaciones", "codigo", c); if (!r || String(r.o.k) !== k) return { error: "No encontramos esa cotización." };
   var C = r.o;
   if (["Cotizada", "Aceptada"].indexOf(C.estado) < 0) return { error: "Esta cotización todavía no está lista para pagar." };
-  if (C.venta) { var v = buscarFila("Ventas", "codigo", C.venta); if (v && (v.o.estado === "Por confirmar" || v.o.estado === "Confirmada")) return { error: "Esta cotización ya tiene un pago en proceso." }; }
+  if (C.venta) { var v = buscarFila("Ventas", "codigo", C.venta); if (v && (v.o.estado === "Por confirmar" || v.o.estado === "Confirmada")) {
+    var mismo = false; try { var iid = String((d && d.intencion_id) || ""); if (/^[a-f0-9]{32}$/.test(iid)) { var ri = buscarFila("IntencionesContrato", "id", iid); mismo = !!(ri && ri.o.venta_reservada === C.venta); } } catch (e) {}
+    if (!mismo) return { error: "Esta cotización ya tiene un pago en proceso." }; } } // 1.14.0: el mismo envío repetido sí pasa (y se responde «ya llegó»)
   var total = cotTotal(C); if (!(total > 0)) return { error: "Esta cotización todavía no tiene precio." };
   return { item: { sistema_id: "cotizacion", sistema: "Página web", opcion_id: "cot", opcion: "Cotización " + c + (C.tipo === "dominio" ? " · con dominio propio" : " · económica"), duracion_id: "1a", duracion: "1 año", cantidad: 1, precio: total, subtotal: total, tarjeta_id: "", cot: c } };
 }
@@ -1929,7 +1991,9 @@ function cotDespues(res, codVenta, evento) {
       cots.forEach(function (x) {
         var q = buscarFila("Cotizaciones", "codigo", x.cot); if (!q) return;
         if (evento === "aceptada") { poner(q, "Cotizaciones", "estado", "Aceptada"); poner(q, "Cotizaciones", "venta", cod); cotHist(q, "El cliente envió su pago (" + cod + ")"); }
-        else if (evento === "pagada") { poner(q, "Cotizaciones", "estado", "Pagada"); if (q.o.tipo === "dominio" && !q.o.dominio_estado) poner(q, "Cotizaciones", "dominio_estado", "Pendiente de conectar"); else if (q.o.tipo === "dominio" && q.o.dominio_estado === "Por cotizar") poner(q, "Cotizaciones", "dominio_estado", "Pendiente de conectar"); cotHist(q, "Pago confirmado (" + cod + ")"); }
+        else if (evento === "saldo") { if (!(Number(res.saldo) > 0) && q.o.estado === "Pagada 50 %") { poner(q, "Cotizaciones", "estado", "Pagada"); cotHist(q, "Saldo pagado (" + cod + ")"); } } // 1.14.0
+        else if (evento === "pagada") { poner(q, "Cotizaciones", "estado", Number(res.saldo) > 0 ? "Pagada 50 %" : "Pagada"); // 1.14.0: con saldo pendiente no es «Pagada»
+          if (q.o.tipo === "dominio" && !q.o.dominio_estado) poner(q, "Cotizaciones", "dominio_estado", "Pendiente de conectar"); else if (q.o.tipo === "dominio" && q.o.dominio_estado === "Por cotizar") poner(q, "Cotizaciones", "dominio_estado", "Pendiente de conectar"); cotHist(q, "Pago confirmado (" + cod + ")"); }
         else if (evento === "liberar") { poner(q, "Cotizaciones", "estado", "Cotizada"); poner(q, "Cotizaciones", "venta", ""); cotHist(q, "La venta " + cod + " se rechazó o anuló"); }
       });
       return { ok: true };
