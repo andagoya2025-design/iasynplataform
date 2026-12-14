@@ -34,7 +34,7 @@
 <div class="tarjeta paso-compra" data-paso="1"><a class="volver-compra" id="volverCompra" href="sistemas.html">← Volver a los sistemas</a><h3>🛒 Tu carrito</h3>
 <p class="nota oculto" id="notaTarjeta" style="color:var(--verde);font-weight:600;margin:8px 0"></p>
 <div id="lineas" class="lineas"></div>
-<div class="total"><span>Total a pagar <small class="nota">(tributos según régimen aplicable)</small></span><b id="total">$0</b></div>
+<div class="total"><span>Total a pagar <small class="nota">(precio final)</small></span><b id="total">$0</b></div>
 <p class="nota plan-pago oculto" id="planPago"></p>
 <div class="campo oculto" id="campoModalidad"><label>¿Cómo prefieres pagar?</label><div class="modos" id="modos"><button type="button" class="modo sel" data-modo="Pago completo">💳 Todo ahora<small id="modoCompleto">listo y sin saldos</small></button><button type="button" class="modo" data-modo="50% para empezar y 50% antes de la entrega">🤝 50 % para empezar<small>y 50 % antes de la entrega</small></button></div><select id="selModalidad" hidden aria-hidden="true" tabindex="-1"><option>Pago completo</option><option>50% para empezar y 50% antes de la entrega</option></select></div>
 <ul class="garantias oculto" id="garantias"><li>🔒 Tu pago lo revisa una persona</li><li>🎓 Instalación y 2 h de inducción técnica al sistema</li><li>🛟 Soporte por WhatsApp</li><li>📦 Sigues tu pedido en «Mis compras»</li></ul>
@@ -74,7 +74,7 @@
 <input type="file" id="archivo" accept="image/*,application/pdf" class="oculto">
 <label class="nota porwa" style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;cursor:pointer"><input type="checkbox" id="porWa" style="margin-top:3px;width:20px;height:20px;flex-shrink:0;accent-color:var(--oro)"> <span><b>Prefiero enviar mi comprobante por WhatsApp</b><br>Al terminar te abrimos WhatsApp con el mensaje listo; solo adjuntas la foto.</span></label>
 </div><div class="fila-pasos"><button class="btn btn-gris" type="button" data-ir="2">← Mis datos</button><button class="btn btn-oro" id="btnEnviar" type="submit">Revisar y enviar</button></div>
-<p class="nota centro" style="margin-top:10px">Tus datos se usan solo para tu compra, tu comprobante de venta y tu instalación.</p></div>
+<p class="nota centro" style="margin-top:10px">Tus datos se usan solo para tu compra, tu comprobante de venta y la entrega de lo que compras.</p></div>
 </form></div></section>
 </main>
 <div class="velo-compra oculto" id="veloLegal" role="dialog" aria-modal="true" aria-labelledby="tLegal"><div class="caja-resumen caja-legal"><div class="legal-cab"><h3 id="tLegal">Texto legal</h3><button class="btn btn-gris btn-peq" type="button" id="cerrarLegal" aria-label="Cerrar">✕ Cerrar</button></div><div id="legalCuerpo"></div>
@@ -147,5 +147,5 @@
 <script src="js/datos.js?v=1.11.0"></script>
 <script src="js/iasyn.js?v=1.11.0"></script>
 <script src="js/app.js?v=1.8.0"></script>
-<script src="js/comprar.js?v=1.12.0"></script></body>
+<script src="js/comprar.js?v=1.13.0"></script></body>
 </html>

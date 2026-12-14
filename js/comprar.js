@@ -209,8 +209,8 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("correo"))) return falta("correo", "Revisa tu correo.");
     var pc = v("correo").toLowerCase().split("@"), TIPO = { "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gmail.con": "gmail.com", "gmail.co": "gmail.com", "hotmial.com": "hotmail.com", "hotmal.com": "hotmail.com", "hotmail.con": "hotmail.com", "outlok.com": "outlook.com", "yahoo.con": "yahoo.com", "yaho.com": "yahoo.com" };
     if (TIPO[pc[1]]) return falta("correo", "¿Quisiste escribir " + pc[0] + "@" + TIPO[pc[1]] + "?");
-    if (!v("negocio")) return falta("negocio", "Escribe el nombre de tu negocio.");
-    if (I.soloNumeros(v("ruc")).length < 10) return falta("ruc", "Escribe tu cédula o RUC (10 o 13 números).");
+    if (!v("negocio") || v("negocio").replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, "").length < 3 || /^(.)\1+$/.test(v("negocio").replace(/\s/g, "").toLowerCase()) || /^(..)\1+.?$/.test(v("negocio").replace(/\s/g, "").toLowerCase())) return falta("negocio", "Escribe el nombre real de tu negocio o tu profesión.");
+    var nd = I.soloNumeros(v("ruc")).length; if (nd !== 10 && nd !== 13) return falta("ruc", "Escribe tu cédula (10 números) o tu RUC (13 números).");
     if (!v("ciudad")) return falta("ciudad", "Escribe tu ciudad.");
     try { var o = {}; CAMPOS.forEach(function (k) { o[k] = v(k); }); localStorage.setItem(DATOS, JSON.stringify(o)); } catch (e) {}
     return true;
@@ -346,7 +346,7 @@
 
   /* 1.11.0 · Aceptación con prueba. Solo actúa si la hoja Configuracion tiene aceptacion_activa = sí; si no, todo queda como antes.
      El navegador manda la versión y la huella SHA-256 del texto que el cliente pudo leer; el script las comprueba y las guarda. */
-  var LEGAL = { contrato: ["contrato", "L-1.2", "Contrato de licencia"], privacidad: ["privacidad", "P-1.2", "Política de privacidad"], anexo: ["anexo-datos", "D-1.1", "Anexo de datos de pacientes"], condiciones: ["condiciones-compra", "C-1.0", "Condiciones de la compra"] };
+  var LEGAL = { contrato: ["contrato", "L-1.3", "Contrato de licencia"], privacidad: ["privacidad", "P-1.2", "Política de privacidad"], anexo: ["anexo-datos", "D-1.1", "Anexo de datos de pacientes"], condiciones: ["condiciones-compra", "C-1.1", "Condiciones de la compra"] };
   function aceptOn() { var a = String((I.config || {}).aceptacion_activa || "").toLowerCase(); return a === "sí" || a === "si"; }
   function legalVer(k) { return String((I.config || {})[k + "_version"] || LEGAL[k][1]); }
   function legalUrl(k) { return "legal/" + LEGAL[k][0] + "-" + legalVer(k) + ".html"; }
@@ -361,14 +361,17 @@
       var lab = $("acepto").parentNode, p = $("estasComprando");
       if (!p) { p = document.createElement("p"); p.id = "estasComprando"; p.className = "nota"; p.style.margin = "14px 0 0"; lab.parentNode.insertBefore(p, lab); }
       var L = K.leer();
-      p.innerHTML = L.length ? "🛒 <b>Estás comprando:</b> " + L.map(function (x) { var l = K.linea(x); return ((x.n || 1) > 1 ? x.n + " × " : "") + esc(l.sistema) + (l.opcion !== l.sistema ? " · " + esc(l.opcion) : ""); }).join(", ") + " · <b>" + I.dinero(total()) + "</b>" : "";
+      var cfgE = I.config || {};
+      p.innerHTML = L.length ? "🛒 <b>Estás comprando</b> (a nombre de <b>" + esc(nombreBonito()) + "</b>):<ul style=\"margin:6px 0 0;padding-left:18px\">" + L.map(function (x) { var l = K.linea(x), du = (D.duracion.filter(function (y) { return y.id === x.d; })[0] || {}).nombre, ej = x.t ? "" : cfgE["ejemplo_" + x.s]; return "<li>" + ((x.n || 1) > 1 ? x.n + " × " : "") + "<b>" + esc(l.sistema) + "</b>" + (l.opcion !== l.sistema ? " · " + esc(l.opcion) : "") + (l.unico ? " · pago único" : (du ? " · licencia " + esc(du) : "")) + " · " + I.dinero(l.subtotal) + (ej ? ' · <a href="' + esc(ej) + '" target="_blank" rel="noopener">Pruébalo antes ▸</a>' : "") + "</li>"; }).join("") + "</ul><b>Precio final: " + I.dinero(total()) + "</b>" : "";
     } catch (e) {}
   }
+  function nombreBonito() { return v("nombre").toLowerCase().replace(/(^|[\s-])([a-záéíóúüñ])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+  function queCompra() { try { return K.leer().map(function (x) { var l = K.linea(x); return esc(l.sistema) + (l.opcion !== l.sistema ? " · " + esc(l.opcion) : ""); }).join(", "); } catch (e) { return "lo de mi carrito"; } }
   function pintarAcepto() {
     pintarEstasComprando();
     if (!aceptOn()) return;
     var sp = $("acepto").parentNode.querySelector("span");
-    sp.innerHTML = "Leí las " + enlaceLegal("condiciones") + " (pago, devolución y reembolso). Declaro que soy el titular del negocio o su representante autorizado, y acepto el " + enlaceLegal("contrato") + " y la " + enlaceLegal("privacidad") + (necesitaAnexo() ? ", así como el " + enlaceLegal("anexo") : "") + ".";
+    sp.innerHTML = "Yo, <b>" + esc(nombreBonito()) + "</b>, con cédula o RUC <b>" + esc(I.soloNumeros(v("ruc"))) + "</b>, compro <b>" + queCompra() + "</b> por <b>" + I.dinero(total()) + "</b>. Revisé lo que compro y la prueba cuando existe, leí las " + enlaceLegal("condiciones") + " y asumo mis responsabilidades como Cliente. Declaro que soy el titular del negocio o su representante autorizado, y acepto el " + enlaceLegal("contrato") + " y la " + enlaceLegal("privacidad") + (necesitaAnexo() ? ", así como el " + enlaceLegal("anexo") : "") + ".";
     $("txtAnexo").innerHTML = "Acepto el " + enlaceLegal("anexo") + ".";
     $("filaAnexo").classList.add("oculto");
   }
@@ -509,7 +512,7 @@
   function cerrarLegal() { $("veloLegal").classList.add("oculto"); var a = document.activeElement; if (a && a.blur) a.blur(); }
   function verLegal(k) {
     var cuerpo = $("legalCuerpo");
-    $("tLegal").textContent = LEGAL[k][2] + " · versión " + legalVer(k); $("legalAbrir").href = legalUrl(k);
+    $("tLegal").textContent = LEGAL[k][2] + " · versión " + legalVer(k) + (v("nombre") ? " · lo aceptas como " + nombreBonito() + (v("ruc") ? " (" + I.soloNumeros(v("ruc")) + ")" : "") : ""); $("legalAbrir").href = legalUrl(k);
     cuerpo.innerHTML = '<p class="nota">Cargando el texto…</p>'; $("veloLegal").classList.remove("oculto"); $("veloLegal").querySelector(".caja-resumen").scrollTop = 0; $("cerrarLegal2").focus();
     fetch(legalUrl(k), { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (h) {
       var doc = new DOMParser().parseFromString(h, "text/html"), n = doc.getElementById("texto-legal"); if (!n) throw 0;

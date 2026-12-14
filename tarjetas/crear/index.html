@@ -352,7 +352,7 @@ input.vale{border-color:#1fa855!important;box-shadow:0 0 0 2px rgba(31,168,85,.3
   <div class="fin" id="paso1">
     <label id="boxPin">Crea una clave de 4 números <small>con tu WhatsApp y esta clave vuelves a tu diseño desde cualquier teléfono</small><input id="pin" type="tel" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" autocomplete="off"></label>
     <p id="pinAviso" class="hint" style="display:none;margin:-4px 0 8px;font-size:13px;color:#ffd166;font-weight:600" role="status">Ojo: esa clave es fácil de adivinar. Si quieres, elige otra; puedes seguir con esta y guardarla tú.</p>
-    <label class="acepto"><input type="checkbox" id="acepto"> <span>Acepto la <a id="lnkPriv" href="../../legal/privacidad-P-1.0.html" target="_blank" rel="noopener">política de privacidad</a> y el <a id="lnkCont" href="../../legal/contrato-L-1.0.html" target="_blank" rel="noopener">contrato de licencia</a>. Mis datos (nombre, WhatsApp, ubicación y servicios) se guardan para hacer y publicar mi tarjeta.</span></label>
+    <label class="acepto"><input type="checkbox" id="acepto"> <span>Acepto la <a id="lnkPriv" href="../../legal/privacidad-P-1.2.html" target="_blank" rel="noopener">política de privacidad</a> para guardar mi diseño (el contrato lo aceptas al pagar). Mis datos (nombre, WhatsApp, ubicación y servicios) se guardan para hacer y publicar mi tarjeta.</span></label>
     <button class="pay" id="bGuardar" type="button">Guardar mi diseño y pagar</button>
     <p class="err" id="err1" role="alert"></p>
   </div>
@@ -1184,7 +1184,7 @@ function pintarResumen() {
     <div class="r-fila"><span>Tarjeta digital · <b>${esc(pl[1])}</b></span><b>${esc(pl[2])}</b></div>
     <ul>${lleva.map(x => `<li>${x}</li>`).join('')}</ul>
     <p>${pago}</p><p>${camb}</p>
-    <div class="r-fila r-total"><span>Pagas hoy</span><b>${esc(pl[2])} <small>más IVA</small></b></div>`;
+    <div class="r-fila r-total"><span>Pagas hoy</span><b>${esc(pl[2])} <small>precio final</small></b></div>`;
 }
 function pintarPlanes() {
   setTimeout(pintarResumen, 0);

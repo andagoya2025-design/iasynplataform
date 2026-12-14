@@ -32,7 +32,7 @@ h1{font:700 clamp(24px,6vw,34px)/1.2 Georgia,"Times New Roman",serif;margin:16px
 a{color:var(--o)}
 @media print{body{background:#fff;color:#000}.card,#texto-legal{background:#fff;border-color:#999}#texto-legal h2,.card h2,.et,.vol{color:#000}#texto-legal p,#texto-legal li{color:#000}.nav,.vol{display:none}.falta{background:#eee;color:#000;border-color:#888}}
 </style></head><body><div class="c">
-<div class="top"><span class="et">IASYN · Legal</span><a class="vol" href="../index.html">← Volver a IASYN</a></div>
+<div class="top"><span class="et">IASYN DIGITAL · Legal</span><a class="vol" href="../index.html" onclick="try{if(document.referrer&&new URL(document.referrer).host===location.host&&history.length>1){history.back();return false}}catch(e){}">← Volver</a></div>
 <h1>Anexo de datos de pacientes</h1><p class="sub">Para clínicas, consultorios y profesionales de la salud.</p>
 <div class="meta"><span><b>Versión</b> D-1.1</span><span><b>Fecha</b> 13 de diciembre de 2026</span><span><b>Idioma</b> Español</span></div>
 <div class="card"><h2>En pocas palabras</h2><ul>
@@ -59,10 +59,10 @@ a{color:var(--o)}
 <p>Al terminar la relación contractual, el Cliente tiene <b>30 días para exportar sus datos</b>. Este plazo no es de conservación ni de borrado automático: IASYN no elimina datos del Cliente sin su instrucción, salvo obligación legal. El Cliente puede pedir, una vez al año, información razonable sobre el cumplimiento de este anexo. Cada parte responde por sus propios incumplimientos de la normativa de datos, y el límite de responsabilidad del Contrato de licencia aplica en lo que la ley lo permita. Se acepta con una casilla separada del contrato, antes de pagar, con prueba guardada y copia por correo.</p>
 </div>
 <p class="base">Marco legal: Ley Orgánica de Protección de Datos Personales y su Reglamento General (datos de categoría especial y obligaciones del encargado); Ley Orgánica de Salud y normativa sanitaria sobre historias clínicas.</p>
-<div class="nav"><a href="contrato-L-1.2.html">Contrato de licencia</a><a href="condiciones-compra-C-1.0.html">Condiciones de la compra</a><a href="privacidad-P-1.2.html">Política de privacidad</a><a href="#" onclick="window.print();return false">Imprimir o guardar en PDF</a></div>
-<p class="h" id="huella">Huella SHA-256 del texto: calculando…</p>
+<div class="nav"><a href="contrato-L-1.3.html">Contrato de licencia</a><a href="condiciones-compra-C-1.1.html">Condiciones de la compra</a><a href="privacidad-P-1.2.html">Política de privacidad</a><a href="#" onclick="window.print();return false">Imprimir o guardar en PDF</a></div>
+<p class="h" id="huella">Código de verificación del documento: calculando…</p>
 </div>
 <script>
 (function(){var n=document.getElementById("texto-legal"),h=document.getElementById("huella");
-try{crypto.subtle.digest("SHA-256",new TextEncoder().encode((n.textContent||"").replace(/\s+/g," ").trim())).then(function(b){h.textContent="Huella SHA-256 del texto: "+Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}catch(e){h.textContent=""}})();
+try{crypto.subtle.digest("SHA-256",new TextEncoder().encode((n.textContent||"").replace(/\s+/g," ").trim())).then(function(b){h.textContent="Código de verificación del documento: "+Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}catch(e){h.textContent=""}})();
 </script></body></html>
