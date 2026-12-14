@@ -5,7 +5,7 @@
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  */
-var VERSION = "1.11.0";
+var VERSION = "1.12.0";
 // 1.11.0 · (11/12) ACEPTACIÓN DEL CONTRATO CON PRUEBA (hoja «Aceptaciones», interruptor «aceptacion_activa» = no) y LÍMITES DE CAMBIOS de tarjetas por mes (hoja «LimitesTarjeta», interruptor «limites_activos» = no). Todo lo variable vive en la hoja Configuracion. Correos del cliente y del dueño: sin cambios (correoCliente, avisar, tablaItems, reenviarCorreo, claveCliente idénticas).
 var VERSION_CATALOGO = "1.10.11"; // 1.10.11: IASYN Médico 1/2/3 médicos y licencia de 2 años (una sola migración, no toca precios que ya cambiaste).
 // 1.10.12 · Multiplicadores de 2/3 años leídos con cuidado (si la hoja guarda 1,6 como fecha o texto, usa el valor de fábrica y no cobra $0). Cotizaciones: freno general contra abuso del formulario (máx. 20 solicitudes por hora en total y 3 por correo) para no gastar la cuota de correo ni escribir a terceros. Nada más cambia.
@@ -295,7 +295,28 @@ function estado() {
 }
 
 /* ============ Público ============ */
+/* 1.12.0 · Activación automática de los textos legales de Ecuador (una sola vez).
+   Escribe en Configuracion las versiones y huellas oficiales de L-1.2, P-1.2 y D-1.1 y enciende la aceptación.
+   Si después cambias algo en el panel, se respeta (no se vuelve a ejecutar). */
+var LEGAL_EC_1120 = [["contrato_version", "L-1.2"], ["contrato_hash", "4b09b6563c2b353ddcfe5d7ebee8c10a306f2328db742f614c9b770ea9d05b18"], ["privacidad_version", "P-1.2"], ["privacidad_hash", "47d4435e91b9f24ad27a1445fc022d8687c20ec2a3dd3600ccb4ca558b42afb5"], ["anexo_version", "D-1.1"], ["anexo_hash", "7ca42f2acfaab80dc9d0b3e285e9899a0ffbcc16b9c4ef982a6f7ea71bbf825e"]];
+function activarLegalEcuador() {
+  var pr = PropertiesService.getScriptProperties();
+  if (pr.getProperty("legal_ec_1120") === "1" || !instalado()) return;
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    if (pr.getProperty("legal_ec_1120") === "1") return;
+    var fijar = function (k, val) { var r = buscarFila("Configuracion", "clave", k); if (r) poner(r, "Configuracion", "valor", val); else agregar("Configuracion", { clave: k, valor: val }); };
+    LEGAL_EC_1120.forEach(function (x) { fijar(x[0], x[1]); });
+    if (!buscarFila("Configuracion", "clave", "anexo_sistemas")) fijar("anexo_sistemas", "iasyn-medico,aurosanax-erp");
+    fijar("aceptacion_activa", "sí");
+    SpreadsheetApp.flush();
+    pr.setProperty("legal_ec_1120", "1");
+    borrarCachePublico();
+    bitacora("sistema", "legal", "Textos legales Ecuador activados: L-1.2, P-1.2, D-1.1 (aceptación encendida)");
+  } finally { lock.releaseLock(); }
+}
 function publico() {
+  activarLegalEcuador(); // 1.12.0
   var c = CacheService.getScriptCache(), g = c.get("publico");
   if (g) return JSON.parse(g);
   migrarCatalogo();

@@ -346,7 +346,7 @@
 
   /* 1.11.0 · Aceptación con prueba. Solo actúa si la hoja Configuracion tiene aceptacion_activa = sí; si no, todo queda como antes.
      El navegador manda la versión y la huella SHA-256 del texto que el cliente pudo leer; el script las comprueba y las guarda. */
-  var LEGAL = { contrato: ["contrato", "L-1.0", "Contrato de licencia"], privacidad: ["privacidad", "P-1.0", "Política de privacidad"], anexo: ["anexo-datos", "D-1.0", "Anexo de datos de pacientes"] };
+  var LEGAL = { contrato: ["contrato", "L-1.2", "Contrato de licencia"], privacidad: ["privacidad", "P-1.2", "Política de privacidad"], anexo: ["anexo-datos", "D-1.1", "Anexo de datos de pacientes"], condiciones: ["condiciones-compra", "C-1.0", "Condiciones de la compra"] };
   function aceptOn() { var a = String((I.config || {}).aceptacion_activa || "").toLowerCase(); return a === "sí" || a === "si"; }
   function legalVer(k) { return String((I.config || {})[k + "_version"] || LEGAL[k][1]); }
   function legalUrl(k) { return "legal/" + LEGAL[k][0] + "-" + legalVer(k) + ".html"; }
@@ -354,7 +354,7 @@
     var c = I.config || {}, l = String(c.anexo_sistemas == null ? "iasyn-medico,aurosanax-erp" : c.anexo_sistemas).split(",").map(function (x) { return x.trim(); });
     return K.leer().some(function (x) { return l.indexOf(x.s) >= 0; });
   }
-  function enlaceLegal(k) { return '<a class="mas" style="margin:0;display:inline" data-legal="' + k + '" href="' + legalUrl(k) + '" target="_blank" rel="noopener">' + LEGAL[k][2] + "</a> (versión " + esc(legalVer(k)) + ")"; }
+  function enlaceLegal(k) { return '<a class="mas" style="margin:0;display:inline" data-legal="' + k + '" href="' + legalUrl(k) + '" target="_blank" rel="noopener">' + LEGAL[k][2] + "</a>"; }
   /* 1.11.4 · «Estás comprando: …» justo encima de las casillas, para saber qué se acepta (siempre visible en el paso 3) */
   function pintarEstasComprando() {
     try {
@@ -368,7 +368,7 @@
     pintarEstasComprando();
     if (!aceptOn()) return;
     var sp = $("acepto").parentNode.querySelector("span");
-    sp.innerHTML = "Declaro que soy el titular del negocio o su representante autorizado, y acepto el " + enlaceLegal("contrato") + " y la " + enlaceLegal("privacidad") + (necesitaAnexo() ? ", así como el " + enlaceLegal("anexo") : "") + ".";
+    sp.innerHTML = "Leí las " + enlaceLegal("condiciones") + " (pago, devolución y reembolso). Declaro que soy el titular del negocio o su representante autorizado, y acepto el " + enlaceLegal("contrato") + " y la " + enlaceLegal("privacidad") + (necesitaAnexo() ? ", así como el " + enlaceLegal("anexo") : "") + ".";
     $("txtAnexo").innerHTML = "Acepto el " + enlaceLegal("anexo") + ".";
     $("filaAnexo").classList.add("oculto");
   }
