@@ -376,7 +376,7 @@
     $("filaAnexo").classList.add("oculto");
   }
   function anexoPendiente() { return aceptOn() && necesitaAnexo() && !$("acepto").checked; }
-  function firmaContrato() { return JSON.stringify([K.leer(), plan(), v("selModalidad"), CAMPOS.map(v), aceptOn(), ["contrato","privacidad","anexo"].map(legalVer), necesitaAnexo(), ["contrato","privacidad","anexo"].map(function(k){return String((I.config || {})[k+"_hash"] || "");})]); }
+  function firmaContrato() { return JSON.stringify([K.leer(), plan(), v("selModalidad"), CAMPOS.map(v), aceptOn(), ["contrato","privacidad","anexo","condiciones"].map(legalVer), necesitaAnexo(), ["contrato","privacidad","anexo","condiciones"].map(function(k){return String((I.config || {})[k+"_hash"] || "");})]); }
   function ocultarPago() { var el = $("bloquePago"); el.hidden = true; el.classList.add("oculto"); $("datosPago").textContent = ""; $("formas").textContent = ""; $("btnPayphone").removeAttribute("href"); }
   function contratoVigente() { return !!(estado.contrato && $("acepto").checked && estado.contrato.firma === firmaContrato() && Date.parse(estado.contrato.vence)>Date.now()); }
   function invalidarContrato() { clearTimeout(estado.timerContrato); estado.intentoContrato = (estado.intentoContrato || 0) + 1; estado.contrato = null; $("acepto").checked = false; $("aceptoAnexo").checked = false; ocultarPago(); $("estadoContrato").textContent = ""; }
@@ -397,7 +397,7 @@
   }
   function armarAceptacion() {
     if (!aceptOn()) return Promise.reject({ legal: true });
-    var ks = ["contrato", "privacidad"].concat(necesitaAnexo() ? ["anexo"] : []);
+    var ks = ["contrato", "privacidad", "condiciones"].concat(necesitaAnexo() ? ["anexo"] : []); // 1.13.1: las Condiciones tambien con huella
     return Promise.all(ks.map(huellaLegal)).then(function (hs) {
       var o = { navegador: String(navigator.userAgent || "").slice(0, 200) };
       ks.forEach(function (k, i) { var esperado = String((I.config || {})[k + "_hash"] || "").trim().toLowerCase(); if (!/^[0-9a-f]{64}$/.test(esperado) || esperado !== hs[i].hash) throw { legal: true }; o[k] = { acepto: true, version: legalVer(k), hash: hs[i].hash, texto:hs[i].texto }; });
