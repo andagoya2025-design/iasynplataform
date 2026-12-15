@@ -1,0 +1,87 @@
+{
+"res": [
+{
+"f": "Pero si ya pasó las 6 de la mañana, ¿para qué me vuelves a nombrar a las 6 de la mañana?",
+"r": "🙏 Tienes razón. Lo que ya pasó no te lo vuelvo a nombrar. Ahora son las 15:00 y hoy te queda: | 17:00 Salir del trabajo",
+"ok": true
+},
+{
+"f": "Pero si yo no te he pedido que grabes",
+"r": "🙏 Perdón. No guardé nada en los últimos minutos. ¿Qué quieres que corrija? | 📋 Ver lo de hoy | 📋 Ver lo de mañana",
+"ok": true
+},
+{
+"f": "Mañana, ¿qué tengo pendiente mañana?",
+"r": "📅 Mañana no tienes nada pendiente. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "Te estoy preguntando que qué tengo pendiente para mañana",
+"r": "📅 Mañana no tienes nada pendiente. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "El viernes, ¿qué tengo pendiente?",
+"r": "📅 El viernes 11 de diciembre no tienes nada pendiente. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "Pero si te estoy preguntando del viernes, no de hoy",
+"r": "📅 El viernes 11 no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "Hola Max",
+"r": "👋 ¡Hola de nuevo, Carlos! ¿En qué te ayudo? | 📅 ¿Qué tengo hoy? | ❓ ¿Qué puedes hacer?",
+"ok": true
+},
+{
+"f": "Pero ya pasaron las 6 de la mañana, son las 5 de la tarde",
+"r": "🙏 Tienes razón. Lo que ya pasó no te lo vuelvo a nombrar. Ahora son las 15:00 y hoy te queda: | 17:00 Salir del trabajo",
+"ok": true
+},
+{
+"f": "Pero yo no te estoy diciendo eso, te estoy dando una información para que corrijas",
+"r": "🙏 Perdón. No guardé nada en los últimos minutos. ¿Qué quieres que corrija? | 📋 Ver lo de hoy | 📋 Ver lo de mañana",
+"ok": true
+},
+{
+"f": "A ver, ¿qué tenemos para mañana?",
+"r": "📅 Mañana (martes 8) no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "Estás mal, te pregunté qué tenemos para mañana, has grabado cosas mal",
+"r": "🙏 Perdón. No guardé nada en los últimos minutos. ¿Qué quieres que corrija? | 📋 Ver lo de hoy | 📋 Ver lo de mañana",
+"ok": true
+},
+{
+"f": "recuérdame mañana a las 6 llamar a Juan",
+"r": "✅ Listo. Mañana a las 06:00 te recuerdo llamar a Juan. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | 🌇 Era de la tarde | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "no te he pedido que grabes eso",
+"r": "🙏 Perdón, me equivoqué. Ya quité Llamar a Juan · mañana a las 06:00. ¿Qué querías decirme? | ↩️ Volver a ponerlo",
+"ok": true
+},
+{
+"f": "son las 5 de la tarde",
+"r": "🕒 Sí, son las 15:00. ¿Te ayudo con algo?",
+"ok": true
+},
+{
+"f": "qué tengo pendiente",
+"r": "🎉 No tienes nada pendiente. ¡Vas al día! | 💡 Pagos y vencimientos",
+"ok": true
+},
+{
+"f": "mañana, ¿a qué hora es lo de pagar la luz?",
+"r": "💡 Todavía no me has dicho nada de la luz. Si me das el día de pago y el valor, te aviso cada mes. | ➕ Agregar un servicio",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}
