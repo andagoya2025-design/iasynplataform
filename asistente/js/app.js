@@ -769,7 +769,7 @@
   var RE_INF = /\b(llamar|pagar|comprar|ir|llevar|recoger|visitar|enviar|mandar|sacar|lavar|limpiar|estudiar|entregar|hacer|tomar|cocinar|buscar|cobrar|depositar|renovar|revisar|preparar|terminar|empezar|salir|viajar|regar|vacunar|dejar|pasar|llegar|almorzar|cenar|desayunar|trabajar|leer|escribir|firmar|reservar|cancelar|confirmar|felicitar|saludar|devolver|retirar|recordar|avisar|ver)\b/;
   function tieneCuando(t) { var o = F.leer(M.norm(t)); return !!(F.tieneFecha(o) || o.hora); }
   /* 3.2 · «registrar / guardar los datos de mi vehículo, servicios, estudios, trabajo»: eso lo pregunta la entrevista, no es una nota */
-  var RE_DATOS_MOD = /\bdatos( nuevos)? (de |del |de la |de los |de mis? )?(mi |mis |el |la |los )?(vehiculo|carro|auto|moto|camioneta|servicio|estudio|universidad|colegio|trabajo)/;
+  var RE_DATOS_MOD = /\bdatos( nuevos)? (de |del |de la |de los |de mis? )?(mi |mis |el |la |los )?(vehiculo|carro|auto|moto|camioneta|servicio|estudio|universidad|colegio|escuela|materia|clase|trabajo|empresa|empleo|oficina|luz|agua|internet|telefono|celular|gas|cable)s?\b/;
   function memo(x) { if (RE_DATOS_MOD.test(M.norm(x))) return x;
     if (/[¿?]/.test(x) || /^\s*(que|cual|cuales|cuando|donde|a donde|a que hora|como|quien|cuanto)\b/i.test(M.norm(x))) return x; /* una pregunta no se guarda */
     var cor = /^\s*(no|nop|no no|te corrijo|corrijo|mejor dicho|correcci[oó]n|perd[oó]n)\s*[,.:]?\s+(.+)$/i.exec(x); /* 1.7.0 · «no, mi hijo se llama Mateo José» */
@@ -827,8 +827,8 @@
     var legacy = RE_LEGACY.test(n);
     if (ENT.activa()) { if ((legacy && /^(oye )?(por favor )?(recuerdame|recordarme|avisame|anota|anotame|apunta|apuntame|borra|borrar|elimina|quita|no me dejes olvidar|pon(me)? un recordatorio|agendame)\b/.test(n)) || /^(que tengo|mis (notas|recordatorios|cosas)|ayuda|que puedes hacer)\b/.test(n) || otraCosa(texto, n)) { ENT.pausar(); decir('⏸️ Pauso las preguntas para responderte. Dime <b>«sigamos»</b> cuando quieras continuar.', null, [['▶️ Seguir con las preguntas', 'rapido', null, 'sigamos']]); } else if (ENT.manejar(texto, n)) return; }
     /* 3.2 · «quiero registrar / anotar / guardar los datos de mi vehículo» → te pregunto los datos ahí mismo; nunca se guarda como nota */
-    var mReg = /^(yo |oye |max )?((quiero|quisiera|necesito|deseo|vamos a|voy a|ayudame a|me ayudas a|puedes) )?(registr|anot|apunt|guard|agreg|ingres|llen|actualiz|pon|met|cambi|complet)\w* (unos |los |mis |nuevos |otros )*datos( nuevos)? (de |del |de la |de los |de mis? )?(mi |mis |el |la |los )?(vehiculo|carro|auto|moto|camioneta|servicios?|estudios?|universidad|colegio|trabajo)s?\b/.exec(n);
-    if (mReg) { var modR = /vehic|carro|auto|moto|camion/.test(mReg[9]) ? 'vehiculo' : /servic/.test(mReg[9]) ? 'servicios' : /trabajo/.test(mReg[9]) ? 'trabajo' : 'academico';
+    var mReg = /^(yo |oye |max )?((quiero|quisiera|necesito|deseo|vamos a|voy a|ayudame a|me ayudas a|puedes) )?(registr|anot|apunt|guard|agreg|ingres|llen|actualiz|pon|met|cambi|complet)\w* (unos |los |mis |nuevos |otros )*datos( nuevos)? (de |del |de la |de los |de mis? )?(mi |mis |el |la |los )?(vehiculo|carro|auto|moto|camioneta|servicios?|estudios?|universidad|colegio|escuela|materias?|clases?|trabajo|empresa|empleo|oficina|luz|agua|internet|telefono|celular|gas|cable)s?\b/.exec(n);
+    if (mReg) { var modR = /vehic|carro|auto|moto|camion/.test(mReg[9]) ? 'vehiculo' : /servic|luz|agua|internet|telefono|celular|gas|cable/.test(mReg[9]) ? 'servicios' : /trabajo|empresa|empleo|oficina/.test(mReg[9]) ? 'trabajo' : 'academico';
       responder('✍️ Listo, vamos a anotar los datos de ' + { vehiculo: 'tu vehículo', servicios: 'tus servicios', trabajo: 'tu trabajo', academico: 'tus estudios' }[modR] + '. Te hago unas preguntas cortas.', 'Listo, te hago unas preguntas cortas.', null, false, 'asiente'); ENT.empezar([modR], ultimoPorVoz); return; }
     if (pendiente) {
       var p = pendiente; pendiente = null;
