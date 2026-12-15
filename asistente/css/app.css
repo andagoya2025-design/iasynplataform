@@ -327,3 +327,9 @@ body.sencillo .globo{font-size:17px}
 /* 2.3 */ .lst li.paso{opacity:.55}.lst li.paso small{font-size:11px}
 
 /* 2.9 */ .menu .menuVolver{font-weight:700;color:#b8860b;border-bottom:1px solid rgba(184,134,11,.25);border-radius:10px 10px 0 0}
+
+/* 2.9 · la franja «Modo prueba» en una sola línea (en PC salía en 3) */
+.top .franja-prueba b{display:inline;font-size:inherit}
+.globo small{color:#6b6252}
+.franja-prueba .fp-b{flex:none}.franja-prueba .fp-t{flex:1 1 auto}
+.franja-prueba{box-sizing:border-box;min-width:0;max-width:calc(100% + 32px)}

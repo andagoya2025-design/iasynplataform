@@ -172,7 +172,7 @@
     $('#qMax').href = CONF.COMPRAR || '../comprar.html?s=asistente-personal&o=anual';
     $('#qReset').onclick = function () { try { ALM.removeItem(CLAVE); } catch (e) {} VOZ.callar(); location.reload(); };
     var ch = $('#chips'); if (!ch.querySelector('.chipPrueba')) ['¿Qué tengo hoy?', 'Recuérdame tomar agua a las 4', 'Anota que el wifi es Casa2025'].reverse().forEach(function (t) { var b = document.createElement('button'); b.type = 'button'; b.className = 'chipPrueba'; b.textContent = t; ch.insertBefore(b, ch.children[1] || null); });
-    setTimeout(function () { decir('✨ <b>Así trabajo contigo.</b> Toca una frase dorada de abajo o háblame con el 🎙️ (también puedes escribir). Nada de esto se guarda.'); }, 900);
+    /* 2.9 · sin mensajes extra al abrir: el saludo ya explica la prueba */
   }
   function diasRestantes() { return Math.max(0, DIAS_PRUEBA - Math.floor((Date.now() - S.cfg.creado) / 86400000)); }
   function pintarDias() { pintarDias0(); try { $('#tSub').textContent += ' · v' + String(VERSION).replace(/\.0$/, ''); } catch (e) {} } /* 2.0 · versión siempre visible */
@@ -205,6 +205,7 @@
     var html = franjaSaludo() + ', ' + esc(c.nombre) + '! Soy <b>' + esc(A()) + ', tu asistente personal inteligente</b> 🤖. No soy una persona: soy un programa que te ayuda a recordar y organizar tus cosas. <b>¿En qué te ayudo?</b>';
     var voz = franjaSaludo().replace(/^\W+/, '') + ', ' + c.nombre + '. Soy ' + A() + ', tu asistente personal inteligente. No soy una persona. ¿En qué te ayudo?';
     var b = [['📅 ¿Qué tengo hoy?', 'rapido', null, 'qué tengo hoy']]; if (nP) b.push(['🔔 Pendientes (' + nP + ')', 'rapido', null, 'qué tengo pendiente']); b.push(['❓ ¿Qué puedes hacer?', 'rapido', null, 'qué puedes hacer']);
+    if (MUESTRA) { html += '<br><small>🧪 Es una <b>prueba</b> con un día de ejemplo: nada se guarda.</small>'; b.push(['🧹 Empezar en blanco', 'rapido', null, 'empezar en blanco']); }
     return { html: html, voz: voz, botones: b }; }
   function saludoHoy() {
     try { if (MNT && !MUESTRA) MNT.limpiar(); } catch (e) {} /* 2.9 · la basura se quita antes de contar el día */
@@ -301,8 +302,12 @@
     var c = $('#chat'), d = document.createElement('div'); d.className = yo ? 'yo' : 'globo';
     d.innerHTML = html + (botones && botones.length ? '<div class="acc">' + botones.map(function (b) { return b[2] ? '<a href="' + esc(b[2]) + '" target="_blank" rel="noopener" data-a="' + b[1] + '">' + b[0] + '</a>' : '<button type="button" data-a="' + b[1] + '"' + (b[3] ? ' data-x="' + esc(b[3]) + '"' : '') + '>' + b[0] + '</button>'; }).join('') + '</div>' : '');
     c.appendChild(d); while (c.children.length > 40) c.removeChild(c.firstChild);
-    d.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    verMsg(d);
   }
+  /* 2.9 · baja hasta el mensaje nuevo sin que lo tape la barra de escribir (PC y teléfono); si es muy largo, muestra su inicio */
+  function verMsg(d) { try { var t = [].filter.call(document.querySelectorAll('.top'), function (x) { return x.offsetParent || getComputedStyle(x).position === 'sticky' && x.getBoundingClientRect().height; })[0], techo = (t ? t.getBoundingClientRect().bottom : 0) + 8, lim = window.innerHeight;
+      ['.esc', '.un-toque', '.estado'].forEach(function (q) { var e = document.querySelector(q); if (e && e.offsetParent) { var y = e.getBoundingClientRect().top; if (y > techo + 60 && y < lim) lim = y; } });
+      var r = d.getBoundingClientRect(), dy = r.bottom - (lim - 8); if (r.top - dy < techo) dy = r.top - techo; if (Math.abs(dy) > 1) window.scrollBy(0, dy); } catch (e) { d.scrollIntoView({ block: 'end' }); } }
   /* 1.2.2 · MODO CONVERSACIÓN: si le hablaste por voz, después de cada respuesta vuelve a escuchar solo (sin decir «Te escucho»).
      No repite: si no te oye 2 veces seguidas, o no te entiende 2 veces, se apaga y lo dice en letras. «gracias», «chao», «eso es todo» lo apagan. */
   var turnoVoz = 0, detener = false;
