@@ -1,0 +1,77 @@
+{
+"res": [
+{
+"f": "¿Cuándo tengo que pagar de luz?",
+"r": "💡 Todavía no tengo anotado cuándo pagas la luz. Dime, por ejemplo: «la luz la pago el 20, 15 dólares» y te aviso cada mes.",
+"ok": true
+},
+{
+"f": "¿Cuánto tengo que pagar de luz?",
+"r": "💡 Todavía no tengo anotado cuánto pagas la luz. Dime, por ejemplo: «la luz la pago el 20, 15 dólares» y te aviso cada mes.",
+"ok": true
+},
+{
+"f": "O sea, no entiendo cuándo tengo que pagar la luz",
+"r": "💡 Todavía no tengo anotado cuándo pagas la luz. Dime, por ejemplo: «la luz la pago el 20, 15 dólares» y te aviso cada mes.",
+"ok": true
+},
+{
+"f": "O sea, te estoy preguntando, ¿cuándo tengo que pagar la luz?",
+"r": "💡 Todavía no tengo anotado cuándo pagas la luz. Dime, por ejemplo: «la luz la pago el 20, 15 dólares» y te aviso cada mes.",
+"ok": true
+},
+{
+"f": "¿qué puedes aprender?",
+"r": "¡Sí! Dime, por ejemplo, «enséñate: el wifi es Casa2025». Cuando me preguntes «¿cuál es el wifi?» te respondo. Para olvidarlo: «olvida lo del wifi».",
+"ok": true
+},
+{
+"f": "Pero, ¿cómo te voy a decir enséñate?",
+"r": "🧠 Así: di «enséñate» y después lo que quieres que aprenda. Por ejemplo: «enséñate: el wifi es Casa2025» o «mi esposa se llama Ana». Luego me preguntas «¿cuál es el wifi?» o «¿cómo se llama mi esposa?» y te respondo.",
+"ok": true
+},
+{
+"f": "Pero yo no te he dado ninguna orden, ¿por qué dijiste listo?",
+"r": "🙏 Tienes razón, perdón. No guardé nada nuevo. Pregúntame con calma y te respondo.",
+"ok": true
+},
+{
+"f": "¿Qué número de placa es mi carro?",
+"r": "🚗 Todavía no tengo los datos de tu vehículo. Con la placa y el kilometraje te aviso la matrícula y el cambio de aceite. | ➕ Agregar tu vehículo | 🎙️ Pregúntame",
+"ok": true
+},
+{
+"f": "¿Te puedo dar mi placa?",
+"r": "✍️ Claro, ¿cuál es tu placa? Dímela y la guardo. | ❌ Mejor no",
+"ok": true
+},
+{
+"f": "Registra mi placa",
+"r": "🚗 Todavía no tengo los datos de tu vehículo. Con la placa y el kilometraje te aviso la matrícula y el cambio de aceite. | ➕ Agregar tu vehículo | 🎙️ Pregúntame",
+"ok": true
+},
+{
+"f": "Registra el número de mi placa",
+"r": "✍️ Claro, ¿cuál es tu placa? Dímela y la guardo. | ❌ Mejor no",
+"ok": true
+},
+{
+"f": "Pero no te he dado mi número de placa, ¿cómo dice notado?",
+"r": "🚗 Todavía no tengo los datos de tu vehículo. Con la placa y el kilometraje te aviso la matrícula y el cambio de aceite. | ➕ Agregar tu vehículo | 🎙️ Pregúntame",
+"ok": true
+},
+{
+"f": "Pero ¿cómo es eso de nota?",
+"r": "📝 Una nota es algo que te guardo sin hora, para no olvidarlo: «anota que la placa es GBC-1234». Un recordatorio tiene día y hora y te aviso: «recuérdame pagar la luz el 15». Dime «mis notas» para verlas. | 📝 Mis notas",
+"ok": true
+},
+{
+"f": "¿Cómo es esa mierda? No entiendo",
+"r": "🙏 Perdón por la confusión, todavía estoy aprendiendo a entenderte. Dime con calma qué querías, o toca un botón: | 📅 ¿Qué tengo hoy? | ❓ ¿Qué puedes hacer?",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

@@ -1,0 +1,52 @@
+{
+"res": [
+{
+"f": "Cuándo tengo que pagar de luz",
+"r": "💡 Todavía no tengo anotado cuándo pagas la luz. Dime, por ejemplo: «la luz la pago el 20, 15 dólares» y te aviso cada mes.",
+"ok": true
+},
+{
+"f": "cuando tengo que pagar la luz",
+"r": "💡 Todavía no tengo anotado cuándo pagas la luz. Dime, por ejemplo: «la luz la pago el 20, 15 dólares» y te aviso cada mes.",
+"ok": true
+},
+{
+"f": "Cuánto tengo que pagar de luz",
+"r": "💡 Todavía no tengo anotado cuánto pagas la luz. Dime, por ejemplo: «la luz la pago el 20, 15 dólares» y te aviso cada mes.",
+"ok": true
+},
+{
+"f": "te estoy preguntando cuando tengo que pagar la luz",
+"r": "💡 Todavía no tengo anotado cuándo pagas la luz. Dime, por ejemplo: «la luz la pago el 20, 15 dólares» y te aviso cada mes.",
+"ok": true
+},
+{
+"f": "Pero cómo te voy a decir enséñate",
+"r": "🧠 Así: di «enséñate» y después lo que quieres que aprenda. Por ejemplo: «enséñate: el wifi es Casa2025» o «mi esposa se llama Ana». Luego me preguntas «¿cuál es el wifi?» o «¿cómo se llama mi esposa?» y te respondo.",
+"ok": true
+},
+{
+"f": "pero yo no te he dado ninguna orden por qué dijiste listo",
+"r": "🙏 Tienes razón, perdón. No guardé nada nuevo. Pregúntame con calma y te respondo.",
+"ok": true
+},
+{
+"f": "Te puedo dar mi placa",
+"r": "✍️ Claro, ¿cuál es tu placa? Dímela y la guardo. | ❌ Mejor no",
+"ok": true
+},
+{
+"f": "mi placa es GBC1234",
+"r": "🚗 Anoté la placa GBC-1234 ✓ | 🗂️ Ver vehículo",
+"ok": true
+},
+{
+"f": "cuál es mi placa",
+"r": "🚗 La placa de tu carro es GBC-1234.",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

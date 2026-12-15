@@ -1,0 +1,27 @@
+{
+"res": [
+{
+"f": "recuérdame la cita con el dentista el 4 de enero del 2027 a las 10",
+"r": "✅ Listo. El lunes 4 de enero a las 10:00 te recuerdo la cita con el dentista. | 🩺 Es una cita: también te aviso el día anterior y 1 hora antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame la cita con el dentista el 4 de enero de 2027 a las 10",
+"r": "👍 Ya lo tienes: La cita con el dentista el lunes 4 de enero a las 10:00. No lo repito.",
+"ok": true
+},
+{
+"f": "para el viernes comprar pan",
+"r": "✅ Anotado. El viernes 11 a las 09:00 te recuerdo comprar pan. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el viernes comprar pan",
+"r": "👍 Ya lo tienes: Comprar pan el viernes 11 a las 09:00. No lo repito.",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

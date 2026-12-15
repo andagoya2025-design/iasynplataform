@@ -1,0 +1,22 @@
+{
+"res": [
+{
+"f": "a qué hora es lo de pagar la luz",
+"r": "🔎 No tengo nada de «pagar la luz» anotado. ¿Lo anoto? Dime, por ejemplo: «pagar la luz mañana a las 10».",
+"ok": true
+},
+{
+"f": "¿a qué hora es lo de pagar la luz mañana?",
+"r": "🔎 No tengo nada de «pagar la luz manana» anotado. ¿Lo anoto? Dime, por ejemplo: «pagar la luz manana mañana a las 10».",
+"ok": true
+},
+{
+"f": "mañana, ¿a qué hora es lo de pagar la luz?",
+"r": "💡 Todavía no me has dicho nada de la luz. Si me das el día de pago y el valor, te aviso cada mes. | ➕ Agregar un servicio",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

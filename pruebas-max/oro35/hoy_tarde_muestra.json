@@ -1,0 +1,67 @@
+{
+"res": [
+{
+"f": "Hola, hola, ¿qué tenemos por hoy?",
+"r": "📅 Hoy tienes: | 15:15 🧪 Reunión con el contador | 17:00 🧪 Llamar a mamá | 19:30 🧪 Recoger a los niños | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "¿Qué tenemos para hoy?",
+"r": "📅 Hoy tienes: | 15:15 🧪 Reunión con el contador | 17:00 🧪 Llamar a mamá | 19:30 🧪 Recoger a los niños | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "¿Qué hay para hoy?",
+"r": "📅 Hoy tienes: | 15:15 🧪 Reunión con el contador | 17:00 🧪 Llamar a mamá | 19:30 🧪 Recoger a los niños | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "¿Qué tengo hoy?",
+"r": "📅 Hoy tienes: | 15:15 🧪 Reunión con el contador | 17:00 🧪 Llamar a mamá | 19:30 🧪 Recoger a los niños | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "Pero no entiendo, ya las 13:30 ya pasó.",
+"r": "🙏 Tienes razón. Lo que ya pasó no te lo vuelvo a nombrar. Ahora son las 14:20 y hoy te queda: | 15:15 Reunión con el contador | 17:00 Salir del trabajo | 17:00 Llamar a mamá | 19:30 Recoger a los niños",
+"ok": true
+},
+{
+"f": "Qué vaina, contigo.",
+"r": "🙏 Perdón por la confusión, todavía estoy aprendiendo a entenderte. Dime con calma qué querías, o toca un botón: | 📅 ¿Qué tengo hoy? | ❓ ¿Qué puedes hacer?",
+"ok": true
+},
+{
+"f": "¿Y qué tenemos para mañana?",
+"r": "📅 Mañana (miércoles 16) tienes: | 09:00 🧪 Pagar la luz | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "y qué tenemos para mañana",
+"r": "📅 Mañana (miércoles 16) tienes: | 09:00 🧪 Pagar la luz | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "¿Qué tenemos para mañana?",
+"r": "📅 Mañana (miércoles 16) tienes: | 09:00 🧪 Pagar la luz | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tenemos por hoy",
+"r": "📅 Hoy tienes: | 15:15 🧪 Reunión con el contador | 17:00 🧪 Llamar a mamá | 19:30 🧪 Recoger a los niños | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "Pero eso ya pasó, pues.",
+"r": "🙏 Tienes razón. Lo que ya pasó no te lo vuelvo a nombrar. Ahora son las 14:20 y hoy te queda: | 15:15 Reunión con el contador | 17:00 Salir del trabajo | 17:00 Llamar a mamá | 19:30 Recoger a los niños",
+"ok": true
+},
+{
+"f": "qué me queda para hoy",
+"r": "📅 Hoy tienes: | 15:15 🧪 Reunión con el contador | 17:00 🧪 Llamar a mamá | 19:30 🧪 Recoger a los niños | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

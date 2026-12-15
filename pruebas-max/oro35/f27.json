@@ -1,0 +1,92 @@
+{
+"res": [
+{
+"f": "¿Cuándo es mi cita con el doctor?",
+"r": "🩺 No tienes citas médicas anotadas.",
+"ok": true
+},
+{
+"f": "¿Puedo registrarla?",
+"r": "🗓️ Claro. Dime qué día y a qué hora es la cita, por ejemplo: «el viernes a las 10».",
+"ok": true
+},
+{
+"f": "Pero solo te pregunté primero, ¿por qué lo vas a anotar rápido?",
+"r": "🙏 Tienes razón, perdón. No guardé nada nuevo. Pregúntame con calma y te respondo.",
+"ok": true
+},
+{
+"f": "Qué verga contigo",
+"r": "🙏 Perdón por la confusión, todavía estoy aprendiendo a entenderte. Dime con calma qué querías, o toca un botón: | 📅 ¿Qué tengo hoy? | ❓ ¿Qué puedes hacer?",
+"ok": true
+},
+{
+"f": "¿Cuánto gasté esta semana?",
+"r": "💵 Esta semana no tienes gastos anotados. Dime, por ejemplo: «gasté 5 dólares en almuerzo».",
+"ok": true
+},
+{
+"f": "¿Puedo registrar gasto?",
+"r": "💵 Claro. Dime cuánto y en qué, por ejemplo: «12 dólares en gasolina».",
+"ok": true
+},
+{
+"f": "Ya tengo luz el 5, luz 60 pesos",
+"r": "No te entendí 🤔. Prueba con «recuérdame…», «anota…», «¿qué tengo hoy?» o toca 🗂️ Mis cosas. Si quieres enseñarme, dime «enséñate: …». | ⏰ Recordatorio | 📝 Nota | 🧠 Un dato | ❓ Ayuda",
+"ok": true
+},
+{
+"f": "Qué peso ni verga. Si es dólares",
+"r": "🙏 Perdón por la confusión, todavía estoy aprendiendo a entenderte. Dime con calma qué querías, o toca un botón: | 📅 ¿Qué tengo hoy? | ❓ ¿Qué puedes hacer?",
+"ok": true
+},
+{
+"f": "¿A qué hora era lo del banco?",
+"r": "🔎 No tengo nada de «banco» anotado. ¿Lo anoto? Dime, por ejemplo: «banco mañana a las 10».",
+"ok": true
+},
+{
+"f": "¿Te puedo dar mi cédula?",
+"r": "✍️ Claro, ¿cuál es tu cédula? Dímela y la guardo. | ❌ Mejor no",
+"ok": true
+},
+{
+"f": "Anota el número de mi cuenta",
+"r": "🧠 ¡Aprendido! Cuando me preguntes por mi cédula te diré: «Mi cédula es Anota el número de mi cuenta». | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "Mi esposa se llama Ana",
+"r": "🧠 ¡Aprendido! Cuando me preguntes por Mi esposa te diré: «Mi esposa se llama Ana». | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "¿Cómo se llama mi esposa?",
+"r": "🧠 Mi esposa se llama Ana",
+"ok": true
+},
+{
+"f": "Gasté $12 en gasolina",
+"r": "💵 Anoté $12.00 en gasolina (🚌 Transporte). | Esta semana llevas $12.00. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "Cambia la cita para el viernes",
+"r": "No te entendí 🤔. Prueba con «recuérdame…», «anota…», «¿qué tengo hoy?» o toca 🗂️ Mis cosas. Si quieres enseñarme, dime «enséñate: …». | ⏰ Recordatorio | 📝 Nota | 🧠 Un dato | ❓ Ayuda",
+"ok": true
+},
+{
+"f": "¿Qué puedes hacer?",
+"r": "Esto es lo que puedo hacer: | ⏰ «Recuérdame pagar la luz el 15» | 🔁 «Recuérdame tomar agua todos los días a las 10» | 📝 «Anota que el carro necesita aceite» | 📋 «¿Qué tengo hoy?» · «¿Qué tengo mañana?» | 🗒️ «Mis notas» · «Mis recordatorios» | ↩️ «Borra el último» | 🗂️ «Mis cosas»: 💡 servicios, 🚗 vehículo, 🎓 estudios, 💼 trabajo | 💡 «¿Cuánto pago de luz?» · «Ya pagué el agua» | 🚗 «Cambié el aceite a los 45000 km» · «¿Cuándo vence la matrícula?» | 🎓 «Tengo prueba de inglés el viernes» · «¿Qué deberes tengo?» | 💼 «Reunión con el jefe el lunes a las 10» · «¿Cuándo me pagan?» | ✏️ «Cambia la reunión a las 5» · «Pásala al viernes» | 💵 «Gasté 5 dólares en almuerzo» · «¿Cuánto gasté esta semana?» | 🛒 «Agrega leche y pan a la lista» · «¿Qué me falta comprar?» | 🎂 «El cumpleaños de mi mamá es el 3 de mayo» | 📊 «Resumen de la semana» | 🧠 «Enséñate: el wifi es Casa2025» | 🎙️ «Pregúntame» (te hago unas preguntas para conocerte)",
+"ok": true
+},
+{
+"f": "Cambia la cita para el viernes",
+"r": "No te entendí 🤔. Prueba con «recuérdame…», «anota…», «¿qué tengo hoy?» o toca 🗂️ Mis cosas. Si quieres enseñarme, dime «enséñate: …». | ⏰ Recordatorio | 📝 Nota | 🧠 Un dato | ❓ Ayuda",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

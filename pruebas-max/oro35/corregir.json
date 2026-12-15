@@ -1,0 +1,37 @@
+{
+"res": [
+{
+"f": "Corregir la placa.",
+"r": "🚗 Dime la placa nueva, así: «la placa es ABC-1234».",
+"ok": true
+},
+{
+"f": "Quiero corregir la placa.",
+"r": "🚗 Dime la placa nueva, así: «la placa es ABC-1234».",
+"ok": true
+},
+{
+"f": "la placa es GSZ-7626",
+"r": "🚗 Anoté la placa GSZ-7626 ✓ | 🗂️ Ver vehículo",
+"ok": true
+},
+{
+"f": "quiero corregir la placa",
+"r": "🚗 Dime la placa nueva, así: «la placa es ABC-1234». | Ahora tengo: GSZ-7626",
+"ok": true
+},
+{
+"f": "arreglar la placa del carro",
+"r": "🚗 Dime la placa nueva, así: «la placa es ABC-1234». | Ahora tengo: GSZ-7626",
+"ok": true
+},
+{
+"f": "cambiar la marca del carro",
+"r": "🚗 Dime la marca nueva, así: «mi carro es un Kia Rio 2018».",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

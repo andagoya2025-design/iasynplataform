@@ -1,0 +1,52 @@
+{
+"res": [
+{
+"f": "estudio en la universidad de Guayaquil",
+"r": "🎓 Anoté: estudias en Universidad de Guayaquil. | 🗂️ Ver estudios",
+"ok": true
+},
+{
+"f": "dónde estudio",
+"r": "🎓 Estudias en Universidad de Guayaquil.",
+"ok": true
+},
+{
+"f": "qué materias tengo",
+"r": "🎓 Todavía no tengo tus materias. Dímelas y te aviso tus clases, pruebas y deberes. | ➕ Agregar una materia | 🎙️ Pregúntame",
+"ok": true
+},
+{
+"f": "qué pruebas tengo",
+"r": "🎓 Todavía no tengo tus materias. Dímelas y te aviso tus clases, pruebas y deberes. | ➕ Agregar una materia | 🎙️ Pregúntame",
+"ok": true
+},
+{
+"f": "cuándo es la prueba de matemáticas",
+"r": "🎓 No tengo anotada prueba de matematicas. Dime, por ejemplo: «tengo prueba de matematicas el viernes».",
+"ok": true
+},
+{
+"f": "tengo prueba de matemáticas el viernes",
+"r": "✅ Listo, te recuerdo prueba de matemáticas el viernes 18 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué pruebas tengo",
+"r": "🎓 Tus estudios | 🎓 Prueba de matemáticas · el viernes 18 a las 09:00",
+"ok": true
+},
+{
+"f": "cuándo es la prueba de matemáticas",
+"r": "🕒 Prueba de matemáticas: el viernes 18 a las 09:00.",
+"ok": true
+},
+{
+"f": "ya pagué todo",
+"r": "👌 Lo anoté en tu historial de hoy: «Pagué todo». | 🗒️ Ver mi historial",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}
