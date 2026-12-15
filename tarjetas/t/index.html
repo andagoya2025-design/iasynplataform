@@ -34,7 +34,10 @@
   const id = q.get('id') || (enRuta ? decodeURIComponent(enRuta) : '');
   const CK = 'iasyn-t-' + id;
   const esp = document.getElementById('esp');
-  const fallo = m => { esp.innerHTML = '<div><b>Tarjeta no disponible</b>' + String(m).replace(/[<>&]/g, '') + '</div>'; };
+  const fallo = (m, otraVez) => { esp.innerHTML = '<div><b>' + (otraVez ? 'No pudimos cargar la tarjeta' : 'Tarjeta no disponible') + '</b>' + String(m).replace(/[<>&]/g, '') +
+    (otraVez ? '<br><button type="button" id="reint" style="margin-top:14px;padding:12px 22px;border:0;border-radius:12px;background:#0b1f4b;color:#fff;font:600 15px system-ui;cursor:pointer">🔄 Reintentar</button>' : '') + '</div>';
+    const b = document.getElementById('reint'); if (b) b.onclick = () => location.reload(); }; // 1.10.17: nunca se queda dando vueltas
+  const VK = 'iasyn-tv-' + id; // 1.10.17: vista previa guardada en este celular (la deja «Crear» al guardar el diseño)
   function instalable(d) {
     const ico = d.logo || new URL('../assets/icono-512.png', document.baseURI).href;
     const man = { name: d.nombre || 'Tarjeta digital', short_name: (d.nombre || 'Tarjeta').slice(0, 12), start_url: location.href, scope: location.href.split('?')[0],
@@ -78,16 +81,25 @@
   if (k) { const b = document.createElement('script'); b.src = '../assets/barra.js?v=1.10.0'; b.setAttribute('data-texto', 'Vista previa'); document.head.appendChild(b); }
   if (!id) fallo('Falta el código de la tarjeta.');
   else {
-    let guardada = null; try { guardada = JSON.parse(localStorage.getItem(CK) || 'null'); } catch (e) {}
-    if (guardada && !k) dibujar(guardada);
-    fetch(SCRIPT + '?' + new URLSearchParams(k ? { accion: 'tarjeta', id, k } : { accion: 'tarjeta', id }))
-      .then(r => r.json())
+    let guardada = null; try { guardada = JSON.parse(localStorage.getItem(k ? VK : CK) || 'null'); } catch (e) {}
+    if (guardada && (guardada.id && guardada.id !== id || !guardada.datos)) guardada = null;
+    if (guardada) dibujar(guardada); // 1.10.17: también la vista previa sale al instante (antes esperaba a Google)
+    /* 1.10.17 · si Google tarda: aviso a los 7 s, cada intento espera 12 s, 2 intentos (≈25 s); al final, botón «Reintentar» (antes: rueda sin fin) */
+    const lento = setTimeout(() => { if (!guardada && document.getElementById('esp')) esp.innerHTML = '<div><i></i>Cargando tarjeta…<br><small style="opacity:.75">Se está demorando un poco, ya casi…</small></div>'; }, 7000);
+    const pedir = intento => {
+      const ac = window.AbortController ? new AbortController() : null, t = ac ? setTimeout(() => ac.abort(), 12000) : 0;
+      return fetch(SCRIPT + '?' + new URLSearchParams(k ? { accion: 'tarjeta', id, k } : { accion: 'tarjeta', id }), ac ? { signal: ac.signal } : {})
+        .then(r => { clearTimeout(t); return r.json(); })
+        .catch(e => { clearTimeout(t); if (intento < 2) return new Promise(ok => setTimeout(ok, 1000 * intento)).then(() => pedir(intento + 1)); throw e; });
+    };
+    pedir(1)
       .then(r => {
+        clearTimeout(lento);
         if (!r.ok) { if (!guardada) fallo(r.mensaje || ''); return; }
-        if (!k) try { localStorage.setItem(CK, JSON.stringify(r)); } catch (e) {}
+        try { localStorage.setItem(k ? VK : CK, JSON.stringify(r)); } catch (e) {}
         if (!guardada || JSON.stringify(guardada) !== JSON.stringify(r)) { if (guardada) location.reload(); else dibujar(r); }
       })
-      .catch(() => { if (!guardada) fallo('Revisa tu conexión a internet.'); });
+      .catch(() => { clearTimeout(lento); if (!guardada) fallo('Revisa tu conexión a internet y vuelve a intentar.', true); });
   }
 }
 </script>

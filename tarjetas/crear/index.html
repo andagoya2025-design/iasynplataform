@@ -1147,6 +1147,16 @@ async function f01Enviar(body) {
   } catch(e) { return {ok:false,reintentar:true,mensaje:'No se confirmó el guardado. Conserva tu diseño e inténtalo otra vez.'}; }
 }
 
+/* 1.10.17 · copia de la vista previa en este celular: «Ver y probar mi tarjeta» sale al instante, sin esperar a Google */
+function vistaLocal(id) {
+  try {
+    const t = paraGuardar(), full = datosTarjeta(); ['logo', 'portada', 'fondoFoto'].forEach(k => { if (!t[k] && full[k]) t[k] = full[k]; });
+    if (!(t.galeria || []).length && (full.galeria || []).length) t.galeria = full.galeria.slice(0, GAL_MAX);
+    const v = o => JSON.stringify({ ok: true, id, plan, datos: o });
+    try { localStorage.setItem('iasyn-tv-' + id, v(t)); }
+    catch (e) { ['logo', 'portada', 'fondoFoto'].forEach(k => { if (String(t[k] || '').startsWith('data:')) t[k] = ''; }); t.galeria = (t.galeria || []).filter(x => !String(x).startsWith('data:')); localStorage.setItem('iasyn-tv-' + id, v(t)); }
+  } catch (e) {}
+}
 function guardar(extra) {
   const body = Object.assign({ datos: JSON.stringify(paraGuardar()), plan, logo: imgEnvio('logo'), portada: imgEnvio('portada'), fondo: imgEnvio('fondoFoto'), galeria: galEnvio() }, extra || {});
   const conGal = body.galeria !== undefined;
@@ -1154,7 +1164,8 @@ function guardar(extra) {
   return f01Enviar(body).then(r => {
     if (r && r.ok) { G = { id: r.id, clave: r.clave }; if (!EDITAR) try { window.IASYN_MIS_TARJETAS && IASYN_MIS_TARJETAS.agregar({ id: r.id, clave: r.clave, plan, estado: r.estado || '', datos: { nombre: D.nombre } }); } catch (e) {} const galPend = conGal && r.galeria === undefined; Object.keys(pend).forEach(k => delete pend[k]); try { localStorage.setItem(GK, JSON.stringify(G)); if (r.f01StorageKey) localStorage.removeItem(r.f01StorageKey); } catch (e) {}
       /* 1.10.2 · si la tienda todavía no guarda galería (script sin «galeria»), las fotos se quedan aquí y se vuelven a enviar en el próximo guardado */
-      if (galPend) { pend.galeria = 1; r.galeriaPendiente = true; } else if (conGal && Array.isArray(r.galeria)) { D.galeria = r.galeria.slice(0, GAL_MAX); guardarAvance(); pintarGal(); } }
+      if (galPend) { pend.galeria = 1; r.galeriaPendiente = true; } else if (conGal && Array.isArray(r.galeria)) { D.galeria = r.galeria.slice(0, GAL_MAX); guardarAvance(); pintarGal(); }
+      vistaLocal(r.id); }
     return r;
   });
 }
