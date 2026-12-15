@@ -1,0 +1,142 @@
+{
+"res": [
+{
+"f": "Ok, chao, chao.",
+"r": "👋 ¡Chao! Aquí estoy cuando me necesites.",
+"ok": true
+},
+{
+"f": "Bye, bye.",
+"r": "👋 ¡Chao! Aquí estoy cuando me necesites.",
+"ok": true
+},
+{
+"f": "Adiós.",
+"r": "¡Con gusto! Aquí estoy cuando me necesites.",
+"ok": true
+},
+{
+"f": "Adiós, chao.",
+"r": "¡Con gusto! Aquí estoy cuando me necesites.",
+"ok": true
+},
+{
+"f": "chao",
+"r": "¡Con gusto! Aquí estoy cuando me necesites.",
+"ok": true
+},
+{
+"f": "ok chao",
+"r": "¡Con gusto! Aquí estoy cuando me necesites.",
+"ok": true
+},
+{
+"f": "bye",
+"r": "👋 ¡Chao! Aquí estoy cuando me necesites.",
+"ok": true
+},
+{
+"f": "hasta mañana",
+"r": "🌙 Buenas noches, Carlos. Que descanses.",
+"ok": true
+},
+{
+"f": "nos vemos",
+"r": "¡Con gusto! Aquí estoy cuando me necesites.",
+"ok": true
+},
+{
+"f": "quiero anotar datos del vehículo",
+"r": "✍️ Listo, vamos a anotar los datos de tu vehículo. Te hago unas preguntas cortas. || 🚗 ¿Cuál es la placa de tu vehículo? | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "Mi vehículo es GSZ7626.",
+"r": "✓ placa GSZ-7626 | ¿Qué marca y modelo es? Por ejemplo: «Chevrolet Aveo 2015». | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "quiero anotar datos del vehículo",
+"r": "✍️ Listo, vamos a anotar los datos de tu vehículo. Te hago unas preguntas cortas. || 🧠 Ya tengo: placa GSZ-7626 ✓ | ¿Qué marca y modelo es? Por ejemplo: «Chevrolet Aveo 2015». | ✏️ Cambiar algo | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "GSZ-7626",
+"r": "✓ GSZ-7626 | 📟 ¿Cuántos kilómetros marca ahora? | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "quiero anotar datos del vehículo",
+"r": "✍️ Listo, vamos a anotar los datos de tu vehículo. Te hago unas preguntas cortas. || 🧠 Ya tengo: placa GSZ-7626 · GSZ-7626 ✓ | 📟 ¿Cuántos kilómetros marca ahora? | ✏️ Cambiar algo | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "la placa es GSZ 7626",
+"r": "✓ Placa GSZ-7626. 📟 ¿Cuántos kilómetros marca ahora? | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "quiero registrar cosas de estudios",
+"r": "✍️ Listo, vamos a anotar los datos de tus estudios. Te hago unas preguntas cortas. || 🎓 ¿Qué materias tienes? Dímelas separadas por coma. | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "Maestría en docencia",
+"r": "✓ Maestría en docencia | 🗓️ ¿Qué días y a qué hora tienes Maestría en docencia? Por ejemplo: «lunes y miércoles a las 7». | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "El domingo a las 6 de la tarde",
+"r": "✓ Maestría en docencia domingo a las 18:00 | 📝 ¿Tienes alguna prueba o deber pronto? Dime, por ejemplo: «prueba de matemáticas el viernes». Si no, di «no». | No, nada más | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "Clases virtuales",
+"r": "👍 Entendido, no hay deberes por ahora. || 🎉 ¡Listo, Carlos! Ya te conozco mejor y te voy a avisar a tiempo. | Pregúntame, por ejemplo: «¿qué pruebas tengo?». | 🗂️ Ver mis cosas",
+"ok": true
+},
+{
+"f": "quiero registrar cosas de estudios",
+"r": "✍️ Listo, vamos a anotar los datos de tus estudios. Te hago unas preguntas cortas. || 🧠 Ya tengo: Maestría en docencia domingo 18:00 ✓ | 🎓 ¿Tienes otra materia? Dímela, o di «no». | No, son esas | ✏️ Cambiar algo | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "quiero registrar información de mi trabajo",
+"r": "✍️ Listo, vamos a anotar los datos de tu trabajo. Te hago unas preguntas cortas. || 💼 ¿En qué empresa o lugar trabajas? | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "anota cosas del trabajo para mañana",
+"r": "✅ Anotado. Mañana a las 09:00 te recuerdo cosas del trabajo. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

@@ -1,0 +1,757 @@
+{
+"res": [
+{
+"f": "la luz la pago el 15",
+"r": "💡 Guardé Luz · paga el 15 de cada mes. Te aviso 2 días antes. | Si quieres, dime cuánto pagas. | 💡 Mis servicios",
+"ok": true
+},
+{
+"f": "pago la luz el 15, son 25 dólares",
+"r": "💡 Actualicé Luz · paga el 15 de cada mes · $25.00. Te aviso 2 días antes. | 💡 Mis servicios",
+"ok": true
+},
+{
+"f": "la luz es de CNEL y pago 30 dólares",
+"r": "💡 Actualicé Luz · CNEL EP · paga el 15 de cada mes · $30.00. Te aviso 2 días antes. | 💡 Mis servicios",
+"ok": true
+},
+{
+"f": "el agua la pago el 20",
+"r": "💡 Guardé Agua · paga el 20 de cada mes. Te aviso 2 días antes. | Si quieres, dime cuánto pagas. | 💡 Mis servicios",
+"ok": true
+},
+{
+"f": "el agua es de Interagua, pago como 18 dólares",
+"r": "💡 Actualicé Agua · Interagua · paga el 20 de cada mes · $18.00. Te aviso 2 días antes. | 💡 Mis servicios",
+"ok": true
+},
+{
+"f": "el internet es Netlife, pago 30 el día 5",
+"r": "💡 Guardé Internet · Netlife · paga el 5 de cada mes · $30.00. Te aviso 2 días antes. | 💡 Mis servicios",
+"ok": true
+},
+{
+"f": "pago el internet los 5 de cada mes",
+"r": "💡 Actualicé Internet · Netlife · paga el 5 de cada mes · $30.00. Te aviso 2 días antes. | 💡 Mis servicios",
+"ok": true
+},
+{
+"f": "el teléfono lo pago el 10",
+"r": "💡 Guardé Teléfono fijo · paga el 10 de cada mes. Te aviso 2 días antes. | Si quieres, dime cuánto pagas. | 💡 Mis servicios",
+"ok": true
+},
+{
+"f": "mi plan de celular es Claro y pago 15 dólares",
+"r": "💡 Guardé Celular · Claro · $15.00. Te aviso 2 días antes. | Si quieres, dime el día de pago. | 💡 Mis servicios",
+"ok": true
+},
+{
+"f": "el cable lo pago el 1",
+"r": "💡 Guardé TV cable · paga el 1 de cada mes. Te aviso 2 días antes. | Si quieres, dime cuánto pagas. | 💡 Mis servicios",
+"ok": true
+},
+{
+"f": "pago 40 de arriendo el 1 de cada mes",
+"r": "💡 Guardé Arriendo · paga el 1 de cada mes · $40.00. Te aviso 2 días antes. | 💡 Mis servicios",
+"ok": true
+},
+{
+"f": "el arriendo es 350 y lo pago el 5",
+"r": "💡 Actualicé Arriendo · paga el 5 de cada mes · $350.00. Te aviso 2 días antes. | 💡 Mis servicios",
+"ok": true
+},
+{
+"f": "la alícuota es 60 dólares el 10",
+"r": "💡 Guardé Alícuota · paga el 10 de cada mes · $60.00. Te aviso 2 días antes. | 💡 Mis servicios",
+"ok": true
+},
+{
+"f": "pago el gas cada mes",
+"r": "✅ Anotado. Cada mes, el 16, a las 09:00 te recuerdo pagar el gas. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "tengo que pagar la luz el 15",
+"r": "✅ Listo, te recuerdo pagar la luz el viernes 15 de enero a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "cuánto pago de luz",
+"r": "💡 La luz la pagas el 15 de cada mes · $30.00. El próximo pago es hoy.",
+"ok": true
+},
+{
+"f": "cuándo pago la luz",
+"r": "💡 La luz la pagas el 15 de cada mes · $30.00. El próximo pago es hoy.",
+"ok": true
+},
+{
+"f": "cuándo toca pagar el agua",
+"r": "💡 El agua lo pagas el 20 de cada mes · $18.00. El próximo pago es el domingo 20.",
+"ok": true
+},
+{
+"f": "cuánto es el internet",
+"r": "💡 El internet lo pagas el 5 de cada mes · $30.00. El próximo pago es el martes 5 de enero.",
+"ok": true
+},
+{
+"f": "qué día pago el internet",
+"r": "💡 El internet lo pagas el 5 de cada mes · $30.00. El próximo pago es el martes 5 de enero.",
+"ok": true
+},
+{
+"f": "qué servicios tengo",
+"r": "💡 Tus servicios (✅ pagado este mes): | ⏳ Luz · el 15 · $30.00 | ⏳ Agua · el 20 · $18.00 | ⏳ Internet · el 5 · $30.00 | ⏳ Teléfono fijo · el 10 | ⏳ Celular · $15.00 | ⏳ TV cable · el 1 | ⏳ Arriendo · el 5 · $350.00 | ⏳ Alícuota · el 10 · $60.00 | Total aproximado al mes: $503.00. | 🗂️ Ver servicios",
+"ok": true
+},
+{
+"f": "cuáles son mis servicios",
+"r": "💡 Tus servicios: | ⏳ Luz · el 15 · $30.00 | ⏳ Agua · el 20 · $18.00 | ⏳ Internet · el 5 · $30.00 | ⏳ Teléfono fijo · el 10 | ⏳ Celular · $15.00 | ⏳ TV cable · el 1 | ⏳ Arriendo · el 5 · $350.00 | ⏳ Alícuota · el 10 · $60.00 | Al mes son unos $503.00. Te falta pagar $503.00. | 🗂️ Ver servicios",
+"ok": true
+},
+{
+"f": "cuánto pago en servicios al mes",
+"r": "💡 Tus servicios: | ⏳ Luz · el 15 · $30.00 | ⏳ Agua · el 20 · $18.00 | ⏳ Internet · el 5 · $30.00 | ⏳ Teléfono fijo · el 10 | ⏳ Celular · $15.00 | ⏳ TV cable · el 1 | ⏳ Arriendo · el 5 · $350.00 | ⏳ Alícuota · el 10 · $60.00 | Al mes son unos $503.00. Te falta pagar $503.00. | 🗂️ Ver servicios",
+"ok": true
+},
+{
+"f": "qué pagos tengo este mes",
+"r": "💳 Tus pagos de diciembre | 🗓️ 16 · Pagar el gas",
+"ok": true
+},
+{
+"f": "qué tengo que pagar esta semana",
+"r": "💡 Tus servicios (✅ pagado este mes): | ⏳ Luz · el 15 · $30.00 | ⏳ Agua · el 20 · $18.00 | ⏳ Internet · el 5 · $30.00 | ⏳ Teléfono fijo · el 10 | ⏳ Celular · $15.00 | ⏳ TV cable · el 1 | ⏳ Arriendo · el 5 · $350.00 | ⏳ Alícuota · el 10 · $60.00 | Total aproximado al mes: $503.00. | 🗂️ Ver servicios",
+"ok": true
+},
+{
+"f": "ya pagué la luz",
+"r": "✅ Anoté el pago de la luz de diciembre: $30.00 (Registro 1). | ¿Fue otro valor? Dime, por ejemplo, «fueron 27 dólares». | ✅ Marqué como hecho «Pagar la luz». Si fue un error, dime «deshacer». | 🗂️ Ver servicios",
+"ok": true
+},
+{
+"f": "ya pagué el agua",
+"r": "✅ Anoté el pago del agua de diciembre: $18.00 (Registro 1). | ¿Fue otro valor? Dime, por ejemplo, «fueron 27 dólares». | 🗂️ Ver servicios",
+"ok": true
+},
+{
+"f": "pagué el internet",
+"r": "✅ Anoté el pago del internet de diciembre: $30.00 (Registro 1). | ¿Fue otro valor? Dime, por ejemplo, «fueron 27 dólares». | 🗂️ Ver servicios",
+"ok": true
+},
+{
+"f": "ya pagué la luz, fueron 27 dólares",
+"r": "👌 Corregido: $27.00.",
+"ok": true
+},
+{
+"f": "la luz subió a 35",
+"r": "💡 Listo: Luz ahora es $35.00.",
+"ok": true
+},
+{
+"f": "cambia el día de pago de la luz al 20",
+"r": "📅 Listo: Luz ahora se paga el 20 de cada mes.",
+"ok": true
+},
+{
+"f": "el agua ya no la pago yo",
+"r": "🗂️ Para no equivocarme, te abrí tus servicios: toca Agua y luego 🗑️ para quitarlo.",
+"ok": true
+},
+{
+"f": "borra el servicio de cable",
+"r": "🗂️ Para no equivocarme, te abrí tus servicios: toca TV cable y luego 🗑️ para quitarlo.",
+"ok": true
+},
+{
+"f": "cuánto pagué de luz el mes pasado",
+"r": "✅ Sí: pagaste la luz de este mes hoy ($30.00).",
+"ok": true
+},
+{
+"f": "me llegó la planilla de luz de 40 dólares",
+"r": "💡 Actualicé Luz · CNEL EP · paga el 20 de cada mes · $40.00. Te aviso 2 días antes. | 💡 Mis servicios",
+"ok": true
+},
+{
+"f": "cuánto gasto en servicios",
+"r": "💡 Tus servicios: | ✅ Luz · el 20 · $40.00 | ✅ Agua · el 20 · $18.00 | ✅ Internet · el 5 · $30.00 | ⏳ Teléfono fijo · el 10 | ⏳ Celular · $15.00 | ⏳ TV cable · el 1 | ⏳ Arriendo · el 5 · $350.00 | ⏳ Alícuota · el 10 · $60.00 | Al mes son unos $513.00. Te falta pagar $425.00. | 🗂️ Ver servicios",
+"ok": true
+},
+{
+"f": "de qué empresa es mi luz",
+"r": "💡 Luz: CNEL EP.",
+"ok": true
+},
+{
+"f": "cuándo vence el internet",
+"r": "💡 El internet lo pagas el 5 de cada mes · $30.00. El próximo pago es el martes 5 de enero.",
+"ok": true
+},
+{
+"f": "avísame 2 días antes de pagar la luz",
+"r": "🔔 Listo: te aviso 2 días antes de pagar luz.",
+"ok": true
+},
+{
+"f": "no me recuerdes el agua",
+"r": "👍 No tienes nada pendiente sobre «agua». Todo en orden.",
+"ok": true
+},
+{
+"f": "mi carro es un Chevrolet Aveo 2015",
+"r": "🚗 Anoté: tu carro es Chevrolet Aveo 2015 ✓ | 🗂️ Ver vehículo",
+"ok": true
+},
+{
+"f": "mi carro es un Kia Rio",
+"r": "🤔 Ahora tengo tu carro: Chevrolet Aveo. | ¿Actualizo tu carro de Chevrolet Aveo a Kia Rio? | ✅ Sí, actualiza | ❌ No, déjalo",
+"ok": true
+},
+{
+"f": "tengo una moto Suzuki",
+"r": "🤔 Ahora tengo tu carro: Chevrolet Aveo. | ¿Actualizo tu carro de Chevrolet Aveo a Suzuki? | ✅ Sí, actualiza | ❌ No, déjalo",
+"ok": true
+},
+{
+"f": "la placa de mi carro es GSZ-7626",
+"r": "🚗 Anoté la placa GSZ-7626 ✓",
+"ok": true
+},
+{
+"f": "mi placa es PBX1234",
+"r": "🤔 Ahora tengo la placa: GSZ-7626. | ¿Actualizo la placa de GSZ-7626 a PBX-1234? | ✅ Sí, actualiza | ❌ No, déjalo",
+"ok": true
+},
+{
+"f": "el carro tiene 85 mil kilómetros",
+"r": "📟 Listo: tu carro marca 85.000 km.",
+"ok": true
+},
+{
+"f": "el kilometraje es 85000",
+"r": "🚗 Anoté el kilometraje: 85.000 km ✓ | 🗂️ Ver vehículo",
+"ok": true
+},
+{
+"f": "cambié el aceite hoy",
+"r": "🔧 Anotado en la historia de Mi carro: cambio de aceite hoy (Registro 1). | ¿A cuántos km? Dime, por ejemplo, «a los 45000». | ✏️ Completar",
+"ok": true
+},
+{
+"f": "cambié el aceite a los 85000 km",
+"r": "📟 Anotado: 85.000 km.",
+"ok": true
+},
+{
+"f": "ayer cambié el aceite",
+"r": "🔧 Anotado en la historia de Mi carro: cambio de aceite ayer (Registro 2). | ¿A cuántos km? Dime, por ejemplo, «a los 45000». | ✏️ Completar",
+"ok": true
+},
+{
+"f": "le hice el mantenimiento al carro",
+"r": "🔧 Anotado en la historia de Mi carro: mantenimiento hoy (Registro 3). | ✏️ Completar",
+"ok": true
+},
+{
+"f": "le cambié las llantas al carro",
+"r": "🔧 Anotado en la historia de Mi carro: llantas hoy (Registro 4). | ✏️ Completar",
+"ok": true
+},
+{
+"f": "la matrícula vence en julio",
+"r": "📄 Listo: la matrícula vence sábado 31 de julio de 2027. Te aviso antes.",
+"ok": true
+},
+{
+"f": "matriculé el carro",
+"r": "🔧 Anotado en la historia de Mi carro: matrícula / revisión técnica hoy (Registro 5). | ✏️ Completar",
+"ok": true
+},
+{
+"f": "pagué la matrícula",
+"r": "🔧 Anotado en la historia de Mi carro: matrícula / revisión técnica hoy (Registro 6). | ✏️ Completar",
+"ok": true
+},
+{
+"f": "el seguro vence en marzo",
+"r": "📄 Listo: el seguro vence miércoles 31 de marzo de 2027. Te aviso antes.",
+"ok": true
+},
+{
+"f": "el SOAT vence el 10 de marzo",
+"r": "📄 Listo: el seguro vence miércoles 10 de marzo de 2027. Te aviso antes.",
+"ok": true
+},
+{
+"f": "llevé el carro al mecánico",
+"r": "🔧 Anotado en la historia de Mi carro: reparación hoy (Registro 7). | ✏️ Completar",
+"ok": true
+},
+{
+"f": "gasté 40 dólares en gasolina",
+"r": "💵 Anoté $40.00 en gasolina (🚌 Transporte). | Esta semana llevas $40.00. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "puse gasolina 20 dólares",
+"r": "💵 Anoté $20.00 en gasolina (🚌 Transporte). | Esta semana llevas $60.00. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "lavé el carro",
+"r": "✅ Perfecto. Lo anoté en tu historial de hoy: «Lavé el carro». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "cuál es la placa de mi carro",
+"r": "🚗 La placa de tu carro es GSZ-7626.",
+"ok": true
+},
+{
+"f": "qué carro tengo",
+"r": "🚗 Tu carro es Chevrolet Aveo 2015.",
+"ok": true
+},
+{
+"f": "cuántos kilómetros tiene mi carro",
+"r": "📟 Tu carro marca 85.000 km.",
+"ok": true
+},
+{
+"f": "cuándo cambié el aceite",
+"r": "🛢️ El último cambio de aceite fue hoy, a los 85.000 km. | Próximo: martes 15 de junio de 2027 o en 5.000 km, lo que llegue primero. | 📜 Ver historia",
+"ok": true
+},
+{
+"f": "cuándo toca el cambio de aceite",
+"r": "🛢️ El último cambio de aceite fue hoy, a los 85.000 km. | Próximo: martes 15 de junio de 2027 o en 5.000 km, lo que llegue primero. | 📜 Ver historia",
+"ok": true
+},
+{
+"f": "cuándo me toca cambiar el aceite",
+"r": "🛢️ El último cambio de aceite fue hoy, a los 85.000 km. | Próximo: martes 15 de junio de 2027 o en 5.000 km, lo que llegue primero. | 📜 Ver historia",
+"ok": true
+},
+{
+"f": "cuándo vence la matrícula",
+"r": "📅 La matrícula de Mi carro vence el sábado 31 de julio de 2027 (en 228 días).",
+"ok": true
+},
+{
+"f": "cuándo matriculo el carro",
+"r": "📅 La matrícula de Mi carro vence el sábado 31 de julio de 2027 (en 228 días).",
+"ok": true
+},
+{
+"f": "cuándo vence el seguro",
+"r": "📅 El seguro de Mi carro vence el miércoles 10 de marzo de 2027 (en 85 días).",
+"ok": true
+},
+{
+"f": "qué le falta al carro",
+"r": "🚗 Mi carro · GSZ-7626 · Chevrolet Aveo | 📟 85.000 km | 📄 Matrícula: sábado 31 de julio de 2027 | 🛡️ Seguro: miércoles 10 de marzo de 2027 | 🛢️ Próximo aceite: martes 15 de junio de 2027 | 🗂️ Ver vehículo",
+"ok": true
+},
+{
+"f": "cuánto gasté en gasolina",
+"r": "💵 Este mes en 🚌 Transporte: $60.00 de $60.00.",
+"ok": true
+},
+{
+"f": "cuánto gasto en el carro",
+"r": "💵 En 2026 llevas $0.00 en Mi carro (0 registros). | 📜 Ver historia",
+"ok": true
+},
+{
+"f": "mis datos del carro",
+"r": "🚗 Mi carro · GSZ-7626 · Chevrolet Aveo | 📟 85.000 km | 📄 Matrícula: sábado 31 de julio de 2027 | 🛡️ Seguro: miércoles 10 de marzo de 2027 | 🛢️ Próximo aceite: martes 15 de junio de 2027 | 🗂️ Ver vehículo",
+"ok": true
+},
+{
+"f": "info de mi vehículo",
+"r": "🚗 Mi carro · GSZ-7626 · Chevrolet Aveo | 📟 85.000 km | 📄 Matrícula: sábado 31 de julio de 2027 | 🛡️ Seguro: miércoles 10 de marzo de 2027 | 🛢️ Próximo aceite: martes 15 de junio de 2027 | 🗂️ Ver vehículo",
+"ok": true
+},
+{
+"f": "cambia el kilometraje a 90000",
+"r": "📟 Listo: tu carro marca 90.000 km.",
+"ok": true
+},
+{
+"f": "la placa está mal, es GSZ-7626",
+"r": "✅ Ya lo tengo: la placa GSZ-7626.",
+"ok": true
+},
+{
+"f": "borra el carro",
+"r": "🗂️ Para no equivocarme, te abrí tu vehículo: si quieres quitarlo, toca 🗑️ ahí.",
+"ok": true
+},
+{
+"f": "estudio en la universidad de Guayaquil",
+"r": "🎓 Anoté: estudias en Universidad de Guayaquil. | 🗂️ Ver estudios",
+"ok": true
+},
+{
+"f": "estoy en la maestría en docencia",
+"r": "🎓 Anoté: estudias Maestría en docencia. Si quieres, dime tus días y hora de clase. | 🗂️ Ver estudios",
+"ok": true
+},
+{
+"f": "tengo clases los sábados de 8 a 12",
+"r": "✅ Listo. Cada sábado a las 08:00 te recuerdo clases. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "tengo clase de inglés los lunes y miércoles a las 7",
+"r": "🔁 Listo, te recuerdo clase de inglés cada lunes y miércoles a las 07:00. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "mi materia es estadística",
+"r": "🎓 Anoté tu materia: Estadística. | 🗂️ Ver estudios",
+"ok": true
+},
+{
+"f": "tengo prueba de matemáticas el viernes",
+"r": "✅ Listo, te recuerdo prueba de matemáticas el viernes 18 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "tengo un deber de inglés para el jueves",
+"r": "✅ Anotado. El jueves 17 a las 09:00 te recuerdo deber de inglés. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 🎓 Te aviso también 2 días antes y el día anterior. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "tengo que entregar el ensayo el lunes",
+"r": "✅ Listo, te recuerdo entregar el ensayo el lunes 21 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "tengo examen final el 20 de diciembre",
+"r": "✅ Listo, te recuerdo examen final el domingo 20 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "la tarea de estadística es para mañana",
+"r": "✅ Listo. Mañana a las 09:00 te recuerdo la tarea de estadística. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 🎓 Te aviso también 2 días antes y el día anterior. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "tengo exposición el martes a las 10",
+"r": "✅ Hecho. El martes 22 a las 10:00 te recuerdo exposición. | 🎓 Te aviso también 2 días antes y el día anterior. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ya entregué el deber de inglés",
+"r": "✅ ¡Listo! Marqué Deber de inglés como hecho. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ya di la prueba de matemáticas",
+"r": "✅ ¡Bien hecho! Marqué Prueba de matemáticas como hecho. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "saqué 9 en la prueba de matemáticas",
+"r": "👍 ¡Qué bien! Lo anoté en tu historial de hoy: «Saqué 9 en la prueba de matemáticas». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "qué deberes tengo",
+"r": "🎓 Tus estudios | 🎓 Clase de inglés · cada miércoles a las 07:00 | 🎓 La tarea de estadística · mañana a las 09:00 | 🎓 Clases · cada sábado a las 08:00 | 🎓 Examen final · el domingo 20 a las 09:00 | 🎓 Clase de inglés · cada lunes a las 07:00 | 🎓 Entregar el ensayo · el lunes 21 a las 09:00 | 🎓 Exposición · el martes 22 a las 10:00",
+"ok": true
+},
+{
+"f": "qué pruebas tengo",
+"r": "🎓 Tus estudios | 🎓 Clase de inglés · cada miércoles a las 07:00 | 🎓 La tarea de estadística · mañana a las 09:00 | 🎓 Clases · cada sábado a las 08:00 | 🎓 Examen final · el domingo 20 a las 09:00 | 🎓 Clase de inglés · cada lunes a las 07:00 | 🎓 Entregar el ensayo · el lunes 21 a las 09:00 | 🎓 Exposición · el martes 22 a las 10:00",
+"ok": true
+},
+{
+"f": "qué tengo que entregar esta semana",
+"r": "Esta semana: | Mañana: 07:00 Clase de inglés · 09:00 Pagar el gas · 09:00 La tarea de estadística | Sábado 19: 08:00 Clases | Domingo 20: 09:00 Examen final | Lunes 21: 07:00 Clase de inglés · 09:00 Entregar el ensayo",
+"ok": true
+},
+{
+"f": "qué clases tengo hoy",
+"r": "🎓 Tus estudios | 🎓 Clase de inglés · cada miércoles a las 07:00 | 🎓 Clases · cada sábado a las 08:00 | 🎓 Clase de inglés · cada lunes a las 07:00",
+"ok": true
+},
+{
+"f": "qué clases tengo mañana",
+"r": "🎓 Tus estudios | 🎓 Clase de inglés · cada miércoles a las 07:00 | 🎓 La tarea de estadística · mañana a las 09:00 | 🎓 Clases · cada sábado a las 08:00 | 🎓 Clase de inglés · cada lunes a las 07:00",
+"ok": true
+},
+{
+"f": "a qué hora tengo clase de inglés",
+"r": "🕒 Clase de inglés: cada miércoles a las 07:00.",
+"ok": true
+},
+{
+"f": "cuándo es la prueba de matemáticas",
+"r": "✅ Esa ya la marcaste como hecha: Prueba de matemáticas.",
+"ok": true
+},
+{
+"f": "cuáles son mis materias",
+"r": "🎓 Tus materias: | Maestría en docencia | Estadística | 🗂️ Ver estudios",
+"ok": true
+},
+{
+"f": "qué materias tengo",
+"r": "🎓 Tus materias: | Maestría en docencia | Estadística | 🗂️ Ver estudios",
+"ok": true
+},
+{
+"f": "borra la materia de estadística",
+"r": "🤔 No encontré «materia». ¿Borro 🎓 La tarea de estadística · mañana a las 09:00? | 🗑️ Sí, borrar | No",
+"ok": true
+},
+{
+"f": "cambia la clase de inglés al martes",
+"r": "👌 Listo, moví Clase de inglés: cada martes a las 07:00. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "mi horario de clases",
+"r": "🎓 Tus materias: | Maestría en docencia | Estadística | 🗂️ Ver estudios",
+"ok": true
+},
+{
+"f": "cuándo es mi examen final",
+"r": "🕒 Examen final: el domingo 20 a las 09:00.",
+"ok": true
+},
+{
+"f": "tengo clases virtuales los domingos a las 6",
+"r": "✅ Anotado. Cada domingo a las 06:00 te recuerdo clases virtuales. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "trabajo en el hospital",
+"r": "💼 Anoté tu trabajo: Hospital ✓ | 🗂️ Ver trabajo",
+"ok": true
+},
+{
+"f": "trabajo en una clínica",
+"r": "🤔 Ahora tengo tu trabajo: Hospital. | ¿Actualizo tu trabajo de Hospital a Clínica? | ✅ Sí, actualiza | ❌ No, déjalo",
+"ok": true
+},
+{
+"f": "mi empresa es AUROSANAX",
+"r": "🤔 Ahora tengo tu trabajo: Hospital. | ¿Actualizo tu trabajo de Hospital a AUROSANAX? | ✅ Sí, actualiza | ❌ No, déjalo",
+"ok": true
+},
+{
+"f": "entro a trabajar a las 8 y salgo a las 5",
+"r": "💼 Listo: entras a las 08:00 y sales a las 17:00. Lo puse en tu rutina.",
+"ok": true
+},
+{
+"f": "me pagan el 15 y el 30",
+"r": "💵 Anoté: te pagan el 15 y el 30 ✓",
+"ok": true
+},
+{
+"f": "me pagan quincenal",
+"r": "💵 Te pagan el 15 y el 30 de cada mes. El próximo: hoy (hoy).",
+"ok": true
+},
+{
+"f": "cobro el último día del mes",
+"r": "💵 Anoté: te pagan el último día de cada mes.",
+"ok": true
+},
+{
+"f": "mi sueldo es 800",
+"r": "💵 Anoté tu sueldo: $800.00.",
+"ok": true
+},
+{
+"f": "tengo reunión con el jefe el lunes a las 10",
+"r": "✅ Listo. El lunes 21 a las 10:00 te recuerdo reunión con el jefe. | 💼 Te aviso 15 minutos antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔔 Un día antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "tengo que entregar el informe el viernes",
+"r": "✅ Listo, te recuerdo entregar el informe el viernes 18 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "tengo turno el sábado",
+"r": "✅ Hecho. El sábado 19 a las 09:00 te recuerdo turno. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "tengo guardia el domingo",
+"r": "✅ Listo. El domingo 20 a las 09:00 te recuerdo guardia. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | ⚠️ Ojo: ese día ya tienes Examen final a las 09:00. ¿Lo pongo a las 10:00? Dime «a las 10:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "mi jefe se llama Pedro",
+"r": "🧠 ¡Aprendido! Cuando me preguntes por mi jefe te diré: «Mi jefe se llama Pedro». | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "cuándo me pagan",
+"r": "💵 Te pagan el 31 de cada mes. El próximo: jueves 31 de diciembre (en 16 días). | Sueldo anotado: $800.00",
+"ok": true
+},
+{
+"f": "cuánto gano",
+"r": "💵 Tu sueldo es $800.00 · te pagan el 31.",
+"ok": true
+},
+{
+"f": "a qué hora entro",
+"r": "💼 Entras a trabajar a las 08:00.",
+"ok": true
+},
+{
+"f": "a qué hora salgo del trabajo",
+"r": "💼 Sales del trabajo a las 17:00.",
+"ok": true
+},
+{
+"f": "qué reuniones tengo",
+"r": "💼 Tu trabajo | 💼 Turno · el sábado 19 a las 09:00 | 💼 Reunión con el jefe · el lunes 21 a las 10:00",
+"ok": true
+},
+{
+"f": "qué tengo que entregar en el trabajo",
+"r": "💼 Tu trabajo | 💼 Turno · el sábado 19 a las 09:00 | 💼 Reunión con el jefe · el lunes 21 a las 10:00",
+"ok": true
+},
+{
+"f": "dónde trabajo",
+"r": "💼 Trabajas en Hospital.",
+"ok": true
+},
+{
+"f": "ya entregué el informe",
+"r": "👏 ¡Excelente! Marqué Entregar el informe como hecho. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "tengo vacaciones del 20 al 30 de diciembre",
+"r": "✅ Listo: Vacaciones del domingo 20 de diciembre al miércoles 30 de diciembre (11 días). Te aviso el primer día a las 09:00 y lo verás cada día en tu agenda. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "mañana no trabajo",
+"r": "📅 Mañana (miércoles 16) tienes: | 07:00 🎓 Clase de inglés | 09:00 💳 Pagar el gas | 09:00 🎓 La tarea de estadística | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "trabajo de lunes a viernes",
+"r": "💼 Anoté en tu trabajo: Trabajo de lunes a viernes.",
+"ok": true
+},
+{
+"f": "cambia mi hora de salida a las 6",
+"r": "⏰ Perfecto, ahora te recuerdo salir del trabajo a las 18:00 de lunes a viernes.",
+"ok": true
+},
+{
+"f": "mi turno es de noche",
+"r": "💼 Anoté en tu trabajo: Mi turno es de noche.",
+"ok": true
+},
+{
+"f": "qué tengo de servicios",
+"r": "💡 Tus servicios: | ✅ Luz · el 20 · $40.00 | ✅ Agua · el 20 · $18.00 | ✅ Internet · el 5 · $30.00 | ⏳ Teléfono fijo · el 10 | ⏳ Celular · $15.00 | ⏳ TV cable · el 1 | ⏳ Arriendo · el 5 · $350.00 | ⏳ Alícuota · el 10 · $60.00 | Al mes son unos $513.00. Te falta pagar $425.00. | 🗂️ Ver servicios",
+"ok": true
+},
+{
+"f": "qué tengo del carro",
+"r": "🚗 Mi carro · GSZ-7626 · Chevrolet Aveo | 📟 90.000 km | 📄 Matrícula: sábado 31 de julio de 2027 | 🛡️ Seguro: miércoles 10 de marzo de 2027 | 🛢️ Próximo aceite: martes 15 de junio de 2027 | 🗂️ Ver vehículo",
+"ok": true
+},
+{
+"f": "qué tengo de estudios",
+"r": "🎓 Tus estudios | 🎓 Clase de inglés · cada miércoles a las 07:00 | 🎓 La tarea de estadística · mañana a las 09:00 | 🎓 Clases · cada sábado a las 08:00 | 🎓 Clases virtuales · cada domingo a las 06:00 | 🎓 Examen final · el domingo 20 a las 09:00 | 🎓 Entregar el ensayo · el lunes 21 a las 09:00 | 🎓 Clase de inglés · cada martes a las 07:00 | 🎓 Exposición · el martes 22 a las 10:00",
+"ok": true
+},
+{
+"f": "qué tengo del trabajo",
+"r": "💼 Tu trabajo | 💼 Turno · el sábado 19 a las 09:00 | 💼 Reunión con el jefe · el lunes 21 a las 10:00",
+"ok": true
+},
+{
+"f": "muéstrame mis cosas",
+"r": "🗂️ Aquí están tus cosas: 💡 servicios, 🚗 vehículo, 🎓 estudios y 💼 trabajo.",
+"ok": true
+},
+{
+"f": "ver mis servicios",
+"r": "🗂️ Te abrí tus servicios.",
+"ok": true
+},
+{
+"f": "ver mi vehículo",
+"r": "🗂️ Te abrí tu vehículo.",
+"ok": true
+},
+{
+"f": "abre estudios",
+"r": "🗂️ Te abrí tus estudios.",
+"ok": true
+},
+{
+"f": "abre trabajo",
+"r": "🗂️ Te abrí tu trabajo.",
+"ok": true
+},
+{
+"f": "qué sabes de mi carro",
+"r": "🚗 Mi carro · GSZ-7626 · Chevrolet Aveo | 📟 90.000 km | 📄 Matrícula: sábado 31 de julio de 2027 | 🛡️ Seguro: miércoles 10 de marzo de 2027 | 🛢️ Próximo aceite: martes 15 de junio de 2027 | 🗂️ Ver vehículo",
+"ok": true
+},
+{
+"f": "qué sabes de mis estudios",
+"r": "🎓 Tus estudios | 🎓 Clase de inglés · cada miércoles a las 07:00 | 🎓 La tarea de estadística · mañana a las 09:00 | 🎓 Clases · cada sábado a las 08:00 | 🎓 Clases virtuales · cada domingo a las 06:00 | 🎓 Examen final · el domingo 20 a las 09:00 | 🎓 Entregar el ensayo · el lunes 21 a las 09:00 | 🎓 Clase de inglés · cada martes a las 07:00 | 🎓 Exposición · el martes 22 a las 10:00",
+"ok": true
+},
+{
+"f": "qué sabes de mi trabajo",
+"r": "💼 Tu trabajo | 💼 Turno · el sábado 19 a las 09:00 | 💼 Reunión con el jefe · el lunes 21 a las 10:00",
+"ok": true
+},
+{
+"f": "qué sabes de mis servicios",
+"r": "💡 Tus servicios: | ✅ Luz · el 20 · $40.00 | ✅ Agua · el 20 · $18.00 | ✅ Internet · el 5 · $30.00 | ⏳ Teléfono fijo · el 10 | ⏳ Celular · $15.00 | ⏳ TV cable · el 1 | ⏳ Arriendo · el 5 · $350.00 | ⏳ Alícuota · el 10 · $60.00 | Al mes son unos $513.00. Te falta pagar $425.00. | 🗂️ Ver servicios",
+"ok": true
+},
+{
+"f": "resumen de mis pagos",
+"r": "💡 Tus servicios: | ✅ Luz · el 20 · $40.00 | ✅ Agua · el 20 · $18.00 | ✅ Internet · el 5 · $30.00 | ⏳ Teléfono fijo · el 10 | ⏳ Celular · $15.00 | ⏳ TV cable · el 1 | ⏳ Arriendo · el 5 · $350.00 | ⏳ Alícuota · el 10 · $60.00 | Al mes son unos $513.00. Te falta pagar $425.00. | 🗂️ Ver servicios",
+"ok": true
+},
+{
+"f": "qué me toca pagar",
+"r": "💡 Tus servicios (✅ pagado este mes): | ✅ Luz · el 20 · $40.00 | ✅ Agua · el 20 · $18.00 | ✅ Internet · el 5 · $30.00 | ⏳ Teléfono fijo · el 10 | ⏳ Celular · $15.00 | ⏳ TV cable · el 1 | ⏳ Arriendo · el 5 · $350.00 | ⏳ Alícuota · el 10 · $60.00 | Total aproximado al mes: $513.00. | 🗂️ Ver servicios",
+"ok": true
+},
+{
+"f": "qué me falta pagar",
+"r": "💡 Te falta pagar este mes: | ⏳ Teléfono fijo · el 10 | ⏳ Celular · $15.00 | ⏳ TV cable · el 1 | ⏳ Arriendo · el 5 · $350.00 | ⏳ Alícuota · el 10 · $60.00 | Al mes son unos $513.00. Te falta pagar $425.00. | 🗂️ Ver servicios",
+"ok": true
+},
+{
+"f": "ya pagué todo",
+"r": "👌 Lo anoté en tu historial de hoy: «Pagué todo». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "cuánto debo",
+"r": "💡 Te falta pagar este mes: | ⏳ Teléfono fijo · el 10 | ⏳ Celular · $15.00 | ⏳ TV cable · el 1 | ⏳ Arriendo · el 5 · $350.00 | ⏳ Alícuota · el 10 · $60.00 | Al mes son unos $513.00. Te falta pagar $425.00. | 🗂️ Ver servicios",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

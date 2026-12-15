@@ -1,0 +1,87 @@
+{
+"res": [
+{
+"f": "Quiero registrar datos de vehículo.",
+"r": "✍️ Listo, vamos a anotar los datos de tu vehículo. Te hago unas preguntas cortas. || 🚗 ¿Cuál es la placa de tu vehículo? | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "ABC-1234",
+"r": "✓ placa ABC-1234 | ¿Qué marca y modelo es? Por ejemplo: «Chevrolet Aveo 2015». | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "Registrar datos del vehículo.",
+"r": "✍️ Listo, vamos a anotar los datos de tu vehículo. Te hago unas preguntas cortas. || 🧠 Ya tengo: placa ABC-1234 ✓ | ¿Qué marca y modelo es? Por ejemplo: «Chevrolet Aveo 2015». | ✏️ Cambiar algo | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "Quiero registrar datos nuevos del vehículo.",
+"r": "✍️ Listo, vamos a anotar los datos de tu vehículo. Te hago unas preguntas cortas. || 🧠 Ya tengo: placa ABC-1234 ✓ | ¿Qué marca y modelo es? Por ejemplo: «Chevrolet Aveo 2015». | ✏️ Cambiar algo | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "Registras datos del vehículo.",
+"r": "✍️ Listo, vamos a anotar los datos de tu vehículo. Te hago unas preguntas cortas. || 🧠 Ya tengo: placa ABC-1234 ✓ | ¿Qué marca y modelo es? Por ejemplo: «Chevrolet Aveo 2015». | ✏️ Cambiar algo | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "guarda los datos de mi carro",
+"r": "✍️ Listo, vamos a anotar los datos de tu vehículo. Te hago unas preguntas cortas. || 🧠 Ya tengo: placa ABC-1234 ✓ | ¿Qué marca y modelo es? Por ejemplo: «Chevrolet Aveo 2015». | ✏️ Cambiar algo | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "quiero anotar los datos de mis servicios",
+"r": "✍️ Listo, vamos a anotar los datos de tus servicios. Te hago unas preguntas cortas. || 💡 ¿Qué servicios pagas cada mes? Dime, por ejemplo: luz, agua e internet. | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "datos del vehículo",
+"r": "🗂️ Aquí están tus cosas: 💡 servicios, 🚗 vehículo, 🎓 estudios y 💼 trabajo.",
+"ok": true
+},
+{
+"f": "mis notas",
+"r": "Todavía no tienes notas. Dime «anota…».",
+"ok": true
+},
+{
+"f": "anota que el carro necesita aceite",
+"r": "📝 Anotado: «el carro necesita aceite». Dime «mis notas» para verlas.",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

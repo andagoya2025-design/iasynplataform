@@ -11,7 +11,8 @@ for f in ['corpus', 'nuevas', 'dueno', 'conv', 'f150', 'fjunk', 'f2', 'f3', 'f21
   if os.path.exists(os.path.join(AQUI, f + '.json')): J.append((f, f + '.json', 'prueba', 390, {}))
 J += [('f22_noche_muestra', 'f22.json', 'muestra', 390, {'HH': '22'}), ('f25us', 'f25us.json', 'prueba', 390, {'PAIS': 'US'}),
       ('f150_15dic', 'f150.json', 'prueba', 390, {'FECHA': '2026-12-15', 'HH': '13'}), ('dias1_muestra', 'fdias1.json', 'muestra', 390, {'FECHA': '2026-12-15', 'HH': '13'}),
-      ('dias2', 'fdias2.json', 'prueba', 390, {'FECHA': '2026-12-15', 'HH': '13'}), ('conv_1280', 'conv.json', 'prueba', 1280, {}), ('dueno_muestra', 'dueno.json', 'muestra', 390, {})]
+      ('dias2', 'fdias2.json', 'prueba', 390, {'FECHA': '2026-12-15', 'HH': '13'}), ('conv_1280', 'conv.json', 'prueba', 1280, {}), ('dueno_muestra', 'dueno.json', 'muestra', 390, {}),
+      ('vehiculo', 'fvehiculo.json', 'prueba', 390, {'FECHA': '2026-12-15', 'HH': '14'}), ('vehiculo2', 'fvehiculo2.json', 'prueba', 390, {'FECHA': '2026-12-15', 'HH': '16'}), ('modulos', 'fmodulos.json', 'prueba', 390, {'FECHA': '2026-12-15', 'HH': '14'}), ('hoy_tarde_muestra', 'fhoy.json', 'muestra', 390, {'FECHA': '2026-12-15', 'HH': '14', 'MM': '20'}), ('chao_placa', 'fchao.json', 'prueba', 390, {'FECHA': '2026-12-15', 'HH': '16'}), ('areas4', 'f4areas.json', 'prueba', 390, {'FECHA': '2026-12-15', 'HH': '10'}), ('areas4_1280', 'f4areas.json', 'prueba', 1280, {'FECHA': '2026-12-15', 'HH': '10'}), ('estudios2', 'festudios2.json', 'prueba', 390, {'FECHA': '2026-12-15', 'HH': '10'})]
 def correr(j):
   n, f, m, w, env = j; out = '/tmp/g_%s_%s.json' % (ACC, n); e = dict(os.environ, PLAYWRIGHT_BROWSERS_PATH='/opt/pw-browsers', **env)
   subprocess.run(['python3', os.path.join(AQUI, 'runner_g.py'), RAIZ, os.path.join(AQUI, f), out, m, str(w)], env=e, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=900)
@@ -26,6 +27,7 @@ total = 0
 for n, b in R:
   po = os.path.join(AQUI, ORO, n + '.json')
   if ACC == 'oro': json.dump(b, open(po, 'w'), ensure_ascii=False, indent=0); print('oro', n, len(b['res']), 'frases · fallas', b['fallas'], '· JS', len(b['errs'])); continue
+  if not os.path.exists(po): print('%-22s (grupo nuevo, sin oro todavía) · fallas %d · JS %d' % (n, b['fallas'], len(b['errs']))); continue
   a = json.load(open(po)); k = 0; ax, bx = [], []
   for x, y in zip(a['res'], b['res']):
     pa, qa = partes(x['r']); pb, qb = partes(y['r']); ax += qa; bx += qb

@@ -1,0 +1,27 @@
+{
+"res": [
+{
+"f": "la luz es CNEL, pago el 5, 60 dólares",
+"r": "💡 Guardé Luz · CNEL EP · paga el 5 de cada mes · $60.00. Te aviso 2 días antes. | 💡 Mis servicios",
+"ok": true
+},
+{
+"f": "cuándo tengo que pagar la luz",
+"r": "💡 La luz la pagas el 5 de cada mes · $60.00. El próximo pago es el martes 5 de enero.",
+"ok": true
+},
+{
+"f": "cuándo tengo que pagar el agua",
+"r": "💡 Todavía no tengo anotado cuándo pagas el agua. Dime, por ejemplo: «el agua lo pago el 20, 15 dólares» y te aviso cada mes.",
+"ok": true
+},
+{
+"f": "cuándo pago la luz",
+"r": "💡 La luz la pagas el 5 de cada mes · $60.00. El próximo pago es el martes 5 de enero.",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}
