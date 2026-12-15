@@ -39,6 +39,6 @@ window.ASIS_BASE = [
 {id:'como-ensenar', p:['como te enseno','puedes aprender','como aprendes','te puedo ensenar','aprendes cosas'], r:'¡Sí! Dime, por ejemplo, «enséñate: el wifi es Casa2025». Cuando me preguntes «¿cuál es el wifi?» te respondo. Para olvidarlo: «olvida lo del wifi».'},
 {id:'jaja', p:['jaja','jajaja','jeje','jiji','que chistoso','que gracioso'], g:'celebra', r:['😄','¡Jaja! 😆']},
 {id:'buenas-noches', p:['me voy a dormir','hasta manana','ya me duermo','a dormir'], g:'saluda', r:['Que descanses, {N} 🌙. Mañana te aviso lo que tienes.','¡Buenas noches! Yo me quedo cuidando tus pendientes 😴']},
-{id:'gracias', s:'-', p:['gracias','muchas gracias','mil gracias','ok gracias','chao','adios','hasta luego','nos vemos','listo gracias','perfecto gracias'], r:'¡Con gusto! Aquí estoy cuando me necesites.'}
+{id:'gracias', s:'-', p:['gracias','muchas gracias','mil gracias','ok gracias','chao','adios','hasta luego','nos vemos','listo gracias','perfecto gracias','bye','bye bye','bai','chao chao','chau','adios adios','hasta pronto'], r:'¡Con gusto! Aquí estoy cuando me necesites.'}
 ];
 window.ASIS_SINONIMOS = {ensename:'ensene', ensenaste:'ensene', aprendido:'aprendiste', recuerdame:'recordar', recordarme:'recordar', avisame:'recordar', apunta:'anota', apuntame:'anota', anotame:'anota', pendientes:'pendiente', agenda:'agenda', celular:'telefono'};

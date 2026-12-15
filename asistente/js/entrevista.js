@@ -182,7 +182,7 @@
         responder: function (t, n) {
           if (L.sino(t) === false) return;
           /* 1.3.2 · «si no, tengo una clase asincrónica», «tengo una clase, no un deber», «ninguno» = no hay */
-          if (/^si no\b|\b(no tengo|ninguna|ninguno|nada pendiente|no hay|no es (un )?deber|no es (una )?prueba|solo (tengo )?(una )?clase|tengo (una )?clase|es (una )?clase|clase (asincronica|virtual|sincronica))\b/.test(n || M.norm(t))) { api.decir('👍 Entendido, no hay deberes por ahora.'); return; }
+          if (/^si no\b|\b(no tengo|ninguna|ninguno|nada pendiente|no hay|no es (un )?deber|no es (una )?prueba|solo (tengo )?(una )?clase|tengo (una )?clases?|es (una )?clase|solo clases|clases? (asincronicas?|virtual(es)?|sincronicas?|en linea|online))\b/.test(n || M.norm(t))) { api.decir('👍 Entendido, no hay deberes por ahora.'); return; }
           if (m === 'trabajo' && !M.items(S(), 'trabajo').length) grabar('ficha', E.ctx.emp = M.nuevaFicha('trabajo', { empresa: 'Mi trabajo' }));
           var r = M.entender(t, n, S(), { entrevista: true });
           if (!r || !r.cambios || !r.cambios.length) return 'No entendí. Dime, por ejemplo: «' + (ac ? 'deber de inglés para el jueves' : 'entrega del informe el viernes') + '», o «no».';
@@ -225,6 +225,8 @@
       if (L.terminar(texto)) { fin(false); return true; }
       if (L.saltar(texto)) { if (E.actual.alSaltar) E.actual.alSaltar(); siguiente(); return true; }
       if (/^(hola|ola|buenas|buenos dias|buenas tardes|buenas noches|hey)\b\W*$/.test(M.norm(texto))) { var p0 = E.actual; api.preguntar('👋 ¡Hola! Sigamos: ' + p0.html, '¡Hola! ' + (p0.voz || quitar(p0.html)), botonesDe(p0)); return true; } /* 1.2.6 · un saludo no es respuesta */
+      /* 3.3 · «la placa es GSZ-7626» en otra pregunta del vehículo = corrige la placa y repite la pregunta */
+      if (E.actual.mod === 'vehiculo' && /\bplaca\b/.test(n) && M.L.placa(texto) && !/placa/.test(E.actual.html || '') && E.ctx.veh) { var pz = M.L.placa(texto); E.ctx.veh.placa = pz; grabar('ficha', E.ctx.veh); var p1 = E.actual; api.preguntar('✓ Placa <b>' + pz + '</b>. ' + p1.html, 'Placa anotada. ' + (p1.voz || quitar(p1.html)), botonesDe(p1)); return true; }
       var res = E.actual.responder(texto, n);
       if (typeof res === 'string') { noEntendi(res); return true; }
       api.gesto('asiente'); siguiente(); return true;
