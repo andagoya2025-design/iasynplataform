@@ -49,7 +49,7 @@
     else if (o.dsem === undefined) {
       for (var k in DSEM) { if (t2.indexOf(' ' + k + ' ') >= 0) { o.dsem = DSEM[k]; break; } }
       var m = / (el |dia )?(\d{1,2}) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) /.exec(t2) || / (el|dia) (\d{1,2}) /.exec(t2) || / (lunes|martes|miercoles|jueves|viernes|sabado|domingo) (\d{1,2}) /.exec(t2);
-      if (m) { o.dmes = +m[2]; if (m[3]) o.mes = MESES.indexOf(m[3]); else if (mm0) o.mes = MESES.indexOf(mm0[2]); var an = / de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) (de |del )?(ano )?(20\d\d) /.exec(t2); if (an && o.mes >= 0) o.anio = +an[4]; } /* 1.10.0 · el año */
+      if (m) { o.dmes = +m[2]; if (m[3]) o.mes = MESES.indexOf(m[3]); else if (mm0) o.mes = MESES.indexOf(mm0[2]); var an = / de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) (de |del )?(ano )?(20\d\d) /.exec(t2); if (an && o.mes >= 0) o.anio = +an[4]; if (o.mes >= 0 && o.dmes > 28) { var yy = o.anio || new Date().getFullYear(), tope = new Date(yy, o.mes + 1, 0).getDate(); if (o.mes === 1 && !o.anio) tope = 29; if (o.dmes > tope) { o.dmes = o.mes === 1 && !o.anio ? 28 : tope; o.ajustado = 1; } } } /* 1.10.0 · el año · 2.5 · «30 de febrero» → último día del mes */
       if (o.dmes && o.rep !== 'semanal') delete o.dsem;
     }
     if (/ esta noche /.test(t)) pm = true;
@@ -61,6 +61,7 @@
     else { var w = / (a las|a la|las|alas|para las) (una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce) /.exec(t); if (w) hh = NUM[w[2]]; else if (/ mediodia /.test(t)) hh = 12; }
     if (hh !== null && hh <= 24) {
       if (/ y media /.test(t)) mi = 30; else if (/ y cuarto /.test(t)) mi = 15; else if (/ menos cuarto /.test(t)) { hh -= 1; mi = 45; }
+      if (hh === 12 && / (de la|en la|por la) noche | medianoche /.test(t)) { hh = 23; mi = 59; pm = false; am = true; } /* 2.5 · «12 de la noche» = medianoche, no mediodía */
       if (pm && hh < 12) hh += 12; else if (!am && !pm && hh >= 1 && hh <= 5) hh += 12; /* «a las 3» = 15:00; «a las 6» = 06:00 */
       /* 2.3 · «a las 6/7» sin decir mañana o tarde, para hoy: si esa hora de la mañana ya pasó, es de la tarde (salvo levantarse, gimnasio…) */
       else if (!am && !pm && (hh === 6 || hh === 7) && !/ (de la|en la|por la) (manana|madrugada) | madrugada | temprano /.test(t) && !/ (levant|despert|gimnas|madrug|trot|corr|desayun|bus|transporte|alarma)/.test(t)
@@ -80,7 +81,7 @@
     if (o.enMin) return new Date(ahora.getTime() + o.enMin * 60000);
     var hm = (o.hora || horaDef || '09:00').split(':'), d = new Date(); d.setHours(+hm[0], +hm[1], 0, 0);
     if (o.fecha) { var p = o.fecha.split('-'); d.setFullYear(+p[0], +p[1] - 1, +p[2]); return d; }
-    if (o.dmes) { if (o.anio && o.mes >= 0) { d.setFullYear(o.anio, o.mes, o.dmes); return d; } if (o.mes >= 0 && o.mes !== undefined) { d.setMonth(o.mes, o.dmes); if (d < ahora) d.setFullYear(d.getFullYear() + 1); } else { d.setDate(o.dmes); if (d < ahora) { d.setDate(1); d.setMonth(d.getMonth() + 1); d.setDate(o.dmes); } } return d; }
+    if (o.dmes) { if (o.anio && o.mes >= 0) { d.setFullYear(o.anio, o.mes, o.dmes); return d; } if (o.mes >= 0 && o.mes !== undefined) { d.setMonth(o.mes, o.dmes); if (d < ahora) d.setFullYear(d.getFullYear() + 1); } else { for (var k = 0; k <= 12; k++) { var y0 = d.getFullYear(), m0 = d.getMonth() + k; if (o.dmes <= new Date(y0, m0 + 1, 0).getDate()) { var c0 = new Date(y0, m0, o.dmes, d.getHours(), d.getMinutes(), 0, 0); if (c0 >= ahora) return c0; } } d.setDate(o.dmes); } return d; } /* 2.5 · «el 31» en un mes de 30 días va al próximo mes que tenga 31 (antes saltaba al 1) */
     if (o.dsem !== undefined) { var dif = (o.dsem - d.getDay() + 7) % 7; d.setDate(d.getDate() + dif); if (d < ahora) d.setDate(d.getDate() + 7); return d; }
     if (o.rep === 'lab') { while (d < ahora || d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1); return d; }
     if (d < ahora) d.setDate(d.getDate() + 1); /* solo hora: hoy si no pasó, si no mañana */
@@ -91,12 +92,13 @@
     var b = new Date(r.cuando); if (isNaN(b)) return null;
     var hora = pad(b.getHours()) + ':' + pad(b.getMinutes()), d0 = new Date(dia); d0.setHours(0, 0, 0, 0);
     var b0 = new Date(b); b0.setHours(0, 0, 0, 0); if (d0 < b0) return null;
+    if (!r.rep && !r.hasta) { var mh = /\(hasta el (\d{1,2}) de ([a-zñ]+)\)/i.exec(String(r.texto || '')); if (mh) { var mi = MESES.indexOf(mh[2].toLowerCase()); if (mi >= 0) { var fh = new Date(b.getFullYear(), mi, +mh[1]); if (fh < b0) fh.setFullYear(fh.getFullYear() + 1); r.hasta = iso(fh); } } } /* 2.5 · en Drive el script no guarda «hasta»: se lee del texto */
     if (!r.rep && r.hasta) return iso(dia) <= r.hasta ? hora : null; /* 1.10.0 · «del 10 al 15» */
     if (!r.rep) return iso(b) === iso(dia) ? hora : null;
     if (r.rep === 'diario') return hora;
     if (r.rep === 'lab') return dia.getDay() >= 1 && dia.getDay() <= 5 ? hora : null;
     if (r.rep === 'semanal') return dia.getDay() === b.getDay() ? hora : null;
-    if (r.rep === 'mensual') return dia.getDate() === b.getDate() ? hora : null;
+    if (r.rep === 'mensual') { var ult = new Date(dia.getFullYear(), dia.getMonth() + 1, 0).getDate(); return dia.getDate() === Math.min(b.getDate(), ult) ? hora : null; } /* 2.5 · «cada 31» avisa el último día en meses cortos */
     return null;
   }
   function bonito(d, rep) {

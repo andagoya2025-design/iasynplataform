@@ -958,7 +958,7 @@
   var RE_LEGACY = /^(oye )?(por favor )?(recuerdame|recordarme|recordar|avisame|anota|anotame|apunta|apuntame|no me dejes olvidar|pon(me)? un recordatorio|agendame|debo|necesito|tengo que (?!entregar|presentar|estudiar|hacer (el|la|un|una) (deber|tarea|prueba|examen|proyecto))|borra|borrar|elimina|quita)\b/;
   function usarModulo(rm, n) {
     aplicarCambios(rm); var extra = '';
-    if (rm.legacyYa) { var q = n.replace(/^(ya )?(pague|cancele|acabo de pagar|pagado)\s+/, ''), r0 = mejorRec(q); if (r0 && !r0.rep) { S.rec = S.rec.filter(function (x) { return x !== r0; }); guardar(); nube('rec', 'borrar', { id: r0.id }); pintarHoy(); extra = '<br>🗑️ Quité el recordatorio «' + esc(r0.texto) + '».'; } }
+    if (rm.legacyYa) { var q = n.replace(/^(ya )?(pague|cancele|acabo de pagar|pagado)\s+/, ''), r0 = mejorRec(q); if (r0 && !r0.rep && !r0.hecho) { r0.hecho = true; guardar(); nube('rec', 'guardar', r0); pintarHoy(); ponerDeshacer(function () { r0.hecho = false; guardar(); nube('rec', 'guardar', r0); pintarHoy(); }); extra = '<br>✅ Marqué como hecho «' + esc(r0.texto) + '». Si fue un error, dime «deshacer».'; } /* 2.5 · antes lo borraba */ }
     if (rm.pendiente) pendiente = rm.pendiente;
     if (rm.confirmar) { pendiente = { tipo: 'confirmar', c: rm.confirmar }; responder(rm.html, rm.voz, rm.botones, true, rm.gesto); return; }
     responder(rm.html + extra, rm.voz, rm.botones, false, rm.gesto);
