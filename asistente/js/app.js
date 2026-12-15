@@ -147,14 +147,15 @@
     $('#tNombre').textContent = A();
     $('#entrada').placeholder = 'Escríbele a ' + A() + '…';
     pintarDias(); pintarHoy();
-    var saludo = saludoHoy();
-    decir(saludo.html, saludo.voz, recienCreado ? null : [['🔊 Escuchar', 'escuchar-saludo']]);
+    try { if (MNT && !MUESTRA) MNT.limpiar(); } catch (e) {}
+    var saludo = saludoCorto(); /* 2.9 · al abrir: solo saludo y presentación; la información, cuando la pidas */
+    decir(saludo.html, saludo.voz, saludo.botones);
     if (MNT) { try { MNT.alAbrir(recienCreado, saludo); } catch (e) {} } /* 1.10.0 · un toque, nombre, atajos */
     if (recienCreado) { saludar(); VOZ.hablar(saludo.voz); }
     else saludar();
-    if (!recienCreado && !VOZ.puedeOir) decir('🎙️ Para hablarme usa el micrófono de tu teclado: toca la cajita de abajo y luego el 🎙️ del teclado.');
+    if (!recienCreado && !VOZ.puedeOir) { var vM = ''; try { vM = localStorage.getItem('asis_mic_av'); } catch (e) {} if (!vM) { try { localStorage.setItem('asis_mic_av', '1'); } catch (e) {} decir('🎙️ Para hablarme usa el micrófono de tu teclado: toca la cajita de abajo y luego el 🎙️ del teclado.'); } } /* 2.9 · una sola vez */
     if (!abrirApp.reloj) { revisarAvisos(); abrirApp.reloj = setInterval(revisarAvisos, 15000); }
-    if (!recienCreado) setTimeout(function () { if (!(ENT && ENT.activa()) && !pendiente) { resumenManana(); EXT.preguntarViejo(); } }, 1600); /* 1.3.0 · «¿Ya lo hiciste?» · 1.3.1 · resumen de la mañana */
+    /* 2.9 · ya no suelta el resumen ni preguntas al abrir: están en los botones del saludo */ /* 1.3.0 · «¿Ya lo hiciste?» · 1.3.1 · resumen de la mañana */
     var vistoH = '1'; try { vistoH = localStorage.getItem('asis_hablar_v1'); } catch (e) {} if (!vistoH && !MUESTRA) setTimeout(abrirHablar, recienCreado ? 3200 : 1200); /* 1.3.1 · la 1.ª vez: cómo hablarme */
     if (MODO === 'drive') { pintarMenu(); setTimeout(function () { revisarLicencia(false); }, 2500); sincronizar(); if (!abrirApp.nubeReloj) abrirApp.nubeReloj = setInterval(function () { if (!document.hidden) sincronizar(); }, 90000); setTimeout(function () { if (!ofrecerPrueba()) setTimeout(ofrecerQuieto, 1500); }, recienCreado ? 2500 : 1200); return; }
     if (MUESTRA) { pintarMuestra(); return; }
@@ -199,6 +200,12 @@
     try { if (EXT) L = L.concat(EXT.delDia(dia)); } catch (e) {} /* 1.3.0 · cumpleaños */
     return L.sort(function (a, b) { return a.hora.localeCompare(b.hora); });
   }
+  /* 2.9 · saludo profesional y corto: saluda, se presenta como asistente automático y ofrece ayuda */
+  function saludoCorto() { var c = S.cfg, nP = 0; try { nP = MOD.atrasados(S).length; } catch (e) {}
+    var html = franjaSaludo() + ', ' + esc(c.nombre) + '! Soy <b>' + esc(A()) + ', tu asistente personal inteligente</b> 🤖. No soy una persona: soy un programa que te ayuda a recordar y organizar tus cosas. <b>¿En qué te ayudo?</b>';
+    var voz = franjaSaludo().replace(/^\W+/, '') + ', ' + c.nombre + '. Soy ' + A() + ', tu asistente personal inteligente. No soy una persona. ¿En qué te ayudo?';
+    var b = [['📅 ¿Qué tengo hoy?', 'rapido', null, 'qué tengo hoy']]; if (nP) b.push(['🔔 Pendientes (' + nP + ')', 'rapido', null, 'qué tengo pendiente']); b.push(['❓ ¿Qué puedes hacer?', 'rapido', null, 'qué puedes hacer']);
+    return { html: html, voz: voz, botones: b }; }
   function saludoHoy() {
     try { if (MNT && !MUESTRA) MNT.limpiar(); } catch (e) {} /* 2.9 · la basura se quita antes de contar el día */
     /* 2.0 · cuenta lo mismo que la tarjeta (sin la rutina) y solo nombra lo que FALTA del día */
@@ -902,7 +909,7 @@
     if (mb && !/^(el ultimo|lo ultimo)$/.test(mb[4])) { borrarPorTexto(mb[4], /^(ya|listo)/.test(mb[1])); return; }
     var res = M.buscar(n);
     if (res && res.dudas) { decir('¿Quisiste decir…? <small>O dime qué era:</small>', null, res.dudas.map(function (b) { return [b.p[0].charAt(0).toUpperCase() + b.p[0].slice(1), 'rapido', null, b.p[0]]; }).concat(noEntendi(original).slice(0, 3))); VOZ.hablar('No te entendí bien. ¿Quisiste decir alguna de estas?'); return; }
-    if (res && res.saludo) { var sh = saludoHoy(); responder(sh.html, sh.voz); saludar(); return; }
+    if (res && res.saludo) { var sh = saludoCorto(); responder(sh.html, sh.voz, sh.botones); saludar(); return; }
     if (res && res.id) { ejecutar(res); return; }
     /* no entendí: por voz, 1.ª vez «te estoy escuchando» (y escucha); 2.ª vez no abre el micrófono */
     if (MNT && !pendiente && MNT.largo(texto)) return; /* 1.10.0 · lo largo dictado = nota */
