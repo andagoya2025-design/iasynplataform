@@ -424,7 +424,7 @@
     if (!imp.length) { responder('📅 ' + titulo + ' no tienes nada especial anotado.' + (rutH ? '<br>' + rutH : ''), titulo + ' no tienes nada especial anotado.'); return; }
     ED.lista = { ids: imp.map(function (x) { return x.r.id; }), dia: new Date(dia), t: Date.now() };
     responder('📅 ' + titulo + ' tienes:' + lista(imp) + rutH,
-      titulo + ' tienes: ' + imp.map(function (x) { return sinEmoji(x.r.texto) + ' a las ' + x.hora; }).join(', ') + '.');
+      vozDia(titulo, imp, dia, true));
   }
   function ayuda() {
     responder('Esto es lo que puedo hacer:<ul class="lst"><li>⏰ «Recuérdame pagar la luz el 15»</li><li>🔁 «Recuérdame tomar agua todos los días a las 10»</li><li>📝 «Anota que el carro necesita aceite»</li><li>📋 «¿Qué tengo hoy?» · «¿Qué tengo mañana?»</li><li>🗒️ «Mis notas» · «Mis recordatorios»</li><li>↩️ «Borra el último»</li><li>🗂️ «Mis cosas»: 💡 servicios, 🚗 vehículo, 🎓 estudios, 💼 trabajo</li><li>💡 «¿Cuánto pago de luz?» · «Ya pagué el agua»</li><li>🚗 «Cambié el aceite a los 45000 km» · «¿Cuándo vence la matrícula?»</li><li>🎓 «Tengo prueba de inglés el viernes» · «¿Qué deberes tengo?»</li><li>💼 «Reunión con el jefe el lunes a las 10» · «¿Cuándo me pagan?»</li><li>✏️ «Cambia la reunión a las 5» · «Pásala al viernes»</li><li>💵 «Gasté 5 dólares en almuerzo» · «¿Cuánto gasté esta semana?»</li><li>🛒 «Agrega leche y pan a la lista» · «¿Qué me falta comprar?»</li><li>🎂 «El cumpleaños de mi mamá es el 3 de mayo»</li><li>📊 «Resumen de la semana»</li><li>🧠 «Enséñate: el wifi es Casa2025»</li><li>🎙️ «Pregúntame» (te hago unas preguntas para conocerte)</li></ul>',
@@ -560,7 +560,7 @@
     var rutH = rut.length ? '<small>Tu rutina: ' + rut.map(function (x) { return x.hora + ' ' + esc(sinEmoji(x.r.texto).toLowerCase()); }).join(' · ') + '</small>' : ''; if (EXT) EXT.tema('agenda');
     if (!imp.length) { responder('📅 ' + tit + ' no tienes nada especial anotado.' + (rutH ? '<br>' + rutH : ''), tit + ' no tienes nada especial anotado.', null, false, 'asiente'); return; }
     ED.lista = { ids: imp.map(function (x) { return x.r.id; }), dia: new Date(d0), t: Date.now() };
-    responder('📅 ' + tit + ' tienes:' + lista(imp) + rutH, tit + ' tienes: ' + vozLista(imp) + '.', null, false, 'asiente'); }
+    responder('📅 ' + tit + ' tienes:' + lista(imp) + rutH, vozDia(tit, imp, d0), null, false, 'asiente'); }
   function preguntaDia(texto, n) { if (/\b(semana|mes|ano|cumple|cumpleanos|gast|pago|pagos|lista|compras|notas?)\b/.test(n)) return false;
     var w = n.replace(/[¿?¡!.,]/g, ' ').split(/\s+/).filter(Boolean); if (!w.length || w.length > 9) return false;
     if (!w.every(function (x) { return RE_PREG_DIA.test(x); })) return false;
@@ -938,6 +938,11 @@
   function sinEmoji(t) { return String(t || '').replace(/^[^\wÁÉÍÓÚÑáéíóúñ¿¡]+/, ''); }
   function minutos(hm) { var p = String(hm).split(':'); return +p[0] * 60 + (+p[1] || 0); }
   function lista(L) { var kH = F.iso(new Date()), hA = new Date().toTimeString().slice(0, 5); return '<ol class="lst num">' + L.map(function (x) { var ya = x.dia === kH && x.hora < hA; return '<li' + (ya ? ' class="paso"' : '') + '><b>' + x.hora + '</b> ' + ico(x.r) + esc(x.r.texto) + (ya ? ' <small>· ya pasó</small>' : '') + '</li>'; }).join('') + '</ol>'; } /* 2.3 · lo que ya pasó se ve apagado */ /* 1.8.1 · numerada: «borra la cuarta» */
+  /* 3.1 · HOY: la voz solo nombra lo que TE QUEDA; lo que ya pasó no se lee (en pantalla sigue, apagado y con su número) */
+  function vozDia(tit, L, d, todo) { var V = function (A) { return todo ? A.map(function (x) { return sinEmoji(x.r.texto) + ' a las ' + x.hora; }).join(', ') : vozLista(A); };
+    var kH = F.iso(new Date()), hA = new Date().toTimeString().slice(0, 5), x0 = new Date(d); if (F.iso(x0) !== kH) return tit + ' tienes: ' + V(L) + '.';
+    var falta = L.filter(function (x) { return !(x.dia === kH && x.hora < hA); }); if (falta.length === L.length) return tit + ' tienes: ' + V(L) + '.';
+    return falta.length ? 'Hoy te queda: ' + V(falta) + '.' : 'Hoy ya pasó todo lo que tenías anotado.'; }
   function vozLista(L) { return L.slice(0, 4).map(function (x) { return sinEmoji(x.r.texto) + ' a las ' + x.hora; }).join(', '); }
   function consulta(texto, n) {
     var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
@@ -970,7 +975,7 @@
       var rutH = rut.length ? '<small>Tu rutina: ' + rut.map(function (x) { return x.hora + ' ' + esc(sinEmoji(x.r.texto).toLowerCase()); }).join(' · ') + '</small>' : '';
       if (!imp.length) { responder('📅 ' + tit + ' no tienes nada especial anotado.' + (rutH ? '<br>' + rutH : ''), tit + ' no tienes nada especial anotado.', null, false, 'asiente'); return true; }
       ED.lista = { ids: imp.map(function (x) { return x.r.id; }), dia: new Date(d0), t: Date.now() };
-      responder('📅 ' + tit + ' tienes:' + lista(imp) + rutH, tit + ' tienes: ' + vozLista(imp) + '.', null, false, 'asiente'); return true;
+      responder('📅 ' + tit + ' tienes:' + lista(imp) + rutH, vozDia(tit, imp, d0), null, false, 'asiente'); return true;
     }
     /* C · «¿a qué hora es la reunión?» · «¿cuándo tengo que llamar a mamá?» · «¿cuándo es la prueba?» */
     var mc = /^(y )?(a que hora|cuando|que dia) (es|era|son|tengo|tenia|toca|tocaba|hay|habia|debo|tengo que|tenia que|voy|vamos|me toca|voy a|tengo cita|tengo la)( que| a| al| con)? (.{3,})$/.exec(n);
