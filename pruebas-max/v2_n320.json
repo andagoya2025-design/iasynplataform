@@ -1,0 +1,362 @@
+{
+"res": [
+{
+"f": "mi nombre es Carlos",
+"r": "😊 ¡Mucho gusto, Carlos! Desde ahora te llamo así.",
+"ok": true
+},
+{
+"f": "cómo me llamo",
+"r": "🙂 Te llamas Carlos. Si quieres que te llame de otra forma, dime «llámame…».",
+"ok": true
+},
+{
+"f": "registra comprar regalos el 28 de diciembre",
+"r": "✅ Hecho. El lunes 28 a las 09:00 te recuerdo comprar regalos. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "aumenta comprar pastel",
+"r": "✅ Anotado. El lunes 28 a las 09:00 te recuerdo comprar pastel. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | ⚠️ Ojo: ese día ya tienes Comprar regalos a las 09:00. ¿Lo pongo a las 10:00? Dime «a las 10:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué hay para el 28 de diciembre",
+"r": "📅 El lunes 28 tienes: | 09:00 Comprar regalos | 09:00 Comprar pastel | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "elimina comprar torta",
+"r": "🤔 ¿Cuál borro? | 🗑️ 09:00 Comprar regalos | 🗑️ 09:00 Comprar pastel | 🗑️ Todos",
+"ok": true
+},
+{
+"f": "no",
+"r": "👍 No borré nada.",
+"ok": true
+},
+{
+"f": "el 1 de enero de 2028 voy a viajar a Cuenca",
+"r": "✅ Listo, te recuerdo viajar a Cuenca el sábado 1 de enero de 2028 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué tengo en enero de 2028",
+"r": "🗓️ Enero de 2028 · 1 cosa | sáb 1: 09:00 Viajar a Cuenca | Sin contar lo de todos los días.",
+"ok": true
+},
+{
+"f": "recuérdame pagar el predio el 15/03/2028",
+"r": "✅ Hecho. El miércoles 15 de marzo de 2028 a las 09:00 te recuerdo pagar el predio. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "la tercera semana de enero tengo vacaciones",
+"r": "✅ Listo. El lunes 11 de enero a las 09:00 te recuerdo vacaciones. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el cuarto día de la tercera semana de enero tengo examen",
+"r": "✅ Listo, te recuerdo examen el jueves 14 de enero a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué tengo la tercera semana de enero",
+"r": "📅 Tercera semana de enero de 2027 (del 11 de enero al 17 de enero) | Lunes 11: 09:00 Vacaciones | Jueves 14: 09:00 Examen",
+"ok": true
+},
+{
+"f": "qué tengo la semana del 21 de diciembre",
+"r": "📅 La semana del 21 de diciembre | No tienes nada anotado.",
+"ok": true
+},
+{
+"f": "la última semana del mes pagar el arriendo",
+"r": "✅ Anotado. El lunes 28 a las 09:00 te recuerdo pagar el arriendo. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | ⚠️ Ojo: ese día ya tienes Comprar regalos a las 09:00. ¿Lo pongo a las 10:00? Dime «a las 10:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "en media hora llamar a Pedro",
+"r": "✅ Hecho. Hoy a las 15:30 te recuerdo llamar a Pedro. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "en hora y media sacar la ropa de la lavadora",
+"r": "✅ Anotado. Hoy a las 16:30 te recuerdo sacar la ropa de la lavadora. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "viaje del 10 al 15 de enero",
+"r": "✅ Listo: Viaje del domingo 10 de enero al viernes 15 de enero (6 días). Te aviso el primer día a las 09:00 y lo verás cada día en tu agenda. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué tengo el 12 de enero",
+"r": "📅 El martes 12 de enero tienes: | 09:00 Viaje (hasta el 15 de enero) | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "cuántos días faltan para navidad",
+"r": "⏳ Faltan 18 días (2 semanas y 4 días) para 🎄 Navidad · el viernes 25 de diciembre.",
+"ok": true
+},
+{
+"f": "cuántos días faltan para mi viaje",
+"r": "⏳ Faltan 34 días (4 semanas y 6 días) para Viaje (hasta el 15 de enero) · el domingo 10 de enero.",
+"ok": true
+},
+{
+"f": "cuándo es carnaval",
+"r": "🎭 Carnaval es el lunes 8 de febrero (faltan 63 días). | Es feriado; a veces el Gobierno lo cambia de día.",
+"ok": true
+},
+{
+"f": "cuál es el próximo feriado",
+"r": "🎉 Próximos feriados | 🎄 Navidad · el viernes 25 de diciembre | 🎆 Año Nuevo · el viernes 1 de enero | 🎭 Carnaval · el lunes 8 de febrero | ✝️ Viernes Santo · el viernes 26 de marzo | Fechas tradicionales: a veces el Gobierno los mueve.",
+"ok": true
+},
+{
+"f": "para navidad comprar el pavo",
+"r": "✅ Hecho. El viernes 25 a las 09:00 te recuerdo comprar el pavo. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué tengo libre el viernes",
+"r": "🕳️ El viernes 11 de diciembre tienes libre: | 08:00 a 20:00 | Cuento 1 hora por cada cosa, de 08:00 a 20:00.",
+"ok": true
+},
+{
+"f": "recuérdame a la tardecita llamar a mi mamá",
+"r": "✅ Listo. Mañana a las 15:00 te recuerdo llamar a tu mamá. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame mañana a las 5, no, a las 6 ir al gimnasio",
+"r": "✅ Hecho. Mañana a las 06:00 te recuerdo ir al gimnasio. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el otro lunes tengo reunión con el jefe a las 10",
+"r": "✅ Anotado. El lunes 14 a las 10:00 te recuerdo reunión con el jefe. | 💼 Te aviso 15 minutos antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "cita con el doctor el jueves 15 a las 10",
+"r": "🤔 El 15 de diciembre es martes, no jueves. ¿Cuál es? | 📅 El jueves 17 | 📅 El martes 15",
+"ok": true
+},
+{
+"f": "cita con el doctor el 17 de diciembre a las 10",
+"r": "✅ Listo. El jueves 17 a las 10:00 te recuerdo cita con el doctor. | 🩺 Es una cita: también te aviso el día anterior y 1 hora antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "y a qué hora era",
+"r": "🕒 Cita con el doctor: el jueves 17 a las 10:00.",
+"ok": true
+},
+{
+"f": "recuérdame urgente pagar la tarjeta mañana a las 11",
+"r": "✅ Hecho. Mañana a las 11:00 te recuerdo pagar la tarjeta. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer || ⭐ Lo marqué como urgente.",
+"ok": true
+},
+{
+"f": "ordena mi día",
+"r": "📋 Tu día en orden (lo atrasado y lo urgente primero): | 15:30 Llamar a Pedro | 16:30 🏠 Sacar la ropa de la lavadora",
+"ok": true
+},
+{
+"f": "qué tengo mañana",
+"r": "📅 Mañana tienes: | 06:00 Ir al gimnasio | 11:00 ⭐ Pagar la tarjeta | 15:00 Llamar a mi mamá | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "lo mismo de mañana para el miércoles",
+"r": "📋 Listo, copié 3 cosas para el miércoles 9 de diciembre: | 06:00 Ir al gimnasio | 11:00 Pagar la tarjeta | 15:00 Llamar a mi mamá | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el teléfono de Ana es 0987654321",
+"r": "📇 Guardé el número de Ana: 0987654321. | 💬 WhatsApp",
+"ok": true
+},
+{
+"f": "llama a Ana",
+"r": "📞 Llamar a Ana (0987654321) | 📞 Llamar | 💬 WhatsApp",
+"ok": true
+},
+{
+"f": "recuérdale a Ana que compre pan",
+"r": "💬 Mensaje listo para Ana: | «Hola Ana 😊 Te recuerdo: Compre pan.» | 💬 Enviar por WhatsApp",
+"ok": true
+},
+{
+"f": "felicita a Ana",
+"r": "🎂 Saludo listo para Ana: | «¡Feliz cumpleaños, Ana! 🎂🎉 Que Dios te bendiga y tengas un día hermoso. Un abrazo grande.» | 💬 Enviar por WhatsApp",
+"ok": true
+},
+{
+"f": "recuérdame tomar la pastilla de losartán todos los días a las 8",
+"r": "✅ Listo. Todos los días a las 08:00 te recuerdo tomar la pastilla de losartán. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "me quedan 10 pastillas de losartán",
+"r": "💊 Con 10 pastillas te alcanza para 10 días (1 al día), hasta el jueves 17 de diciembre. Te recuerdo comprar más el lunes 14 de diciembre a las 09:00.",
+"ok": true
+},
+{
+"f": "para la cita del doctor llevar los exámenes de sangre",
+"r": "🎒 Listo. El miércoles 16 a las 20:00 te recuerdo llevar los examenes de sangre para Cita con el doctor (el jueves 17 a las 10:00). | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué pagos tengo este mes",
+"r": "💳 Tus pagos de diciembre | 🗓️ 8 · Pagar la tarjeta | 🗓️ 9 · Pagar la tarjeta | 🗓️ 28 · Pagar el arriendo",
+"ok": true
+},
+{
+"f": "mi tope es 300 al mes",
+"r": "💵 Listo, tu tope es $300 al mes. Llevas $0.00 (0 %). Te aviso al llegar al 80 %.",
+"ok": true
+},
+{
+"f": "gasté 250 dólares en el súper",
+"r": "💵 Anoté $250.00 en súper (🏠 Casa). | Esta semana llevas $250.00. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "mi racha",
+"r": "🔥 Hoy empieza tu racha: cuando hagas algo dime «ya» y lo cuento.",
+"ok": true
+},
+{
+"f": "tomar agua 6 veces al día",
+"r": "💪 Listo, tu hábito tomar agua: 6 veces al día, de 08:00 a 20:00 (08:00 · 10:25 · 12:50 · 15:10 · 17:35 · 20:00). Dime «ya» cuando lo hagas y sumas a tu racha 🔥. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame hacer pausas activas",
+"r": "🧘 Listo: pausa activa de lunes a viernes a las 10:30 y 15:30. Dos minutos para estirarte y tomar agua. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "no me molestes hasta las 5",
+"r": "🔕 Listo, hasta las 17:00 no hablo ni vibro: los avisos salen solo en la pantalla. Para volver di «ya puedes hablar».",
+"ok": true
+},
+{
+"f": "ya puedes hablar",
+"r": "🔔 Listo, vuelvo a avisarte con voz.",
+"ok": true
+},
+{
+"f": "respira conmigo",
+"r": "🌬️ Respiremos 1 minuto | 🌬️ Inhala… 4",
+"ok": true
+},
+{
+"f": "estoy estresado",
+"r": "💛 Te entiendo. No tienes que poder con todo hoy. Tienes 2 cosas hoy: si quieres, las ordenamos o pasamos algo a mañana. ¿Respiramos un minuto juntos? | Si te sientes muy mal, habla con alguien de confianza. | 🌬️ Respirar 1 minuto | 📋 Ordena mi día | ➡️ Pasar lo pendiente a mañana",
+"ok": true
+},
+{
+"f": "pasa lo pendiente a mañana",
+"r": "➡️ Listo, pasé 2 cosas para mañana a la misma hora: | 15:30 Llamar a Pedro | 16:30 Sacar la ropa de la lavadora | Descansa 🙂 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "manda mi semana por whatsapp",
+"r": "📲 Tu semana está lista (62 cosas). Toca para mandarla. | 📲 Enviar por WhatsApp",
+"ok": true
+},
+{
+"f": "repaso de la semana",
+"r": "📊 Tu semana | ✅ Cumpliste 0 cosas | 💵 Gastaste $250.00 | 🗓️ Próximos 7 días: 10 · Ir al gimnasio · Pagar la tarjeta · Llamar a mi mamá | 📲 Mandar mi semana",
+"ok": true
+},
+{
+"f": "truco para recordar la cita del doctor",
+"r": "🧠 Truco: piensa en «CD 17 · 10:00»: C de cita, D de doctor, el día 17 a las 10:00. | Dilo en voz alta 3 veces y escríbelo una vez: se queda.",
+"ok": true
+},
+{
+"f": "qué te puedo decir",
+"r": "💬 Puedes decirme, por ejemplo: | 💬 ¿Qué tengo libre el viernes? | 💬 Gasté 5 dólares en el almuerzo | 💬 Cita con el doctor el 15 a las 10 | 💬 Pasa la reunión para el jueves | 💬 ¿Cuántos días faltan para Navidad? | 💬 Del 10 al 15 de enero viaje a Cuenca",
+"ok": true
+},
+{
+"f": "cuándo fue la última vez que fui al médico",
+"r": "🔎 No tengo registrado cuándo fue la última vez de «fui al medico». Cuando lo hagas, dime «ya fui…» y lo anoto.",
+"ok": true
+},
+{
+"f": "todo lo de Ana",
+"r": "👥 Todo lo de «ana» | 📇 Ana · 0987654321",
+"ok": true
+},
+{
+"f": "el día antes de mi viaje comprar bloqueador",
+"r": "✅ Hecho. El sábado 9 de enero a las 09:00 te recuerdo comprar bloqueador. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "modo sencillo",
+"r": "🟡 Listo, modo sencillo: tres botones grandes abajo. Para volver di «modo normal».",
+"ok": true
+},
+{
+"f": "modo normal",
+"r": "👍 Listo, modo normal.",
+"ok": true
+},
+{
+"f": "activa el calendario automático",
+"r": "📅 El calendario automático funciona en tu Max instalado (con tu Google Drive). En la prueba usa el botón «📅 Google Calendar» de cada recordatorio.",
+"ok": true
+},
+{
+"f": "frase del día",
+"r": "✨ «Hoy es buen día para terminar algo pendiente.»",
+"ok": true
+},
+{
+"f": "pon las 8 por defecto",
+"r": "👍 Listo: cuando no me digas la hora, pongo las 08:00.",
+"ok": true
+},
+{
+"f": "recuérdame regar las plantas el sábado",
+"r": "✅ Anotado. El sábado 12 a las 08:00 te recuerdo regar las plantas. | Puse las 08:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "cita en la clínica Kennedy el 18 a las 9",
+"r": "✅ Listo. El viernes 18 a las 09:00 te recuerdo cita en la clínica Kennedy. | 🩺 Es una cita: también te aviso el día anterior y 1 hora antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🗺️ Ver en el mapa | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "borra la última que puse",
+"r": "🗑️ Listo, borré 🩺 Cita en la clínica Kennedy · el viernes 18 a las 09:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ayer fui al dentista",
+"r": "✅ Perfecto. Lo anoté en tu historial de ayer: «Ayer fui al dentista». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "cuándo fue la última vez que fui al dentista",
+"r": "🔎 La última vez fue ayer: | 📅 Ayer (6/12): Ayer fui al dentista",
+"ok": true
+},
+{
+"f": "ok entonces mañana tengo que ir a dejar los papeles a la oficina del contador y después pasar por el banco porque me toca pagar la tarjeta y también comprar las cosas para la cena de navidad con toda la familia",
+"r": "✅ Listo, te recuerdo 3 cosas mañana a las 09:00: | Ir a dejar los papeles a la oficina del contador | Pasar por el banco porque te toca pagar la tarjeta | Comprar las cosas para la cena de navidad con toda la familia",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

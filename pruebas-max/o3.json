@@ -1,0 +1,22 @@
+{
+"res": [
+{
+"f": "a qué hora es lo de pagar la luz",
+"r": "🕒 Pagar la luz: mañana a las 09:00.",
+"ok": true
+},
+{
+"f": "¿a qué hora es lo de pagar la luz mañana?",
+"r": "🕒 Pagar la luz: mañana a las 09:00.",
+"ok": true
+},
+{
+"f": "mañana, ¿a qué hora es lo de pagar la luz?",
+"r": "🕒 Pagar la luz: mañana a las 09:00.",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

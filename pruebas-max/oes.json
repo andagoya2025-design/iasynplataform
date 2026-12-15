@@ -1,0 +1,17 @@
+{
+"res": [
+{
+"f": "la reunión con mi jefe es mañana a las 10",
+"r": "✅ Listo. Mañana a las 10:00 te recuerdo la reunión con tu jefe. | 💼 Te aviso 15 minutos antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "la cita con el doctor es el lunes a las 9",
+"r": "✅ Hecho. El lunes 14 a las 09:00 te recuerdo la cita con el doctor. | 🩺 Es una cita: también te aviso el día anterior y 1 hora antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

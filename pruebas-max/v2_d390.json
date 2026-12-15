@@ -1,0 +1,102 @@
+{
+"res": [
+{
+"f": "registra comprar regalos el 28 de diciembre",
+"r": "✅ Hecho. El lunes 28 a las 09:00 te recuerdo comprar regalos. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "aumenta comprar pastel",
+"r": "✅ Anotado. El lunes 28 a las 09:00 te recuerdo comprar pastel. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | ⚠️ Ojo: ese día ya tienes Comprar regalos a las 09:00. ¿Lo pongo a las 10:00? Dime «a las 10:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué hay para el 28 de diciembre",
+"r": "📅 El lunes 28 tienes: | 09:00 Comprar regalos | 09:00 Comprar pastel | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "elimina comprar pastel",
+"r": "🤔 ¿Cuál borro? | 🗑️ 09:00 Comprar regalos | 🗑️ 09:00 Comprar pastel | 🗑️ Todos",
+"ok": true
+},
+{
+"f": "el 1 de enero de 2028 voy a viajar a Cuenca",
+"r": "✅ Listo, te recuerdo viajar a Cuenca el sábado 1 de enero de 2028 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué tengo en enero de 2028",
+"r": "🗓️ Enero de 2028 · 1 cosa | sáb 1: 09:00 Viajar a Cuenca | Sin contar lo de todos los días.",
+"ok": true
+},
+{
+"f": "qué tengo para la próxima semana",
+"r": "📅 La próxima semana todavía no tienes nada anotado.",
+"ok": true
+},
+{
+"f": "la tercera semana de enero tengo vacaciones",
+"r": "✅ Listo. El lunes 11 de enero a las 09:00 te recuerdo vacaciones. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el cuarto día de la tercera semana de enero tengo examen",
+"r": "✅ Listo, te recuerdo examen el jueves 14 de enero a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué tengo la tercera semana de enero",
+"r": "📅 Tercera semana de enero de 2027 (del 11 de enero al 17 de enero) | Lunes 11: 09:00 Vacaciones | Jueves 14: 09:00 Examen",
+"ok": true
+},
+{
+"f": "la última semana del mes pagar el arriendo",
+"r": "✅ Hecho. El lunes 28 a las 09:00 te recuerdo pagar el arriendo. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | ⚠️ Ojo: ese día ya tienes Comprar regalos a las 09:00. ¿Lo pongo a las 10:00? Dime «a las 10:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "en media hora llamar a Pedro",
+"r": "✅ Anotado. Hoy a las 15:30 te recuerdo llamar a Pedro. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "viaje del 10 al 15 de enero",
+"r": "✅ Listo: Viaje del domingo 10 de enero al viernes 15 de enero (6 días). Te aviso el primer día a las 09:00 y lo verás cada día en tu agenda. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "cuántos días faltan para navidad",
+"r": "⏳ Faltan 18 días (2 semanas y 4 días) para 🎄 Navidad · el viernes 25 de diciembre.",
+"ok": true
+},
+{
+"f": "qué tengo libre el viernes",
+"r": "🕳️ El viernes 11 de diciembre tienes libre: | 08:00 a 20:00 | Cuento 1 hora por cada cosa, de 08:00 a 20:00.",
+"ok": true
+},
+{
+"f": "cuándo es mi cita",
+"r": "🩺 No tienes citas médicas anotadas.",
+"ok": true
+},
+{
+"f": "estoy cansado",
+"r": "💛 Te entiendo. No tienes que poder con todo hoy. Tienes 1 cosa hoy: si quieres, las ordenamos o pasamos algo a mañana. ¿Respiramos un minuto juntos? | Si te sientes muy mal, habla con alguien de confianza. | 🌬️ Respirar 1 minuto | 📋 Ordena mi día | ➡️ Pasar lo pendiente a mañana",
+"ok": true
+},
+{
+"f": "mi nombre es Carlos",
+"r": "😊 ¡Mucho gusto, Carlos! Desde ahora te llamo así.",
+"ok": true
+},
+{
+"f": "cómo me llamo",
+"r": "🙂 Te llamas Carlos. Si quieres que te llame de otra forma, dime «llámame…».",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

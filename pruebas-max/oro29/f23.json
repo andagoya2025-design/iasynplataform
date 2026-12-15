@@ -1,0 +1,97 @@
+{
+"res": [
+{
+"f": "quiero que aumentes para hoy ir a la fiesta a las 8 de la noche",
+"r": "✅ Listo. Hoy a las 20:00 te recuerdo ir a la fiesta. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "Para mañana anota que a las 4",
+"r": "✍️ ¿Qué te anoto mañana a las 4? Dímelo y lo guardo. | ❌ Nada",
+"ok": true
+},
+{
+"f": "la reunión con el jefe",
+"r": "✅ Anotado. Mañana a las 16:00 te recuerdo la reunión con el jefe. | 💼 Te aviso 15 minutos antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "Para mañana anota",
+"r": "✍️ ¿Qué te anoto mañana? Dímelo y lo guardo. | ❌ Nada",
+"ok": true
+},
+{
+"f": "comprar el pastel",
+"r": "✅ Hecho. Mañana a las 09:00 te recuerdo comprar el pastel. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame mañana a las",
+"r": "👂 Te escucho… ¿y? Termina la frase. | ❌ Nada",
+"ok": true
+},
+{
+"f": "10 llamar al banco",
+"r": "✅ Anotado. Mañana a las 10:00 te recuerdo llamar al banco. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | 🗺️ Ver en el mapa | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "para mañana recuérdame",
+"r": "✍️ ¿Qué te anoto mañana? Dímelo y lo guardo. | ❌ Nada",
+"ok": true
+},
+{
+"f": "nada",
+"r": "👌 Listo, no anoto nada.",
+"ok": true
+},
+{
+"f": "anota que",
+"r": "👂 Te escucho… ¿y? Termina la frase. | ❌ Nada",
+"ok": true
+},
+{
+"f": "la clave del wifi es casa123",
+"r": "🧠 ¡Aprendido! Cuando me preguntes por la clave del wifi te diré: «La clave del wifi es casa123». | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "¿qué tengo mañana?",
+"r": "📅 Mañana tienes: | 09:00 Comprar el pastel | 10:00 Llamar al banco | 16:00 💼 La reunión con el jefe | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "recuérdame pagar la luz mañana",
+"r": "✅ Hecho. Mañana a las 09:00 te recuerdo pagar la luz. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | ⚠️ Ojo: ese día ya tienes Comprar el pastel a las 09:00. ¿Lo pongo a las 10:00? Dime «a las 10:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔁 Cada mes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "anota que la clave del portón es 4321",
+"r": "🧠 ¡Aprendido! Cuando me preguntes por la clave del portón te diré: «La clave del portón es 4321». | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "mañana a las 4 anota",
+"r": "✍️ ¿Qué te anoto mañana a las 4? Dímelo y lo guardo. | ❌ Nada",
+"ok": true
+},
+{
+"f": "el dentista",
+"r": "✅ Listo. Mañana a las 16:00 te recuerdo el dentista. | 🩺 Es una cita: también te aviso el día anterior y 1 hora antes. | ⚠️ Ojo: ese día ya tienes La reunión con el jefe a las 16:00. ¿Lo pongo a las 17:00? Dime «a las 17:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame",
+"r": "✍️ ¿Qué te anoto? Dímelo y lo guardo. | ❌ Nada",
+"ok": true
+},
+{
+"f": "tomar agua a las 5",
+"r": "✅ Hecho. Hoy a las 17:00 te recuerdo tomar agua. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔁 Cada mes | ↩️ Deshacer",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

@@ -1,0 +1,77 @@
+{
+"res": [
+{
+"f": "qué es el 25 de diciembre",
+"r": "🎄 Navidad: es feriado. Cae viernes.",
+"ok": true
+},
+{
+"f": "el 1 de enero es feriado",
+"r": "🎆 Año Nuevo: es feriado. Cae viernes.",
+"ok": true
+},
+{
+"f": "qué pasa el 31 de diciembre",
+"r": "🎆 Fin de año: no es feriado, pero se celebra. Cae jueves.",
+"ok": true
+},
+{
+"f": "qué feriados hay en febrero",
+"r": "🎉 Feriados de febrero | 🎭 Carnaval · el lunes 8 de febrero | 💘 San Valentín · el domingo 14 de febrero (no es feriado) | Fechas tradicionales: a veces el Gobierno los mueve.",
+"ok": true
+},
+{
+"f": "qué tengo el 25",
+"r": "📅 El viernes 25 (🎄 Navidad, feriado) no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "para fin de año comprar uvas",
+"r": "✅ Anotado. El jueves 31 a las 09:00 te recuerdo comprar uvas. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "la luz es CNEL, pago el 15, unos 25 dólares",
+"r": "💡 Guardé Luz · CNEL EP · paga el 15 de cada mes · $25.00. Te aviso 2 días antes. | 💡 Mis servicios",
+"ok": true
+},
+{
+"f": "el agua de Interagua se paga el 20, 18 dólares",
+"r": "💡 Guardé Agua · Interagua · paga el 20 de cada mes · $18.00. Te aviso 2 días antes. | 💡 Mis servicios",
+"ok": true
+},
+{
+"f": "mi internet es Netlife, 30 dólares",
+"r": "💡 Guardé Internet · Netlife · $30.00. Te aviso 2 días antes. | Si quieres, dime el día de pago. | 💡 Mis servicios",
+"ok": true
+},
+{
+"f": "mis servicios",
+"r": "💡 Tus servicios (✅ pagado este mes): | ⏳ Luz · el 15 · $25.00 | ⏳ Agua · el 20 · $18.00 | ⏳ Internet · $30.00 | Total aproximado al mes: $73.00. | 🗂️ Ver servicios",
+"ok": true
+},
+{
+"f": "recuérdame pagar la luz el 15",
+"r": "✅ Hecho. El martes 15 a las 09:00 te recuerdo pagar la luz. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame pagar el agua el 20 de 15 dólares",
+"r": "✅ Anotado. El domingo 20 a las 09:00 te recuerdo pagar el agua de 15 dólares. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "cuándo pago la luz",
+"r": "💳 Tu próxima: Pagar la luz · el martes 15 a las 09:00.",
+"ok": true
+},
+{
+"f": "qué tengo mañana",
+"r": "📅 Mañana no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

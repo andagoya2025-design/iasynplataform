@@ -1,0 +1,57 @@
+{
+"res": [
+{
+"f": "recuérdame la cita con el dentista el lunes a las 10",
+"r": "✅ Listo. El lunes 14 a las 10:00 te recuerdo la cita con el dentista. | 🩺 Es una cita: también te aviso el día anterior y 1 hora antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "¿a qué hora era?",
+"r": "🕒 La cita con el dentista · el lunes 14 a las 10:00.",
+"ok": true
+},
+{
+"f": "cámbiala a las 4",
+"r": "✏️ Listo, lo moví: La cita con el dentista el lunes 14 a las 16:00. | ↩️ Como estaba",
+"ok": true
+},
+{
+"f": "¿qué tengo el lunes?",
+"r": "📅 El lunes 14 tienes: | 16:00 🩺 La cita con el dentista | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "y el martes",
+"r": "📅 Mañana no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "guárdame que el viernes voy al médico",
+"r": "✅ Anotado. El viernes 11 a las 09:00 te recuerdo ir al médico. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 🩺 Es una cita: también te aviso el día anterior y 1 hora antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "¿qué era lo del viernes?",
+"r": "📅 El viernes 11 tienes: | 09:00 🩺 Ir al médico | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "ya fui, bórralo",
+"r": "🗑️ Listo, borré Ir al médico · el viernes 11 a las 09:00. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "anota que la clave del wifi es casa123",
+"r": "🧠 ¡Aprendido! Cuando me preguntes por la clave del wifi te diré: «La clave del wifi es casa123». | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "¿cuál era la clave del wifi?",
+"r": "🧠 La clave del wifi es casa123",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

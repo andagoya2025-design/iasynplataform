@@ -1,0 +1,92 @@
+{
+"res": [
+{
+"f": "¿Qué tengo para mañana?",
+"r": "🧪 Lo que ves es un día de ejemplo para que veas cómo trabajo. No son datos de nadie. Dime lo tuyo y lo anoto. | 🧹 Empezar en blanco || 📅 Mañana tienes: | 09:00 🧪 Reunión con el contador | 10:00 🧪 Pagar la luz | 12:30 🧪 Llamar a mamá | 16:30 🧪 Recoger a los niños | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "borra llamar a mamá",
+"r": "🗑️ Listo, borré Llamar a mamá · mañana a las 12:30 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "¿Qué tengo para mañana?",
+"r": "📅 Mañana tienes: | 09:00 🧪 Reunión con el contador | 10:00 🧪 Pagar la luz | 16:30 🧪 Recoger a los niños | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "Para el 31 de diciembre, ¿qué tengo?",
+"r": "📅 El jueves 31 (🎆 Fin de año) no tienes nada especial anotado. | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "Para el 4 de enero del 2027",
+"r": "📅 El lunes 4 de enero no tienes nada especial anotado. | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "Para enero del 2027",
+"r": "🗓️ En enero todavía no tienes nada anotado.",
+"ok": true
+},
+{
+"f": "Para el 2027",
+"r": "🗓️ Para el 2027 todavía no tienes nada anotado.",
+"ok": true
+},
+{
+"f": "¿Lista para diciembre?",
+"r": "🗓️ Diciembre · 3 cosas | mar 8: 09:00 Reunión con el contador · 10:00 Pagar la luz · 16:30 Recoger a los niños | Sin contar lo de todos los días.",
+"ok": true
+},
+{
+"f": "Para el 18 de diciembre",
+"r": "📅 El viernes 18 no tienes nada especial anotado. | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "recuérdame la cita con el dentista el 4 de enero del 2027 a las 10",
+"r": "✅ Anotado. El lunes 4 de enero a las 10:00 te recuerdo la cita con el dentista. | 🩺 Es una cita: también te aviso el día anterior y 1 hora antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "para el 2027",
+"r": "🗓️ Tu 2027 | Enero: 1 cosa | 📅 Enero",
+"ok": true
+},
+{
+"f": "guárdame que el viernes voy al médico",
+"r": "✅ Listo. El viernes 11 a las 09:00 te recuerdo ir al médico. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 🩺 Es una cita: también te aviso el día anterior y 1 hora antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer || 👏 ¡Así de fácil! Paso 2 de 3: pregúntame por mañana. | 💬 ¿Qué tengo mañana?",
+"ok": true
+},
+{
+"f": "¿qué era lo del viernes?",
+"r": "📅 El viernes 11 tienes: | 09:00 🩺 Ir al médico | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "ya fui, bórralo",
+"r": "🗑️ Listo, borré Ir al médico · el viernes 11 a las 09:00. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "para el viernes comprar pan",
+"r": "✅ Anotado. El viernes 11 a las 09:00 te recuerdo comprar pan. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "empezar en blanco",
+"r": "🧹 Listo, borré el ejemplo. Ahora está en blanco: dime lo tuyo, por ejemplo «recuérdame llamar a Pedro mañana a las 9». | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué tengo mañana",
+"r": "📅 Mañana no tienes nada especial anotado. | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

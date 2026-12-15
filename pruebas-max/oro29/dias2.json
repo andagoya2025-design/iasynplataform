@@ -1,0 +1,117 @@
+{
+"res": [
+{
+"f": "Qué tengo para el",
+"r": "👂 Te escucho… ¿y? Termina la frase. | ❌ Nada",
+"ok": true
+},
+{
+"f": "qué tengo para el treinta de diciembre",
+"r": "🗓️ En diciembre todavía no tienes nada anotado.",
+"ok": true
+},
+{
+"f": "qué tengo para el 30 diciembre",
+"r": "📅 El miércoles 30 no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "que tengo pal lunes",
+"r": "📅 El lunes 21 no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tengo para él lunes",
+"r": "📅 El lunes 21 no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tengo para el lunes qué tengo para el lunes",
+"r": "📅 El lunes 21 no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "Qué tengo para el lunes Qué tengo para el lunes",
+"r": "📅 El lunes 21 no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "tengo para el lunes",
+"r": "📅 El lunes 21 no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tengo el lunes",
+"r": "📅 El lunes 21 no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "Qué tengo para el día lunes",
+"r": "📅 El lunes 21 no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tengo para el 30 de diciembre qué tengo para el 30 de diciembre",
+"r": "📅 El miércoles 30 no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "y para el lunes",
+"r": "📅 El lunes 21 no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "lunes",
+"r": "📅 El lunes 21 no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "el lunes",
+"r": "📅 El lunes 21 no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "Qué tengo para el 30 de diciembre de otra forma",
+"r": "📅 El miércoles 30 no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué hay para el lunes",
+"r": "📅 El lunes 21 no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tengo para el quince",
+"r": "📅 El viernes 15 de enero no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tengo el veinte de enero",
+"r": "🗓️ En enero todavía no tienes nada anotado.",
+"ok": true
+},
+{
+"f": "qué tengo el primero de enero",
+"r": "🗓️ En enero todavía no tienes nada anotado.",
+"ok": true
+},
+{
+"f": "recuérdame pagar la luz el veinticinco a las 10",
+"r": "✅ Listo. El viernes 25 a las 10:00 te recuerdo pagar la luz. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔁 Cada mes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué tengo el dos de enero",
+"r": "🗓️ En enero todavía no tienes nada anotado.",
+"ok": true
+},
+{
+"f": "recuérdame llamar a Juan el treinta y uno de diciembre a las 8",
+"r": "✅ Anotado. El jueves 31 a las 08:00 te recuerdo llamar a Juan de diciembre. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

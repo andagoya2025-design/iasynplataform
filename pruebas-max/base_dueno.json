@@ -1,0 +1,102 @@
+{
+"res": [
+{
+"f": "registra comprar regalos el 28 de diciembre",
+"r": "✅ Listo. El lunes 28 a las 09:00 te recuerdo comprar regalos. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "aumenta comprar pastel",
+"r": "Un solo pago: licencia de 1 año con la instalación incluida, sin mensualidades. Toca «Quiero quedarme con él» en el menú ⋮ o escríbenos por WhatsApp y te ayudamos.",
+"ok": true
+},
+{
+"f": "qué hay para el 28 de diciembre",
+"r": "📅 El lunes 28 tienes: | 09:00 Comprar regalos | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "elimina comprar pastel",
+"r": "🗑️ Listo, borré Comprar regalos · el lunes 28 a las 09:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el 1 de enero de 2028 voy a viajar a Cuenca",
+"r": "✅ Listo, te recuerdo ir a viajar a Cuenca el viernes 1 de enero a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué tengo en enero de 2028",
+"r": "🗓️ Enero · 1 cosa | vie 1: 09:00 Ir a viajar a Cuenca | Sin contar lo de todos los días.",
+"ok": true
+},
+{
+"f": "qué tengo para la próxima semana",
+"r": "📅 La próxima semana todavía no tienes nada anotado.",
+"ok": true
+},
+{
+"f": "la tercera semana de enero tengo vacaciones",
+"r": "Esta semana no tienes recordatorios (aparte de tu rutina).",
+"ok": true
+},
+{
+"f": "el cuarto día de la tercera semana de enero tengo examen",
+"r": "✅ Listo, te recuerdo el cuarto día de la tercera semana de enero tengo examen hoy a las 16:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué tengo la tercera semana de enero",
+"r": "🗓️ Enero · 1 cosa | vie 1: 09:00 Ir a viajar a Cuenca | Sin contar lo de todos los días.",
+"ok": true
+},
+{
+"f": "la última semana del mes pagar el arriendo",
+"r": "Esta semana: | Hoy: 16:00 El cuarto día de la tercera semana de enero tengo examen",
+"ok": true
+},
+{
+"f": "en media hora llamar a Pedro",
+"r": "🕒 Son las 15:00.",
+"ok": true
+},
+{
+"f": "viaje del 10 al 15 de enero",
+"r": "No te entendí 🤔. Prueba con «recuérdame…», «anota…», «¿qué tengo hoy?» o toca 🗂️ Mis cosas. Si quieres enseñarme, dime «enséñate: …». | ⏰ Recordatorio | 📝 Nota | 🧠 Un dato | ❓ Ayuda",
+"ok": true
+},
+{
+"f": "cuántos días faltan para navidad",
+"r": "No te entendí 🤔. Prueba con «recuérdame…», «anota…», «¿qué tengo hoy?» o toca 🗂️ Mis cosas. Si quieres enseñarme, dime «enséñate: …». | ⏰ Recordatorio | 📝 Nota | 🧠 Un dato | ❓ Ayuda",
+"ok": true
+},
+{
+"f": "qué tengo libre el viernes",
+"r": "📅 El viernes 11 no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "cuándo es mi cita",
+"r": "🩺 No tienes citas médicas anotadas.",
+"ok": true
+},
+{
+"f": "estoy cansado",
+"r": "Te entiendo, Carlos. Un vaso de agua y cinco minutos de pausa ayudan. ¿Te recuerdo algo para más tarde y así te desconectas un rato?",
+"ok": true
+},
+{
+"f": "mi nombre es Carlos",
+"r": "Soy Max, tu asistente personal. Te recuerdo tus cosas, anoto lo que me pidas y te digo lo que tienes cada día.",
+"ok": true
+},
+{
+"f": "cómo me llamo",
+"r": "¡Gracias, Carlos! Me alegra mucho ayudarte 😊",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

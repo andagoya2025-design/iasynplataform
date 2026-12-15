@@ -1,0 +1,357 @@
+{
+"res": [
+{
+"f": "cuándo es mi cita con el dentista",
+"r": "🩺 No tienes citas médicas anotadas.",
+"ok": true
+},
+{
+"f": "qué tengo que hacer mañana",
+"r": "📅 Mañana no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "tengo algo el viernes",
+"r": "📅 El viernes 11 no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué hay para el lunes",
+"r": "📅 El lunes 14 no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "cuánto gasté hoy",
+"r": "💵 Hoy no tienes gastos anotados. Dime, por ejemplo: «gasté 5 dólares en almuerzo».",
+"ok": true
+},
+{
+"f": "cuánto gasté en comida",
+"r": "💵 Este mes no tienes gastos anotados. Dime, por ejemplo: «gasté 5 dólares en almuerzo».",
+"ok": true
+},
+{
+"f": "a qué hora tengo que ir al banco",
+"r": "🔎 No tengo nada de «banco» anotado. ¿Lo anoto? Dime, por ejemplo: «banco mañana a las 10».",
+"ok": true
+},
+{
+"f": "cuándo vence la matrícula",
+"r": "🚗 Todavía no tengo los datos de tu vehículo. Con la placa y el kilometraje te aviso la matrícula y el cambio de aceite. | ➕ Agregar tu vehículo | 🎙️ Pregúntame",
+"ok": true
+},
+{
+"f": "cuánto pago de internet",
+"r": "💡 Todavía no tengo anotado cuánto pagas el internet. Dime, por ejemplo: «el internet lo pago el 20, 15 dólares» y te aviso cada mes.",
+"ok": true
+},
+{
+"f": "dónde anoté lo del wifi",
+"r": "Todavía no tienes notas. Dime «anota…».",
+"ok": true
+},
+{
+"f": "qué sabes de mí",
+"r": "🧠 Todavía no me has enseñado nada. Dime, por ejemplo: «aprende que mi hijo se llama Mateo».",
+"ok": true
+},
+{
+"f": "qué notas tengo",
+"r": "Todavía no tienes notas. Dime «anota…».",
+"ok": true
+},
+{
+"f": "cuántos recordatorios tengo",
+"r": "🔢 Tienes 0 recordatorios activos (0 se repiten). | 📅 Hoy: 0 | 🗓️ Próximos 7 días: 0 | 📝 Notas: 0 | 🧠 Cosas que me enseñaste: 0 | 📋 Verlos",
+"ok": true
+},
+{
+"f": "qué me falta hoy",
+"r": "🎉 No tienes nada pendiente. ¡Vas al día! | 💡 Pagos y vencimientos",
+"ok": true
+},
+{
+"f": "ya tomé la pastilla",
+"r": "👍 ¡Qué bien! Lo anoté en tu historial de hoy: «Tomé la pastilla». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "qué tengo pendiente",
+"r": "🎉 No tienes nada pendiente. ¡Vas al día! | 💡 Pagos y vencimientos",
+"ok": true
+},
+{
+"f": "o sea qué tengo hoy",
+"r": "📅 Hoy no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "pero qué tengo mañana",
+"r": "📅 Mañana no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "no entiendo qué tengo el viernes",
+"r": "📅 El viernes 11 no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "oye cuándo pago el agua",
+"r": "💡 Todavía no tengo anotado cuándo pagas el agua. Dime, por ejemplo: «el agua lo pago el 20, 15 dólares» y te aviso cada mes.",
+"ok": true
+},
+{
+"f": "dime qué tengo esta semana",
+"r": "Esta semana no tienes recordatorios (aparte de tu rutina).",
+"ok": true
+},
+{
+"f": "y el sábado qué tengo",
+"r": "📅 El sábado 12 no tienes nada especial anotado. | Tu rutina: 06:00 levantarte",
+"ok": true
+},
+{
+"f": "me puedes decir qué tengo mañana",
+"r": "📅 Mañana no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "quiero saber qué tengo el lunes",
+"r": "📅 El lunes 14 no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "sabes cuándo es el cumpleaños de mi mamá",
+"r": "🎂 No tengo el cumpleaños de tu mama. Dime, por ejemplo: «el cumpleaños de mi mamá es el 3 de mayo».",
+"ok": true
+},
+{
+"f": "cuál es la clave del wifi",
+"r": "🧠 Todavía no me has dicho la clave del wifi. Dime, por ejemplo: «enséñate: la clave del wifi es …» y la próxima vez te respondo.",
+"ok": true
+},
+{
+"f": "cómo se llama mi hijo",
+"r": "🧠 Todavía no me has dicho cómo se llama tu hijo. Dime, por ejemplo: «mi hijo se llama Ana» y lo aprendo.",
+"ok": true
+},
+{
+"f": "qué día es hoy",
+"r": "📅 Hoy es lunes 7 de diciembre de 2026.",
+"ok": true
+},
+{
+"f": "qué hora es",
+"r": "🕒 Son las 15:00.",
+"ok": true
+},
+{
+"f": "qué fecha es mañana",
+"r": "📅 Mañana no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "recuérdame llamar al plomero mañana a las 10",
+"r": "✅ Anotado. Mañana a las 10:00 te recuerdo llamar al plomero. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "este... o sea... anota que tengo que comprar leche",
+"r": "📝 Anotado: «tengo que comprar leche». Dime «mis notas» para verlas.",
+"ok": true
+},
+{
+"f": "mañana a las 8 ir al médico",
+"r": "✅ Listo. Mañana a las 08:00 te recuerdo ir al médico. | 🩺 Es una cita: también te aviso el día anterior y 1 hora antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el viernes tengo reunión con el contador a las 3",
+"r": "✅ Anotado. El viernes 11 a las 15:00 te recuerdo reunión con el contador. | 💼 Te aviso 15 minutos antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔔 Un día antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "no me dejes olvidar pagar el arriendo el 30",
+"r": "✅ Hecho. El miércoles 30 a las 09:00 te recuerdo pagar el arriendo. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔁 Cada mes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "tengo que llevar el carro al taller el sábado",
+"r": "✅ Listo, te recuerdo llevar el carro al taller el sábado 12 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "gasté 8 dólares en almuerzo",
+"r": "💵 Anoté $8.00 en almuerzo (🍽️ Comida). | Esta semana llevas $8.00. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "me gasté 20 en el super",
+"r": "💵 Anoté $20.00 en super (🏠 Casa). | Esta semana llevas $28.00. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "anota que el código del portón es 4455",
+"r": "🧠 ¡Aprendido! Cuando me preguntes por el código del portón te diré: «El código del portón es 4455». | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "mi hijo se llama Mateo",
+"r": "🧠 ¡Aprendido! Cuando me preguntes por mi hijo te diré: «Mi hijo se llama Mateo». | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el cumpleaños de mi mamá es el 3 de marzo",
+"r": "🎂 Guardé el cumpleaños de tu mamá: 3 de marzo (en 86 días). Ese día te aviso. Si me dices su número, te dejo listo el WhatsApp. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "agrega huevos a la lista de compras",
+"r": "🛒 Agregué Huevos a tu lista de compras. Tienes 1 cosa. | 🛒 Ver lista",
+"ok": true
+},
+{
+"f": "borra lo del plomero",
+"r": "🗑️ Listo, borré Llamar al plomero · mañana a las 10:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "cancela la reunión con el contador",
+"r": "🗑️ Listo, borré 💼 Reunión con el contador · el viernes 11 a las 15:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "mejor a las 4",
+"r": "👌 Listo, moví Llevar el carro al taller: el sábado 12 a las 16:00. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "pásalo para el lunes",
+"r": "✏️ Listo, lo cambié: Llevar el carro al taller · el lunes 14 a las 16:00. | ↩️ Como estaba",
+"ok": true
+},
+{
+"f": "cambia el médico para el jueves",
+"r": "✏️ Listo, lo cambié: Ir al médico · el jueves 10 a las 08:00. | ↩️ Como estaba",
+"ok": true
+},
+{
+"f": "recuérdame tomar la pastilla todos los días a las 8 de la noche",
+"r": "✅ Anotado. Todos los días a las 20:00 te recuerdo tomar la pastilla. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "avísame 1 hora antes",
+"r": "🔔 Listo, también te aviso hoy a las 19:00: «Tomar la pastilla (en una hora)». | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "la luz la pago el 15, 30 dólares",
+"r": "💡 Guardé Luz · paga el 15 de cada mes · $30.00. Te aviso 2 días antes. | 💡 Mis servicios",
+"ok": true
+},
+{
+"f": "el internet es Netlife, pago el 10, 25 dólares",
+"r": "💡 Guardé Internet · Netlife · paga el 10 de cada mes · $25.00. Te aviso 2 días antes. | 💡 Mis servicios",
+"ok": true
+},
+{
+"f": "mi placa es PBA-5678",
+"r": "🚗 Anoté la placa PBA-5678 ✓ | 🗂️ Ver vehículo",
+"ok": true
+},
+{
+"f": "el kilometraje es 45000",
+"r": "🚗 Anoté el kilometraje: 45.000 km ✓ | 🗂️ Ver vehículo",
+"ok": true
+},
+{
+"f": "ya pagué el internet",
+"r": "✅ Anoté el pago del internet de diciembre: $25.00 (Registro 1). | ¿Fue otro valor? Dime, por ejemplo, «fueron 27 dólares». | 🗂️ Ver servicios",
+"ok": true
+},
+{
+"f": "ya fui al médico",
+"r": "✅ ¡Listo! Marqué Ir al médico como hecho. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "deshaz eso",
+"r": "↩️ Listo, lo dejé como estaba.",
+"ok": true
+},
+{
+"f": "repite",
+"r": "🔁 ↩️ Listo, lo dejé como estaba.",
+"ok": true
+},
+{
+"f": "gracias",
+"r": "😊 ¡Con gusto! Hoy te queda 1 cosa; la próxima: Tomar la pastilla a las 20:00.",
+"ok": true
+},
+{
+"f": "hola",
+"r": "👋 ¡Hola de nuevo, Carlos! ¿En qué te ayudo? | 📅 ¿Qué tengo hoy? | ❓ ¿Qué puedes hacer?",
+"ok": true
+},
+{
+"f": "buenos días",
+"r": "👋 ¡Hola de nuevo, Carlos! ¿En qué te ayudo? | 📅 ¿Qué tengo hoy? | ❓ ¿Qué puedes hacer?",
+"ok": true
+},
+{
+"f": "no sirves para nada",
+"r": "🙏 Perdón por la confusión, todavía estoy aprendiendo a entenderte. ¿Borro lo último que guardé («Tomar la pastilla»)? Dime con calma qué querías, o toca un botón: | 🗑️ Sí, bórralo | 📅 ¿Qué tengo hoy? | ❓ ¿Qué puedes hacer?",
+"ok": true
+},
+{
+"f": "qué verga",
+"r": "🙏 Perdón por la confusión, todavía estoy aprendiendo a entenderte. ¿Borro lo último que guardé («Tomar la pastilla»)? Dime con calma qué querías, o toca un botón: | 🗑️ Sí, bórralo | 📅 ¿Qué tengo hoy? | ❓ ¿Qué puedes hacer?",
+"ok": true
+},
+{
+"f": "por qué anotaste eso",
+"r": "🙏 Tienes razón, perdón. Borré «Tomar la pastilla». Cuando me preguntes algo, solo te respondo. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "yo no te pedí eso",
+"r": "🙏 Tienes razón, perdón. No guardé nada nuevo. Pregúntame con calma y te respondo.",
+"ok": true
+},
+{
+"f": "eso no era",
+"r": "🙏 Perdón. Esto es lo que guardé hace poco. Toca 🗑️ en lo que esté mal: | Llevar el carro al taller · el lunes 14 a las 16:00 🗑️ | Pagar el arriendo · el miércoles 30 a las 09:00 🗑️ | Ir al médico · el jueves 10 a las 08:00 🗑️ | 🗑️ Borrar todo esto",
+"ok": true
+},
+{
+"f": "no me entiendes",
+"r": "🙏 Perdón por la confusión, todavía estoy aprendiendo a entenderte. Dime con calma qué querías, o toca un botón: | 📅 ¿Qué tengo hoy? | ❓ ¿Qué puedes hacer?",
+"ok": true
+},
+{
+"f": "estás mal",
+"r": "🙏 Perdón. Esto es lo que guardé hace poco. Toca 🗑️ en lo que esté mal: | Llevar el carro al taller · el lunes 14 a las 16:00 🗑️ | Pagar el arriendo · el miércoles 30 a las 09:00 🗑️ | Ir al médico · el jueves 10 a las 08:00 🗑️ | 🗑️ Borrar todo esto",
+"ok": true
+},
+{
+"f": "no era a las 10 era a las 11",
+"r": "No te entendí 🤔. Prueba con «recuérdame…», «anota…», «¿qué tengo hoy?» o toca 🗂️ Mis cosas. Si quieres enseñarme, dime «enséñate: …». | ⏰ Recordatorio | 📝 Nota | 🧠 Un dato | ❓ Ayuda",
+"ok": true
+},
+{
+"f": "no, el martes",
+"r": "No te entendí 🤔. Prueba con «recuérdame…», «anota…», «¿qué tengo hoy?» o toca 🗂️ Mis cosas. Si quieres enseñarme, dime «enséñate: …». | ⏰ Recordatorio | 📝 Nota | 🧠 Un dato | ❓ Ayuda",
+"ok": true
+},
+{
+"f": "no te dije eso",
+"r": "🙏 Perdón. Esto es lo que guardé hace poco. Toca 🗑️ en lo que esté mal: | Llevar el carro al taller · el lunes 14 a las 16:00 🗑️ | Pagar el arriendo · el miércoles 30 a las 09:00 🗑️ | Ir al médico · el jueves 10 a las 08:00 🗑️ | 🗑️ Borrar todo esto",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

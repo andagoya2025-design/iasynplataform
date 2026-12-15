@@ -1,0 +1,1142 @@
+{
+"res": [
+{
+"f": "tengo que ir al banco",
+"r": "✅ Listo, te recuerdo ir al banco hoy a las 16:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "necesito llamar a mi mamá",
+"r": "✅ Listo, te recuerdo llamar a tu mamá hoy a las 16:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "debo comprar las medicinas de mi papá",
+"r": "✅ Listo, te recuerdo comprar las medicinas de tu papá hoy a las 16:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "hay que sacar la basura",
+"r": "✅ Listo, te recuerdo sacar la basura hoy a las 16:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "tengo que pagar el internet hoy",
+"r": "✅ Listo, te recuerdo pagar el internet hoy a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "tengo que estar en la oficina a las 3",
+"r": "✅ Listo. Mañana a las 15:00 te recuerdo estar en la oficina. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | 🗺️ Ver en el mapa | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "necesito ir a la farmacia esta tarde",
+"r": "✅ Anotado. Hoy a las 15:00 te recuerdo ir a la farmacia. | 📌 Ese día ya tienes 6 cosas. Si quieres, dime «ordena mi día» ese día. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🗺️ Ver en el mapa | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "tengo una reunión a las 4",
+"r": "✅ Hecho. Hoy a las 16:00 te recuerdo reunión. | 💼 Te aviso 15 minutos antes. | ⚠️ Ojo: ese día ya tienes Ir al banco a las 16:00. ¿Lo pongo a las 17:00? Dime «a las 17:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "tengo cita con el dentista a las 5 de la tarde",
+"r": "✅ Anotado. Hoy a las 17:00 te recuerdo cita con el dentista. | 🩺 Es una cita: también te aviso el día anterior y 1 hora antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "hoy tengo que recoger a los niños a las 12",
+"r": "✅ Hecho. Hoy a las 12:00 te recuerdo recoger a los niños. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "esta noche tengo que llamar a Pedro",
+"r": "✅ Listo. Hoy a las 20:00 te recuerdo llamar a Pedro. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ahorita tengo que mandar un correo",
+"r": "⏰ ¡Claro! Ahora mismo: mandar un correo. Te aviso enseguida 👍 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "me toca ir al gimnasio a las 7 de la noche",
+"r": "✅ Anotado. Hoy a las 19:00 te recuerdo ir al gimnasio. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | 🌅 Era de la mañana | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "voy a ir al dentista el lunes",
+"r": "✅ Listo, te recuerdo ir al dentista el lunes 14 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "mañana pago la luz",
+"r": "✅ Hecho. Mañana a las 09:00 te recuerdo pagar la luz. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔁 Cada mes | ↩️ Deshacer || ⏰ Carlos, es hora de: Ir a la farmacia | ✅ Listo | ⏰ En 10 min || ⏰ Carlos, es hora de: Mandar un correo | ✅ Listo | ⏰ En 10 min",
+"ok": true
+},
+{
+"f": "el viernes tengo reunión con el jefe a las 3",
+"r": "✅ Listo. El viernes 11 a las 15:00 te recuerdo reunión con el jefe. | 💼 Te aviso 15 minutos antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔔 Un día antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "la próxima semana tengo que renovar la cédula",
+"r": "✅ Listo, te recuerdo renovar la cédula el lunes 14 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "pasado mañana es el cumpleaños de mi hermano",
+"r": "✅ Listo, te recuerdo cumpleaños de tu hermano el miércoles 9 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el 15 tengo que pagar el arriendo",
+"r": "✅ Listo, te recuerdo pagar el arriendo el martes 15 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el sábado voy a lavar el carro",
+"r": "✅ Listo, te recuerdo lavar el carro el sábado 12 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "mañana a las 8 tengo examen",
+"r": "✅ Anotado. Mañana a las 08:00 te recuerdo examen. | 🎓 Te aviso también 2 días antes y el día anterior. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "dentro de 3 días tengo que entregar el informe",
+"r": "✅ Listo, te recuerdo entregar el informe el jueves 10 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "en dos semanas viene mi suegra",
+"r": "✅ Listo, te recuerdo viene tu suegra el lunes 21 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "iré al médico el jueves a las 10",
+"r": "✅ Listo. El jueves 10 a las 10:00 te recuerdo ir al médico. | 🩺 Es una cita: también te aviso el día anterior y 1 hora antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el lunes me toca llevar el carro al mecánico",
+"r": "✅ Listo, te recuerdo llevar el carro al mecánico el lunes 14 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "a fin de mes tengo que pagar la tarjeta",
+"r": "✅ Listo, te recuerdo pagar la tarjeta el jueves 31 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el próximo martes tengo que ir al registro civil",
+"r": "✅ Listo, te recuerdo ir al registro civil el martes 15 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "voy a tener una reunión mañana a las 9",
+"r": "✅ Hecho. Mañana a las 09:00 te recuerdo tener una reunión. | 💼 Te aviso 15 minutos antes. | ⚠️ Ojo: ese día ya tienes Pagar la luz a las 09:00. ¿Lo pongo a las 10:00? Dime «a las 10:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "mañana tengo que levantarme temprano",
+"r": "✅ Anotado. Mañana a las 06:00 te recuerdo levantarme temprano. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | 🌇 Era de la tarde | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ya fui al banco",
+"r": "✅ ¡Listo! Marqué Ir al banco como hecho. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ya llamé a mi mamá",
+"r": "✅ ¡Bien hecho! Marqué Llamar a mi mamá como hecho. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ya saqué la basura",
+"r": "✅ ¡Listo! Marqué Sacar la basura como hecho. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ayer fui al médico",
+"r": "👌 Lo anoté en tu historial de ayer: «Ayer fui al médico». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "la semana pasada pagué el agua",
+"r": "✅ Perfecto. Lo anoté en tu historial de el lunes 30: «La semana pasada pagué el agua». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "ya pagué la luz",
+"r": "💡 Todavía no tengo la luz en tus servicios. ¿Lo agregamos? Así te aviso cada mes. | ✅ Marqué como hecho «Pagar la luz». Si fue un error, dime «deshacer». | ➕ Agregar un servicio",
+"ok": false
+},
+{
+"f": "ayer gasté 15 dólares en gasolina",
+"r": "💵 Anoté $15.00 en gasolina (🚌 Transporte · 6/12). | Esta semana llevas $15.00. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "hoy almorcé con mi esposa",
+"r": "👍 ¡Qué bien! Lo anoté en tu historial de hoy: «Hoy almorcé con mi esposa». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "ya terminé el informe",
+"r": "👏 ¡Excelente! Marqué Entregar el informe como hecho. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ya me tomé la pastilla",
+"r": "✅ Perfecto. Lo anoté en tu historial de hoy: «Me tomé la pastilla». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "esta mañana fui al gimnasio",
+"r": "✅ ¡Bien hecho! Marqué Ir al gimnasio como hecho. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el lunes pasado tuve reunión con el jefe",
+"r": "👌 Lo anoté en tu historial de el lunes 30: «El lunes pasado tuve reunión con el jefe». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "qué tengo hoy",
+"r": "📅 Hoy tienes: | 09:00 💳 Pagar el internet · ya pasó | 12:00 Recoger a los niños · ya pasó | 15:00 Ir a la farmacia | 15:00 Mandar un correo | 16:00 💊 Comprar las medicinas de mi papá | 16:00 💼 Reunión | 17:00 🩺 Cita con el dentista | 20:00 Llamar a Pedro | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tengo que hacer mañana",
+"r": "📅 Mañana tienes: | 06:00 Levantarme temprano | 08:00 🎓 Examen | 09:00 💼 Tener una reunión | 15:00 💼 Estar en la oficina | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tenía ayer",
+"r": "📅 Ayer: | 💵 $15.00 en gasolina | 📝 Ayer fui al médico",
+"ok": true
+},
+{
+"f": "qué hice ayer",
+"r": "📅 Ayer: | 💵 $15.00 en gasolina | 📝 Ayer fui al médico",
+"ok": true
+},
+{
+"f": "tengo algo el sábado",
+"r": "📅 El sábado 12 tienes: | 09:00 🏠 Lavar el carro | Tu rutina: 06:00 levantarte",
+"ok": true
+},
+{
+"f": "qué tengo pasado mañana",
+"r": "📅 Pasado mañana tienes: | 09:00 Cumpleaños de mi hermano | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tengo esta semana",
+"r": "Esta semana: | Hoy: 09:00 Pagar el internet · 12:00 Recoger a los niños · 15:00 Ir a la farmacia · 15:00 Mandar un correo · 16:00 Comprar las medicinas de mi papá · 16:00 Reunión · 17:00 Cita con el dentista · 20:00 Llamar a Pedro | Mañana: 06:00 Levantarme temprano · 08:00 Examen · 09:00 Tener una reunión · 15:00 Estar en la oficina | Miércoles 9: 09:00 Cumpleaños de mi hermano | Jueves 10: 10:00 Ir al médico | Viernes 11: 15:00 Reunión con el jefe | Sábado 12: 09:00 Lavar el carro",
+"ok": true
+},
+{
+"f": "qué tengo la próxima semana",
+"r": "📅 La próxima semana: | Lunes 14: 09:00 Ir al dentista · 09:00 Renovar la cédula · 09:00 Llevar el carro al mecánico | Martes 15: 09:00 Pagar el arriendo · 09:00 Ir al registro civil",
+"ok": true
+},
+{
+"f": "a qué hora es la reunión",
+"r": "🕒 Reunión · hoy a las 16:00 | Tener una reunión · mañana a las 09:00 | Reunión con el jefe · el viernes 11 a las 15:00.",
+"ok": true
+},
+{
+"f": "cuándo voy al dentista",
+"r": "📅 Cita con el dentista: hoy a las 17:00.",
+"ok": true
+},
+{
+"f": "cuánto gasté ayer",
+"r": "💵 Ayer llevas $15.00 (1 gasto): | 🚌 Transporte · $15.00 (100%) | Últimos: $15.00 gasolina 🗑️",
+"ok": true
+},
+{
+"f": "cuánto gasté la semana pasada",
+"r": "💵 Esta semana no tienes gastos anotados. Dime, por ejemplo: «gasté 5 dólares en almuerzo».",
+"ok": true
+},
+{
+"f": "cuánto llevo gastado este mes",
+"r": "💵 Este mes llevas $15.00 (1 gasto): | 🚌 Transporte · $15.00 (100%) | Últimos: $15.00 gasolina 🗑️",
+"ok": true
+},
+{
+"f": "qué me falta hacer hoy",
+"r": "📅 Hoy tienes: | 09:00 💳 Pagar el internet · ya pasó | 12:00 Recoger a los niños · ya pasó | 15:00 Ir a la farmacia | 15:00 Mandar un correo | 16:00 💊 Comprar las medicinas de mi papá | 16:00 💼 Reunión | 17:00 🩺 Cita con el dentista | 20:00 Llamar a Pedro | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "tengo algo pendiente",
+"r": "📅 Te falta hoy | 15:00 Ir a la farmacia | 15:00 Mandar un correo | 16:00 Comprar las medicinas de mi papá | 16:00 Reunión | 17:00 Cita con el dentista | 20:00 Llamar a Pedro | 💡 Pagos y vencimientos",
+"ok": false
+},
+{
+"f": "qué hora es",
+"r": "🕒 Son las 15:00.",
+"ok": true
+},
+{
+"f": "qué día es hoy",
+"r": "📅 Hoy es lunes 7 de diciembre de 2026.",
+"ok": true
+},
+{
+"f": "oye max recuérdame porfa llamar a juan a las 5",
+"r": "✅ Listo. Hoy a las 17:00 te recuerdo llamar a juan. | ⚠️ Ojo: ese día ya tienes Cita con el dentista a las 17:00. ¿Lo pongo a las 18:00? Dime «a las 18:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ve max, anótame que el wifi es casa2025",
+"r": "🧠 ¡Aprendido! Cuando me preguntes por el wifi te diré: «El wifi es casa2025». | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ya pues recuérdame comprar pan",
+"r": "✅ Listo, te recuerdo comprar pan hoy a las 16:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "max porfa ayúdame a acordarme de pagar el celular el 20",
+"r": "✅ Hecho. El domingo 20 a las 09:00 te recuerdo pagar el celular. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔁 Cada mes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "oye, no me dejes olvidar la reunión del lunes",
+"r": "✅ Listo. El lunes 14 a las 09:00 te recuerdo la reunión. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 💼 Te aviso 15 minutos antes. | ⚠️ Ojo: ese día ya tienes Ir al dentista a las 09:00. ¿Lo pongo a las 10:00? Dime «a las 10:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔔 Un día antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "acuérdame de llevar el paraguas mañana",
+"r": "✅ Hecho. Mañana a las 09:00 te recuerdo llevar el paraguas. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | ⚠️ Ojo: ese día ya tienes Tener una reunión a las 09:00. ¿Lo pongo a las 10:00? Dime «a las 10:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "avísame cuando sean las 6 para salir",
+"r": "✅ Listo. Hoy a las 18:00 te recuerdo avísame cuando sean las 6 para salir. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🌅 Era de la mañana | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "hazme acuerdo de comprar leche",
+"r": "✅ Listo, te recuerdo comprar leche hoy a las 16:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "pon que mañana tengo junta a las 10",
+"r": "✅ Anotado. Mañana a las 10:00 te recuerdo junta. | 💼 Te aviso 15 minutos antes. | 📌 Ese día ya tienes 6 cosas. Si quieres, dime «ordena mi día» ese día. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "apúntame que le debo 20 dólares a Carlos",
+"r": "📝 Anotado: «le debo 20 dólares a Carlos». Dime «mis notas» para verlas.",
+"ok": true
+},
+{
+"f": "mija recuérdame regar las plantas a las 6 de la tarde",
+"r": "✅ Hecho. Hoy a las 18:00 te recuerdo regar las plantas. | ⚠️ Ojo: ese día ya tienes Avísame cuando sean las 6 para salir a las 18:00. ¿Lo pongo a las 19:00? Dime «a las 19:00». | 📌 Ese día ya tienes 13 cosas. Si quieres, dime «ordena mi día» ese día. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🌅 Era de la mañana | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuerdame llamar al doctor alas 4",
+"r": "✅ Anotado. Hoy a las 16:00 te recuerdo llamar al doctor alas 4. | 🩺 Es una cita: también te aviso el día anterior y 1 hora antes. | ⚠️ Ojo: ese día ya tienes Comprar las medicinas de mi papá a las 16:00. ¿Lo pongo a las 17:00? Dime «a las 17:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame pagar la lus el 15",
+"r": "✅ Listo. El martes 15 a las 09:00 te recuerdo pagar la luz. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | ⚠️ Ojo: ese día ya tienes Pagar el arriendo a las 09:00. ¿Lo pongo a las 10:00? Dime «a las 10:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔁 Cada mes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame ir a la reunión a las cinco de la tarde",
+"r": "✅ Anotado. Hoy a las 17:00 te recuerdo ir a la reunión. | 💼 Te aviso 15 minutos antes. | ⚠️ Ojo: ese día ya tienes Cita con el dentista a las 17:00. ¿Lo pongo a las 18:00? Dime «a las 18:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame a las 7 y media sacar al perro",
+"r": "✅ Hecho. Hoy a las 19:30 te recuerdo sacar al perro. | ⚠️ Ojo: ese día ya tienes Llamar a Pedro a las 20:00. ¿Lo pongo a las 21:00? Dime «a las 21:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | 🌅 Era de la mañana | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame tomar agua cada dia a las 10",
+"r": "✅ Anotado. Todos los días a las 10:00 te recuerdo tomar agua. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": false
+},
+{
+"f": "ya no me recuerdes lo del banco",
+"r": "👍 No tienes nada pendiente sobre «banco». Todo en orden.",
+"ok": true
+},
+{
+"f": "cancela lo del dentista",
+"r": "🤔 ¿Cuál borro? | 🗑️ 17:00 Cita con el dentista | 🗑️ 09:00 Ir al dentista | 🗑️ Todos",
+"ok": false
+},
+{
+"f": "olvídate de lo de la farmacia",
+"r": "🗑️ Listo, borré Ir a la farmacia · hoy a las 15:00 | ↩️ Deshacer",
+"ok": false
+},
+{
+"f": "cambia la reunión a las 5",
+"r": "👌 Listo, moví Reunión: hoy a las 17:00. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "la reunión ya no es a las 4, es a las 6",
+"r": "👌 Listo, moví Reunión: hoy a las 18:00. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "pasa lo del gimnasio para mañana",
+"r": "📅 Mañana tienes: | 06:00 Levantarme temprano | 08:00 🎓 Examen | 09:00 💼 Tener una reunión | 09:00 Llevar el paraguas | 10:00 💼 Junta | 10:00 Tomar agua | 15:00 💼 Estar en la oficina | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "me gasté 10 en el almuerzo",
+"r": "💵 Anoté $10.00 en almuerzo (🍽️ Comida). | Esta semana llevas $25.00. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "pagué 3 de taxi",
+"r": "💵 Anoté $3.00 en taxi (🚌 Transporte). | Esta semana llevas $28.00. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "hoy gasté 20 dólares en comida",
+"r": "💵 Anoté $20.00 en comida (🍽️ Comida). | Esta semana llevas $48.00. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "compré unos zapatos de 45 dólares",
+"r": "💵 Anoté $45.00 en zapatos (👕 Ropa). | Esta semana llevas $93.00. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "en qué gasto más",
+"r": "💵 Este mes llevas $93.00 (5 gastos): | 👕 Ropa · $45.00 (48%) | 🍽️ Comida · $30.00 (32%) | 🚌 Transporte · $18.00 (19%) | Últimos: $45.00 zapatos 🗑️ · $20.00 comida 🗑️ · $3.00 taxi 🗑️ · $10.00 almuerzo 🗑️ · $15.00 gasolina 🗑️",
+"ok": true
+},
+{
+"f": "me falta comprar arroz",
+"r": "🛒 Agregué Arroz a tu lista de compras. Tienes 1 cosa. | 🛒 Ver lista",
+"ok": true
+},
+{
+"f": "anota en la lista de compras huevos",
+"r": "🛒 Agregué Huevos a tu lista de compras. Tienes 2 cosas. | 🛒 Ver lista",
+"ok": true
+},
+{
+"f": "agrega aceite y azúcar a la lista",
+"r": "🛒 Agregué Aceite, Azúcar a tu lista de compras. Tienes 4 cosas. | 🛒 Ver lista",
+"ok": true
+},
+{
+"f": "qué me falta comprar",
+"r": "🛒 Tu lista de compras: | ⬜ Arroz | ⬜ Huevos | ⬜ Aceite | ⬜ Azúcar | Toca ⬜ o dime «ya compré…». | 📲 Enviar por WhatsApp | 🗑️ Vaciar lista",
+"ok": true
+},
+{
+"f": "ya compré el arroz",
+"r": "✅ Taché Arroz. Te faltan 3.",
+"ok": true
+},
+{
+"f": "hola max",
+"r": "👋 ¡Hola de nuevo, Carlos! ¿En qué te ayudo? | 📅 ¿Qué tengo hoy? | ❓ ¿Qué puedes hacer?",
+"ok": true
+},
+{
+"f": "cómo estás",
+"r": "Todo en orden por aquí. Gracias por preguntar, Carlos 🙌",
+"ok": true
+},
+{
+"f": "gracias",
+"r": "😊 ¡Con gusto! Hoy te quedan 12 cosas; la próxima: Comprar las medicinas de mi papá a las 16:00.",
+"ok": true
+},
+{
+"f": "qué puedes hacer",
+"r": "Esto es lo que puedo hacer: | ⏰ «Recuérdame pagar la luz el 15» | 🔁 «Recuérdame tomar agua todos los días a las 10» | 📝 «Anota que el carro necesita aceite» | 📋 «¿Qué tengo hoy?» · «¿Qué tengo mañana?» | 🗒️ «Mis notas» · «Mis recordatorios» | ↩️ «Borra el último» | 🗂️ «Mis cosas»: 💡 servicios, 🚗 vehículo, 🎓 estudios, 💼 trabajo | 💡 «¿Cuánto pago de luz?» · «Ya pagué el agua» | 🚗 «Cambié el aceite a los 45000 km» · «¿Cuándo vence la matrícula?» | 🎓 «Tengo prueba de inglés el viernes» · «¿Qué deberes tengo?» | 💼 «Reunión con el jefe el lunes a las 10» · «¿Cuándo me pagan?» | ✏️ «Cambia la reunión a las 5» · «Pásala al viernes» | 💵 «Gasté 5 dólares en almuerzo» · «¿Cuánto gasté esta semana?» | 🛒 «Agrega leche y pan a la lista» · «¿Qué me falta comprar?» | 🎂 «El cumpleaños de mi mamá es el 3 de mayo» | 📊 «Resumen de la semana» | 🧠 «Enséñate: el wifi es Casa2025» | 🎙️ «Pregúntame» (te hago unas preguntas para conocerte)",
+"ok": true
+},
+{
+"f": "buenas noches",
+"r": "🌙 Buenas noches, Carlos. Que descanses. Mañana tienes 7 cosas; yo te aviso. | ➡️ Pasar lo pendiente a mañana",
+"ok": true
+},
+{
+"f": "tengo que ir a la notaría",
+"r": "✅ Listo, te recuerdo ir a la notaría hoy a las 16:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "hay que ir a la notaría",
+"r": "👍 Ya lo tienes: Ir a la notaría hoy a las 16:00. No lo repito.",
+"ok": false
+},
+{
+"f": "mañana tengo que ir a la notaría",
+"r": "✅ Listo, te recuerdo ir a la notaría mañana a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el sábado a las 10 tengo que ir a la notaría",
+"r": "✅ Hecho. El sábado 12 a las 10:00 te recuerdo ir a la notaría. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🗺️ Ver en el mapa | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el 20 tengo que ir a la notaría",
+"r": "✅ Listo, te recuerdo ir a la notaría el domingo 20 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "necesito pagar el teléfono",
+"r": "✅ Listo, te recuerdo pagar el teléfono hoy a las 16:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "me toca pagar el teléfono",
+"r": "👍 Ya lo tienes: Pagar el teléfono hoy a las 16:00. No lo repito.",
+"ok": false
+},
+{
+"f": "el lunes tengo que pagar el teléfono",
+"r": "✅ Listo, te recuerdo pagar el teléfono el lunes 14 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "la próxima semana tengo que pagar el teléfono",
+"r": "👍 Ya lo tienes: Pagar el teléfono el lunes 14 a las 09:00. No lo repito.",
+"ok": false
+},
+{
+"f": "esta tarde tengo que pagar el teléfono",
+"r": "✅ Anotado. Hoy a las 15:00 te recuerdo pagar el teléfono. | ⚠️ Ojo: ese día ya tienes Mandar un correo a las 15:00. ¿Lo pongo a las 16:00? Dime «a las 16:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔁 Cada mes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "debo llevar a mi hija al pediatra",
+"r": "✅ Listo, te recuerdo llevar a tu hija al pediatra hoy a las 16:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "oye max, tengo que llevar a mi hija al pediatra",
+"r": "👍 Ya lo tienes: Llevar a tu hija al pediatra hoy a las 16:00. No lo repito.",
+"ok": false
+},
+{
+"f": "voy a llevar a mi hija al pediatra el viernes",
+"r": "✅ Listo, te recuerdo llevar a tu hija al pediatra el viernes 11 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "en 3 días tengo que llevar a mi hija al pediatra",
+"r": "✅ Listo, te recuerdo llevar a tu hija al pediatra el jueves 10 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "mañana a las 4 voy a llevar a mi hija al pediatra",
+"r": "✅ Listo. Mañana a las 16:00 te recuerdo llevar a tu hija al pediatra. | 🩺 Es una cita: también te aviso el día anterior y 1 hora antes. | 📌 Ese día ya tienes 8 cosas. Si quieres, dime «ordena mi día» ese día. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "hay que comprar el regalo de Ana",
+"r": "✅ Listo, te recuerdo comprar el regalo de Ana hoy a las 16:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame comprar el regalo de Ana",
+"r": "👍 Ya lo tienes: Comprar el regalo de Ana hoy a las 16:00. No lo repito.",
+"ok": false
+},
+{
+"f": "pasado mañana tengo que comprar el regalo de Ana",
+"r": "✅ Listo, te recuerdo comprar el regalo de Ana el miércoles 9 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el 20 tengo que comprar el regalo de Ana",
+"r": "✅ Listo, te recuerdo comprar el regalo de Ana el domingo 20 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "mañana tengo que comprar el regalo de Ana",
+"r": "✅ Listo, te recuerdo comprar el regalo de Ana mañana a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "me toca renovar la licencia",
+"r": "✅ Listo, te recuerdo renovar la licencia hoy a las 16:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "porfa recuérdame renovar la licencia",
+"r": "👍 Ya lo tienes: Renovar la licencia hoy a las 16:00. No lo repito.",
+"ok": false
+},
+{
+"f": "el sábado a las 10 tengo que renovar la licencia",
+"r": "✅ Hecho. El sábado 12 a las 10:00 te recuerdo renovar la licencia. | ⚠️ Ojo: ese día ya tienes Ir a la notaría a las 10:00. ¿Lo pongo a las 11:00? Dime «a las 11:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "esta tarde tengo que renovar la licencia",
+"r": "✅ Anotado. Hoy a las 15:00 te recuerdo renovar la licencia. | ⚠️ Ojo: ese día ya tienes Mandar un correo a las 15:00. ¿Lo pongo a las 16:00? Dime «a las 16:00». | 📌 Ese día ya tienes 22 cosas. Si quieres, dime «ordena mi día» ese día. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el lunes tengo que renovar la licencia",
+"r": "✅ Listo, te recuerdo renovar la licencia el lunes 14 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "oye max, tengo que lavar la ropa",
+"r": "✅ Listo, te recuerdo lavar la ropa hoy a las 16:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "acuérdame de lavar la ropa",
+"r": "👍 Ya lo tienes: Lavar la ropa hoy a las 16:00. No lo repito.",
+"ok": false
+},
+{
+"f": "la próxima semana tengo que lavar la ropa",
+"r": "✅ Listo, te recuerdo lavar la ropa el lunes 14 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "mañana a las 4 voy a lavar la ropa",
+"r": "✅ Listo. Mañana a las 16:00 te recuerdo lavar la ropa. | ⚠️ Ojo: ese día ya tienes Llevar a mi hija al pediatra a las 16:00. ¿Lo pongo a las 17:00? Dime «a las 17:00». | 📌 Ese día ya tienes 10 cosas. Si quieres, dime «ordena mi día» ese día. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "voy a lavar la ropa el viernes",
+"r": "✅ Listo, te recuerdo lavar la ropa el viernes 11 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame mandar los papeles al contador",
+"r": "✅ Listo, te recuerdo mandar los papeles al contador hoy a las 16:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "no me dejes olvidar mandar los papeles al contador",
+"r": "👍 Ya lo tienes: Mandar los papeles al contador hoy a las 16:00. No lo repito.",
+"ok": false
+},
+{
+"f": "en 3 días tengo que mandar los papeles al contador",
+"r": "✅ Listo, te recuerdo mandar los papeles al contador el jueves 10 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "mañana tengo que mandar los papeles al contador",
+"r": "✅ Listo, te recuerdo mandar los papeles al contador mañana a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "pasado mañana tengo que mandar los papeles al contador",
+"r": "✅ Listo, te recuerdo mandar los papeles al contador el miércoles 9 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "porfa recuérdame recoger el paquete",
+"r": "✅ Listo, te recuerdo recoger el paquete hoy a las 16:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "tengo que recoger el paquete",
+"r": "👍 Ya lo tienes: Recoger el paquete hoy a las 16:00. No lo repito.",
+"ok": false
+},
+{
+"f": "el 20 tengo que recoger el paquete",
+"r": "✅ Listo, te recuerdo recoger el paquete el domingo 20 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el lunes tengo que recoger el paquete",
+"r": "✅ Listo, te recuerdo recoger el paquete el lunes 14 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el sábado a las 10 tengo que recoger el paquete",
+"r": "✅ Anotado. El sábado 12 a las 10:00 te recuerdo recoger el paquete. | ⚠️ Ojo: ese día ya tienes Ir a la notaría a las 10:00. ¿Lo pongo a las 11:00? Dime «a las 11:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "acuérdame de visitar a mi abuela",
+"r": "✅ Listo, te recuerdo visitar a tu abuela hoy a las 16:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "necesito visitar a mi abuela",
+"r": "👍 Ya lo tienes: Visitar a tu abuela hoy a las 16:00. No lo repito.",
+"ok": false
+},
+{
+"f": "esta tarde tengo que visitar a mi abuela",
+"r": "✅ Listo. Hoy a las 15:00 te recuerdo visitar a tu abuela. | ⚠️ Ojo: ese día ya tienes Mandar un correo a las 15:00. ¿Lo pongo a las 16:00? Dime «a las 16:00». | 📌 Ese día ya tienes 27 cosas. Si quieres, dime «ordena mi día» ese día. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "voy a visitar a mi abuela el viernes",
+"r": "✅ Listo, te recuerdo visitar a tu abuela el viernes 11 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "la próxima semana tengo que visitar a mi abuela",
+"r": "✅ Listo, te recuerdo visitar a tu abuela el lunes 14 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "no me dejes olvidar arreglar la llave del baño",
+"r": "✅ Listo, te recuerdo arreglar la llave del baño hoy a las 16:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "debo arreglar la llave del baño",
+"r": "👍 Ya lo tienes: Arreglar la llave del baño hoy a las 16:00. No lo repito.",
+"ok": false
+},
+{
+"f": "mañana a las 4 voy a arreglar la llave del baño",
+"r": "✅ Hecho. Mañana a las 16:00 te recuerdo arreglar la llave del baño. | ⚠️ Ojo: ese día ya tienes Llevar a mi hija al pediatra a las 16:00. ¿Lo pongo a las 17:00? Dime «a las 17:00». | 📌 Ese día ya tienes 12 cosas. Si quieres, dime «ordena mi día» ese día. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "pasado mañana tengo que arreglar la llave del baño",
+"r": "✅ Listo, te recuerdo arreglar la llave del baño el miércoles 9 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "en 3 días tengo que arreglar la llave del baño",
+"r": "✅ Listo, te recuerdo arreglar la llave del baño el jueves 10 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "tengo que depositar el cheque",
+"r": "✅ Listo, te recuerdo depositar el cheque hoy a las 16:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer || ⏰ Carlos, es hora de: Pagar el teléfono | ✅ Listo | ⏰ En 10 min || ⏰ Carlos, es hora de: Renovar la licencia | ✅ Listo | ⏰ En 10 min || ⏰ Carlos, es hora de: Visitar a mi abuela | ✅ Listo | ⏰ En 10 min",
+"ok": true
+},
+{
+"f": "hay que depositar el cheque",
+"r": "👍 Ya lo tienes: Depositar el cheque hoy a las 16:00. No lo repito.",
+"ok": false
+},
+{
+"f": "mañana tengo que depositar el cheque",
+"r": "✅ Listo, te recuerdo depositar el cheque mañana a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el sábado a las 10 tengo que depositar el cheque",
+"r": "✅ Anotado. El sábado 12 a las 10:00 te recuerdo depositar el cheque. | ⚠️ Ojo: ese día ya tienes Ir a la notaría a las 10:00. ¿Lo pongo a las 11:00? Dime «a las 11:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el 20 tengo que depositar el cheque",
+"r": "✅ Listo, te recuerdo depositar el cheque el domingo 20 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "necesito estudiar para el examen",
+"r": "✅ Listo, te recuerdo estudiar para el examen hoy a las 16:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "me toca estudiar para el examen",
+"r": "👍 Ya lo tienes: Estudiar para el examen hoy a las 16:00. No lo repito.",
+"ok": false
+},
+{
+"f": "el lunes tengo que estudiar para el examen",
+"r": "✅ Listo, te recuerdo estudiar para el examen el lunes 14 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "la próxima semana tengo que estudiar para el examen",
+"r": "👍 Ya lo tienes: Estudiar para el examen el lunes 14 a las 09:00. No lo repito.",
+"ok": false
+},
+{
+"f": "esta tarde tengo que estudiar para el examen",
+"r": "✅ Listo. Hoy a las 15:00 te recuerdo estudiar para el examen. | 🎓 Te aviso también 2 días antes y el día anterior. | ⚠️ Ojo: ese día ya tienes Mandar un correo a las 15:00. ¿Lo pongo a las 16:00? Dime «a las 16:00». | 📌 Ese día ya tienes 31 cosas. Si quieres, dime «ordena mi día» ese día. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ya fui a la notaría",
+"r": "👏 ¡Excelente! Marqué Ir a la notaría como hecho. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ayer fui a la notaría",
+"r": "👍 ¡Qué bien! Lo anoté en tu historial de ayer: «Ayer fui a la notaría». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "pagué el teléfono",
+"r": "💡 Todavía no tengo el teléfono fijo en tus servicios. ¿Lo agregamos? Así te aviso cada mes. | ✅ Marqué como hecho «Pagar el teléfono». Si fue un error, dime «deshacer». | ➕ Agregar un servicio",
+"ok": true
+},
+{
+"f": "ayer pagué el teléfono",
+"r": "✅ Perfecto. Lo anoté en tu historial de ayer: «Ayer pagué el teléfono». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "hoy llevé a mi hija al pediatra",
+"r": "✅ ¡Bien hecho! Marqué Llevar a mi hija al pediatra como hecho. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ayer llevé a mi hija al pediatra",
+"r": "👍 ¡Qué bien! Lo anoté en tu historial de ayer: «Ayer llevé a mi hija al pediatra». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "ya compré el regalo de Ana",
+"r": "👏 ¡Excelente! Marqué Comprar el regalo de Ana como hecho. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ayer compré el regalo de Ana",
+"r": "✅ Perfecto. Lo anoté en tu historial de ayer: «Ayer compré el regalo de Ana». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "esta mañana renové la licencia",
+"r": "✅ ¡Bien hecho! Marqué Renovar la licencia como hecho. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ayer renové la licencia",
+"r": "👌 Lo anoté en tu historial de ayer: «Ayer renové la licencia». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "ya lavé la ropa",
+"r": "✅ ¡Listo! Marqué Lavar la ropa como hecho. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ayer lavé la ropa",
+"r": "👍 ¡Qué bien! Lo anoté en tu historial de ayer: «Ayer lavé la ropa». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "mandé los papeles al contador",
+"r": "✅ ¡Bien hecho! Marqué Mandar los papeles al contador como hecho. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ayer mandé los papeles al contador",
+"r": "✅ Perfecto. Lo anoté en tu historial de ayer: «Ayer mandé los papeles al contador». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "hoy recogí el paquete",
+"r": "👏 ¡Excelente! Marqué Recoger el paquete como hecho. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ayer recogí el paquete",
+"r": "👍 ¡Qué bien! Lo anoté en tu historial de ayer: «Ayer recogí el paquete». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "ya visité a mi abuela",
+"r": "✅ ¡Listo! Marqué Visitar a mi abuela como hecho. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ayer visité a mi abuela",
+"r": "✅ Perfecto. Lo anoté en tu historial de ayer: «Ayer visité a mi abuela». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "esta mañana arreglé la llave del baño",
+"r": "👏 ¡Excelente! Marqué Arreglar la llave del baño como hecho. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ayer arreglé la llave del baño",
+"r": "👍 ¡Qué bien! Lo anoté en tu historial de ayer: «Ayer arreglé la llave del baño». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "ya deposité el cheque",
+"r": "✅ ¡Listo! Marqué Depositar el cheque como hecho. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ayer deposité el cheque",
+"r": "👌 Lo anoté en tu historial de ayer: «Ayer deposité el cheque». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "estudié para el examen",
+"r": "✅ ¡Bien hecho! Marqué Examen como hecho. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ayer estudié para el examen",
+"r": "✅ Perfecto. Lo anoté en tu historial de ayer: «Ayer estudié para el examen». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "cuándo tengo que ir a la notaría",
+"r": "🕒 Ir a la notaría: mañana a las 09:00.",
+"ok": true
+},
+{
+"f": "a qué hora tengo que pagar el teléfono",
+"r": "🕒 Pagar el teléfono · hoy a las 15:00 | Pagar el teléfono · el lunes 14 a las 09:00.",
+"ok": true
+},
+{
+"f": "cuándo es lo de la pediatra",
+"r": "🕒 Llevar a mi hija al pediatra: mañana a las 16:00.",
+"ok": true
+},
+{
+"f": "qué día tengo que comprar el regalo de Ana",
+"r": "🕒 Comprar el regalo de Ana: mañana a las 09:00.",
+"ok": true
+},
+{
+"f": "cuándo tengo que renovar la licencia",
+"r": "🕒 Renovar la licencia: hoy a las 15:00.",
+"ok": true
+},
+{
+"f": "a qué hora tengo que lavar la ropa",
+"r": "🕒 Lavar la ropa: mañana a las 16:00.",
+"ok": true
+},
+{
+"f": "cuándo es lo de la contador",
+"r": "🕒 Mandar los papeles al contador: mañana a las 09:00.",
+"ok": true
+},
+{
+"f": "qué día tengo que recoger el paquete",
+"r": "🕒 Recoger el paquete: el sábado 12 a las 10:00.",
+"ok": true
+},
+{
+"f": "qué tengo mañana",
+"r": "📅 Mañana tienes: | 06:00 Levantarme temprano | 09:00 💼 Tener una reunión | 09:00 Llevar el paraguas | 09:00 Ir a la notaría | 09:00 Comprar el regalo de Ana | 09:00 Mandar los papeles al contador | 09:00 💳 Depositar el cheque | 10:00 💼 Junta | 10:00 Tomar agua | 15:00 💼 Estar en la oficina | 16:00 🩺 Llevar a mi hija al pediatra | 16:00 🏠 Lavar la ropa | 16:00 Arreglar la llave del baño | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tengo el lunes",
+"r": "📅 El lunes 14 tienes: | 09:00 🩺 Ir al dentista | 09:00 Renovar la cédula | 09:00 Llevar el carro al mecánico | 09:00 💼 La reunión | 09:00 💳 Pagar el teléfono | 09:00 Renovar la licencia | 09:00 🏠 Lavar la ropa | 09:00 Recoger el paquete | 09:00 Visitar a mi abuela | 09:00 🎓 Estudiar para el examen | 10:00 Tomar agua | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tengo el viernes",
+"r": "📅 El viernes 11 tienes: | 09:00 🩺 Llevar a mi hija al pediatra | 09:00 🏠 Lavar la ropa | 09:00 Visitar a mi abuela | 10:00 Tomar agua | 15:00 💼 Reunión con el jefe | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "tengo algo mañana",
+"r": "📅 Mañana tienes: | 06:00 Levantarme temprano | 09:00 💼 Tener una reunión | 09:00 Llevar el paraguas | 09:00 Ir a la notaría | 09:00 Comprar el regalo de Ana | 09:00 Mandar los papeles al contador | 09:00 💳 Depositar el cheque | 10:00 💼 Junta | 10:00 Tomar agua | 15:00 💼 Estar en la oficina | 16:00 🩺 Llevar a mi hija al pediatra | 16:00 🏠 Lavar la ropa | 16:00 Arreglar la llave del baño | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tenía ayer",
+"r": "📅 Ayer: | 💵 $15.00 en gasolina | 📝 Ayer estudié para el examen | 📝 Ayer deposité el cheque | 📝 Ayer arreglé la llave del baño | 📝 Ayer visité a mi abuela | 📝 Ayer recogí el paquete | 📝 Ayer mandé los papeles al contador | 📝 Ayer lavé la ropa | 📝 Ayer renové la licencia | 📝 Ayer compré el regalo de Ana | 📝 Ayer llevé a mi hija al pediatra | 📝 Ayer pagué el teléfono | 📝 Ayer fui a la notaría | 📝 Ayer fui al médico",
+"ok": true
+},
+{
+"f": "qué hice hoy",
+"r": "📅 Hoy: | 💵 $10.00 en almuerzo | 💵 $3.00 en taxi | 💵 $20.00 en comida | 💵 $45.00 en zapatos | 📝 le debo 20 dólares a Carlos | 📝 Me tomé la pastilla | 📝 Hoy almorcé con mi esposa | 09:00 Pagar el internet | 12:00 Recoger a los niños | 15:00 Mandar un correo | 15:00 Pagar el teléfono | 15:00 Renovar la licencia | 15:00 Visitar a mi abuela | 15:00 Estudiar para el examen | 16:00 Ir al banco ✅ | 16:00 Llamar a mi mamá ✅ | 16:00 Comprar las medicinas de mi papá | 16:00 Sacar la basura ✅ | 16:00 Comprar pan | 16:00 Comprar leche | 16:00 Llamar al doctor alas 4 | 16:00 Ir a la notaría ✅ | 16:00 Pagar el teléfono ✅ | 16:00 Llevar a mi hija al pediatra ✅ | 16:00 Comprar el regalo de Ana ✅ | 16:00 Renovar la licencia ✅ | 16:00 Lavar la ropa ✅ | 16:00 Mandar los papeles al contador ✅ | 16:00 Recoger el paquete ✅ | 16:00 Visitar a mi abuela ✅ | 16:00 Arreglar la llave del baño ✅ | 16:00 Depositar el cheque ✅ | 16:00 Estudiar para el examen | 17:00 Cita con el dentista | 17:00 Llamar a juan | 17:00 Ir a la reunión | 18:00 Reunión | 18:00 Avísame cuando sean las 6 para salir | 18:00 Regar las plantas | 19:00 Ir al gimnasio ✅ | 19:30 Sacar al perro | 20:00 Llamar a Pedro",
+"ok": true
+},
+{
+"f": "qué hice el lunes",
+"r": "📅 El lunes 30: | 📝 El lunes pasado tuve reunión con el jefe | 📝 La semana pasada pagué el agua",
+"ok": true
+},
+{
+"f": "qué tengo esta tarde",
+"r": "📅 Hoy en la tarde tienes: | 12:00 Recoger a los niños · ya pasó | 15:00 Mandar un correo | 15:00 💳 Pagar el teléfono | 15:00 Renovar la licencia | 15:00 Visitar a mi abuela | 15:00 🎓 Estudiar para el examen | 16:00 💊 Comprar las medicinas de mi papá | 16:00 Comprar pan | 16:00 Comprar leche | 16:00 🩺 Llamar al doctor alas 4 | 16:00 🎓 Estudiar para el examen | 17:00 🩺 Cita con el dentista | 17:00 Llamar a juan | 17:00 💼 Ir a la reunión | 18:00 💼 Reunión | 18:00 Avísame cuando sean las 6 para salir | 18:00 🏠 Regar las plantas | Tu rutina: 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tengo en la noche",
+"r": "📅 Hoy en la noche tienes: | 19:30 🏠 Sacar al perro | 20:00 Llamar a Pedro",
+"ok": true
+},
+{
+"f": "a qué hora tengo que ir a la notaría",
+"r": "🕒 Ir a la notaría · mañana a las 09:00 | Ir a la notaría · el sábado 12 a las 10:00 | Ir a la notaría · el domingo 20 a las 09:00.",
+"ok": true
+},
+{
+"f": "y el sábado",
+"r": "📅 El sábado 12 tienes: | 09:00 🏠 Lavar el carro | 10:00 Tomar agua | 10:00 Ir a la notaría | 10:00 Renovar la licencia | 10:00 Recoger el paquete | 10:00 💳 Depositar el cheque | Tu rutina: 06:00 levantarte",
+"ok": true
+},
+{
+"f": "qué me toca hoy",
+"r": "📅 Hoy tienes: | 09:00 💳 Pagar el internet · ya pasó | 12:00 Recoger a los niños · ya pasó | 15:00 Mandar un correo · ya pasó | 15:00 💳 Pagar el teléfono · ya pasó | 15:00 Renovar la licencia · ya pasó | 15:00 Visitar a mi abuela · ya pasó | 15:00 🎓 Estudiar para el examen · ya pasó | 16:00 💊 Comprar las medicinas de mi papá | 16:00 Comprar pan | 16:00 Comprar leche | 16:00 🩺 Llamar al doctor alas 4 | 16:00 🎓 Estudiar para el examen | 17:00 🩺 Cita con el dentista | 17:00 Llamar a juan | 17:00 💼 Ir a la reunión | 18:00 💼 Reunión | 18:00 Avísame cuando sean las 6 para salir | 18:00 🏠 Regar las plantas | 19:30 🏠 Sacar al perro | 20:00 Llamar a Pedro | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo || ⏰ Carlos, es hora de: Estudiar para el examen | ✅ Listo | ⏰ En 10 min",
+"ok": true
+},
+{
+"f": "mis recordatorios",
+"r": "Tus recordatorios: | Comprar las medicinas de mi papá · hoy a las 16:00 🗑️ | Pagar el internet · hoy a las 09:00 🗑️ | Estar en la oficina · mañana a las 15:00 🗑️ | Reunión · hoy a las 18:00 🗑️ | Cita con el dentista · hoy a las 17:00 🗑️ | Recoger a los niños · hoy a las 12:00 🗑️ | Llamar a Pedro · hoy a las 20:00 🗑️ | Mandar un correo · hoy a las 15:00 🗑️ | Ir al dentista · el lunes 14 a las 09:00 🗑️ | Reunión con el jefe · el viernes 11 a las 15:00 🗑️ | Renovar la cédula · el lunes 14 a las 09:00 🗑️ | Cumpleaños de mi hermano · el miércoles 9 a las 09:00 🗑️ | Pagar el arriendo · el martes 15 a las 09:00 🗑️ | Lavar el carro · el sábado 12 a las 09:00 🗑️ | Viene mi suegra · el lunes 21 a las 09:00 🗑️ | Ir al médico · el jueves 10 a las 10:00 🗑️ | Llevar el carro al mecánico · el lunes 14 a las 09:00 🗑️ | Pagar la tarjeta · el jueves 31 a las 09:00 🗑️ | Ir al registro civil · el martes 15 a las 09:00 🗑️ | Tener una reunión · mañana a las 09:00 🗑️ | Levantarme temprano · mañana a las 06:00 🗑️ | Llamar a juan · hoy a las 17:00 🗑️ | Comprar pan · hoy a las 16:00 🗑️ | Pagar el celular · el domingo 20 a las 09:00 🗑️ | La reunión · el lunes 14 a las 09:00 🗑️ | Llevar el paraguas · mañana a las 09:00 🗑️ | Avísame cuando sean las 6 para salir · hoy a las 18:00 🗑️ | Comprar leche · hoy a las 16:00 🗑️ | Junta · mañana a las 10:00 🗑️ | Regar las plantas · hoy a las 18:00 🗑️ | Llamar al doctor alas 4 · hoy a las 16:00 🗑️ | Pagar la luz · el martes 15 a las 09:00 🗑️ | Ir a la reunión · hoy a las 17:00 🗑️ | Sacar al perro · hoy a las 19:30 🗑️ | Tomar agua · todos los días a las 10:00 🗑️ | Ir a la notaría · mañana a las 09:00 🗑️ | Ir a la notaría · el sábado 12 a las 10:00 🗑️ | Ir a la notaría · el domingo 20 a las 09:00 🗑️ | Pagar el teléfono · el lunes 14 a las 09:00 🗑️ | Pagar el teléfono · hoy a las 15:00 🗑️ | Llevar a mi hija al pediatra · el viernes 11 a las 09:00 🗑️ | Llevar a mi hija al pediatra · el jueves 10 a las 09:00 🗑️ | Llevar a mi hija al pediatra · mañana a las 16:00 🗑️ | Comprar el regalo de Ana · el miércoles 9 a las 09:00 🗑️ | Comprar el regalo de Ana · el domingo 20 a las 09:00 🗑️ | Comprar el regalo de Ana · mañana a las 09:00 🗑️ | Renovar la licencia · el sábado 12 a las 10:00 🗑️ | Renovar la licencia · hoy a las 15:00 🗑️ | Renovar la licencia · el lunes 14 a las 09:00 🗑️ | Lavar la ropa · el lunes 14 a las 09:00 🗑️ | Lavar la ropa · mañana a las 16:00 🗑️ | Lavar la ropa · el viernes 11 a las 09:00 🗑️ | Mandar los papeles al contador · el jueves 10 a las 09:00 🗑️ | Mandar los papeles al contador · mañana a las 09:00 🗑️ | Mandar los papeles al contador · el miércoles 9 a las 09:00 🗑️ | Recoger el paquete · el domingo 20 a las 09:00 🗑️ | Recoger el paquete · el lunes 14 a las 09:00 🗑️ | Recoger el paquete · el sábado 12 a las 10:00 🗑️ | Visitar a mi abuela · hoy a las 15:00 🗑️ | Visitar a mi abuela · el viernes 11 a las 09:00 🗑️ | Visitar a mi abuela · el lunes 14 a las 09:00 🗑️ | Arreglar la llave del baño · mañana a las 16:00 🗑️ | Arreglar la llave del baño · el miércoles 9 a las 09:00 🗑️ | Arreglar la llave del baño · el jueves 10 a las 09:00 🗑️ | Depositar el cheque · mañana a las 09:00 🗑️ | Depositar el cheque · el sábado 12 a las 10:00 🗑️ | Depositar el cheque · el domingo 20 a las 09:00 🗑️ | Estudiar para el examen · hoy a las 16:00 🗑️ | Estudiar para el examen · el lunes 14 a las 09:00 🗑️ | Estudiar para el examen · hoy a las 15:00 🗑️",
+"ok": true
+},
+{
+"f": "qué viene esta semana",
+"r": "🎉 En las próximas dos semanas no tengo pagos, vencimientos ni pendientes anotados. | 🗂️ Mis cosas",
+"ok": true
+},
+{
+"f": "cuánto gasté hoy",
+"r": "💵 Hoy llevas $78.00 (4 gastos): | 👕 Ropa · $45.00 (58%) | 🍽️ Comida · $30.00 (38%) | 🚌 Transporte · $3.00 (4%) | Últimos: $45.00 zapatos 🗑️ · $20.00 comida 🗑️ · $3.00 taxi 🗑️ · $10.00 almuerzo 🗑️",
+"ok": true
+},
+{
+"f": "cuánto gasté este mes",
+"r": "💵 Este mes llevas $93.00 (5 gastos): | 👕 Ropa · $45.00 (48%) | 🍽️ Comida · $30.00 (32%) | 🚌 Transporte · $18.00 (19%) | Últimos: $45.00 zapatos 🗑️ · $20.00 comida 🗑️ · $3.00 taxi 🗑️ · $10.00 almuerzo 🗑️ · $15.00 gasolina 🗑️",
+"ok": true
+},
+{
+"f": "me gasté 8 dólares en el bus",
+"r": "💵 Anoté $8.00 en bus (🚌 Transporte). | Esta semana llevas $101.00. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "hoy gasté 12 en el super",
+"r": "💵 Anoté $12.00 en super (🏠 Casa). | Esta semana llevas $113.00. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "pagué 25 por la consulta",
+"r": "💵 Anoté $25.00 en consulta (💊 Salud). | Esta semana llevas $138.00. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "gasté 4.50 en café",
+"r": "💵 Anoté $4.50 en café (🍽️ Comida). | Esta semana llevas $142.50. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "compré una camisa de 30 dólares",
+"r": "💵 Anoté $30.00 (📦 Otros). | Esta semana llevas $172.50. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "ayer gasté 6 en el taxi",
+"r": "💵 Anoté $6.00 en taxi (🚌 Transporte · 6/12). | Esta semana llevas $178.50. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "me falta comprar papel higiénico",
+"r": "🛒 Agregué Papel higiénico a tu lista de compras. Tienes 4 cosas. | 🛒 Ver lista",
+"ok": true
+},
+{
+"f": "se acabó el café",
+"r": "🛒 Agregué Café a tu lista de compras. Tienes 5 cosas. | 🛒 Ver lista",
+"ok": true
+},
+{
+"f": "agrega jabón a la lista",
+"r": "🛒 Agregué Jabón a tu lista de compras. Tienes 6 cosas. | 🛒 Ver lista",
+"ok": true
+},
+{
+"f": "ya compré el café",
+"r": "✅ Taché Café. Te faltan 5.",
+"ok": true
+},
+{
+"f": "qué me falta comprar",
+"r": "🛒 Tu lista de compras: | ⬜ Huevos | ⬜ Aceite | ⬜ Azúcar | ⬜ Papel higiénico | ⬜ Jabón | Toca ⬜ o dime «ya compré…». | 📲 Enviar por WhatsApp | 🗑️ Vaciar lista",
+"ok": true
+},
+{
+"f": "borra la lista",
+"r": "No encontré un recordatorio con «la lista». Dime «mis recordatorios» para verlos.",
+"ok": true
+},
+{
+"f": "cancela lo de la notaría",
+"r": "🤔 ¿Cuál borro? | 🗑️ 09:00 Ir a la notaría | 🗑️ 10:00 Ir a la notaría | 🗑️ 09:00 Ir a la notaría | 🗑️ Todos",
+"ok": true
+},
+{
+"f": "ya no me recuerdes lo del paquete",
+"r": "🤔 ¿Cuál borro? | 🗑️ 09:00 Recoger el paquete | 🗑️ 09:00 Recoger el paquete | 🗑️ 10:00 Recoger el paquete | 🗑️ Todos",
+"ok": true
+},
+{
+"f": "cambia lo de la abuela para el domingo",
+"r": "✏️ Listo, lo cambié: Visitar a mi abuela · el domingo 13 a las 15:00. | ↩️ Como estaba",
+"ok": true
+},
+{
+"f": "pasa lo del cheque a las 3",
+"r": "👌 Listo, moví Depositar el cheque: mañana a las 15:00. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "hola",
+"r": "👋 ¡Hola de nuevo, Carlos! ¿En qué te ayudo? | 📅 ¿Qué tengo hoy? | ❓ ¿Qué puedes hacer?",
+"ok": true
+},
+{
+"f": "buenos días max",
+"r": "👋 ¡Hola de nuevo, Carlos! ¿En qué te ayudo? | 📅 ¿Qué tengo hoy? | ❓ ¿Qué puedes hacer?",
+"ok": true
+},
+{
+"f": "gracias max",
+"r": "😊 ¡Con gusto! Hoy te quedan 13 cosas; la próxima: Comprar las medicinas de mi papá a las 16:00.",
+"ok": true
+},
+{
+"f": "ok",
+"r": "👍 Aquí estoy. Dime.",
+"ok": true
+},
+{
+"f": "chévere",
+"r": "🙂 ¿Qué más necesitas?",
+"ok": true
+},
+{
+"f": "qué tal",
+"r": "👋 ¡Hola de nuevo, Carlos! ¿En qué te ayudo? | 📅 ¿Qué tengo hoy? | ❓ ¿Qué puedes hacer?",
+"ok": true
+},
+{
+"f": "eres muy útil",
+"r": "😄 ¡Gracias! Me alegra ayudarte.",
+"ok": true
+},
+{
+"f": "buenas noches",
+"r": "🌙 Buenas noches, Carlos. Que descanses. Mañana tienes 13 cosas; yo te aviso. | ➡️ Pasar lo pendiente a mañana",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 19,
+"desborde": false
+}

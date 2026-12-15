@@ -1,0 +1,50 @@
+import subprocess,time,json,datetime
+from playwright.sync_api import sync_playwright
+R='/home/claude/trabajo/iasynplataform'; srv=subprocess.Popen(['python3','-m','http.server','8790','-d',R],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(.8)
+ok=[];
+def chk(n,c): ok.append((n,bool(c))); print(('✔' if c else '✗'),n)
+SEM={"v":1,"cfg":{"asis":"Max","nombre":"Carlos","levanta":"06:00","entra":"08:00","sale":"17:00","color":"#1f2a44","voz":"hombre","creado":0,"whatsapp":""},"rec":[],"notas":[],"avisados":{},"stats":{"avisos":0,"creados":0},"entrevista":"no"}
+try:
+ with sync_playwright() as p:
+  b=p.chromium.launch()
+  for W in (320,390,1280):
+   pg=b.new_page(viewport={'width':W,'height':760}); E=[]; pg.on('pageerror',lambda e:E.append(str(e)))
+   pg.clock.install(time=datetime.datetime(2026,12,7,9,0))
+   pg.add_init_script("window.__habla=[];try{speechSynthesis.speak=function(u){window.__habla.push(u.text);setTimeout(function(){u.onend&&u.onend()},50)}}catch(e){}")
+   SEM['cfg']['creado']=int(datetime.datetime(2026,12,6).timestamp()*1000)
+   pg.add_init_script("if(!localStorage.getItem('s')){localStorage.setItem('iasyn_asistente_prueba_v1',%s);localStorage.setItem('asis_hablar_v1','1');localStorage.setItem('s','1')}"%json.dumps(json.dumps(SEM)))
+   pg.goto('http://localhost:8790/asistente/'); pg.wait_for_timeout(1800)
+   chk(f'{W}: botón «Toca y háblame» aparece', pg.locator('#unToque').count()==1)
+   chk(f'{W}: saludo con nombre y presentación', 'Carlos' in pg.locator('#chat').inner_text() and 'asistente personal' in pg.locator('#chat').inner_text() and 'No soy una persona' in pg.locator('#chat').inner_text())
+   chk(f'{W}: frase del día', '✨' in pg.locator('#chat').inner_text())
+   pg.locator('#unToque').click(force=True); pg.wait_for_timeout(600)
+   chk(f'{W}: el toque habla el saludo', any('Carlos' in t for t in pg.evaluate('window.__habla')))
+   chk(f'{W}: el botón se quita', pg.locator('#unToque').count()==0)
+   pg.fill('#entrada','modo sencillo'); pg.press('#entrada','Enter'); pg.wait_for_timeout(300)
+   chk(f'{W}: barra sencilla visible', pg.locator('#barraSencilla').is_visible())
+   pg.locator('#barraSencilla [data-s=dia]').click(); pg.wait_for_timeout(300)
+   chk(f'{W}: botón Mi día responde', 'Hoy' in pg.locator('#chat .globo').last.inner_text())
+   pg.fill('#entrada','cita en la clínica Kennedy mañana a las 9'); pg.press('#entrada','Enter'); pg.wait_for_timeout(300)
+   chk(f'{W}: botón mapa', pg.locator('#chat a[data-a=mapa]').count()>=1)
+   pg.locator('#chat button[data-a=x-cambiar]').last.click(); chk(f'{W}: ✏️ Cambiar llena la caja', pg.input_value('#entrada').startswith('Cambia lo de'))
+   pg.fill('#entrada','respira conmigo'); pg.press('#entrada','Enter'); pg.wait_for_timeout(4500)
+   chk(f'{W}: respiración avanza', 'Sostén' in pg.locator('#chat .resp').last.inner_text() or 'Inhala' in pg.locator('#chat .resp').last.inner_text())
+   pg.fill('#entrada','modo normal'); pg.press('#entrada','Enter'); pg.wait_for_timeout(300)
+   chk(f'{W}: sin desborde', pg.evaluate('document.documentElement.scrollWidth')<=W)
+   chk(f'{W}: sin errores JS', not E); pg.close()
+  # muestra: pide nombre
+  pg=b.new_page(viewport={'width':390,'height':760}); E=[]; pg.on('pageerror',lambda e:E.append(str(e)))
+  pg.add_init_script("try{speechSynthesis.speak=function(){}}catch(e){}")
+  pg.goto('http://localhost:8790/asistente/?ahora'); pg.wait_for_timeout(3000)
+  chk('muestra: ya no pregunta el nombre solo (2.9)', '¿cómo te llamas?' not in pg.locator('#chat').inner_text())
+  pg.fill('#entrada','me llamo Lucía'); pg.press('#entrada','Enter'); pg.wait_for_timeout(300)
+  chk('muestra: guarda «Lucía»', 'Lucía' in pg.locator('#chat .globo').last.inner_text())
+  pg.fill('#entrada','hola max'); pg.press('#entrada','Enter'); pg.wait_for_timeout(300)
+  chk('muestra: saluda por el nombre', 'Lucía' in pg.locator('#chat .globo').last.inner_text())
+  chk('muestra: sin errores JS', not E)
+  # atajo del ícono
+  pg=b.new_page(viewport={'width':390,'height':760}); pg.add_init_script("if(!localStorage.getItem('s')){localStorage.setItem('iasyn_asistente_prueba_v1',%s);localStorage.setItem('asis_hablar_v1','1');localStorage.setItem('s','1')}"%json.dumps(json.dumps(SEM)))
+  pg.goto('http://localhost:8790/asistente/?atajo=recordar'); pg.wait_for_timeout(1800); chk('atajo «Nuevo recordatorio»', pg.input_value('#entrada')=='Recuérdame ')
+  b.close()
+finally: srv.kill()
+print('TOTAL', sum(1 for n,c in ok if c),'/',len(ok))

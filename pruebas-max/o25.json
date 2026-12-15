@@ -1,0 +1,57 @@
+{
+"res": [
+{
+"f": "recuérdame pagar el internet el 20 a las 9",
+"r": "✅ Anotado. El domingo 20 a las 09:00 te recuerdo pagar el internet. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔁 Cada mes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "repítelo cada mes",
+"r": "🔁 Listo: Pagar el internet · cada mes, el 20, a las 09:00. | ↩️ Como estaba",
+"ok": true
+},
+{
+"f": "recuérdame la reunión con el banco el viernes a las 10",
+"r": "✅ Listo. El viernes 11 a las 10:00 te recuerdo la reunión con el banco. | 💼 Te aviso 15 minutos antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔔 Un día antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "avísame también un día antes",
+"r": "🔔 Listo, también te aviso el jueves 10 a las 10:00: «La reunión con el banco (mañana)». | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame llamar a Pedro mañana a las 5",
+"r": "✅ Anotado. Mañana a las 17:00 te recuerdo llamar a Pedro. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "avísame 30 minutos antes",
+"r": "🔔 Listo, también te aviso mañana a las 16:30: «Llamar a Pedro (en 30 minutos)». | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué tengo el viernes",
+"r": "📅 El viernes 11 tienes: | 10:00 💼 La reunión con el banco | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tengo el jueves",
+"r": "📅 El jueves 10 tienes: | 10:00 💼 La reunión con el banco (mañana) | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "recuérdame tomar la pastilla a las 8 de la noche",
+"r": "✅ Hecho. Hoy a las 20:00 te recuerdo tomar la pastilla. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "que sea todos los días",
+"r": "🔁 Listo: Tomar la pastilla · todos los días a las 20:00. | ↩️ Como estaba",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}
