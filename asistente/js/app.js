@@ -779,7 +779,10 @@
     return [['⏰ Recordatorio', 'como', null, 'r|' + t], ['📝 Nota', 'como', null, 'n|' + t], ['🧠 Un dato', 'como', null, 'e|' + t], ['❓ Ayuda', 'rapido', null, 'que puedes hacer']]; }
   var interno0 = false, PREF = { r: 'recuérdame ', n: 'anota ', e: 'enséñate ' };
   function comoElegido(x) { var k = x.charAt(0), t = x.slice(2); if (!PREF[k]) return; S.atajos = S.atajos || {}; S.atajos[M.norm(t)] = k; S.noent = (S.noent || []).filter(function (z) { return z.f !== t; }); guardar(); procesar(PREF[k] + t, false, null, true); }
+  /* 2.7 · en medio de la entrevista, una pregunta u otra orden no se toma como respuesta */
+  function otraCosa(t, n) { return /[¿?]/.test(t) || (/^(y |o sea |pero |oye )?(que|cual|cuales|cuando|cuanto|cuanta|cuantos|cuantas|donde|quien|por que|porque|a que hora|para que|te puedo|puedo|se puede|cambia|cambiala|cambialo|mueve|pasa la|pasa el|borra|gaste|me gaste|mi (esposa|esposo|hijo|hija|mama|papa|placa|cedula|cuenta|wifi)|no sirves|no me entiendes|no entiendo|que verga|verga|mierda|carajo|hueva)\b/.test(n) && !/^(como|que)\s+\d/.test(n)); }
   function procesar(texto, porVoz, alts, interno) {
+    texto = String(texto == null ? '' : texto).replace(/(\d[\d.,]*)\s*pesos?\b/gi, '$1 dólares').replace(/\bun peso\b/gi, 'un dólar'); /* 2.7 · en Ecuador, «pesos» del micrófono = dólares */
     texto = arreglar(String(texto || '').trim()); if (!texto) return; var original = texto; interno0 = !!interno;
     var at = S && S.atajos && S.atajos[M.norm(texto)]; if (at && PREF[at]) texto = PREF[at] + texto; /* 1.7.0 · lo que me enseñaste a entender */
     texto = natural(texto);
@@ -797,7 +800,7 @@
     if (pendiente && esOrden && pendiente.tipo !== 'nota') pendiente = null; /* una orden nueva cancela la pregunta pendiente */
     /* 1.2 · entrevista de bienvenida: la respuesta va a la pregunta de Max (una orden la pausa) */
     var legacy = RE_LEGACY.test(n);
-    if (ENT.activa()) { if ((legacy && /^(oye )?(por favor )?(recuerdame|recordarme|avisame|anota|anotame|apunta|apuntame|borra|borrar|elimina|quita|no me dejes olvidar|pon(me)? un recordatorio|agendame)\b/.test(n)) || /^(que tengo|mis (notas|recordatorios|cosas)|ayuda|que puedes hacer)\b/.test(n)) { ENT.pausar(); decir('⏸️ Pauso las preguntas. Dime <b>«sigamos»</b> para continuar.'); } else if (ENT.manejar(texto, n)) return; }
+    if (ENT.activa()) { if ((legacy && /^(oye )?(por favor )?(recuerdame|recordarme|avisame|anota|anotame|apunta|apuntame|borra|borrar|elimina|quita|no me dejes olvidar|pon(me)? un recordatorio|agendame)\b/.test(n)) || /^(que tengo|mis (notas|recordatorios|cosas)|ayuda|que puedes hacer)\b/.test(n) || otraCosa(texto, n)) { ENT.pausar(); decir('⏸️ Pauso las preguntas para responderte. Dime <b>«sigamos»</b> cuando quieras continuar.', null, [['▶️ Seguir con las preguntas', 'rapido', null, 'sigamos']]); } else if (ENT.manejar(texto, n)) return; }
     if (pendiente) {
       var p = pendiente; pendiente = null;
       if (p.tipo === 'confirmar') { /* 1.2.1 · «¿Actualizo…?» */

@@ -117,6 +117,7 @@
           acepta: function (t) { return L.lista(t).length > 0; },
           responder: function (t) {
             if (hay.length && L.sino(t) === false) return;
+            if (/^(listo|ya|ya esta|nada|ninguno|ninguna|eso es todo|nada mas|no se|ok|bueno|siguiente)$/.test(M.norm(t).trim())) return; /* 2.7 · «Listo» no es un servicio */
             var nombres = []; L.lista(t).forEach(function (x) { var c = M.servCanon(x) || M.cap(x); if (nombres.indexOf(c) < 0 && c.length > 1) nombres.push(c); });
             if (!nombres.length) return 'Dime los servicios separados por coma, por ejemplo: <b>luz, agua, internet</b>.';
             var nuevos = [];

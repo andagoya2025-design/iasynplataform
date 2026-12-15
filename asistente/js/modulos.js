@@ -317,6 +317,8 @@
       return res;
     }
     if (afirma(texto, n)) { var dd = datoServicio(it, canon); if (dd) return dd; }
+    if (!it && pregunta) { try { var ahR = Date.now() - 3600000, cn = norm(canon), RR = (S.rec || []).filter(function (r) { return !r.hecho && !r.rutina && norm(r.texto).indexOf(cn) >= 0 && (r.rep || new Date(r.cuando).getTime() > ahR); }).sort(function (a, b) { return new Date(a.cuando) - new Date(b.cuando); });
+      if (RR.length) { var r0 = RR[0], F0 = window.AsisFechas; return R('💡 Tienes anotado: <b>' + String(r0.texto).replace(/</g, '&lt;') + '</b> · ' + F0.bonito(new Date(r0.cuando), r0.rep) + '.' + (RR.length > 1 ? ' <small>(y ' + (RR.length - 1) + ' más)</small>' : '') + '<br><small>¿Lo guardo como servicio para avisarte cada mes?</small>', null, [btnAgregar('servicios', canon)]); } } catch (e) {} } /* 2.7 · también busca en los recordatorios */
     if (!it) return pregunta ? R('💡 Todavía no me has dicho nada ' + de(conArt(canon)) + '. Si me das el día de pago y el valor, te aviso cada mes.', null, [btnAgregar('servicios', canon)]) : null;
     var art = conArt(it.servicio), dp = +it.dia_pago, Ac = cap(art);
     if (/ (ya )?(pague|pagado|pagaste|pagamos) /.test(t) && pregunta) {
@@ -393,6 +395,10 @@
         if (it.placa === pl) return yaLoTengo('la placa ' + pl);
         if (!it.placa) { var rp = R('🚗 Anoté la placa <b>' + pl + '</b> ✓', null, null, { gesto: 'asiente' }); rp.cambios.push(['ficha', 'guardar', Object.assign({}, it, { placa: pl })]); return rp; }
         return confirmar('la placa', it.placa, pl, [['ficha', 'guardar', Object.assign({}, it, { placa: pl })]]); } }
+    /* 2.7 · «el kilometraje es 45000» · «mi carro tiene 45 mil km» */
+    var mk = !/[¿?]/.test(texto) && /^(el |mi |ya )?(kilometraje|carro|auto|moto|vehiculo|camioneta)\b.*?\b(es|esta en|tiene|marca|va en|llego a|de)\s+(\d{1,3}(?:[.,]?\d{3})*|\d+)\s*(mil)?\s*(km|kilometros)?$/.exec(n);
+    if (mk && /kilometr|km|mil/.test(n) || mk && mk[2] === 'kilometraje') { var kmv = +String(mk[4]).replace(/[.,]/g, '') * (mk[5] ? 1000 : 1); if (kmv > 0 && kmv < 2000000) { var fk = it ? Object.assign({}, it, { km: kmv }) : nuevaFicha('vehiculo', { alias: /\bmoto\b/.test(n) ? 'Mi moto' : 'Mi carro', km: kmv });
+      var rk = R('🚗 Anoté el kilometraje: <b>' + kmv.toLocaleString('es-EC') + ' km</b> ✓', 'Anoté el kilometraje: ' + kmv + ' kilómetros.', [btnAbrir('vehiculo')], { gesto: 'asiente' }); rk.cambios.push(['ficha', 'guardar', fk]); return rk; } }
     var hizo = /^(ya )?(le )?(cambie|cambiaron|cambio|hice|hicieron|puse|pusieron|pague|renove|saque|lleve|compre|reemplace|repare|arregle|me cambiaron)\b/.test(n) && !/[¿?]/.test(texto);
     if (!it) return (pregunta || hizo) ? R('🚗 Todavía no tengo los datos de tu vehículo. Con la placa y el kilometraje te aviso la matrícula y el cambio de aceite.', null, [btnAgregar('vehiculo'), ['🎙️ Pregúntame', 'ent-modulo', null, 'vehiculo']]) : null;
     var al = it.alias || 'tu carro';
