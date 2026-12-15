@@ -1,0 +1,67 @@
+{
+"res": [
+{
+"f": "recuérdame pagar el arriendo el 5 a las 9",
+"r": "✅ Listo. El martes 5 de enero a las 09:00 te recuerdo pagar el arriendo. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔁 Cada mes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame llamar a Pedro el lunes a las 10",
+"r": "✅ Anotado. El lunes 14 a las 10:00 te recuerdo llamar a Pedro. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame la cita el 2 de enero a las 8",
+"r": "✅ Hecho. El sábado 2 de enero a las 08:00 te recuerdo la cita. | 🩺 Es una cita: también te aviso el día anterior y 1 hora antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué tengo el 5",
+"r": "📅 El martes 5 de enero tienes: | 09:00 💳 Pagar el arriendo | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "recuérdame el pago a fin de mes",
+"r": "✅ Anotado. El jueves 31 a las 09:00 te recuerdo el pago. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔁 Cada mes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué tengo la próxima semana",
+"r": "📅 La próxima semana: | Lunes 14: 10:00 Llamar a Pedro",
+"ok": true
+},
+{
+"f": "recuérdame ir al banco pasado mañana a las 10",
+"r": "✅ Hecho. El miércoles 9 a las 10:00 te recuerdo ir al banco. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🗺️ Ver en el mapa | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame algo el 31 a las 10",
+"r": "📅 El jueves 31 tienes: | 09:00 💳 El pago | ⏰ Ya te aviso a su hora 👍",
+"ok": true
+},
+{
+"f": "recuérdame pagar la tarjeta el 30 de febrero",
+"r": "✅ Listo. El domingo 28 de febrero a las 09:00 te recuerdo pagar la tarjeta. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔁 Cada mes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame mañana a las 12 de la noche tomar la pastilla",
+"r": "✅ Hecho. Mañana a las 23:59 te recuerdo tomar la pastilla. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame en 3 días renovar la cédula",
+"r": "✅ Listo. El jueves 10 a las 09:00 te recuerdo renovar la cédula. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué tengo en enero",
+"r": "🗓️ Enero · 2 cosas | sáb 2: 08:00 La cita | mar 5: 09:00 Pagar el arriendo | Sin contar lo de todos los días.",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

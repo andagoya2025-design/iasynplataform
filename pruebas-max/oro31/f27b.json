@@ -1,0 +1,132 @@
+{
+"res": [
+{
+"f": "recuérdame la cita con el doctor el jueves a las 10",
+"r": "✅ Listo. El jueves 10 a las 10:00 te recuerdo la cita con el doctor. | 🩺 Es una cita: también te aviso el día anterior y 1 hora antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame ir al banco mañana a las 11",
+"r": "✅ Anotado. Mañana a las 11:00 te recuerdo ir al banco. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | 🗺️ Ver en el mapa | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "¿Cuándo es mi cita con el doctor?",
+"r": "🕒 La cita con el doctor: el jueves 10 a las 10:00.",
+"ok": true
+},
+{
+"f": "¿A qué hora era lo del banco?",
+"r": "🕒 Ir al banco · mañana a las 11:00.",
+"ok": true
+},
+{
+"f": "Cambia la cita para el viernes",
+"r": "✏️ Listo, lo cambié: La cita con el doctor · el viernes 11 a las 10:00. | ↩️ Como estaba",
+"ok": true
+},
+{
+"f": "¿Puedo registrar gasto?",
+"r": "💵 Claro. Dime cuánto y en qué, por ejemplo: «12 dólares en gasolina».",
+"ok": true
+},
+{
+"f": "12 dólares en gasolina",
+"r": "💵 Anoté $12.00 en gasolina (🚌 Transporte). | Esta semana llevas $12.00. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "¿Te puedo dar mi cédula?",
+"r": "✍️ Claro, ¿cuál es tu cédula? Dímela y la guardo. | ❌ Mejor no",
+"ok": true
+},
+{
+"f": "0912345678",
+"r": "🧠 ¡Aprendido! Cuando me preguntes por mi cédula te diré: «Mi cédula es 0912345678». | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "¿cuál es mi cédula?",
+"r": "🧠 Mi cédula es 0912345678",
+"ok": true
+},
+{
+"f": "Registra mi placa",
+"r": "✍️ Claro, ¿cuál es tu placa? Dímela y la guardo. | ❌ Mejor no",
+"ok": true
+},
+{
+"f": "GBC1234",
+"r": "🚗 Anoté la placa GBC-1234 ✓ | 🗂️ Ver vehículo",
+"ok": true
+},
+{
+"f": "cuál es mi placa",
+"r": "🚗 La placa de tu carro es GBC-1234.",
+"ok": true
+},
+{
+"f": "Anota el número de mi cuenta",
+"r": "✍️ Claro, ¿cuál es tu número de cuenta? Dímela y la guardo. | ❌ Mejor no",
+"ok": true
+},
+{
+"f": "2200123456",
+"r": "🧠 ¡Aprendido! Cuando me preguntes por mi número de cuenta te diré: «Mi número de cuenta es 2200123456». | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "Ya tengo luz el 5, luz 60 pesos",
+"r": "💡 Guardé Luz · paga el 5 de cada mes · $60.00. Te aviso 2 días antes. | 💡 Mis servicios",
+"ok": true
+},
+{
+"f": "cuándo tengo que pagar la luz",
+"r": "💡 La luz la pagas el 5 de cada mes · $60.00. El próximo pago es el martes 5 de enero.",
+"ok": true
+},
+{
+"f": "anota que mañana compro pan",
+"r": "✅ Hecho. Mañana a las 09:00 te recuerdo comprar pan. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "pero solo te pregunté, por qué lo anotaste",
+"r": "🙏 Tienes razón, perdón. Borré «Comprar pan». Cuando me preguntes algo, solo te respondo. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué verga contigo",
+"r": "🙏 Perdón por la confusión, todavía estoy aprendiendo a entenderte. Dime con calma qué querías, o toca un botón: | 📅 ¿Qué tengo hoy? | ❓ ¿Qué puedes hacer?",
+"ok": true
+},
+{
+"f": "qué es una nota",
+"r": "📝 Una nota es algo que te guardo sin hora, para no olvidarlo: «anota que la placa es GBC-1234». Un recordatorio tiene día y hora y te aviso: «recuérdame pagar la luz el 15». Dime «mis notas» para verlas. | 📝 Mis notas",
+"ok": true
+},
+{
+"f": "pero cómo te voy a decir enséñate",
+"r": "🧠 Así: di «enséñate» y después lo que quieres que aprenda. Por ejemplo: «enséñate: el wifi es Casa2025» o «mi esposa se llama Ana». Luego me preguntas «¿cuál es el wifi?» o «¿cómo se llama mi esposa?» y te respondo.",
+"ok": true
+},
+{
+"f": "o sea no entiendo cuándo tengo que pagar el agua",
+"r": "💡 Todavía no tengo anotado cuándo pagas el agua. Dime, por ejemplo: «el agua lo pago el 20, 15 dólares» y te aviso cada mes.",
+"ok": true
+},
+{
+"f": "recuérdame pagar el agua el 20",
+"r": "✅ Anotado. El domingo 20 a las 09:00 te recuerdo pagar el agua. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔁 Cada mes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "te estoy preguntando cuándo tengo que pagar el agua",
+"r": "💡 Tienes anotado: Pagar el agua · el domingo 20 a las 09:00.",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}
