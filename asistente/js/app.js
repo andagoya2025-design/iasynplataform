@@ -341,7 +341,7 @@
     t = t.replace(/^\s*(tengo|tendr[eé]|hay)\s+(una?\s+|mi\s+)?(?=(reuni[oó]n|cita|junta|examen|prueba|clase|turno|entrevista|partido|vuelo|viaje|consulta|evento|fiesta|misa|almuerzo|cena|control|terapia|vacaciones|boda|graduaci[oó]n|matrimonio|bautizo|velorio|paseo|feriado|cumplea[nñ]os|vacuna|operaci[oó]n|cirug[ií]a)\b)/i, '');
     t = t.replace(/\s+/g, ' ').replace(/\s+([,.;])/g, '$1').replace(/^[\s,]+/, '').replace(/^\s*(que|de|para)\s+/i, '').replace(/\s+(el|a|de|del|para|que|y|la)\s*$/i, '').replace(/[.,;:!¡¿?]+$/g, '').trim();
     /* 1.6.0 · «voy al dentista» → «Ir al dentista» · «pago el arriendo» → «Pagar el arriendo» · «es la cena familiar» → «Cena familiar» */
-    t = t.replace(/\s+(de|en)\s+la\s+(ma[nñ]ana|tarde|noche)$/i, '').replace(/\s+de(\s+la)?$/i, '').replace(/\s+de(l)?\s+(cada\s+)?mes$/i, '').replace(/^(a|al)\s+(?=\S)/i, function (m0) { return 'ir ' + m0; }); /* 1.7.0 */
+    t = t.replace(/\s+(es|era|ser[aá]|va a ser|queda|cae)$/i, '') /* 2.5 · «la reunión con mi jefe es mañana» */.replace(/\s+(de|en)\s+la\s+(ma[nñ]ana|tarde|noche)$/i, '').replace(/\s+de(\s+la)?$/i, '').replace(/\s+de(l)?\s+(cada\s+)?mes$/i, '').replace(/^(a|al)\s+(?=\S)/i, function (m0) { return 'ir ' + m0; }); /* 1.7.0 */
     var INF = { voy: 'ir', vamos: 'ir', pago: 'pagar', llevo: 'llevar', llamo: 'llamar', recojo: 'recoger', compro: 'comprar', viajo: 'viajar', salgo: 'salir', entrego: 'entregar', visito: 'visitar', paso: 'pasar', retiro: 'retirar', deposito: 'depositar', cobro: 'cobrar', renuevo: 'renovar', saco: 'sacar', mando: 'mandar', envio: 'enviar', 'envío': 'enviar' };
     t = t.replace(/^(es|son|ser[aá])\s+(el|la|los|las|mi|mis)\s+/i, function (m0, v, a) { return /^(mi|mis)$/i.test(a) ? a + ' ' : ''; });
     t = t.replace(/^(voy|vamos|ir[eé]|iremos)\s+a\s+(?=\S+(ar|er|ir)\b)/i, ''); /* 1.10.0 · «voy a viajar» → «Viajar» */
@@ -1055,6 +1055,20 @@
     var li = ['✅ Hiciste <b>' + hechos + '</b> ' + (hechos === 1 ? 'cosa' : 'cosas'), faltan.length ? '⏳ Te ' + (faltan.length === 1 ? 'queda' : 'quedan') + ' <b>' + faltan.length + '</b> hoy: ' + faltan.slice(0, 3).map(function (x) { return x.hora + ' ' + esc(x.r.texto); }).join(' · ') : '🎉 Hoy ya no te queda nada', gas ? '💵 Gastaste <b>$' + gas.toFixed(2) + '</b>' : '', '📅 Mañana: ' + (Lm.length ? '<b>' + Lm.length + '</b> ' + (Lm.length === 1 ? 'cosa' : 'cosas') + ' (' + Lm.slice(0, 2).map(function (x) { return x.hora + ' ' + esc(x.r.texto); }).join(' · ') + ')' : 'nada anotado')].filter(Boolean);
     responder('📊 <b>Tu día</b><ul class="lst">' + li.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>', 'Hoy hiciste ' + hechos + (hechos === 1 ? ' cosa' : ' cosas') + '. ' + (faltan.length ? 'Te quedan ' + faltan.length + '.' : 'Ya no te queda nada.') + ' Mañana tienes ' + (Lm.length || 'nada') + (Lm.length ? (Lm.length === 1 ? ' cosa.' : ' cosas.') : ' anotado.'), [['📅 Mañana', 'rapido', null, 'que tengo mañana']], false, 'asiente'); }
   /* ---------- avisos mientras está abierto ---------- */
+  /* 2.5 · medicinas y citas médicas: si no dices «ya», Max vuelve a avisar a los 5 y a los 15 minutos */
+  function insistir(ahora, hoyK) { S.insiste = S.insiste || {}; var cambio = false;
+    delDia(ahora).forEach(function (x) { var k = hoyK + '|' + x.r.id, tp = tipoDe(x.r.texto); if (!S.avisados[k] || S.insiste[k] || x.r.cumple || !tp || (tp[0] !== 'med' && tp[0] !== 'cita')) return;
+      var p = x.hora.split(':'), t0 = new Date(ahora); t0.setHours(+p[0], +p[1], 0, 0); if (ahora - t0 >= 0 && ahora - t0 < 30 * 60000) { S.insiste[k] = { n: 0, t: t0.getTime() }; cambio = true; } });
+    Object.keys(S.insiste).forEach(function (k) { var q = S.insiste[k], id = k.slice(11), r = S.rec.find(function (z) { return z.id === id; });
+      var listo = !r || r.hecho || (S.tomado && S.tomado[k]) || k.slice(0, 10) !== hoyK || q.n >= 2;
+      if (listo) { if (k.slice(0, 10) !== hoyK) { delete S.insiste[k]; cambio = true; } return; }
+      var falta = q.n === 0 ? 5 : 15; if (ahora - q.t < falta * 60000) return;
+      q.n++; cambio = true; ultimoAviso = { id: r.id, t: Date.now() };
+      decir('🔔 <b>' + esc(S.cfg.nombre) + ', otra vez:</b> ' + esc(r.texto) + (q.n === 2 ? ' <small>(último aviso)</small>' : '') + '<br><small>Dime «ya» cuando esté listo.</small>', null, [['✅ Ya', 'hecho', null, r.id]]);
+      var silN = (vista().silencio && (ahora.getHours() >= 22 || ahora.getHours() < 6)) || (MNT && MNT.dnd());
+      if (!silN) { VOZ.hablar(S.cfg.nombre + ', otra vez: ' + sinEmoji(r.texto)); try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate([300, 150, 300]); } catch (e) {} }
+      try { if (window.Notification && Notification.permission === 'granted') new Notification(A() + ' · ' + r.texto, { body: 'Otra vez 🙂', icon: 'icono-192.png' }); } catch (e) {} });
+    if (cambio) guardar(); }
   function revisarAvisos() {
     if (!S) return; var ahora = new Date(), hoyK = F.iso(ahora), hm = F.pad(ahora.getHours()) + ':' + F.pad(ahora.getMinutes());
     delDia(ahora).forEach(function (x) { var k = hoyK + '|' + x.r.id; if (S.avisados[k]) return;
@@ -1065,6 +1079,7 @@
         if (!silN) VOZ.hablar(S.cfg.nombre + ', ' + (x.r.cumple ? 'hoy es el ' : x.r.mod ? '' : 'es hora de: ') + x.r.texto.replace(/^[^\wÁÉÍÓÚÑáéíóúñ¿¡]+/, '')); saludar();
         try { if (!silN && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate([300, 150, 300]); } catch (e) {}
         try { if (window.Notification && Notification.permission === 'granted') new Notification(A() + ' · ' + x.r.texto, { body: 'Es hora 🙂', icon: 'icono-192.png' }); } catch (e) {} } });
+    try { insistir(ahora, hoyK); } catch (e) {} /* 2.5 */
     try { revisarPrevios(); } catch (e) {} /* 1.9.0 */
     Object.keys(S.avisados).forEach(function (k) { if (!/^pre\|/.test(k) && k.slice(0, 10) < hoyK) delete S.avisados[k]; });
     pintarHoy(); pintarDias();
