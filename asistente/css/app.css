@@ -333,3 +333,7 @@ body.sencillo .globo{font-size:17px}
 .globo small{color:#6b6252}
 .franja-prueba .fp-b{flex:none}.franja-prueba .fp-t{flex:1 1 auto}
 .franja-prueba{box-sizing:border-box;min-width:0;max-width:calc(100% + 32px)}
+/* 3.5 · computadora: las frases de abajo se ven todas (antes se cortaban y no se podían deslizar con el mouse) */
+@media (min-width:700px) and (hover:hover){#chips{flex-wrap:wrap;overflow:visible}.mcTabs{flex-wrap:wrap;overflow:visible}}
+/* 3.5 · computadora ancha: Max queda siempre a la vista, a la izquierda, mientras conversas */
+@media (min-width:1200px){#pjApp{position:fixed;left:calc(50% - 380px - 190px);top:150px;width:170px;height:360px;z-index:4}}
