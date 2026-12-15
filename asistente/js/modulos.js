@@ -433,7 +433,7 @@
       if (/\b(cuando (la |lo )?(pague|saque|renove)|ultima vez)\b/.test(n)) { var u0 = hist(S, 'vehiculo', it.id).filter(function (h) { return h.tipo === tp; })[0]; return u0 ? R('📄 ' + cap(nom) + ' la pagaste ' + elFecha(u0.fecha) + ' (' + cuanto(deIso(u0.fecha)) + ').') : R('No tengo anotado cuándo pagaste ' + nom + '.'); }
       if (it[campo]) return R('📅 ' + cap(nom) + ' de ' + esc(al) + ' vence <b>' + elFecha(it[campo]) + '</b> (' + cuanto(deIso(it[campo])) + ').', null, null, { gesto: 'asiente' });
       var sg = tp === 'matricula' && sugerirMatricula(it.placa);
-      return R('No tengo la fecha de ' + nom + '.' + (sg ? ' Por tu placa terminada en ' + sg.digito + ', suele tocar en <b>' + sg.mes + '</b> (calendario general; revisa el de tu ciudad).' : ''), null, sg ? [['📅 Poner ' + sg.mes, 'mod-matricula', null, it.id + '|' + sg.fecha], ['✏️ Otra fecha', 'mod-editar', null, 'vehiculo|' + it.id]] : [['✏️ Completar', 'mod-editar', null, 'vehiculo|' + it.id]]);
+      return R('No tengo la fecha ' + de(nom) + '.' + (sg ? ' Por tu placa terminada en ' + sg.digito + ', suele tocar en <b>' + sg.mes + '</b> (calendario general; revisa el de tu ciudad).' : ''), null, sg ? [['📅 Poner ' + sg.mes, 'mod-matricula', null, it.id + '|' + sg.fecha], ['✏️ Otra fecha', 'mod-editar', null, 'vehiculo|' + it.id]] : [['✏️ Completar', 'mod-editar', null, 'vehiculo|' + it.id]]);
     }
     if (tp) {
       var u = hist(S, 'vehiculo', it.id).filter(function (h) { return h.tipo === tp; })[0], T = tipoDe('vehiculo', tp);
@@ -457,7 +457,7 @@
   function academico(texto, n, t, S, pregunta, opc) {
     var L0 = items(S, 'academico'), tp = atipo(n), it = buscarItem(S, 'academico', n), nota = /\b(saque|me saque|saque un|nota|calificacion|me pusieron|obtuve)\b/.test(n);
     var clases = /\b(clases?|materias?|horario)\b/.test(n);
-    if (!L0.length && !opc.entrevista) { if ((tp || clases) && pregunta) return R('🎓 Todavía no tengo tus materias. Dímelas y te aviso tus clases, pruebas y deberes.', null, [btnAgregar('academico'), ['🎙️ Pregúntame', 'ent-modulo', null, 'academico']]); return null; }
+    if (!L0.length && !opc.entrevista) { if ((tp || clases) && pregunta && !(S.rec || []).some(function (r) { return !r.hecho && /\b(prueba|examen|deber|tarea|clase|ensayo|exposicion|leccion|trabajo final)/.test(norm(r.texto)); })) return R('🎓 Todavía no tengo tus materias. Dímelas y te aviso tus clases, pruebas y deberes.', null, [btnAgregar('academico'), ['🎙️ Pregúntame', 'ent-modulo', null, 'academico']]); return null; }
     /* «saqué 9 en física» */
     if (nota && !pregunta) {
       var cal = /\b(saque|saque un|me saque|me pusieron|obtuve|nota de|calificacion de)\s+(\d{1,3}(?:[.,]\d{1,2})?)/.exec(NT) || /(\d{1,3}(?:[.,]\d{1,2})?)\s+(en|de)\s/.exec(NT);
@@ -468,6 +468,7 @@
     /* «ya entregué el deber de física» */
     if (/^(ya )?(entregue|hice|termine|presente|di|rendi|ya hice)\b/.test(n) && tp && !pregunta) {
       var pend = hist(S, 'academico').filter(function (h) { return h.estado === 'pendiente' && (h.tipo === tp || (tp === 'prueba' && h.tipo === 'examen')) && (!it || h.item === it.id); }).sort(function (a, b) { return String(a.fecha).localeCompare(String(b.fecha)); })[0];
+      if (!pend) return null; /* 3.4 · si no está en estudios, lo busca en tus recordatorios */
       if (pend) { var r1 = R('👏 ¡Bien! Marqué como hecho: ' + tipoDe('academico', pend.tipo).l.split(' /')[0].toLowerCase() + ' de ' + esc(pend.item_nombre) + '.', null, null, { gesto: 'celebra' }); r1.cambios.push(['hist', 'guardar', Object.assign({}, pend, { estado: 'hecho' })]); return r1; }
     }
     /* «tengo prueba de matemáticas el viernes» · «deber de física para el jueves» */
@@ -488,10 +489,12 @@
       return R('💯 Notas de ' + esc(it.materia) + ': ' + ns.slice(0, 6).map(function (h) { return '<b>' + h.calificacion + '</b>'; }).join(', ') + '. Promedio: <b>' + (Math.round(pr * 100) / 100) + '</b>.', null, [['📜 Ver historia', 'mod-historia', null, 'academico|' + it.id]], { gesto: 'asiente' }); }
     if (tp) {
       var P = hist(S, 'academico').filter(function (h) { return (h.tipo === tp || (tp === 'prueba' && h.tipo === 'examen') || (tp === 'examen' && h.tipo === 'prueba')) && h.estado !== 'hecho' && (!it || h.item === it.id) && (!h.fecha || h.fecha >= iso(hoy0())); }).sort(function (a, b) { return String(a.fecha).localeCompare(String(b.fecha)); });
+      if (!P.length && (S.rec || []).some(function (r) { return !r.hecho && /\b(prueba|examen|deber|tarea|ensayo|exposicion|leccion|proyecto)/.test(norm(r.texto)); })) return null; /* 3.4 · están en tus recordatorios */
       if (!P.length) return R('🎉 No tengo ' + (tp === 'tarea' ? 'deberes' : tp === 'examen' || tp === 'prueba' ? 'pruebas' : tipoDe('academico', tp).l.toLowerCase()) + ' pendientes' + (it ? ' de ' + esc(it.materia) : '') + '.', null, null, { gesto: 'celebra' });
       return R('📝 Tienes:<ul class="lst">' + P.slice(0, 8).map(function (h) { return '<li><b>' + esc(tipoDe('academico', h.tipo).l.split(' /')[0]) + ' de ' + esc(h.item_nombre) + '</b>' + (h.fecha ? ' · ' + bonitaFecha(h.fecha) : '') + (h.titulo ? ' · ' + esc(h.titulo) : '') + '</li>'; }).join('') + '</ul>',
         'Tienes ' + P.length + ' pendientes. El primero: ' + tipoDe('academico', P[0].tipo).l.split(' /')[0] + ' de ' + P[0].item_nombre + ' ' + bonitaFecha(P[0].fecha) + '.', [btnAbrir('academico')], { gesto: 'asiente' });
     }
+    if (pregunta && /\b(materias|horario|que estudio|mis estudios)\b/.test(n) && !/\b(hoy|manana|lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/.test(n)) return listaMaterias(S); /* 3.4 */
     if (clases || (it && /\b(a que hora|cuando tengo|que dia)\b/.test(n))) {
       var d = /\bmanana\b/.test(n) ? masDias(hoy0(), 1) : hoy0(), o4 = F.leer(n); if (o4.dsem !== undefined) { d = hoy0(); while (d.getDay() !== o4.dsem) d = masDias(d, 1); }
       if (it && !/\b(hoy|manana|lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/.test(n)) return R('🎓 ' + esc(it.materia) + ': ' + (it.dias ? it.dias.replace(/,/g, ', ') : 'sin días anotados') + (it.hora_inicio ? ' a las ' + it.hora_inicio : '') + (it.aula ? ' · ' + esc(it.aula) : '') + '.');
