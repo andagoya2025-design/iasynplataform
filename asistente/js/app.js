@@ -52,6 +52,8 @@
   var CONF = window.ASIS_CONFIG || {}, VERSION = CONF.VERSION || '1.2.0', CLAVE = 'iasyn_asistente_prueba_v1', DIAS_PRUEBA = 3;
   var WHATSAPP = CONF.WHATSAPP || '593986535080'; /* respaldo de ventas (js/config.js de la plataforma) */
   var F = window.AsisFechas, VOZ = window.AsisVoz, P = window.AsisPersonaje, N = window.AsisNube, MOD = window.AsisMods;
+  /* 2.6 · toda frase que dice Max pasa por vozHora: «$25» se dice «25 dólares» (la voz de México decía «pesos»), «a la una», sin deletrear MAYÚSCULAS */
+  (function () { var h0 = VOZ && VOZ.hablar; if (!h0 || VOZ.__vh) return; VOZ.__vh = 1; VOZ.hablar = function (t) { var a = [].slice.call(arguments); try { a[0] = vozHora(a[0]); } catch (e) {} return h0.apply(VOZ, a); }; })();
   var M = window.AsisMotor(window.ASIS_BASE, [], window.ASIS_SINONIMOS);
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var Q = new URLSearchParams(location.search);
@@ -296,7 +298,9 @@
   var turnoVoz = 0, detener = false;
   /* 2.2 · la voz dice «a la una», no «a las 1» */
   var SIGLAS = /^(CNEL|IESS|SRI|ANT|CNT|IVA|USD|RUC|PDF|WIFI|EMAPAG|ETAPA|BIESS|ATM|ID|TV|GPS|DNI|EE ?UU)$/;
-  function vozHora(t) { return String(t || '').replace(/[A-ZÁÉÍÓÚÑ]{2,}(?:[ ]+[A-ZÁÉÍÓÚÑ]{1,})+/g, function (run) { return run.split(/([ ]+)/).map(function (w) { return /^\s+$/.test(w) || SIGLAS.test(w) ? w : w.toLowerCase(); }).join('').replace(/^./, function (c) { return c.toUpperCase(); }); }).replace(/\b([A-ZÁÉÍÓÚÑ]{4,})\b/g, function (w) { return /[AEIOUÁÉÍÓÚ]/.test(w) && !SIGLAS.test(w) ? w.charAt(0) + w.slice(1).toLowerCase() : w; }) /* 2.4 · no deletrear MAYÚSCULAS */.replace(/\b(las|Las)\s+0?1(?=(:\d\d)?\b)/g, function (z, a) { return (a === 'Las' ? 'La' : 'la') + ' 1'; }).replace(/\b(a|A) las 1:00\b/g, '$1 la 1'); }
+  function plata(t) { function d(e, c) { e = +e; c = c ? +((c + '0').slice(0, 2)) : 0; return (e === 1 ? 'un dólar' : e + ' dólares') + (c ? ' con ' + c : ''); }
+    return String(t || '').replace(/(?:US\s?)?\$\s?(\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,](\d{1,2}))?(?!\d)/g, function (z, e, c) { return d(e.replace(/[.,]/g, ''), c); }).replace(/\b(\d+)(?:[.,](\d{1,2}))?\s?(?:\$|usd|USD|dólares|dolares)(?![a-záéíóú])/g, function (z, e, c) { return d(e, c); }).replace(/\bUSD\s?(\d+)(?:[.,](\d{1,2}))?/g, function (z, e, c) { return d(e, c); }); }
+  function vozHora(t) { return plata(String(t || '')).replace(/[A-ZÁÉÍÓÚÑ]{2,}(?:[ ]+[A-ZÁÉÍÓÚÑ]{1,})+/g, function (run) { return run.split(/([ ]+)/).map(function (w) { return /^\s+$/.test(w) || SIGLAS.test(w) ? w : w.toLowerCase(); }).join('').replace(/^./, function (c) { return c.toUpperCase(); }); }).replace(/\b([A-ZÁÉÍÓÚÑ]{4,})\b/g, function (w) { return /[AEIOUÁÉÍÓÚ]/.test(w) && !SIGLAS.test(w) ? w.charAt(0) + w.slice(1).toLowerCase() : w; }) /* 2.4 · no deletrear MAYÚSCULAS */.replace(/\b(las|Las)\s+0?1(?=(:\d\d)?\b)/g, function (z, a) { return (a === 'Las' ? 'La' : 'la') + ' 1'; }).replace(/\b(a|A) las 1:00\b/g, '$1 la 1'); }
   function responder(html, voz, botones, seguirEscuchando, g) {
     ULT.html = html; ULT.voz = voz || html.replace(/<[^>]+>/g, ''); /* 1.8.0 · «repite» */
     if (MNT) botones = MNT.botones(html, botones); /* 1.10.0 */
