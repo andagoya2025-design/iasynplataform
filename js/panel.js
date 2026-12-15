@@ -199,7 +199,7 @@
   $("btnSalir").onclick = function () { salir(false); };
   /* 1.10.23 · VERSIONES siempre a la vista (pedido del dueño 08/12): panel + script que está corriendo en Google.
      Si el script es más viejo que el que este panel espera, avisa «Pega el script X». Subir SCRIPT_ESPERADO cada vez que se entrega un script nuevo. */
-  var PANEL_V = "1.10.44", SCRIPT_ESPERADO = "1.17.0"; // 1.10.40: etiqueta al día (antes decía 1.10.37) y avisa si el script es anterior a 1.14.1
+  var PANEL_V = "1.10.45", SCRIPT_ESPERADO = "1.18.0"; // 1.10.45: ✉️ Correos (Resend), 📁 Carpeta de expedientes, 📎 Enviar factura · // 1.10.40: etiqueta al día (antes decía 1.10.37) y avisa si el script es anterior a 1.14.1
   function cmpV(a, b) { a = String(a || "0").split(".").map(Number); b = String(b || "0").split(".").map(Number); for (var i = 0; i < 3; i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
   function pintarVersiones() {
     var el = $("versiones"); if (!el) return;
@@ -1115,7 +1115,9 @@
             var on = ON(t[0]);
             return '<div class="item" data-int="' + t[0] + '"><h3>' + t[1] + " " + t[2] + ' <span class="meta">· ' + (on ? "ENCENDIDO" : "apagado") + '</span></h3><p class="meta">' + t[3] + '</p>' +
               '<div class="cfg-sino" role="group"><button type="button" class="' + (on ? "si" : "") + '" data-int-v="sí" aria-pressed="' + on + '">✔ Sí</button><button type="button" class="' + (on ? "" : "si") + '" data-int-v="no" aria-pressed="' + !on + '">✖ No</button></div></div>';
-          }).join("") + '<div class="item"><p class="meta">Los textos legales y los días de aviso se ven en «Configuración › 📜 Contratos, renovaciones y límites». Quién aceptó qué, en «📜 Aceptaciones».</p></div>';
+          }).join("") + '<div class="item"><p class="meta">Los textos legales y los días de aviso se ven en «Configuración › 📜 Contratos, renovaciones y límites». Quién aceptó qué, en «📜 Aceptaciones».</p></div>' +
+          ("correo_envio" in C ? '<div id="cajaCorreo"><div class="item"><p class="meta">Cargando ✉️ Correos…</p></div></div><div id="cajaCarpeta"></div>' : "");
+        if ("correo_envio" in C) { pintarCorreos(); pintarCarpeta(); } // 1.10.45
         document.querySelectorAll("[data-int-v]").forEach(function (b) {
           b.onclick = function () {
             var caja = b.closest("[data-int]"), k = caja.dataset.int, v = b.dataset.intV;
@@ -1156,6 +1158,84 @@
       }).catch(falla);
     }
   };
+  /* 1.10.45 · ✉️ Correos (script 1.18.0): por dónde salen los correos al cliente, remitente, clave de Resend (escondida), copia oculta y prueba */
+  function guardarCfg(o, txt) {
+    return api("guardarConfig", { datos: o }).then(function (x) {
+      if (x && x.ok !== false) { CACHE = {}; aviso(txt || "✓ Guardado"); ir("interruptores"); } else aviso((x && x.mensaje) || "No se pudo guardar.", "error");
+    }).catch(falla);
+  }
+  function pintarCorreos() {
+    var caja = $("cajaCorreo"); if (!caja) return;
+    api("estadoCorreo").then(function (E) {
+      if (!$("cajaCorreo") || S.sec !== "interruptores") return;
+      if (!E || !E.ok) { caja.innerHTML = '<div class="item"><p class="meta">✉️ Correos: no se pudo leer. ¿Pegaste el script 1.18.0?</p></div>'; return; }
+      var rs = E.envio === "resend";
+      caja.innerHTML = '<div class="item"><h3>✉️ Correos a tus clientes <span class="meta">· salen por ' + (rs ? (E.clave ? "Resend (" + esc(E.remitente) + ")" : "Hotmail: falta la clave de Resend") : "Hotmail (como antes)") + '</span></h3>' +
+        '<p class="meta">Con <b>Resend</b> salen desde tu dominio y ya no aparecen como «no verificado». Si Resend falla o se llena el límite del día (100), salen solos por Hotmail. Los avisos para ti llegan igual que siempre.</p>' +
+        '<p class="meta" style="margin-top:8px"><b>Enviar correos por</b></p><div class="cfg-sino" role="group"><button type="button" class="' + (rs ? "si" : "") + '" data-env="resend" aria-pressed="' + rs + '">Resend</button><button type="button" class="' + (rs ? "" : "si") + '" data-env="hotmail" aria-pressed="' + !rs + '">Hotmail</button></div>' +
+        '<div class="campo" style="margin-top:12px"><label for="corRem">Correo remitente (lo ve el cliente y ahí responde)</label><input id="corRem" type="email" autocomplete="off" value="' + esc(E.remitente) + '"></div><button type="button" class="btn btn-borde btn-peq" id="corRemOk">Guardar remitente</button>' +
+        '<div class="campo" style="margin-top:14px"><label for="corKey">Clave API de Resend ' + (E.clave ? '<b style="color:#57d896">· guardada ✔ (termina en …' + esc(E.fin) + ')</b>' : '<b style="color:#f0b35a">· falta</b>') + '</label><input id="corKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="' + (E.clave ? "Pega otra solo si la cambiaste" : "re_…") + '"></div>' +
+        '<p class="meta">Pégala solo aquí. Se guarda escondida en Google (no en la hoja) y no se vuelve a mostrar.</p><div class="fila-btn"><button type="button" class="btn btn-borde btn-peq" id="corKeyOk">Guardar clave</button>' + (E.clave ? '<button type="button" class="btn btn-gris btn-peq" id="corKeyNo">Quitar clave</button>' : "") + "</div></div>" +
+        '<div class="item"><h3>🙈 Copia oculta al dueño <span class="meta">· ' + (E.copia ? "ENCENDIDO" : "apagado") + '</span></h3><p class="meta">Si está en SÍ, te llega una copia de cada correo que recibe un cliente. Cada copia gasta 1 correo del límite del día (con copia ≈ 25 ventas al día; sin copia ≈ 50).</p>' +
+        '<div class="cfg-sino" role="group"><button type="button" class="' + (E.copia ? "si" : "") + '" data-copia="sí" aria-pressed="' + E.copia + '">✔ Sí</button><button type="button" class="' + (E.copia ? "" : "si") + '" data-copia="no" aria-pressed="' + !E.copia + '">✖ No</button></div></div>' +
+        '<div class="item"><h3>🧪 Probar el correo</h3><p class="meta">Te manda un correo de prueba a <b>' + esc(E.correo_dueno || "— (escribe tu correo en Configuración)") + '</b>, igual al que recibe un cliente.</p><button type="button" class="btn btn-oro btn-peq" id="corProbar"' + (E.correo_dueno ? "" : " disabled") + '>✉️ Enviar correo de prueba</button><p class="nota" id="corAv" style="min-height:18px"></p></div>';
+      caja.querySelectorAll("[data-env]").forEach(function (b) { b.onclick = function () { if (b.classList.contains("si")) return; var v = b.dataset.env; if (v === "resend" && !E.clave) aviso("Ojo: falta guardar la clave de Resend. Mientras tanto siguen saliendo por Hotmail.", "error"); guardarCfg({ correo_envio: v }, "✓ Correos por " + (v === "resend" ? "Resend" : "Hotmail")); }; });
+      caja.querySelectorAll("[data-copia]").forEach(function (b) { b.onclick = function () { if (b.classList.contains("si")) return; guardarCfg({ correo_copia_dueno: b.dataset.copia }, b.dataset.copia === "sí" ? "✓ Copia oculta encendida" : "✓ Copia oculta apagada"); }; });
+      $("corRemOk").onclick = function () { var m = $("corRem").value.trim().toLowerCase(); if (!/^[^@\s<>"]+@[^@\s<>"]+\.[^@\s<>"]+$/.test(m)) return aviso("Escribe un correo válido (ej. contacto@iasyndigital.fyi).", "error"); guardarCfg({ correo_remitente: m }, "✓ Remitente guardado"); };
+      $("corKeyOk").onclick = function () {
+        var k = $("corKey").value.trim(); if (!/^re_[A-Za-z0-9_\-]{10,120}$/.test(k)) return aviso("La clave empieza con re_ . Cópiala entera desde Resend → API Keys.", "error");
+        this.disabled = true; api("claveResend", { clave: k }).then(function (r) { $("corKey").value = ""; if (r && r.ok) { aviso("✓ Clave guardada"); ir("interruptores"); } else { $("corKeyOk").disabled = false; aviso((r && r.mensaje) || "No se pudo.", "error"); } }).catch(function () { $("corKeyOk").disabled = false; falla(); });
+      };
+      if ($("corKeyNo")) $("corKeyNo").onclick = function () { if (!confirm("¿Quitar la clave de Resend? Los correos saldrán por Hotmail.")) return; api("claveResend", { clave: "" }).then(function (r) { if (r && r.ok) { aviso("✓ Clave quitada"); ir("interruptores"); } else aviso((r && r.mensaje) || "No se pudo.", "error"); }).catch(falla); };
+      $("corProbar").onclick = function () {
+        var b = this, av = $("corAv"); b.disabled = true; b.textContent = "Enviando…"; av.textContent = "";
+        api("probarCorreo").then(function (r) { b.disabled = false; b.textContent = "✉️ Enviar correo de prueba"; av.textContent = r && r.ok ? "✅ Enviado por " + (r.ruta === "resend" ? "Resend" : "Hotmail") + " a " + r.correo + ". Revisa tu bandeja (y Spam)." : (r && r.mensaje) || "No se pudo."; })
+          .catch(function () { b.disabled = false; b.textContent = "✉️ Enviar correo de prueba"; av.textContent = "Sin conexión. Inténtalo otra vez."; });
+      };
+    }).catch(function () { if ($("cajaCorreo")) $("cajaCorreo").innerHTML = '<div class="item"><p class="meta">✉️ Correos: sin conexión por ahora.</p></div>'; });
+  }
+  /* 1.10.45 · 📁 Carpeta de expedientes (solo lectura): dónde está y si es privada */
+  function pintarCarpeta() {
+    var caja = $("cajaCarpeta"); if (!caja) return;
+    api("carpetaExpedientes").then(function (c) {
+      if (!$("cajaCarpeta") || S.sec !== "interruptores" || !c || !c.ok) return;
+      var url = /^https:\/\/drive\.google\.com\//.test(c.url || "") ? c.url : "";
+      caja.innerHTML = '<div class="item"><h3>📁 Carpeta de expedientes</h3>' + (!c.existe ? '<p class="meta">Todavía no existe. Se crea sola, privada, con la primera compra que tenga aceptación.</p>' :
+        '<p class="meta">«' + esc(c.nombre) + '» · ' + (c.privada ? '<b style="color:#57d896">privada ✔</b>' : '<b style="color:#f0b35a">⚠️ no es privada' + (c.compartida_en ? ": está dentro de «" + esc(c.compartida_en) + "», que está compartida" : "") + "</b>") + (c.mi_unidad ? " · en Mi unidad" : "") + "</p>" +
+        (c.privada ? "" : '<p class="meta">Muévela a <b>Mi unidad</b> desde Google Drive (no la borres). Después toca «🔁 Rehacer expediente» en la venta que lo necesite.</p>') +
+        '<p class="meta">Ahí se guardan los expedientes y las facturas enviadas.</p>' + (url ? '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + esc(url) + '">📁 Abrir carpeta</a>' : "")) + "</div>";
+    }).catch(function () {});
+  }
+  /* 1.10.45 · «📎 Enviar factura» (script 1.18.0): el dueño elige el PDF (y el XML) del Facturador SRI; el cliente lo recibe por correo y queda copia en la carpeta de la venta */
+  function leerB64(f) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(",")[1] || ""); }; r.onerror = no; r.readAsDataURL(f); }); }
+  function dlgFactura(x) {
+    var v = document.createElement("div"); v.className = "dlg-avisar";
+    v.innerHTML = '<div class="dlg-caja"><h3>📎 ' + (x.factura_enviada ? "Reenviar" : "Enviar") + ' factura</h3><p class="nota">Factura <b>' + esc(x.factura_sri) + "</b> · venta <b>" + esc(x.codigo) + "</b><br>Le llega a <b>" + esc(x.correo) + "</b></p>" +
+      (x.factura_enviada ? '<p class="nota" style="color:#f0b35a">Ya se envió el ' + esc(String(x.factura_enviada).split(" · ")[0]) + ". Si la mandas otra vez, le llega de nuevo.</p>" : "") +
+      '<div class="campo"><label for="facPdf">PDF de la factura · obligatorio</label><input id="facPdf" type="file" accept="application/pdf,.pdf"></div>' +
+      '<div class="campo"><label for="facXml">XML de la factura · recomendado</label><input id="facXml" type="file" accept=".xml,text/xml,application/xml"></div>' +
+      '<p class="nota">Los dos te los da el Facturador SRI al emitir la factura. El XML es el que vale ante el SRI.</p><p class="nota" id="facAv" style="min-height:18px"></p>' +
+      '<div class="fila-btn" style="margin-top:8px"><button class="btn btn-verde" type="button" id="facOk">📎 Enviar al cliente</button><button class="btn btn-gris" type="button" id="facNo">Cerrar</button></div></div>';
+    document.body.appendChild(v);
+    var av = v.querySelector("#facAv"), ok = v.querySelector("#facOk"), listo = function () { ok.disabled = false; ok.textContent = "📎 Enviar al cliente"; };
+    v.addEventListener("click", function (e) { if (e.target === v || e.target.id === "facNo") v.remove(); });
+    v.addEventListener("change", function () { av.textContent = ""; });
+    ok.addEventListener("click", function () {
+      var fp = v.querySelector("#facPdf").files[0], fx = v.querySelector("#facXml").files[0];
+      if (!fp) { av.textContent = "Elige el PDF de la factura."; return; }
+      if (!/\.pdf$/i.test(fp.name) && fp.type !== "application/pdf") { av.textContent = "El primero tiene que ser un PDF."; return; }
+      if (fp.size > 5 * 1024 * 1024) { av.textContent = "El PDF pesa más de 5 MB."; return; }
+      if (fx && (!/\.xml$/i.test(fx.name) || fx.size > 2 * 1024 * 1024)) { av.textContent = "El segundo tiene que ser el XML (máximo 2 MB)."; return; }
+      ok.disabled = true; ok.textContent = "Enviando…"; av.textContent = "";
+      Promise.all([leerB64(fp), fx ? leerB64(fx) : Promise.resolve("")]).then(function (b) {
+        return api("enviarFactura", { codigo: x.codigo, pdf: { b64: b[0], nombre: fp.name }, xml: b[1] ? { b64: b[1], nombre: fx.name } : null });
+      }).then(function (r) {
+        if (!r || !r.ok) { listo(); av.textContent = (r && r.mensaje) || "No se pudo. ¿Pegaste el script 1.18.0?"; return; }
+        CACHE = {}; v.remove(); aviso("Factura enviada ✅ (" + (r.ruta === "resend" ? "Resend" : "Hotmail") + ")"); ir(S.sec === "pagos" ? "pagos" : "ventas");
+      }).catch(function () { listo(); av.textContent = "Sin conexión. Inténtalo otra vez."; });
+    });
+  }
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-fact]"); if (!b) return; var x = VV[b.dataset.fact]; if (x) dlgFactura(x); });
   /* 1.10.43 · «🧾 Datos para el SRI»: lo que se copia y pega en Facturador SRI → Emisión → Factura, en el mismo orden de esa pantalla.
      Solo copia datos de la venta; no emite nada. Después se anota el N.º de factura (script 1.16.0). */
   var SRI_COD = { "iasyn-medico": "IASYN-MEDICO", "aurosanax-erp": "IASYN-MEDICO", "mipedido": "MIPEDIDO", "agenda-de-citas": "AGENDA-DE-CITAS", "toque-urbano": "WEB DE BOUTIQUE",
@@ -1342,6 +1422,7 @@
     if (/@/.test(String(x.correo || "")) && !/rechaz|anulad/i.test(String(x.estado))) btns += '<button class="btn btn-borde btn-peq" data-reenviar="' + esc(x.codigo) + '" data-correo="' + esc(x.correo) + '">📧 Reenviar correo</button>'; /* 1.10.28 */
     btns += expd; // 1.10.38
     VV[x.codigo] = x; if (x.estado === "Confirmada") btns += '<button type="button" class="btn btn-borde btn-peq" data-sri="' + esc(x.codigo) + '">🧾 ' + (x.factura_sri ? "Factura " + esc(x.factura_sri) : "Datos para el SRI") + "</button>"; // 1.10.43
+    if (x.estado === "Confirmada" && x.factura_sri && /@/.test(String(x.correo || ""))) btns += '<button type="button" class="btn ' + (x.factura_enviada ? "btn-borde" : "btn-oro") + ' btn-peq" data-fact="' + esc(x.codigo) + '">📎 ' + (x.factura_enviada ? "Reenviar factura" : "Enviar factura") + "</button>"; // 1.10.45
     btns += rech; // 1.10.42: al final y separado
     /* 1.8.0 (48): «Anular» separado, abajo y en rojo, para no tocarlo por error */
     var peligro = (col === "pagada" || col === "prep" || col === "entregada") && x.estado === "Confirmada" ? '<div class="zona-peligro"><button class="btn btn-peq btn-rojo" data-anular="' + esc(x.codigo) + '" data-tarj="' + tarj.length + '">⛔ Anular venta</button></div>' : "";
@@ -1355,6 +1436,7 @@
       (x.revision_cliente === "ok" ? '<div class="meta" style="color:#57d896"><i class="tilde" aria-hidden="true"></i> <b>El cliente dice: todo bien, publícala</b></div>' : x.revision_cliente === "cambios" ? '<div class="meta" style="color:#f0b35a">✏️ <b>El cliente pide cambios:</b> ' + esc(x.revision_nota) + "</div>" : "") +
       (x.estado === "Confirmada" && /^https:\/\//.test(x.url_entrega || "") ? '<div class="meta">🔗 Enlace entregado: <a target="_blank" rel="noopener" style="color:#57d896" href="' + esc(x.url_entrega) + '">' + esc(String(x.url_entrega).replace(/^https:\/\//, "").slice(0, 60)) + "</a></div>" : "") +
       (x.entrega_prueba === "sí" ? '<div class="meta" style="color:#f0b35a">🧪 <b>Entrega de prueba</b> · el cliente no fue avisado</div>' : "") +
+      (x.factura_enviada ? '<div class="meta" style="color:#57d896">📎 Factura ' + esc(x.factura_sri || "") + ' enviada · ' + esc(String(x.factura_enviada).split(" · ")[0]) + (/^https:\/\/drive\.google\.com\//.test(x.factura_carpeta || "") ? ' · <a target="_blank" rel="noopener" style="color:#57d896" href="' + esc(x.factura_carpeta) + '">ver carpeta</a>' : "") + "</div>" : "") + /* 1.10.45 */
       (notaLimpia ? '<div class="meta">📝 Nota: ' + esc(notaLimpia) + "</div>" : "") + (x.licencia && !(tarj.length && tarj.length === its.length) ? '<div class="meta">🔑 Licencia: <b>' + esc(x.licencia) + "</b></div>" : "") + (x.motivo ? '<div class="meta">Motivo: ' + esc(x.motivo) + "</div>" : "") +
       (pend ? '<div class="meta pago-bloq vp-aviso">⛔ <b>No actives nada hasta ver el dinero en tu cuenta.</b></div>' : "");
     var cliente = '<div class="vp-dato">' + (x.celular ? "📱 " + esc(x.celular) + "<br>" : "") + (x.correo ? "✉️ " + esc(x.correo) + "<br>" : "") + (x.ruc ? "🪪 " + (x.pais && x.pais !== "Ecuador" ? esc(x.tipo_documento || "ID") : "C.I./RUC") + " " + esc(x.ruc) + "<br>" : "") + (x.ciudad ? "📍 " + esc(x.ciudad) : "") + (x.pais && x.pais !== "Ecuador" ? "<br>🌎 " + esc(x.pais) : "") + "</div>";

@@ -4,8 +4,10 @@
  * Primera vez: Implementar > Nueva implementación > Aplicación web > Ejecutar como: Yo > Acceso: Cualquiera.
  * Actualizar: Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión (la URL /exec no cambia).
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
+ * 1.18.0: después de pegar, elige «autorizarResend» y toca ▶ Ejecutar una vez (permiso para enviar por Resend).
  */
-var VERSION = "1.17.0";
+var VERSION = "1.18.0";
+// 1.18.0 · (15/12) CORREO CON DOMINIO PROPIO: los correos al CLIENTE salen por Resend desde correo_remitente (contacto@iasyndigital.fyi) si correo_envio = resend y hay clave; si Resend falla o llega al límite, salen por Hotmail (MailApp) como antes. correo_envio nace en «hotmail» (= igual que 1.17.0). Copia oculta al dueño: interruptor correo_copia_dueno (nace en «no»). Clave de Resend: en Propiedades del script (nunca en la hoja ni en el panel). «📎 Enviar factura» (PDF + XML del SRI) y el N.º de factura también queda en el expediente. avisar, tablaItems, reenviarCorreo y claveCliente idénticas; en correoCliente solo cambia la línea de envío (+ adjuntos opcionales).
 // 1.11.0 · (11/12) ACEPTACIÓN DEL CONTRATO CON PRUEBA (hoja «Aceptaciones», interruptor «aceptacion_activa» = no) y LÍMITES DE CAMBIOS de tarjetas por mes (hoja «LimitesTarjeta», interruptor «limites_activos» = no). Todo lo variable vive en la hoja Configuracion. Correos del cliente y del dueño: sin cambios (correoCliente, avisar, tablaItems, reenviarCorreo, claveCliente idénticas).
 var VERSION_CATALOGO = "1.10.11"; // 1.10.11: IASYN Médico 1/2/3 médicos y licencia de 2 años (una sola migración, no toca precios que ya cambiaste).
 // 1.10.12 · Multiplicadores de 2/3 años leídos con cuidado (si la hoja guarda 1,6 como fecha o texto, usa el valor de fábrica y no cobra $0). Cotizaciones: freno general contra abuso del formulario (máx. 20 solicitudes por hora en total y 3 por correo) para no gastar la cuota de correo ni escribir a terceros. Nada más cambia.
@@ -20,7 +22,7 @@ var HOJAS = {
   Configuracion: ["clave", "valor", "descripcion"],
   Contenido: ["clave", "texto"],
   Precios: ["sistema_id", "opcion_id", "sistema", "opcion", "precio", "activo"],
-  Ventas: ["codigo", "fecha", "estado", "sistema_id", "sistema", "opcion_id", "opcion", "duracion_id", "duracion", "total", "medio", "modalidad", "nombre", "celular", "correo", "negocio", "ruc", "ciudad", "nota", "comprobante", "revisado_por", "fecha_revision", "motivo", "licencia", "items", "avance", "historial", "a_pagar", "pagado", "saldo", "comprobante2", "saldo_revision", "enlaces_tarjetas", "revision_cliente", "revision_nota", "revision_fecha", "url_entrega", "entrega_prueba", "fecha_entrega", "factura_sri", "pais", "tipo_documento"], // 1.17.0: país y tipo de documento (compras desde EE. UU.; columnas nuevas, se agregan solas) · 1.16.0: N.º de factura del SRI (columna nueva, se agrega sola) · 1.10.14: revisión del cliente · 1.10.15: enlace de entrega y entrega de prueba (columnas nuevas, se agregan solas)
+  Ventas: ["codigo", "fecha", "estado", "sistema_id", "sistema", "opcion_id", "opcion", "duracion_id", "duracion", "total", "medio", "modalidad", "nombre", "celular", "correo", "negocio", "ruc", "ciudad", "nota", "comprobante", "revisado_por", "fecha_revision", "motivo", "licencia", "items", "avance", "historial", "a_pagar", "pagado", "saldo", "comprobante2", "saldo_revision", "enlaces_tarjetas", "revision_cliente", "revision_nota", "revision_fecha", "url_entrega", "entrega_prueba", "fecha_entrega", "factura_sri", "pais", "tipo_documento", "factura_enviada", "factura_carpeta"], // 1.18.0: factura enviada al cliente y su carpeta · 1.17.0: país y tipo de documento (compras desde EE. UU.; columnas nuevas, se agregan solas) · 1.16.0: N.º de factura del SRI (columna nueva, se agrega sola) · 1.10.14: revisión del cliente · 1.10.15: enlace de entrega y entrega de prueba (columnas nuevas, se agregan solas)
   Clientes: ["id", "fecha", "nombre", "celular", "correo", "negocio", "ruc", "ciudad", "pais"], // 1.17.0: + pais
   Licencias: ["codigo", "fecha", "cliente", "negocio", "celular", "sistema", "opcion", "duracion", "inicio", "vence", "estado", "venta", "total",
     "activa", "producto_tipo", "nivel", "usuarios", "gmail", "url_exec", "instalado", "ultima_conexion", "version", "nota", "avisos", "avisos_vence"], // 1.10.0: columnas nuevas (se agregan solas, por nombre)
@@ -95,9 +97,13 @@ var CONFIG_INICIAL = [
   ["renovacion_hora", "8", "Hora del día (0 a 23, Guayaquil) en que se hace la revisión"],
   ["renovacion_baja", "", "Correos de clientes que pidieron NO recibir avisos de renovación (separados por coma). Al escribirlo, ya no se les envía"],
   /* 1.17.0 · compras desde el exterior */
-  ["venta_eeuu", "no", "Permitir compras desde Estados Unidos (sí/no): pide estado y pasaporte; los sistemas médicos siguen solo para Ecuador"]
+  ["venta_eeuu", "no", "Permitir compras desde Estados Unidos (sí/no): pide estado y pasaporte; los sistemas médicos siguen solo para Ecuador"],
+  /* 1.18.0 · correo con dominio propio */
+  ["correo_envio", "hotmail", "Por dónde salen los correos a los clientes: resend (dominio propio) o hotmail (como antes). Si Resend falla, sale por Hotmail solo"],
+  ["correo_remitente", "contacto@iasyndigital.fyi", "Correo que ve el cliente como remitente y al que responde (tiene que ser del dominio verificado en Resend)"],
+  ["correo_copia_dueno", "no", "Copia oculta al dueño de cada correo al cliente (sí/no). Cada copia gasta 1 correo del límite diario"]
 ];
-var CLAVES_1110 = ["renovacion_baja", "aceptacion_activa", "contrato_version", "contrato_hash", "anexo_version", "anexo_hash", "privacidad_version", "privacidad_hash", "anexo_sistemas", "aceptacion_guardar_navegador", "limites_activos", "lim_imagenes_elite", "lim_logos_elite", "lim_textos_elite", "renovacion_activa", "renovacion_avisos", "renovacion_aviso_dueno", "renovacion_hora", "venta_eeuu"]; // 1.17.0: + venta_eeuu
+var CLAVES_1110 = ["renovacion_baja", "aceptacion_activa", "contrato_version", "contrato_hash", "anexo_version", "anexo_hash", "privacidad_version", "privacidad_hash", "anexo_sistemas", "aceptacion_guardar_navegador", "limites_activos", "lim_imagenes_elite", "lim_logos_elite", "lim_textos_elite", "renovacion_activa", "renovacion_avisos", "renovacion_aviso_dueno", "renovacion_hora", "venta_eeuu", "correo_envio", "correo_remitente", "correo_copia_dueno"]; // 1.17.0: + venta_eeuu
 /* 1.11.0 · agrega a la hoja Configuracion las claves nuevas que falten (no cambia las que ya existen) */
 function asegurarConfigNueva() {
   var cfg = mapa("Configuracion", "clave", "valor");
@@ -183,6 +189,11 @@ function doPost(e) {
       case "avanceVenta": return salida(avanceVenta(d, u)); // 1.5.0
       case "enlaceEntrega": return salida(enlaceEntrega(d, u)); // 1.10.15
       case "facturaSri": return salida(u.rol === "Administrador" ? facturaSri(d, u) : { ok: false, mensaje: "Solo el administrador." }); // 1.16.0: guarda el N.º de factura del SRI de una venta
+      case "enviarFactura": return salida(u.rol === "Administrador" ? enviarFactura(d, u) : { ok: false, mensaje: "Solo el administrador." }); // 1.18.0: «📎 Enviar factura»
+      case "estadoCorreo": return salida(u.rol === "Administrador" ? estadoCorreo() : { ok: false, mensaje: "Solo el administrador." }); // 1.18.0
+      case "claveResend": return salida(u.rol === "Administrador" ? claveResend(d, u) : { ok: false, mensaje: "Solo el administrador." }); // 1.18.0: la clave queda en Propiedades del script
+      case "probarCorreo": return salida(u.rol === "Administrador" ? probarCorreo(u) : { ok: false, mensaje: "Solo el administrador." }); // 1.18.0
+      case "carpetaExpedientes": return salida(u.rol === "Administrador" ? carpetaExpedientes() : { ok: false, mensaje: "Solo el administrador." }); // 1.18.0: solo lectura
       case "cobrarSaldo": return salida(f01DespuesVenta(cotDespues(cobrarSaldo(d, u), d.codigo, "saldo"), d.codigo)); // 1.9.0 · 1.14.0 cotización «Pagada» al cobrar el saldo
       case "anularVenta": return salida(f01DespuesVenta(cotDespues(pausarTarjetasAnuladas(anularVenta(d, u), u), d.codigo, "liberar"), d.codigo)); // 1.5.0
       case "clientes": return salida({ ok: true, datos: filas("Clientes").reverse() });
@@ -1200,6 +1211,7 @@ function facturaSri(d, u) {
     if (num === antes) return { ok: true, repetida: true, factura_sri: num };
     poner(r, "Ventas", "factura_sri", num); historial(r, V, (num ? (antes ? "Factura SRI cambiada a " : "Factura SRI ") + num : "Factura SRI quitada (era " + antes + ")") + " (" + u.usuario + ")");
     bitacora(u.usuario, "factura SRI", V.codigo + (num ? " · " + num : " · quitada"));
+    if (num) { try { facturaNumeroAExpediente(V, num, u); } catch (e) { try { bitacora("sistema", "factura SRI", V.codigo + " · no se guardó en el expediente: " + String(e.message || e).slice(0, 160)); } catch (x) {} } } // 1.18.0
     return { ok: true, factura_sri: num };
   } finally { lock.releaseLock(); }
 }
@@ -1510,14 +1522,14 @@ function avisar(asunto, html) {
 }
 /* 1.6.0: comprobante por correo para el CLIENTE (como las tiendas grandes): al comprar y al confirmar su pago */
 function urlCliente() { return String(urlPanel()).replace(/panel(\.html)?([?#].*)?$/, function (m, h) { return "cliente" + (h || ""); }); } // 1.10.0: también con /panel (dominio)
-function correoCliente(to, asunto, html, cel) { // 1.10.8: cel (opcional) → botón «📋 Ver todas mis compras»; devuelve true si salió
+function correoCliente(to, asunto, html, cel, adj) { // 1.10.8: cel (opcional) → botón «📋 Ver todas mis compras»; devuelve true si salió · 1.18.0: adj (opcional) = adjuntos
   try {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(to || ""))) return false;
     var ct = cel ? claveCliente(cel) : "";
     if (ct) html += '<p><a href="' + urlCliente() + "?t=" + ct + '" style="display:inline-block;background:#12151c;color:#d4af37;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:bold">📋 Ver todas mis compras</a></p><p style="color:#777;font-size:12px">Guarda este correo: con estos botones ves tus compras desde cualquier teléfono, aunque borres el historial.</p>';
     var cfg = mapa("Configuracion", "clave", "valor"), emp = cfg.empresa || "IASYN";
-    MailApp.sendEmail({ to: String(to), subject: emp + " · " + asunto, name: emp, replyTo: cfg.correo || undefined,
-      htmlBody: marcoCorreo(html, cfg) }); // 1.15.0: marco premium (solo diseño)
+    enviarCorreoCapa({ to: String(to), subject: emp + " · " + asunto, name: emp, replyTo: cfg.correo || undefined,
+      htmlBody: marcoCorreo(html, cfg), attachments: adj || undefined }, cfg); // 1.15.0: marco premium (solo diseño) · 1.18.0: Resend o Hotmail
     return true;
   } catch (e) { try { bitacora("sistema", "correo", "No se pudo enviar al cliente: " + String(e).slice(0, 200)); } catch (x) {} return false; }
 }
@@ -1528,6 +1540,132 @@ function marcoCorreo(html, cfg) {
     '<div style="background:#12151c;border-radius:14px 14px 0 0;padding:18px 22px;border-bottom:4px solid #d4af37"><span style="font-size:20px;font-weight:bold;color:#d4af37;letter-spacing:.5px">&#9670; IASYN DIGITAL</span></div>' +
     '<div style="background:#ffffff;border-radius:0 0 14px 14px;padding:22px 22px 18px;color:#1a1a1a;font-size:15px;line-height:1.5">' + html + '</div>' +
     '<p style="text-align:center;font-size:12px;color:#777;margin:14px 0 4px">IASYN DIGITAL' + (wa ? ' · <a href="https://wa.me/' + wa + '" style="color:#a8862a;font-weight:bold;text-decoration:none">&#128172; Escríbenos por WhatsApp</a>' : '') + '</p></div></div>';
+}
+/* ============ 1.18.0 · Correo con dominio propio (Resend) + respaldo automático por Hotmail ============
+   Solo los correos al CLIENTE (correoCliente). Los avisos al dueño (avisar) siguen por Hotmail, sin cambios.
+   correo_envio = hotmail (como nace) → todo igual que 1.17.0. resend + clave → sale desde correo_remitente;
+   si Resend falla o llega al límite del día, el mismo correo sale por Hotmail. La clave vive en Propiedades del script. */
+var ULTIMA_RUTA_CORREO = "";
+var RESEND_REMITENTE_DEF = "contacto@iasyndigital.fyi";
+function correoValido(x) { return /^[^@\s<>"]+@[^@\s<>"]+\.[^@\s<>"]+$/.test(String(x || "").trim()); }
+function resendClave() { try { return PropertiesService.getScriptProperties().getProperty("RESEND_API_KEY") || ""; } catch (e) { return ""; } }
+/* m = { to, subject, name, replyTo, htmlBody, attachments (blobs, opcional) }. Solo lanza error si fallan los dos caminos. */
+function enviarCorreoCapa(m, cfg) {
+  cfg = cfg || mapa("Configuracion", "clave", "valor");
+  var rem = String(cfg.correo_remitente || "").trim(); if (!correoValido(rem)) rem = RESEND_REMITENTE_DEF;
+  var dueno = String(cfg.correo || "").trim(), copia = cfgSi(cfg.correo_copia_dueno, false) && correoValido(dueno) && dueno.toLowerCase() !== String(m.to).trim().toLowerCase();
+  var clave = String(cfg.correo_envio || "").trim().toLowerCase() === "resend" ? resendClave() : "";
+  if (clave) {
+    try {
+      var nombre = String(m.name || "IASYN").replace(/[<>"\r\n]/g, "").slice(0, 60) || "IASYN";
+      var cuerpo = { from: nombre + " <" + rem + ">", to: [String(m.to)], subject: String(m.subject), html: String(m.htmlBody), reply_to: rem };
+      if (copia) cuerpo.bcc = [dueno];
+      if (m.attachments && m.attachments.length) cuerpo.attachments = m.attachments.map(function (b) { return { filename: b.getName(), content: Utilities.base64Encode(b.getBytes()) }; });
+      var r = UrlFetchApp.fetch("https://api.resend.com/emails", { method: "post", contentType: "application/json", headers: { Authorization: "Bearer " + clave }, payload: JSON.stringify(cuerpo), muteHttpExceptions: true });
+      var cod = r.getResponseCode();
+      if (cod >= 200 && cod < 300) { ULTIMA_RUTA_CORREO = "resend"; return "resend"; }
+      try { bitacora("sistema", "correo", "Resend no envió (" + cod + (cod === 429 ? ", límite del día" : "") + "): " + String(r.getContentText()).slice(0, 160) + " · salió por Hotmail"); } catch (x) {}
+    } catch (e) { try { bitacora("sistema", "correo", "Resend no respondió: " + String(e).slice(0, 160) + " · salió por Hotmail"); } catch (x) {} }
+  }
+  var o = { to: m.to, subject: m.subject, name: m.name, replyTo: m.replyTo, htmlBody: m.htmlBody };
+  if (m.attachments && m.attachments.length) o.attachments = m.attachments;
+  if (copia) o.bcc = dueno;
+  MailApp.sendEmail(o);
+  ULTIMA_RUTA_CORREO = "hotmail"; return "hotmail";
+}
+/* ▶ Ejecutar UNA vez después de pegar 1.18.0: Google pide el permiso «Conectarse a un servicio externo» (para Resend). */
+function autorizarResend() { var r = UrlFetchApp.fetch("https://api.resend.com/", { muteHttpExceptions: true }); Logger.log("Permiso para Resend listo ✔ (respuesta " + r.getResponseCode() + ")"); return "OK"; }
+function estadoCorreo() {
+  var cfg = mapa("Configuracion", "clave", "valor"), k = resendClave(), q = null;
+  try { q = MailApp.getRemainingDailyQuota(); } catch (e) {}
+  return { ok: true, envio: String(cfg.correo_envio || "").trim().toLowerCase() === "resend" ? "resend" : "hotmail", remitente: correoValido(cfg.correo_remitente) ? String(cfg.correo_remitente).trim() : RESEND_REMITENTE_DEF,
+    copia: cfgSi(cfg.correo_copia_dueno, false), clave: !!k, fin: k ? k.slice(-4) : "", cuota_hotmail: q, correo_dueno: String(cfg.correo || "") };
+}
+/* La clave NUNCA vuelve al panel ni va a la hoja: solo «configurada» y sus 4 últimos caracteres. Vacía = quitarla. */
+function claveResend(d, u) {
+  var k = String(d.clave == null ? "" : d.clave).trim(), p = PropertiesService.getScriptProperties();
+  if (!k) { p.deleteProperty("RESEND_API_KEY"); bitacora(u.usuario, "correo", "Clave de Resend quitada"); return { ok: true, clave: false }; }
+  if (!/^re_[A-Za-z0-9_\-]{10,120}$/.test(k)) return { ok: false, mensaje: "La clave de Resend empieza con re_ . Cópiala entera desde Resend → API Keys." };
+  p.setProperty("RESEND_API_KEY", k); bitacora(u.usuario, "correo", "Clave de Resend guardada (termina en …" + k.slice(-4) + ")");
+  return { ok: true, clave: true, fin: k.slice(-4) };
+}
+function probarCorreo(u) {
+  var cfg = mapa("Configuracion", "clave", "valor"), to = String(cfg.correo || "").trim();
+  if (!correoValido(to)) return { ok: false, mensaje: "Primero escribe tu correo en Configuración (campo «correo»)." };
+  ULTIMA_RUTA_CORREO = "";
+  if (!correoCliente(to, "Correo de prueba", "<h2>✅ Correo de prueba</h2><p>Si lees esto, los correos de tu tienda están saliendo bien. Así les llegan a tus clientes.</p>")) return { ok: false, mensaje: "No salió el correo. Mira la Bitácora." };
+  bitacora(u.usuario, "correo", "Correo de prueba por " + ULTIMA_RUTA_CORREO + " a " + to);
+  return { ok: true, ruta: ULTIMA_RUTA_CORREO, correo: to };
+}
+/* ---- 1.18.0 · Factura del SRI en el expediente y «📎 Enviar factura» ----
+   Nada se borra ni se reemplaza: si el número cambia, queda otro archivo (historia). */
+function facturaNombre(num) { return String(num).replace(/[^0-9-]/g, ""); }
+function facturaCarpeta(V) {
+  var r = null; try { r = buscarFila("IntencionesContrato", "venta_reservada", V.codigo); } catch (e) {}
+  var m = String(r ? r.o.expediente_url || "" : "").match(/\/folders\/([A-Za-z0-9_-]{10,})/);
+  if (m) return f01Privado(f01Folder(f01Privado(DriveApp.getFolderById(m[1])), "08_factura"));
+  return f01Privado(f01Folder(f01Privado(f01Folder(f01Privado(expedienteRaiz()), "Facturas (ventas sin expediente)")), V.codigo));
+}
+function facturaGuardar(folder, nombre, blob) {
+  var hash = expedienteHashBytes(blob.getBytes()), it = folder.getFilesByName(nombre), hay = false;
+  while (it.hasNext()) { var f = it.next(); hay = true; if (expedienteHashBytes(f.getBlob().getBytes()) === hash) return f; }
+  if (hay) nombre = nombre.replace(/(\.[a-z]+)$/, "_" + Utilities.formatDate(new Date(), "America/Guayaquil", "yyyyMMdd-HHmmss") + "$1");
+  return folder.createFile(blob.setName(nombre));
+}
+function facturaNumeroAExpediente(V, num, u) {
+  var folder = facturaCarpeta(V), txt = "N.º de factura del SRI: " + num + "\nVenta: " + V.codigo + "\nAnotada: " + ahora() + " (Guayaquil) por " + (u ? u.usuario : "sistema") + "\n";
+  facturaGuardar(folder, "08_FACTURA_SRI_" + facturaNombre(num) + ".txt", Utilities.newBlob(txt, "text/plain", "factura.txt"));
+  var r = buscarFila("Ventas", "codigo", V.codigo); if (r && !r.o.factura_carpeta) poner(r, "Ventas", "factura_carpeta", folder.getUrl());
+  return folder;
+}
+function enviarFactura(d, u) {
+  var r = buscarFila("Ventas", "codigo", String(d.codigo || "")); if (!r) return { ok: false, mensaje: "No encontramos esa venta." };
+  var V = r.o, to = String(V.correo || "").trim(), num = String(V.factura_sri || "").trim();
+  if (V.estado !== "Confirmada") return { ok: false, mensaje: "La factura se envía cuando la venta ya está confirmada." };
+  if (!/^\d{3}-\d{3}-\d{9}$/.test(num)) return { ok: false, mensaje: "Primero anota el N.º de factura en «🧾 Datos para el SRI»." };
+  if (!correoValido(to)) return { ok: false, mensaje: "Esta compra no tiene un correo válido." };
+  var pdf = d.pdf || {}, xml = d.xml || null;
+  if (!pdf.b64) return { ok: false, mensaje: "Elige el PDF de la factura." };
+  if (String(pdf.b64).length > 7000000) return { ok: false, mensaje: "El PDF es muy grande (máximo 5 MB)." };
+  var bp = Utilities.base64Decode(String(pdf.b64)), cab = bp.slice(0, 4).map(function (b) { return String.fromCharCode((b + 256) % 256); }).join("");
+  if (cab !== "%PDF") return { ok: false, mensaje: "Ese archivo no es un PDF." };
+  var adj = [Utilities.newBlob(bp, "application/pdf", "Factura_" + facturaNombre(num) + ".pdf")];
+  if (xml && xml.b64) {
+    if (String(xml.b64).length > 3000000) return { ok: false, mensaje: "El XML es muy grande (máximo 2 MB)." };
+    var bx = Utilities.base64Decode(String(xml.b64)), tx = Utilities.newBlob(bx).getDataAsString();
+    if (!/<\s*(\?xml|autorizacion|factura)/i.test(tx)) return { ok: false, mensaje: "Ese archivo no es el XML de la factura." };
+    var es = (tx.match(/<estab>\s*(\d{3})\s*<\/estab>/) || [])[1], pe = (tx.match(/<ptoEmi>\s*(\d{3})\s*<\/ptoEmi>/) || [])[1], sq = (tx.match(/<secuencial>\s*(\d{9})\s*<\/secuencial>/) || [])[1];
+    if (es && pe && sq && es + "-" + pe + "-" + sq !== num) return { ok: false, mensaje: "Ese XML es de la factura " + es + "-" + pe + "-" + sq + ", no de la " + num + "." };
+    adj.push(Utilities.newBlob(bx, "application/xml", "Factura_" + facturaNombre(num) + ".xml"));
+  }
+  var folder = facturaCarpeta(V), url = folder.getUrl(); // antes del candado (expedienteRaiz usa el suyo)
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    adj.forEach(function (b) { facturaGuardar(folder, "08_" + b.getName(), b.copyBlob()); });
+    var nom = expEsc(limpio(String(V.nombre || "").split(" ")[0], 40)), tot = Number(String(V.total || 0).replace(/[^0-9.]/g, "")) || 0;
+    var html = "<h2>Hola " + nom + ", aquí está tu factura</h2>" +
+      "<p>Te enviamos la <b>factura electrónica N.º " + num + "</b> de tu compra <b>" + V.codigo + "</b> por <b>$" + tot.toFixed(2) + "</b>.</p>" +
+      "<p>📎 Va adjunta en <b>PDF</b> (para verla o imprimirla)" + (adj.length > 1 ? " y en <b>XML</b> (el archivo electrónico que vale ante el SRI)" : "") + ". Guárdala con tus documentos.</p>" +
+      '<p><a href="' + urlCliente() + "?c=" + V.codigo + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Ver mi compra</a></p>';
+    ULTIMA_RUTA_CORREO = "";
+    if (!correoCliente(to, "Tu factura " + num, html, V.celular, adj)) return { ok: false, mensaje: "La factura quedó guardada en la carpeta, pero el correo no salió. Mira la Bitácora y vuelve a intentar.", carpeta: url };
+    var f = ahora();
+    poner(r, "Ventas", "factura_enviada", f + " · " + ULTIMA_RUTA_CORREO); if (!V.factura_carpeta) poner(r, "Ventas", "factura_carpeta", url);
+    historial(r, V, "Factura " + num + " enviada a " + to + " (" + u.usuario + ")");
+    bitacora(u.usuario, "factura enviada", V.codigo + " · " + num + " → " + to + " · " + ULTIMA_RUTA_CORREO + " · " + adj.length + " adjunto(s)");
+    return { ok: true, correo: to, ruta: ULTIMA_RUTA_CORREO, fecha: f, carpeta: url };
+  } finally { lock.releaseLock(); }
+}
+/* ---- 1.18.0 · «📁 Carpeta de expedientes» (solo lectura): dónde está y si es privada. No mueve ni crea nada. ---- */
+function carpetaExpedientes() {
+  var p = PropertiesService.getScriptProperties(), id = p.getProperty("F01_BACKUP_ROOT_ID") || p.getProperty("EXPEDIENTES_ROOT_ID");
+  if (!id) return { ok: true, existe: false };
+  var f; try { f = DriveApp.getFolderById(id); if (f.isTrashed()) return { ok: true, existe: false }; } catch (e) { return { ok: true, existe: false }; }
+  var raiz = ""; try { raiz = DriveApp.getRootFolder().getId(); } catch (e) {}
+  var priv = function (x) { try { return x.getSharingAccess() === DriveApp.Access.PRIVATE && !x.getEditors().length && !x.getViewers().length; } catch (e) { return false; } };
+  var comp = "", miUnidad = false, it = f.getParents(), n = 0;
+  while (it.hasNext() && n < 8) { var q = it.next(); if (q.getId() === raiz) { miUnidad = n === 0; break; } if (!comp && !priv(q)) comp = q.getName(); it = q.getParents(); n++; }
+  return { ok: true, existe: true, nombre: f.getName(), url: f.getUrl(), privada: priv(f) && !comp, compartida_en: comp, mi_unidad: miUnidad };
 }
 function tablaItems(items, total) {
   return '<table style="width:100%;border-collapse:collapse;margin:10px 0">' + items.map(function (x) {
