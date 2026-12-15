@@ -200,6 +200,7 @@
     return L.sort(function (a, b) { return a.hora.localeCompare(b.hora); });
   }
   function saludoHoy() {
+    try { if (MNT && !MUESTRA) MNT.limpiar(); } catch (e) {} /* 2.9 · la basura se quita antes de contar el día */
     /* 2.0 · cuenta lo mismo que la tarjeta (sin la rutina) y solo nombra lo que FALTA del día */
     var L0 = delDia(new Date()), hmA = F.pad(new Date().getHours()) + ':' + F.pad(new Date().getMinutes()), L = L0.filter(function (x) { return !x.r.rutina; }), n = L.length, c = S.cfg;
     var F2 = L0.filter(function (x) { return x.hora >= hmA && !x.r.hecho; }), fN = F2.filter(function (x) { return !x.r.rutina; }).length;
@@ -208,7 +209,8 @@
     var voz = franjaSaludo().replace(/^\W+/, '') + ', ' + c.nombre + '. ' + (pres ? 'Soy ' + A() + ', tu asistente personal automático. No soy una persona. ' : '') + (F2.length ? 'Hoy te ' + (F2.length === 1 ? 'queda: ' : 'quedan: ') + F2.slice(0, 4).map(function (x) { return x.r.texto.replace(/^[^\wÁÉÍÓÚÑáéíóúñ¿¡]+/, '') + ' a las ' + x.hora; }).join(', ') + '.' : n ? 'Por hoy ya no te queda nada.' : 'Hoy no tienes nada anotado. Dime, por ejemplo: recuérdame pagar la luz el 15.');
     /* 1.2: lo atrasado y lo que viene en 3 días (pagos, vencimientos, pruebas, reuniones) */
     var at = MOD.atrasados(S), pr = MOD.proximos(S, 3).filter(function (x) { return !x.atraso && MOD.cuanto(x.fecha) !== 'hoy'; });
-    if (at.length) { html += '<br>' + at.slice(0, 2).map(function (x) { return esc(x.texto); }).join('<br>'); voz += ' Quedó pendiente: ' + at.slice(0, 2).map(function (x) { return x.texto.replace(/^[^\wÁÉÍÓÚÑáéíóúñ¿¡]+/, ''); }).join('. ') + '. ¿Lo hacemos hoy?'; html += '<br><small>Quedó pendiente; ¿lo hacemos hoy? 🙂</small>'; } /* 1.10.0 · sin regaños */
+    try { var kA = F.iso(new Date()); if (at.length && localStorage.getItem('asis_atr_dia') === kA) at = []; else if (at.length) localStorage.setItem('asis_atr_dia', kA); } catch (e) {} /* 2.9 · «quedó pendiente» una vez al día */
+    if (at.length) { html += '<br>' + at.slice(0, 2).map(function (x) { return esc(x.texto); }).join('<br>'); voz += ' Quedó pendiente: ' + at.slice(0, 2).map(function (x) { return x.texto.replace(/^[^\wÁÉÍÓÚÑáéíóúñ¿¡]+/, ''); }).join('. ') + '. ¿Lo hacemos hoy?'; html += '<br><small>Quedó pendiente; ¿lo hacemos hoy? 🙂 Si ya lo hiciste, dime «ya pagué» o «ya lo hice».</small>'; } /* 1.10.0 · sin regaños */
     try { var hc = EXT ? EXT.proximosCumple(3) : []; if (hc.length) { html += '<br>🎂 ' + hc.slice(0, 2).map(function (x) { return esc(x.p.nombre) + ' cumple ' + EXT.cuanto(x.d); }).join(' · '); voz += ' Ojo: ' + hc[0].p.nombre + ' cumple años ' + EXT.cuanto(hc[0].d) + '.'; } } catch (e) {}
     if (MNT) { try { var tq = MNT.toque(); html += tq.html; voz += tq.voz; } catch (e) {} } /* 1.10.0 */
     if (pr.length) { html += '<br><small>Próximos días: ' + pr.slice(0, 3).map(function (x) { return esc(x.texto.replace(/^\S+ /, '')) + ' (' + MOD.cuanto(x.fecha) + ')'; }).join(' · ') + '</small>'; }
@@ -1167,6 +1169,11 @@
 
   /* ---------- menú ---------- */
   $('#menuBtn').onclick = function () { $('#menu').hidden = !$('#menu').hidden; };
+  /* 2.9 · el menú se cierra con «⬅️ Volver», tocando fuera o con Esc (antes se quedaba abierto en la computadora) */
+  (function () { var mn = $('#menu'); if (!mn) return; if (!mn.querySelector('.menuVolver')) { var bv = document.createElement('button'); bv.type = 'button'; bv.className = 'menuVolver'; bv.textContent = '⬅️ Volver al inicio'; mn.insertBefore(bv, mn.firstChild); bv.onclick = function () { mn.hidden = true; }; }
+    document.addEventListener('click', function (e) { if (!mn.hidden && !mn.contains(e.target) && !$('#menuBtn').contains(e.target)) mn.hidden = true; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mn.hidden) mn.hidden = true; });
+    mn.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button,a'); if (b && !b.classList.contains('menuVolver') && !/^(menuVer)$/.test(b.className)) setTimeout(function () { mn.hidden = true; }, 60); }); })();
   $('#menu').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; $('#menu').hidden = true; var a = b.dataset.m;
     if (a === 'registro') { verRegistro(); return; }
     if (a === 'avisos') { if (!window.Notification) { aviso('Este navegador no permite notificaciones. Usa «Agregar a mi calendario».'); return; } Notification.requestPermission().then(function (p) { aviso(p === 'granted' ? 'Listo: te aviso con notificación mientras esté abierto' : 'Sin permiso: usa «Agregar a mi calendario»'); }); }

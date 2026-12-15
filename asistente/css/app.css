@@ -325,3 +325,5 @@ body.sencillo .globo{font-size:17px}
 .menu .menuTabla{font-weight:600}
 
 /* 2.3 */ .lst li.paso{opacity:.55}.lst li.paso small{font-size:11px}
+
+/* 2.9 */ .menu .menuVolver{font-weight:700;color:#b8860b;border-bottom:1px solid rgba(184,134,11,.25);border-radius:10px 10px 0 0}
