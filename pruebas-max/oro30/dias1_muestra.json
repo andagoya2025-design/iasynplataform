@@ -1,0 +1,77 @@
+{
+"res": [
+{
+"f": "¿Qué tengo para el miércoles?",
+"r": "📅 Mañana (miércoles 16) tienes: | 09:00 🧪 Pagar la luz | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "¿Qué tengo para hoy día?",
+"r": "📅 Hoy tienes: | 13:45 🧪 Reunión con el contador | 15:30 🧪 Llamar a mamá | 18:00 🧪 Recoger a los niños | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "¿Qué tengo para hoy?",
+"r": "📅 Hoy tienes: | 13:45 🧪 Reunión con el contador | 15:30 🧪 Llamar a mamá | 18:00 🧪 Recoger a los niños | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "¿Qué tengo para el viernes? ¿Qué tengo para el viernes?",
+"r": "📅 El viernes 18 no tienes nada especial anotado. | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "¿Qué tengo para el 30 de diciembre?",
+"r": "📅 El miércoles 30 no tienes nada especial anotado. | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "Para el 30 de diciembre.",
+"r": "📅 El miércoles 30 no tienes nada especial anotado. | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "¿Qué tengo para el 4 de enero 2027?",
+"r": "📅 El lunes 4 de enero no tienes nada especial anotado. | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "¿Qué tengo para el lunes? ¿Qué tengo para el lunes?",
+"r": "📅 El lunes 21 no tienes nada especial anotado. | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "¿Qué tengo para el lunes?",
+"r": "📅 El lunes 21 no tienes nada especial anotado. | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tengo para el 30 de diciembre",
+"r": "📅 El miércoles 30 no tienes nada especial anotado. | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "que tengo para el 30 de diciembre",
+"r": "📅 El miércoles 30 no tienes nada especial anotado. | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "Qué tengo para el 30 de diciembre",
+"r": "📅 El miércoles 30 no tienes nada especial anotado. | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "¿Qué tengo para hoy día",
+"r": "📅 Hoy tienes: | 13:45 🧪 Reunión con el contador | 15:30 🧪 Llamar a mamá | 18:00 🧪 Recoger a los niños | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tengo para hoy dia",
+"r": "📅 Hoy tienes: | 13:45 🧪 Reunión con el contador | 15:30 🧪 Llamar a mamá | 18:00 🧪 Recoger a los niños | Tu rutina: 06:30 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

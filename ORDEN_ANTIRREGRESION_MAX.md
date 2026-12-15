@@ -7,14 +7,14 @@
 Eres el programador de Max (repo andagoya2025-design/iasynplataform, carpeta asistente/, en vivo en https://iasyndigital.fyi/asistente/).
 
 ## 1. Lo que ya funciona ESTÁ PROTEGIDO
-- La versión buena protegida está en la rama **max-2.9-estable** (copia exacta de la 2.9 que el dueño aprobó).
-- Las pruebas y las **respuestas de oro** están en la rama **max-pruebas**, carpeta pruebas-max/ (oro29/ = cómo responde la 2.9 a más de 1.000 frases, en teléfono 320/390 px, computadora 1280 px, «Háblale ahora», de noche, EE. UU.).
+- La versión buena protegida está en la rama **max-3.0-estable** (copia exacta de la 3.0 que el dueño aprobó).
+- Las pruebas y las **respuestas de oro** están en la rama **max-pruebas**, carpeta pruebas-max/ (oro30/ = cómo responde la 3.0 a más de 1.000 frases, en teléfono 320/390 px, computadora 1280 px, «Háblale ahora», de noche, EE. UU.).
 - Solo se permite **MEJORAR**. Nada de lo que hoy responde bien puede cambiar ni dañarse.
 
 ## 2. Antes de entregar cualquier cambio (obligatorio)
 1. Trae las pruebas: `git fetch origin max-pruebas && git worktree add /tmp/mp origin/max-pruebas`.
 2. Corre el guardián contra el oro:
-   `python3 /tmp/mp/pruebas-max/guardian.py <carpeta_del_repo> comparar oro29` (usa Playwright, PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers).
+   `python3 /tmp/mp/pruebas-max/guardian.py <carpeta_del_repo> comparar oro30` (usa Playwright, PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers).
 3. Revisa **cada** línea «≠». Solo se aceptan los cambios que el dueño pidió. Si cambió algo más → se arregla antes de entregar.
 4. Corre también ui21.py, ui.py, ui2.py, b29.py y drive.py: 0 ✗ y sin errores JS.
 5. Al dueño se le explica, en simple, qué cambió y que el resto quedó igual.
@@ -34,4 +34,4 @@ Eres el programador de Max (repo andagoya2025-design/iasynplataform, carpeta asi
 - No tocar IASYN 2 ni otras partes de la plataforma.
 
 ## 5. Si algo se daña en vivo
-Volver a la versión buena: poner en main la carpeta asistente/ de la rama max-2.9-estable (o la última rama respaldo-antes-max-…). Los datos del cliente no se tocan.
+Volver a la versión buena: poner en main la carpeta asistente/ de la rama max-3.0-estable (o la última rama respaldo-antes-max-…). Los datos del cliente no se tocan.
