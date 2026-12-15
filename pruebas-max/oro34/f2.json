@@ -1,0 +1,27 @@
+{
+"res": [
+{
+"f": "para navidad comprar el pavo",
+"r": "✅ Listo. El viernes 25 a las 09:00 te recuerdo comprar el pavo. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "mañana comprar las cosas para la cena de navidad",
+"r": "✅ Anotado. Mañana a las 09:00 te recuerdo comprar las cosas para la cena de navidad. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el día de la madre llevar flores a mi mamá",
+"r": "✅ Hecho. El domingo 9 de mayo a las 09:00 te recuerdo llevar flores a tu mamá. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "en carnaval viajar a la playa",
+"r": "✅ Anotado. El lunes 8 de febrero a las 09:00 te recuerdo viajar a la playa. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

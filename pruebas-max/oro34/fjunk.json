@@ -1,0 +1,37 @@
+{
+"res": [
+{
+"f": "no tengo que pagar de luz",
+"r": "🤔 ¿Quieres que te lo recuerde? «No tengo que pagar de luz» | Si era una pregunta, no guardo nada. | ⏰ Sí, recuérdamelo | ❌ No, era una pregunta",
+"ok": true
+},
+{
+"f": "o sea no entiendo cuándo tengo que pagar la luz",
+"r": "💡 Todavía no tengo anotado cuándo pagas la luz. Dime, por ejemplo: «la luz la pago el 20, 15 dólares» y te aviso cada mes.",
+"ok": true
+},
+{
+"f": "no yo te estoy preguntando que cuándo tengo que pagar la luz",
+"r": "💡 Todavía no tengo anotado cuándo pagas la luz. Dime, por ejemplo: «la luz la pago el 20, 15 dólares» y te aviso cada mes.",
+"ok": true
+},
+{
+"f": "pero cómo te voy a decir enséñate",
+"r": "🧠 Así: di «enséñate» y después lo que quieres que aprenda. Por ejemplo: «enséñate: el wifi es Casa2025» o «mi esposa se llama Ana». Luego me preguntas «¿cuál es el wifi?» o «¿cómo se llama mi esposa?» y te respondo.",
+"ok": true
+},
+{
+"f": "tengo que ir al banco",
+"r": "✅ Listo, te recuerdo ir al banco hoy a las 16:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "necesito llamar a mi mamá",
+"r": "✅ Listo, te recuerdo llamar a tu mamá hoy a las 16:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}
