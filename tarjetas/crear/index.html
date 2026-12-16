@@ -872,6 +872,7 @@ function coloresDeLogo(src) {
 function imagen(input, W, H, campo) {
   input.addEventListener('change', () => {
     const f = input.files[0]; if (!f) return;
+    if (f.size > 40e6) { say('Esa foto es demasiado pesada (más de 40 MB). Elige otra o tómala con menos resolución.'); input.value = ''; return; } /* 1.10.18 */
     const img = new Image();
     img.onload = () => {
       if (campo === 'logo') FOTO0 = img; /* 1.10.7 · se guarda la foto original (en memoria) para recortarla si cambia a/desde «Profesional» */
@@ -1006,12 +1007,13 @@ function pintarGal() {
 }
 function achicar(f) {
   return new Promise((ok, mal) => {
+    if (f && f.size > 40e6) { const e = new Error('grande'); e.grande = true; mal(e); return; } /* 1.10.18 · foto de más de 40 MB: no se procesa (celulares viejos se traban) */
     const img = new Image();
     img.onload = () => {
       try {
-        const k = Math.min(1, 1200 / img.width, 900 / img.height), W = Math.round(img.width * k), H = Math.round(img.height * k);
+        const k = Math.min(1, 1080 / img.width, 810 / img.height) /* 1.10.18 · antes 1200×900 */, W = Math.round(img.width * k), H = Math.round(img.height * k);
         const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(img, 0, 0, W, H);
-        let q = .82, u = c.toDataURL('image/jpeg', q); while (u.length > 400000 && q > .5) { q -= .08; u = c.toDataURL('image/jpeg', q); }
+        let q = .82, u = c.toDataURL('image/jpeg', q); while (u.length > 200000 && q > .45) { q -= .07; /* 1.10.18 · ~150 KB por foto (antes ~300 KB) */ u = c.toDataURL('image/jpeg', q); }
         URL.revokeObjectURL(img.src); ok(u);
       } catch (e) { mal(e); }
     };
@@ -1024,13 +1026,13 @@ async function agregarGal(inp) {
   const libres = GAL_MAX - (D.galeria || []).length, F = [...inp.files].slice(0, Math.max(0, libres));
   if (!F.length) { if (libres <= 0) say(`Ya tienes ${GAL_MAX} fotos. Quita una para agregar otra.`); return; }
   say(F.length > 1 ? `Preparando ${F.length} fotos…` : 'Preparando tu foto…');
-  const nuevas = []; let fallas = 0;
-  for (const f of F) { try { nuevas.push(await achicar(f)); } catch (e) { fallas++; } }
+  const nuevas = []; let fallas = 0, grandes = 0;
+  for (const f of F) { try { nuevas.push(await achicar(f)); } catch (e) { if (e && e.grande) grandes++; else fallas++; } }
   D.galeria = (D.galeria || []).concat(nuevas).slice(0, GAL_MAX); const total = inp.files.length; inp.value = '';
   if (nuevas.length) pend.galeria = 1;
   pintarGal(); render();
   const sobra = total > F.length;
-  say(fallas ? 'Una foto no se pudo leer. Prueba con otra.' : sobra ? `Agregamos ${nuevas.length}: el máximo es ${GAL_MAX}.` : plan === 'elite' ? '📸 Fotos listas en tu galería' : '📸 Fotos guardadas · salen con Premium Elite');
+  say(grandes ? 'Una foto es demasiado pesada (más de 40 MB). Elige otra o tómala con menos resolución.' : fallas ? 'Una foto no se pudo leer. Prueba con otra.' : sobra ? `Agregamos ${nuevas.length}: el máximo es ${GAL_MAX}.` : plan === 'elite' ? '📸 Fotos listas en tu galería' : '📸 Fotos guardadas · salen con Premium Elite');
 }
 $('fGal').addEventListener('change', () => agregarGal($('fGal')));
 $('fGalCam').addEventListener('change', () => agregarGal($('fGalCam')));
