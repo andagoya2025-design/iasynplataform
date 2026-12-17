@@ -1,0 +1,27 @@
+{
+"res": [
+{
+"f": "recuérdame pagar el internet el 31 a las 10",
+"r": "✅ Listo. El jueves 31 a las 10:00 te recuerdo pagar el internet. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔁 Cada mes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué tengo el 31",
+"r": "📅 El jueves 31 (🎆 Fin de año) tienes: | 10:00 💳 Pagar el internet | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "recuérdame la cuota el 30 a las 9",
+"r": "✅ Anotado. El miércoles 30 a las 09:00 te recuerdo la cuota. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔁 Cada mes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame algo el 15 a las 10",
+"r": "📝 ¿Qué tienes el martes 15? Dímelo y te lo recuerdo.",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

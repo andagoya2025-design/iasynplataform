@@ -1,0 +1,112 @@
+{
+"res": [
+{
+"f": "qué tengo hoy",
+"r": "📅 Hoy (🎆 Fin de año) no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tengo mañana",
+"r": "📅 Mañana (viernes 1 · 🎆 Año Nuevo, feriado) no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "recuérdame llamar a Juan mañana a las 9",
+"r": "✅ Listo. Mañana a las 09:00 te recuerdo llamar a Juan. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame pagar la luz el 15",
+"r": "✅ Anotado. El viernes 15 de enero a las 09:00 te recuerdo pagar la luz. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔁 Cada mes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame la cita el 31",
+"r": "✅ Hecho. El domingo 31 de enero a las 09:00 te recuerdo la cita. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 🩺 Es una cita: también te aviso el día anterior y 1 hora antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame el cumpleaños de Ana el 29 de febrero",
+"r": "✅ Anotado. El lunes 1 de marzo a las 09:00 te recuerdo el cumpleaños de Ana. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔔 Un día antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame pagar el arriendo cada mes el 31",
+"r": "✅ Hecho. Cada mes, el 31, a las 09:00 te recuerdo pagar el arriendo. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame tomar agua en 30 minutos",
+"r": "✅ Listo. Mañana a las 00:00 te recuerdo tomar agua. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔁 Cada mes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame la reunión a las 12 de la noche",
+"r": "✅ Hecho. Hoy a las 23:59 te recuerdo la reunión. | 💼 Te aviso 15 minutos antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame ir al gimnasio el lunes a las 7",
+"r": "✅ Listo. El lunes 4 de enero a las 07:00 te recuerdo ir al gimnasio. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🌇 Era de la tarde | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué tengo la próxima semana",
+"r": "📅 La próxima semana: | Lunes 4: 07:00 Ir al gimnasio",
+"ok": true
+},
+{
+"f": "qué tengo este mes",
+"r": "🗓️ Diciembre · 1 cosa | jue 31: 23:59 La reunión | Sin contar lo de todos los días.",
+"ok": true
+},
+{
+"f": "qué tengo el próximo mes",
+"r": "🗓️ Enero · 6 cosas | vie 1: 00:00 Tomar agua · 09:00 Llamar a Juan | lun 4: 07:00 Ir al gimnasio | vie 15: 09:00 Pagar la luz | dom 31: 09:00 La cita · 09:00 Pagar el arriendo | Sin contar lo de todos los días.",
+"ok": true
+},
+{
+"f": "recuérdame comprar regalos el 24 de diciembre",
+"r": "✅ Anotado. El viernes 24 de diciembre de 2027 a las 09:00 te recuerdo comprar regalos. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame la fiesta el 1 de enero a las 10",
+"r": "✅ Hecho. Mañana a las 10:00 te recuerdo la fiesta. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué tengo el fin de semana",
+"r": "🏖️ Tu fin de semana | Pasado mañana: libre | El domingo 3 de enero: libre",
+"ok": true
+},
+{
+"f": "mis recordatorios",
+"r": "Tus recordatorios: | Llamar a Juan · mañana a las 09:00 🗑️ | Pagar la luz · el viernes 15 de enero a las 09:00 🗑️ | La cita · el domingo 31 de enero a las 09:00 🗑️ | El cumpleaños de Ana · el lunes 1 de marzo a las 09:00 🗑️ | Pagar el arriendo · cada mes, el 31, a las 09:00 🗑️ | Tomar agua · mañana a las 00:00 🗑️ | La reunión · hoy a las 23:59 🗑️ | Ir al gimnasio · el lunes 4 de enero a las 07:00 🗑️ | Comprar regalos · el viernes 24 de diciembre de 2027 a las 09:00 🗑️ | La fiesta · mañana a las 10:00 🗑️",
+"ok": true
+},
+{
+"f": "resumen de la semana",
+"r": "📊 Tu semana | ✅ Cumpliste 0 cosas | 💵 Gastaste $0.00 | 🗓️ Próximos 7 días: 4 · Tomar agua · Llamar a Juan · La fiesta | 📲 Mandar mi semana",
+"ok": true
+},
+{
+"f": "cuánto gasté este mes",
+"r": "💵 Este mes no tienes gastos anotados. Dime, por ejemplo: «gasté 5 dólares en almuerzo».",
+"ok": true
+},
+{
+"f": "gasté 10 dólares en taxi",
+"r": "💵 Anoté $10.00 en taxi (🚌 Transporte). | Esta semana llevas $10.00. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "cuánto gasté hoy",
+"r": "💵 Hoy llevas $10.00 (1 gasto): | 🚌 Transporte · $10.00 (100%) | Últimos: $10.00 taxi 🗑️",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

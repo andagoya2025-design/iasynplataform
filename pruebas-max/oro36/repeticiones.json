@@ -1,0 +1,67 @@
+{
+"res": [
+{
+"f": "recuérdame los fines de semana a las 8 regar las plantas",
+"r": "✅ Listo. Los fines de semana a las 08:00 te recuerdo regar las plantas. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame cada 15 días cortarme el pelo",
+"r": "✅ Anotado. Cada 15 días a las 09:00 (desde hoy) te recuerdo cortarme el pelo. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame cada año el aniversario el 10 de junio a las 8",
+"r": "✅ Hecho. Cada año, el 10 de junio, a las 08:00 te recuerdo el aniversario. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué tengo el sábado",
+"r": "📅 Pasado mañana (sábado 19) tienes: | 08:00 🏠 Regar las plantas | Tu rutina: 06:00 levantarte",
+"ok": true
+},
+{
+"f": "qué tengo el domingo",
+"r": "📅 El domingo 20 tienes: | 08:00 🏠 Regar las plantas | Tu rutina: 06:00 levantarte",
+"ok": true
+},
+{
+"f": "qué tengo el lunes",
+"r": "📅 El lunes 21 no tienes nada especial anotado. | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tengo el 1 de enero",
+"r": "📅 El viernes 1 de enero (🎆 Año Nuevo, feriado) tienes: | 09:00 Cortarme el pelo | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tengo el 10 de junio",
+"r": "📅 El jueves 10 de junio tienes: | 08:00 El aniversario | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "mis recordatorios",
+"r": "Tus recordatorios: | Regar las plantas · los fines de semana a las 08:00 🗑️ | Cortarme el pelo · cada 15 días a las 09:00 (desde hoy) 🗑️ | El aniversario · cada año, el 10 de junio, a las 08:00 🗑️",
+"ok": true
+},
+{
+"f": "recuérdame este fin de semana lavar el carro",
+"r": "✅ Anotado. El sábado 19 a las 09:00 te recuerdo lavar el carro. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame tomar la pastilla a las 8 y a las 8 de la noche",
+"r": "✅ Hecho. Mañana a las 08:00 te recuerdo tomar la pastilla. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer || ✅ Listo. Hoy a las 20:00 te recuerdo tomar la pastilla. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame el medicamento todos los días a las 7 y a las 19",
+"r": "✅ Hecho. Todos los días a las 07:00 te recuerdo el medicamento. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer || ✅ Listo. Todos los días a las 19:00 te recuerdo el medicamento. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

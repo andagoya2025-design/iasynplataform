@@ -1,0 +1,107 @@
+{
+"res": [
+{
+"f": "quiero registrar datos de mis estudios",
+"r": "✍️ Listo, vamos a anotar los datos de tus estudios. Te hago unas preguntas cortas. || 🎓 ¿Qué materias tienes? Dímelas separadas por coma. | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "¿Qué notas tengo en vehículo?",
+"r": "⏸️ Pauso las preguntas para responderte. Dime «sigamos» cuando quieras continuar. | ▶️ Seguir con las preguntas || 🚗 Todavía no tengo los datos de tu vehículo. Con la placa y el kilometraje te aviso la matrícula y el cambio de aceite. | ➕ Agregar tu vehículo | 🎙️ Pregúntame",
+"ok": true
+},
+{
+"f": "Quiero registrar en vehículo.",
+"r": "✍️ Listo, vamos a anotar los datos de tu vehículo. Te hago unas preguntas cortas. || 🚗 ¿Cuál es la placa de tu vehículo? | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "ABC-1234",
+"r": "✓ placa ABC-1234 | ¿Qué marca y modelo es? Por ejemplo: «Chevrolet Aveo 2015». | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "No, quiero registrar en vehículos.",
+"r": "✍️ Listo, vamos a anotar los datos de tu vehículo. Te hago unas preguntas cortas. || 🧠 Ya tengo: placa ABC-1234 ✓ | ¿Qué marca y modelo es? Por ejemplo: «Chevrolet Aveo 2015». | ✏️ Cambiar algo | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "quiero registrar datos de la universidad",
+"r": "✍️ Listo, vamos a anotar los datos de tus estudios. Te hago unas preguntas cortas. || 🎓 ¿Qué materias tienes? Dímelas separadas por coma. | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "Necesito registrar datos en vehículo.",
+"r": "✍️ Listo, vamos a anotar los datos de tu vehículo. Te hago unas preguntas cortas. || 🧠 Ya tengo: placa ABC-1234 ✓ | ¿Qué marca y modelo es? Por ejemplo: «Chevrolet Aveo 2015». | ✏️ Cambiar algo | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "quiero registrar datos de mi trabajo",
+"r": "✍️ Listo, vamos a anotar los datos de tu trabajo. Te hago unas preguntas cortas. || 💼 ¿En qué empresa o lugar trabajas? | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "Qué verga.",
+"r": "⏸️ Pauso las preguntas para responderte. Dime «sigamos» cuando quieras continuar. | ▶️ Seguir con las preguntas || 🙏 Perdón por la confusión, todavía estoy aprendiendo a entenderte. Dime con calma qué querías, o toca un botón: | 📅 ¿Qué tengo hoy? | ❓ ¿Qué puedes hacer?",
+"ok": true
+},
+{
+"f": "registrar mi vehículo",
+"r": "✍️ Listo, vamos a anotar los datos de tu vehículo. Te hago unas preguntas cortas. || 🧠 Ya tengo: placa ABC-1234 ✓ | ¿Qué marca y modelo es? Por ejemplo: «Chevrolet Aveo 2015». | ✏️ Cambiar algo | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "anota el carro necesita aceite",
+"r": "📝 Anotado: «el carro necesita aceite». Dime «mis notas» para verlas.",
+"ok": true
+},
+{
+"f": "anota que el carro necesita aceite",
+"r": "📝 Anotado: «el carro necesita aceite». Dime «mis notas» para verlas.",
+"ok": true
+},
+{
+"f": "guarda en la lista leche",
+"r": "🛒 Agregué Leche a tu lista de compras. Tienes 1 cosa. | 🛒 Ver lista",
+"ok": true
+},
+{
+"f": "recuérdame pagar la luz el 15",
+"r": "✅ Listo. El viernes 15 de enero a las 09:00 te recuerdo pagar la luz. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔁 Cada mes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "agrega mi carro",
+"r": "✍️ Listo, vamos a anotar los datos de tu vehículo. Te hago unas preguntas cortas. || 🧠 Ya tengo: placa ABC-1234 ✓ | ¿Qué marca y modelo es? Por ejemplo: «Chevrolet Aveo 2015». | ✏️ Cambiar algo | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "mi vehículo",
+"r": "🚗 Mi carro · ABC-1234 | 🗂️ Ver vehículo",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

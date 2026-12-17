@@ -1,0 +1,127 @@
+{
+"res": [
+{
+"f": "quiero registrar datos de mis estudios",
+"r": "✍️ Listo, vamos a anotar los datos de tus estudios. Te hago unas preguntas cortas. || 🎓 ¿Qué materias tienes? Dímelas separadas por coma. | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "registrar datos de la universidad",
+"r": "✍️ Listo, vamos a anotar los datos de tus estudios. Te hago unas preguntas cortas. || 🎓 ¿Qué materias tienes? Dímelas separadas por coma. | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "guarda los datos de mis materias",
+"r": "✍️ Listo, vamos a anotar los datos de tus estudios. Te hago unas preguntas cortas. || 🎓 ¿Qué materias tienes? Dímelas separadas por coma. | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "quiero registrar datos del colegio",
+"r": "✍️ Listo, vamos a anotar los datos de tus estudios. Te hago unas preguntas cortas. || 🎓 ¿Qué materias tienes? Dímelas separadas por coma. | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "quiero registrar datos de mi trabajo",
+"r": "✍️ Listo, vamos a anotar los datos de tu trabajo. Te hago unas preguntas cortas. || 💼 ¿En qué empresa o lugar trabajas? | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "registrar datos del trabajo",
+"r": "✍️ Listo, vamos a anotar los datos de tu trabajo. Te hago unas preguntas cortas. || 💼 ¿En qué empresa o lugar trabajas? | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "guarda los datos de mi empresa",
+"r": "✍️ Listo, vamos a anotar los datos de tu trabajo. Te hago unas preguntas cortas. || 💼 ¿En qué empresa o lugar trabajas? | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "quiero registrar datos de mis servicios",
+"r": "✍️ Listo, vamos a anotar los datos de tus servicios. Te hago unas preguntas cortas. || 💡 ¿Qué servicios pagas cada mes? Dime, por ejemplo: luz, agua e internet. | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "registrar datos de servicios básicos",
+"r": "✍️ Listo, vamos a anotar los datos de tus servicios. Te hago unas preguntas cortas. || 💡 ¿Qué servicios pagas cada mes? Dime, por ejemplo: luz, agua e internet. | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "quiero registrar los datos de la luz",
+"r": "✍️ Listo, vamos a anotar los datos de tus servicios. Te hago unas preguntas cortas. || 💡 ¿Qué servicios pagas cada mes? Dime, por ejemplo: luz, agua e internet. | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "anota los datos del internet",
+"r": "✍️ Listo, vamos a anotar los datos de tus servicios. Te hago unas preguntas cortas. || 💡 ¿Qué servicios pagas cada mes? Dime, por ejemplo: luz, agua e internet. | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+},
+{
+"f": "quiero registrar datos de la moto",
+"r": "✍️ Listo, vamos a anotar los datos de tu vehículo. Te hago unas preguntas cortas. || 🚗 ¿Cuál es la placa de tu vehículo? | ⏭️ Saltar | ✋ Terminar",
+"ok": true
+},
+{
+"f": "salir",
+"r": "👍 Está bien. Seguimos cuando quieras: dime «pregúntame» o toca 🗂️ Mis cosas.",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

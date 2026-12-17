@@ -1,0 +1,97 @@
+{
+"res": [
+{
+"f": "mi carro es un Nissan Qashqai",
+"r": "🚗 Anoté: tu carro es Nissan Qashqai ✓ | 🗂️ Ver vehículo",
+"ok": true
+},
+{
+"f": "la placa es GS 7626",
+"r": "🚗 Anoté la placa GS-7626 ✓",
+"ok": true
+},
+{
+"f": "Quiero que elimines el número de placa de mi carro.",
+"r": "🗑️ Listo, borré la placa de tu carro (GS-7626). | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "deshacer",
+"r": "↩️ Listo, lo dejé como estaba.",
+"ok": true
+},
+{
+"f": "¿Cuál es la placa de mi carro?",
+"r": "🚗 La placa de tu carro es GS-7626.",
+"ok": true
+},
+{
+"f": "Necesito que la elimines.",
+"r": "🗑️ Listo, borré la placa de tu carro (GS-7626). | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "¿Cuál es la placa de mi carro?",
+"r": "🚗 Todavía no tengo la placa de tu carro. Dímela así: «la placa es ABC-1234» y la guardo.",
+"ok": true
+},
+{
+"f": "la placa es GSZ 7626",
+"r": "🚗 Anoté la placa GSZ-7626 ✓",
+"ok": true
+},
+{
+"f": "Quiero que elimines la placa del carro.",
+"r": "🗑️ Listo, borré la placa de tu carro (GSZ-7626). | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "Quiero cambiar la placa del carro.",
+"r": "🚗 Dime la placa nueva, así: «la placa es ABC-1234».",
+"ok": true
+},
+{
+"f": "la placa es GSZ-7626",
+"r": "🚗 Anoté la placa GSZ-7626 ✓",
+"ok": true
+},
+{
+"f": "sí",
+"r": "👍 Aquí estoy. Dime.",
+"ok": true
+},
+{
+"f": "Quiero que anotes algo en trabajo.",
+"r": "✍️ ¿Qué anoto en tu trabajo? Dímelo, por ejemplo: «reunión con el jefe el lunes a las 10», «mi sueldo es 800», «entro a las 8 y salgo a las 5». | 🎙️ Pregúntame los datos",
+"ok": true
+},
+{
+"f": "Necesito registrar algo en trabajo.",
+"r": "✍️ ¿Qué anoto en tu trabajo? Dímelo, por ejemplo: «reunión con el jefe el lunes a las 10», «mi sueldo es 800», «entro a las 8 y salgo a las 5». | 🎙️ Pregúntame los datos",
+"ok": true
+},
+{
+"f": "necesito anotar algo en estudios",
+"r": "✍️ ¿Qué anoto en tus estudios? Dímelo, por ejemplo: «prueba de matemáticas el viernes», «mi materia es estadística». | 🎙️ Pregúntame los datos",
+"ok": true
+},
+{
+"f": "mis recordatorios",
+"r": "Todavía no tienes recordatorios.",
+"ok": true
+},
+{
+"f": "tengo que ir al banco",
+"r": "✅ Listo, te recuerdo ir al banco hoy a las 18:40. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "necesito comprar pan",
+"r": "✅ Listo, te recuerdo comprar pan hoy a las 18:40. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}

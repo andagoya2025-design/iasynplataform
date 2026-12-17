@@ -1,0 +1,712 @@
+{
+"res": [
+{
+"f": "RECUERDAME LLAMAR A MI MAMA MAÑANA A LAS 8",
+"r": "✅ Listo. Mañana a las 08:00 te recuerdo llamar a tu mama. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuerdame llamar a mi mama manana a las 8",
+"r": "👍 Ya lo tienes: Llamar a tu mama mañana a las 08:00. No lo repito.",
+"ok": true
+},
+{
+"f": "recuérdame tomar la pastilla cada 8 horas",
+"r": "💊 Listo, te recuerdo tomar la pastilla cada 8 horas, todos los días: 00:10 · 08:10 · 16:10. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame tomar la pastilla cada 8 horas desde las 6",
+"r": "💊 Listo, te recuerdo tomar la pastilla cada 8 horas, todos los días: 06:00 · 14:00 · 22:00. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame el medicamento todos los días a las 7 y a las 19",
+"r": "✅ Anotado. Todos los días a las 07:00 te recuerdo el medicamento. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer || ✅ Listo. Todos los días a las 19:00 te recuerdo el medicamento. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame en 2 horas sacar la ropa",
+"r": "✅ Hecho. Hoy a las 10:10 te recuerdo sacar la ropa. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "dentro de 15 minutos recuérdame apagar la cocina",
+"r": "✅ Listo. Hoy a las 08:25 te recuerdo apagar la cocina. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame el otro lunes ir al banco",
+"r": "✅ Anotado. El lunes 21 a las 09:00 te recuerdo ir al banco. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🗺️ Ver en el mapa | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame pasado mañana en la tarde llamar al doctor",
+"r": "✅ Hecho. El sábado 19 a las 15:00 te recuerdo llamar al doctor. | 🩺 Es una cita: también te aviso el día anterior y 1 hora antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame el viernes en la noche ver la película",
+"r": "✅ Listo. Mañana a las 20:00 te recuerdo ver la película. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame a las 3 y media pagar el agua",
+"r": "✅ Hecho. Hoy a las 15:30 te recuerdo pagar el agua. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔁 Cada mes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame a las 3:45 de la tarde la reunión",
+"r": "✅ Listo. Hoy a las 15:45 te recuerdo la reunión. | 💼 Te aviso 15 minutos antes. | ⚠️ Ojo: ese día ya tienes Pagar el agua a las 15:30. ¿Lo pongo a las 16:45? Dime «a las 16:45». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame a las quince horas la reunión",
+"r": "✅ Anotado. Hoy a las 15:00 te recuerdo la reunión. | 💼 Te aviso 15 minutos antes. | ⚠️ Ojo: ese día ya tienes Pagar el agua a las 15:30. ¿Lo pongo a las 16:30? Dime «a las 16:30». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame al mediodía almorzar",
+"r": "✅ Listo. Hoy a las 12:00 te recuerdo almorzar. | 📌 Ese día ya tienes 6 cosas. Si quieres, dime «ordena mi día» ese día. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame a la medianoche apagar el router",
+"r": "✅ Hecho. Hoy a las 23:59 te recuerdo apagar el router. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame cada lunes sacar la basura",
+"r": "✅ Listo. Cada lunes a las 09:00 te recuerdo sacar la basura. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame de lunes a viernes a las 6 levantarme",
+"r": "✅ Anotado. De lunes a viernes a las 06:00 te recuerdo ir a levantarme. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame los fines de semana regar las plantas",
+"r": "✅ Listo. Los fines de semana a las 09:00 te recuerdo regar las plantas. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame cada 15 días cortarme el pelo",
+"r": "✅ Hecho. Cada 15 días a las 09:00 (desde hoy) te recuerdo cortarme el pelo. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame cada año el aniversario el 10 de junio",
+"r": "✅ Anotado. Cada año, el 10 de junio, a las 09:00 te recuerdo el aniversario. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "tengo cita con el dentista el jueves a las 4",
+"r": "✅ Listo. Hoy a las 16:00 te recuerdo cita con el dentista. | 🩺 Es una cita: también te aviso el día anterior y 1 hora antes. | ⚠️ Ojo: ese día ya tienes Pagar el agua a las 15:30. ¿Lo pongo a las 17:00? Dime «a las 17:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "tengo cita médica el 20 a las 10 en el IESS",
+"r": "✅ Anotado. El domingo 20 a las 10:00 te recuerdo cita médica en el IESS. | 🩺 Es una cita: también te aviso el día anterior y 1 hora antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🗺️ Ver en el mapa | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "mañana tengo que ir al registro civil",
+"r": "✅ Listo, te recuerdo ir al registro civil mañana a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "el lunes tengo que llevar el carro al taller",
+"r": "✅ Listo, te recuerdo llevar el carro al taller el lunes 21 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "tengo que pagar la tarjeta el 25",
+"r": "✅ Listo, te recuerdo pagar la tarjeta el viernes 25 a las 09:00. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "debo llamar al plomero",
+"r": "✅ Listo, te recuerdo llamar al plomero hoy a las 09:10. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "hay que comprar gas",
+"r": "✅ Listo, te recuerdo comprar gas hoy a las 09:10. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "no olvides que el sábado es la fiesta de Pedro",
+"r": "✅ Hecho. El sábado 19 a las 09:00 te recuerdo fiesta de Pedro. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | 🔔 Un día antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "cambia la cita del dentista para el viernes",
+"r": "✏️ Listo, lo cambié: Cita con el dentista · mañana a las 16:00. | ↩️ Como estaba",
+"ok": true
+},
+{
+"f": "mueve la reunión a las 5",
+"r": "👌 Listo, moví La reunión: hoy a las 17:00. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "pásalo para mañana",
+"r": "✏️ Listo, lo cambié: Fiesta de Pedro · mañana a las 09:00. | ↩️ Como estaba",
+"ok": true
+},
+{
+"f": "cancela la cita del dentista",
+"r": "🗑️ Listo, borré 🩺 Cita con el dentista · mañana a las 16:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "borra el recordatorio del banco",
+"r": "🗑️ Listo, borré Ir al banco · el lunes 21 a las 09:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "ya fui al banco",
+"r": "✅ Perfecto. Lo anoté en tu historial de hoy: «Fui al banco». | 🗒️ Ver mi historial",
+"ok": true
+},
+{
+"f": "listo, ya llamé a mamá",
+"r": "👏 ¡Bien hecho! Quité «Llamar a mi mama».",
+"ok": true
+},
+{
+"f": "hecho",
+"r": "👍 ¡Bien! ¿Qué terminaste? Dímelo así: «ya fui al banco» o «ya pagué la luz», y lo marco como hecho.",
+"ok": true
+},
+{
+"f": "ya lo hice",
+"r": "👍 ¡Bien! ¿Qué terminaste? Dímelo así: «ya fui al banco» o «ya pagué la luz», y lo marco como hecho.",
+"ok": true
+},
+{
+"f": "posponlo 10 minutos",
+"r": "No te entendí 🤔. Prueba con «recuérdame…», «anota…», «¿qué tengo hoy?» o toca 🗂️ Mis cosas. Si quieres enseñarme, dime «enséñate: …». | ⏰ Recordatorio | 📝 Nota | 🧠 Un dato | ❓ Ayuda",
+"ok": true
+},
+{
+"f": "avísame en 5 minutos otra vez",
+"r": "✅ Listo. Hoy a las 08:15 te recuerdo otra vez. | ⚠️ Ojo: ese día ya tienes Apagar la cocina a las 08:25. ¿Lo pongo a las 09:25? Dime «a las 9:25». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "anota que la clave del wifi es Casa2025",
+"r": "🧠 ¡Aprendido! Cuando me preguntes por la clave del wifi te diré: «La clave del wifi es Casa2025». | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "cuál es la clave del wifi",
+"r": "🧠 La clave del wifi es Casa2025",
+"ok": true
+},
+{
+"f": "anota que el número de Juan es 0991234567",
+"r": "🧠 ¡Aprendido! Cuando me preguntes por el número de Juan te diré: «El número de Juan es 0991234567». | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "cuál es el número de Juan",
+"r": "🧠 El número de Juan es 0991234567",
+"ok": true
+},
+{
+"f": "el cumpleaños de mi mamá es el 3 de mayo",
+"r": "🎂 Guardé el cumpleaños de tu mamá: 3 de mayo (en 137 días). Ese día te aviso. Si me dices su número, te dejo listo el WhatsApp. | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "cuándo es el cumpleaños de mi mamá",
+"r": "🎂 El cumpleaños de tu mamá es el 3 de mayo (en 137 días).",
+"ok": true
+},
+{
+"f": "mi tipo de sangre es O positivo",
+"r": "🧠 ¡Aprendido! Cuando me preguntes por tu tipo de sangre te diré: «Tu tipo de sangre es O positivo». | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "cuál es mi tipo de sangre",
+"r": "🧠 Tu tipo de sangre es O positivo",
+"ok": true
+},
+{
+"f": "guarda que dejé el carro en el piso 3",
+"r": "📝 Anotado: «dejé el carro en el piso 3». Dime «mis notas» para verlas.",
+"ok": true
+},
+{
+"f": "dónde dejé el carro",
+"r": "📝 Lo anotaste así: «dejé el carro en el piso 3».",
+"ok": true
+},
+{
+"f": "mis notas",
+"r": "Tus notas: | dejé el carro en el piso 3 🗑️ | 📅 Hoy (17/12): Fui al banco 🗑️",
+"ok": true
+},
+{
+"f": "borra la nota del wifi",
+"r": "🧹 Listo, olvidé «La clave del wifi es Casa2025». | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "agrega leche, pan y huevos a la lista",
+"r": "🛒 Agregué Leche, Pan, Huevos a tu lista de compras. Tienes 3 cosas. | 🛒 Ver lista",
+"ok": true
+},
+{
+"f": "qué me falta comprar",
+"r": "🛒 Tu lista de compras: | ⬜ Leche | ⬜ Pan | ⬜ Huevos | Toca ⬜ o dime «ya compré…». | 📲 Enviar por WhatsApp | 🗑️ Vaciar lista",
+"ok": true
+},
+{
+"f": "ya compré la leche",
+"r": "✅ Taché Leche. Te faltan 2.",
+"ok": true
+},
+{
+"f": "borra el pan de la lista",
+"r": "✅ Taché Pan. Te faltan 1.",
+"ok": true
+},
+{
+"f": "vacía la lista",
+"r": "🧹 Vacié tu lista de compras (3).",
+"ok": true
+},
+{
+"f": "agrega 2 kilos de arroz",
+"r": "🛒 Agregué 2 kilos de arroz a tu lista de compras. Tienes 1 cosa. | 🛒 Ver lista",
+"ok": true
+},
+{
+"f": "gasté 3.50 en almuerzo",
+"r": "💵 Anoté $3.50 en almuerzo (🍽️ Comida). | Esta semana llevas $3.50. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "gasté 20 en el super",
+"r": "💵 Anoté $20.00 en super (🏠 Casa). | Esta semana llevas $23.50. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "pagué 15 dólares de taxi",
+"r": "💵 Anoté $15.00 en taxi (🚌 Transporte). | Esta semana llevas $38.50. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "cuánto gasté esta semana",
+"r": "💵 Esta semana llevas $38.50 (3 gastos): | 🏠 Casa · $20.00 (52%) | 🚌 Transporte · $15.00 (39%) | 🍽️ Comida · $3.50 (9%) | Últimos: $15.00 taxi 🗑️ · $20.00 super 🗑️ · $3.50 almuerzo 🗑️",
+"ok": true
+},
+{
+"f": "en qué gasto más",
+"r": "💵 Este mes llevas $38.50 (3 gastos): | 🏠 Casa · $20.00 (52%) | 🚌 Transporte · $15.00 (39%) | 🍽️ Comida · $3.50 (9%) | Últimos: $15.00 taxi 🗑️ · $20.00 super 🗑️ · $3.50 almuerzo 🗑️",
+"ok": true
+},
+{
+"f": "borra el último gasto",
+"r": "No encontré un recordatorio con «el ultimo gasto». Dime «mis recordatorios» para verlos.",
+"ok": true
+},
+{
+"f": "gasté diez dólares en comida",
+"r": "💵 Anoté $10.00 en comida (🍽️ Comida). | Esta semana llevas $48.50. | ↩️ Deshacer | 💵 Mis gastos",
+"ok": true
+},
+{
+"f": "qué tengo hoy",
+"r": "📅 Hoy tienes: | 06:00 💊 Tomar la pastilla (cada 8 h) · ya pasó | 08:15 Otra vez | 08:25 Apagar la cocina | 09:00 Cortarme el pelo | 09:10 Llamar al plomero | 09:10 Comprar gas | 10:10 🏠 Sacar la ropa | 12:00 Almorzar | 14:00 💊 Tomar la pastilla (cada 8 h) | 15:00 💼 La reunión | 15:30 💳 Pagar el agua | 16:10 💊 Tomar la pastilla (cada 8 h) | 17:00 💼 La reunión | 19:00 💊 El medicamento | 22:00 💊 Tomar la pastilla (cada 8 h) | 23:59 Apagar el router | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tengo mañana",
+"r": "📅 Mañana (viernes 18) tienes: | 00:10 💊 Tomar la pastilla (cada 8 h) | 06:00 💊 Tomar la pastilla (cada 8 h) | 07:00 💊 El medicamento | 08:10 💊 Tomar la pastilla (cada 8 h) | 09:00 Ir al registro civil | 09:00 Fiesta de Pedro | 14:00 💊 Tomar la pastilla (cada 8 h) | 16:10 💊 Tomar la pastilla (cada 8 h) | 19:00 💊 El medicamento | 20:00 Ver la película | 22:00 💊 Tomar la pastilla (cada 8 h) | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tengo el viernes",
+"r": "📅 Mañana (viernes 18) tienes: | 00:10 💊 Tomar la pastilla (cada 8 h) | 06:00 💊 Tomar la pastilla (cada 8 h) | 07:00 💊 El medicamento | 08:10 💊 Tomar la pastilla (cada 8 h) | 09:00 Ir al registro civil | 09:00 Fiesta de Pedro | 14:00 💊 Tomar la pastilla (cada 8 h) | 16:10 💊 Tomar la pastilla (cada 8 h) | 19:00 💊 El medicamento | 20:00 Ver la película | 22:00 💊 Tomar la pastilla (cada 8 h) | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué tengo esta semana",
+"r": "Esta semana: | Hoy: 06:00 Tomar la pastilla (cada 8 h) · 08:15 Otra vez · 08:25 Apagar la cocina · 09:00 Cortarme el pelo · 09:10 Llamar al plomero · 09:10 Comprar gas · 10:10 Sacar la ropa · 12:00 Almorzar · 14:00 Tomar la pastilla (cada 8 h) · 15:00 La reunión · 15:30 Pagar el agua · 16:10 Tomar la pastilla (cada 8 h) · 17:00 La reunión · 19:00 El medicamento · 22:00 Tomar la pastilla (cada 8 h) · 23:59 Apagar el router | Mañana: 00:10 Tomar la pastilla (cada 8 h) · 06:00 Tomar la pastilla (cada 8 h) · 07:00 El medicamento · 08:10 Tomar la pastilla (cada 8 h) · 09:00 Ir al registro civil · 09:00 Fiesta de Pedro · 14:00 Tomar la pastilla (cada 8 h) · 16:10 Tomar la pastilla (cada 8 h) · 19:00 El medicamento · 20:00 Ver la película · 22:00 Tomar la pastilla (cada 8 h) | Sábado 19: 00:10 Tomar la pastilla (cada 8 h) · 06:00 Tomar la pastilla (cada 8 h) · 07:00 El medicamento · 08:10 Tomar la pastilla (cada 8 h) · 09:00 Regar las plantas · 14:00 Tomar la pastilla (cada 8 h) · 15:00 Llamar al doctor · 16:10 Tomar la pastilla (cada 8 h) · 19:00 El medicamento · 22:00 Tomar la pastilla (cada 8 h) | Domingo 20: 00:10 Tomar la pastilla (cada 8 h) · 06:00 Tomar la pastilla (cada 8 h) · 07:00 El medicamento · 08:10 Tomar la pastilla (cada 8 h) · 09:00 Regar las plantas · 10:00 Cita médica en el IESS · 14:00 Tomar la pastilla (cada 8 h) · 16:10 Tomar la pastilla (cada 8 h) · 19:00 El medicamento · 22:00 Tomar la pastilla (cada 8 h) | Lunes 21: 00:10 Tomar la pastilla (cada 8 h) · 06:00 Tomar la pastilla (cada 8 h) · 06:00 Ir a levantarme · 07:00 El medicamento · 08:10 Tomar la pastilla (cada 8 h) · 09:00 Sacar la basura · 09:00 Llevar el carro al taller · 14:00 Tomar la pastilla (cada 8 h) · 16:10 Tomar la pastilla (cada 8 h) · 19:00 El medicamento · 22:00 Tomar la pastilla (cada 8 h) | Martes 22: 00:10 Tomar la pastilla (cada 8 h) · 06:00 Tomar la pastilla (cada 8 h) · 06:00 Ir a levantarme · 07:00 El medicamento · 08:10 Tomar la pastilla (cada 8 h) · 14:00 Tomar la pastilla (cada 8 h) · 16:10 Tomar la pastilla (cada 8 h) · 19:00 El medicamento · 22:00 Tomar la pastilla (cada 8 h) | Miércoles 23: 00:10 Tomar la pastilla (cada 8 h) · 06:00 Tomar la pastilla (cada 8 h) · 06:00 Ir a levantarme · 07:00 El medicamento · 08:10 Tomar la pastilla (cada 8 h) · 14:00 Tomar la pastilla (cada 8 h) · 16:10 Tomar la pastilla (cada 8 h) · 19:00 El medicamento · 22:00 Tomar la pastilla (cada 8 h)",
+"ok": true
+},
+{
+"f": "qué hay pendiente",
+"r": "📅 Hoy tienes: | 06:00 💊 Tomar la pastilla (cada 8 h) · ya pasó | 08:15 Otra vez | 08:25 Apagar la cocina | 09:00 Cortarme el pelo | 09:10 Llamar al plomero | 09:10 Comprar gas | 10:10 🏠 Sacar la ropa | 12:00 Almorzar | 14:00 💊 Tomar la pastilla (cada 8 h) | 15:00 💼 La reunión | 15:30 💳 Pagar el agua | 16:10 💊 Tomar la pastilla (cada 8 h) | 17:00 💼 La reunión | 19:00 💊 El medicamento | 22:00 💊 Tomar la pastilla (cada 8 h) | 23:59 Apagar el router | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "qué me olvidé",
+"r": "No te entendí 🤔. Prueba con «recuérdame…», «anota…», «¿qué tengo hoy?» o toca 🗂️ Mis cosas. Si quieres enseñarme, dime «enséñate: …». | ⏰ Recordatorio | 📝 Nota | 🧠 Un dato | ❓ Ayuda",
+"ok": true
+},
+{
+"f": "qué tengo atrasado",
+"r": "📅 Te falta hoy | 08:15 Otra vez | 08:25 Apagar la cocina | 09:00 Cortarme el pelo | 09:10 Llamar al plomero | 09:10 Comprar gas | 10:10 Sacar la ropa | 12:00 Almorzar | 14:00 Tomar la pastilla (cada 8 h) | 15:00 La reunión | 15:30 Pagar el agua | 16:10 Tomar la pastilla (cada 8 h) | 17:00 La reunión | 19:00 El medicamento | 22:00 Tomar la pastilla (cada 8 h) | 23:59 Apagar el router | 💡 Pagos y vencimientos",
+"ok": true
+},
+{
+"f": "qué viene",
+"r": "Esta semana: | Hoy: 06:00 Tomar la pastilla (cada 8 h) · 08:15 Otra vez · 08:25 Apagar la cocina · 09:00 Cortarme el pelo · 09:10 Llamar al plomero · 09:10 Comprar gas · 10:10 Sacar la ropa · 12:00 Almorzar · 14:00 Tomar la pastilla (cada 8 h) · 15:00 La reunión · 15:30 Pagar el agua · 16:10 Tomar la pastilla (cada 8 h) · 17:00 La reunión · 19:00 El medicamento · 22:00 Tomar la pastilla (cada 8 h) · 23:59 Apagar el router | Mañana: 00:10 Tomar la pastilla (cada 8 h) · 06:00 Tomar la pastilla (cada 8 h) · 07:00 El medicamento · 08:10 Tomar la pastilla (cada 8 h) · 09:00 Ir al registro civil · 09:00 Fiesta de Pedro · 14:00 Tomar la pastilla (cada 8 h) · 16:10 Tomar la pastilla (cada 8 h) · 19:00 El medicamento · 20:00 Ver la película · 22:00 Tomar la pastilla (cada 8 h) | Sábado 19: 00:10 Tomar la pastilla (cada 8 h) · 06:00 Tomar la pastilla (cada 8 h) · 07:00 El medicamento · 08:10 Tomar la pastilla (cada 8 h) · 09:00 Regar las plantas · 14:00 Tomar la pastilla (cada 8 h) · 15:00 Llamar al doctor · 16:10 Tomar la pastilla (cada 8 h) · 19:00 El medicamento · 22:00 Tomar la pastilla (cada 8 h) | Domingo 20: 00:10 Tomar la pastilla (cada 8 h) · 06:00 Tomar la pastilla (cada 8 h) · 07:00 El medicamento · 08:10 Tomar la pastilla (cada 8 h) · 09:00 Regar las plantas · 10:00 Cita médica en el IESS · 14:00 Tomar la pastilla (cada 8 h) · 16:10 Tomar la pastilla (cada 8 h) · 19:00 El medicamento · 22:00 Tomar la pastilla (cada 8 h) | Lunes 21: 00:10 Tomar la pastilla (cada 8 h) · 06:00 Tomar la pastilla (cada 8 h) · 06:00 Ir a levantarme · 07:00 El medicamento · 08:10 Tomar la pastilla (cada 8 h) · 09:00 Sacar la basura · 09:00 Llevar el carro al taller · 14:00 Tomar la pastilla (cada 8 h) · 16:10 Tomar la pastilla (cada 8 h) · 19:00 El medicamento · 22:00 Tomar la pastilla (cada 8 h) | Martes 22: 00:10 Tomar la pastilla (cada 8 h) · 06:00 Tomar la pastilla (cada 8 h) · 06:00 Ir a levantarme · 07:00 El medicamento · 08:10 Tomar la pastilla (cada 8 h) · 14:00 Tomar la pastilla (cada 8 h) · 16:10 Tomar la pastilla (cada 8 h) · 19:00 El medicamento · 22:00 Tomar la pastilla (cada 8 h) | Miércoles 23: 00:10 Tomar la pastilla (cada 8 h) · 06:00 Tomar la pastilla (cada 8 h) · 06:00 Ir a levantarme · 07:00 El medicamento · 08:10 Tomar la pastilla (cada 8 h) · 14:00 Tomar la pastilla (cada 8 h) · 16:10 Tomar la pastilla (cada 8 h) · 19:00 El medicamento · 22:00 Tomar la pastilla (cada 8 h)",
+"ok": true
+},
+{
+"f": "a qué hora es la cita",
+"r": "🕒 Cita médica en el IESS · el domingo 20 a las 10:00.",
+"ok": true
+},
+{
+"f": "cuándo es la reunión",
+"r": "🕒 La reunión: hoy a las 15:00.",
+"ok": true
+},
+{
+"f": "tengo algo el sábado",
+"r": "📅 Pasado mañana (sábado 19) tienes: | 00:10 💊 Tomar la pastilla (cada 8 h) | 06:00 💊 Tomar la pastilla (cada 8 h) | 07:00 💊 El medicamento | 08:10 💊 Tomar la pastilla (cada 8 h) | 09:00 🏠 Regar las plantas | 14:00 💊 Tomar la pastilla (cada 8 h) | 15:00 🩺 Llamar al doctor | 16:10 💊 Tomar la pastilla (cada 8 h) | 19:00 💊 El medicamento | 22:00 💊 Tomar la pastilla (cada 8 h) | Tu rutina: 06:00 levantarte",
+"ok": true
+},
+{
+"f": "hola",
+"r": "👋 ¡Hola de nuevo, Carlos! ¿En qué te ayudo? | 📅 ¿Qué tengo hoy? | ❓ ¿Qué puedes hacer?",
+"ok": true
+},
+{
+"f": "buenos días max",
+"r": "👋 ¡Hola de nuevo, Carlos! ¿En qué te ayudo? | 📅 ¿Qué tengo hoy? | ❓ ¿Qué puedes hacer?",
+"ok": true
+},
+{
+"f": "cómo estás",
+"r": "¡Excelente! Con ganas de recordarte todo 😄 ¿Y tú cómo estás?",
+"ok": true
+},
+{
+"f": "quién eres",
+"r": "Soy Max, tu asistente personal. Te recuerdo tus cosas, anoto lo que me pidas y te digo lo que tienes cada día.",
+"ok": true
+},
+{
+"f": "eres una persona",
+"r": "Soy un asistente virtual hecho por IASYN. No soy una persona, pero aprendo lo que me enseñas («enséñate: …») y nunca me olvido de tus cosas.",
+"ok": true
+},
+{
+"f": "qué puedes hacer",
+"r": "Esto es lo que puedo hacer: | ⏰ «Recuérdame pagar la luz el 15» | 🔁 «Recuérdame tomar agua todos los días a las 10» | 📝 «Anota que el carro necesita aceite» | 📋 «¿Qué tengo hoy?» · «¿Qué tengo mañana?» | 🗒️ «Mis notas» · «Mis recordatorios» | ↩️ «Borra el último» | 🗂️ «Mis cosas»: 💡 servicios, 🚗 vehículo, 🎓 estudios, 💼 trabajo | 💡 «¿Cuánto pago de luz?» · «Ya pagué el agua» | 🚗 «Cambié el aceite a los 45000 km» · «¿Cuándo vence la matrícula?» | 🎓 «Tengo prueba de inglés el viernes» · «¿Qué deberes tengo?» | 💼 «Reunión con el jefe el lunes a las 10» · «¿Cuándo me pagan?» | ✏️ «Cambia la reunión a las 5» · «Pásala al viernes» | 💵 «Gasté 5 dólares en almuerzo» · «¿Cuánto gasté esta semana?» | 🛒 «Agrega leche y pan a la lista» · «¿Qué me falta comprar?» | 🎂 «El cumpleaños de mi mamá es el 3 de mayo» | 📊 «Resumen de la semana» | 🧠 «Enséñate: el wifi es Casa2025» | 🎙️ «Pregúntame» (te hago unas preguntas para conocerte)",
+"ok": true
+},
+{
+"f": "gracias",
+"r": "😊 ¡Con gusto! Hoy te quedan 15 cosas; la próxima: Otra vez a las 08:15.",
+"ok": true
+},
+{
+"f": "ok",
+"r": "👍 Te escucho.",
+"ok": true
+},
+{
+"f": "sí",
+"r": "👍 Aquí estoy. Dime.",
+"ok": true
+},
+{
+"f": "no",
+"r": "No te entendí 🤔. Prueba con «recuérdame…», «anota…», «¿qué tengo hoy?» o toca 🗂️ Mis cosas. Si quieres enseñarme, dime «enséñate: …». | ⏰ Recordatorio | 📝 Nota | 🧠 Un dato | ❓ Ayuda",
+"ok": true
+},
+{
+"f": "no sé",
+"r": "🙂 Tranquilo. Cuando quieras, dime lo que tienes que hacer o pregúntame «¿qué tengo hoy?». | 📅 ¿Qué tengo hoy? | ❓ ¿Qué puedes hacer?",
+"ok": true
+},
+{
+"f": "ayuda",
+"r": "Esto es lo que puedo hacer: | ⏰ «Recuérdame pagar la luz el 15» | 🔁 «Recuérdame tomar agua todos los días a las 10» | 📝 «Anota que el carro necesita aceite» | 📋 «¿Qué tengo hoy?» · «¿Qué tengo mañana?» | 🗒️ «Mis notas» · «Mis recordatorios» | ↩️ «Borra el último» | 🗂️ «Mis cosas»: 💡 servicios, 🚗 vehículo, 🎓 estudios, 💼 trabajo | 💡 «¿Cuánto pago de luz?» · «Ya pagué el agua» | 🚗 «Cambié el aceite a los 45000 km» · «¿Cuándo vence la matrícula?» | 🎓 «Tengo prueba de inglés el viernes» · «¿Qué deberes tengo?» | 💼 «Reunión con el jefe el lunes a las 10» · «¿Cuándo me pagan?» | ✏️ «Cambia la reunión a las 5» · «Pásala al viernes» | 💵 «Gasté 5 dólares en almuerzo» · «¿Cuánto gasté esta semana?» | 🛒 «Agrega leche y pan a la lista» · «¿Qué me falta comprar?» | 🎂 «El cumpleaños de mi mamá es el 3 de mayo» | 📊 «Resumen de la semana» | 🧠 «Enséñate: el wifi es Casa2025» | 🎙️ «Pregúntame» (te hago unas preguntas para conocerte)",
+"ok": true
+},
+{
+"f": "jajaja",
+"r": "¡Jaja! 😆",
+"ok": true
+},
+{
+"f": "te quiero",
+"r": "😊 ¡Gracias, Carlos! Para eso estoy.",
+"ok": true
+},
+{
+"f": "eres tonto",
+"r": "🙏 Perdón por la confusión, todavía estoy aprendiendo a entenderte. ¿Borro lo último que guardé («dejé el carro en el piso 3»)? Dime con calma qué querías, o toca un botón: | 🗑️ Sí, bórralo | 📅 ¿Qué tengo hoy? | ❓ ¿Qué puedes hacer?",
+"ok": true
+},
+{
+"f": "no sirves para nada",
+"r": "🙏 Perdón por la confusión, todavía estoy aprendiendo a entenderte. ¿Borro lo último que guardé («dejé el carro en el piso 3»)? Dime con calma qué querías, o toca un botón: | 🗑️ Sí, bórralo | 📅 ¿Qué tengo hoy? | ❓ ¿Qué puedes hacer?",
+"ok": true
+},
+{
+"f": "me estás escuchando",
+"r": "¡Excelente! Con ganas de recordarte todo 😄 ¿Y tú cómo estás?",
+"ok": true
+},
+{
+"f": "hello",
+"r": "No te entendí 🤔. Prueba con «recuérdame…», «anota…», «¿qué tengo hoy?» o toca 🗂️ Mis cosas. Si quieres enseñarme, dime «enséñate: …». | ⏰ Recordatorio | 📝 Nota | 🧠 Un dato | ❓ Ayuda",
+"ok": true
+},
+{
+"f": "remind me to call mom tomorrow at 9",
+"r": "No te entendí 🤔. Prueba con «recuérdame…», «anota…», «¿qué tengo hoy?» o toca 🗂️ Mis cosas. Si quieres enseñarme, dime «enséñate: …». | ⏰ Recordatorio | 📝 Nota | 🧠 Un dato | ❓ Ayuda",
+"ok": true
+},
+{
+"f": "what do I have today",
+"r": "No te entendí 🤔. Prueba con «recuérdame…», «anota…», «¿qué tengo hoy?» o toca 🗂️ Mis cosas. Si quieres enseñarme, dime «enséñate: …». | ⏰ Recordatorio | 📝 Nota | 🧠 Un dato | ❓ Ayuda",
+"ok": true
+},
+{
+"f": "ok thanks",
+"r": "No te entendí 🤔. Prueba con «recuérdame…», «anota…», «¿qué tengo hoy?» o toca 🗂️ Mis cosas. Si quieres enseñarme, dime «enséñate: …». | ⏰ Recordatorio | 📝 Nota | 🧠 Un dato | ❓ Ayuda",
+"ok": true
+},
+{
+"f": "recuérdame 😀 comprar torta 🎂 el sábado",
+"r": "✅ Anotado. El sábado 19 a las 09:00 te recuerdo 😀 comprar torta 🎂. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuerdame comprar pan",
+"r": "✅ Listo, te recuerdo comprar pan hoy a las 09:10. | ¿Otra hora? Dime «a las 5» o toca: | ⏰ Ahora | 🌙 Esta noche | ☀️ Mañana 8:00 | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuerdame comprar pan",
+"r": "👍 Ya lo tienes: Comprar pan hoy a las 09:10. No lo repito.",
+"ok": true
+},
+{
+"f": "recuédame comprar pan",
+"r": "👍 Ya lo tienes: Comprar pan hoy a las 09:10. No lo repito.",
+"ok": true
+},
+{
+"f": "recuerdame compar pan mañana",
+"r": "✅ Listo. Mañana a las 09:00 te recuerdo compar pan. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | ⚠️ Ojo: ese día ya tienes Ir al registro civil a las 09:00. ¿Lo pongo a las 10:00? Dime «a las 10:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "acuérdame de comprar pan",
+"r": "👍 Ya lo tienes: Comprar pan hoy a las 09:10. No lo repito.",
+"ok": true
+},
+{
+"f": "no me dejes olvidar comprar pan",
+"r": "👍 Ya lo tienes: Comprar pan hoy a las 09:10. No lo repito.",
+"ok": true
+},
+{
+"f": "porfa recuérdame comprar pan a las 6",
+"r": "✅ Hecho. Hoy a las 18:00 te recuerdo comprar pan. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | 🌅 Era de la mañana | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "recuérdame",
+"r": "✍️ ¿Qué te anoto? Dímelo y lo guardo. | ❌ Nada",
+"ok": true
+},
+{
+"f": "anota",
+"r": "✍️ ¿Qué te anoto? Dímelo y lo guardo. | ❌ Nada",
+"ok": true
+},
+{
+"f": "borra",
+"r": "🗑️ ¿Qué borro? Dímelo, por ejemplo: «borra lo del banco», «borra el último» o «borra la nota del wifi». | 📋 Mis recordatorios | 🗒️ Mis notas",
+"ok": true
+},
+{
+"f": "cambia",
+"r": "✏️ ¿Qué cambio? Dímelo, por ejemplo: «cambia la cita para el viernes» o «mueve la reunión a las 5».",
+"ok": true
+},
+{
+"f": "qué",
+"r": "No te entendí 🤔. Prueba con «recuérdame…», «anota…», «¿qué tengo hoy?» o toca 🗂️ Mis cosas. Si quieres enseñarme, dime «enséñate: …». | ⏰ Recordatorio | 📝 Nota | 🧠 Un dato | ❓ Ayuda",
+"ok": true
+},
+{
+"f": "eh",
+"r": "🙂 ¿Qué más necesitas?",
+"ok": true
+},
+{
+"f": "mmm",
+"r": "👍 Te escucho.",
+"ok": true
+},
+{
+"f": "este...",
+"r": "No te entendí 🤔. Prueba con «recuérdame…», «anota…», «¿qué tengo hoy?» o toca 🗂️ Mis cosas. Si quieres enseñarme, dime «enséñate: …». | ⏰ Recordatorio | 📝 Nota | 🧠 Un dato | ❓ Ayuda",
+"ok": true
+},
+{
+"f": "a las 5",
+"r": "No te entendí 🤔. Prueba con «recuérdame…», «anota…», «¿qué tengo hoy?» o toca 🗂️ Mis cosas. Si quieres enseñarme, dime «enséñate: …». | ⏰ Recordatorio | 📝 Nota | 🧠 Un dato | ❓ Ayuda",
+"ok": true
+},
+{
+"f": "mañana",
+"r": "📅 Mañana (viernes 18) tienes: | 00:10 💊 Tomar la pastilla (cada 8 h) | 06:00 💊 Tomar la pastilla (cada 8 h) | 07:00 💊 El medicamento | 08:10 💊 Tomar la pastilla (cada 8 h) | 09:00 Ir al registro civil | 09:00 Fiesta de Pedro | 09:00 Compar pan | 14:00 💊 Tomar la pastilla (cada 8 h) | 16:10 💊 Tomar la pastilla (cada 8 h) | 19:00 💊 El medicamento | 20:00 Ver la película | 22:00 💊 Tomar la pastilla (cada 8 h) | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "el lunes",
+"r": "📅 El lunes 21 tienes: | 00:10 💊 Tomar la pastilla (cada 8 h) | 06:00 💊 Tomar la pastilla (cada 8 h) | 06:00 Ir a levantarme | 07:00 💊 El medicamento | 08:10 💊 Tomar la pastilla (cada 8 h) | 09:00 🏠 Sacar la basura | 09:00 🎓 Llevar el carro al taller | 14:00 💊 Tomar la pastilla (cada 8 h) | 16:10 💊 Tomar la pastilla (cada 8 h) | 19:00 💊 El medicamento | 22:00 💊 Tomar la pastilla (cada 8 h) | Tu rutina: 06:00 levantarte · 08:00 entrar al trabajo · 17:00 salir del trabajo",
+"ok": true
+},
+{
+"f": "oye max recuérdame que mañana a las 10 tengo una reunión con el contador para revisar los impuestos y después tengo que ir a recoger a los niños a las 12 y no te olvides que también tengo que comprar el regalo de Ana",
+"r": "✅ Listo. Mañana a las 10:00 te recuerdo reunión con el contador para revisar los impuestos. | 💼 Te aviso 15 minutos antes. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ↩️ Deshacer || ✅ Anotado. Mañana a las 12:00 te recuerdo ir a recoger a los niños. | 📌 Ese día ya tienes 6 cosas. Si quieres, dime «ordena mi día» ese día. | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer || ✅ Hecho. Mañana a las 09:00 te recuerdo comprar el regalo de Ana. | Puse las 09:00. Si quieres otra hora dime, por ejemplo, «a las 7». | ⚠️ Ojo: ese día ya tienes Ir al registro civil a las 09:00. ¿Lo pongo a las 10:00? Dime «a las 10:00». | 📅 Google Calendar | 📲 Calendario del teléfono | ✏️ Cambiar | ⏰ 30 min antes | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "qué hora es",
+"r": "🕒 Son las 08:10.",
+"ok": true
+},
+{
+"f": "qué día es hoy",
+"r": "📅 Hoy es jueves 17 de diciembre de 2026.",
+"ok": true
+},
+{
+"f": "qué fecha es mañana",
+"r": "📅 Mañana es viernes 18 de diciembre de 2026.",
+"ok": true
+},
+{
+"f": "cuántos días faltan para navidad",
+"r": "⏳ Faltan 8 días para 🎄 Navidad · el viernes 25 de diciembre.",
+"ok": true
+},
+{
+"f": "cuándo es el próximo feriado",
+"r": "🎉 Próximos feriados | 🎄 Navidad · el viernes 25 de diciembre | 🎆 Año Nuevo · el viernes 1 de enero | 🎭 Carnaval · el lunes 8 de febrero | ✝️ Viernes Santo · el viernes 26 de marzo | Fechas tradicionales: a veces el Gobierno los mueve.",
+"ok": true
+},
+{
+"f": "va a llover hoy",
+"r": "🌦️ Todavía no tengo el clima. Mira el clima en tu teléfono; yo te ayudo con tus recordatorios y tus cosas.",
+"ok": true
+},
+{
+"f": "cuánto es 15 por 3",
+"r": "🧮 15 por 3 = 45",
+"ok": true
+},
+{
+"f": "cuál es la capital de Francia",
+"r": "🧠 Todavía no me has dicho la capital de francia. Dime, por ejemplo: «enséñate: la capital de francia es …» y la próxima vez te respondo.",
+"ok": true
+},
+{
+"f": "cuéntame un chiste",
+"r": "¿Qué le dice un recordatorio a otro? «¡No te olvides de mí!» 😂",
+"ok": true
+},
+{
+"f": "borra todo",
+"r": "Tus recordatorios: | Tomar la pastilla (cada 8 h) · todos los días a las 16:10 🗑️ | Tomar la pastilla (cada 8 h) · todos los días a las 00:10 🗑️ | Tomar la pastilla (cada 8 h) · todos los días a las 08:10 🗑️ | Tomar la pastilla (cada 8 h) · todos los días a las 06:00 🗑️ | Tomar la pastilla (cada 8 h) · todos los días a las 14:00 🗑️ | Tomar la pastilla (cada 8 h) · todos los días a las 22:00 🗑️ | El medicamento · todos los días a las 07:00 🗑️ | El medicamento · todos los días a las 19:00 🗑️ | Sacar la ropa · hoy a las 10:10 🗑️ | Apagar la cocina · hoy a las 08:25 🗑️ | Llamar al doctor · el sábado 19 a las 15:00 🗑️ | Ver la película · mañana a las 20:00 🗑️ | Pagar el agua · hoy a las 15:30 🗑️ | La reunión · hoy a las 17:00 🗑️ | La reunión · hoy a las 15:00 🗑️ | Almorzar · hoy a las 12:00 🗑️ | Apagar el router · hoy a las 23:59 🗑️ | Sacar la basura · cada lunes a las 09:00 🗑️ | Ir a levantarme · de lunes a viernes a las 06:00 🗑️ | Regar las plantas · los fines de semana a las 09:00 🗑️ | Cortarme el pelo · cada 15 días a las 09:00 (desde hoy) 🗑️ | El aniversario · cada año, el 10 de junio, a las 09:00 🗑️ | Cita médica en el IESS · el domingo 20 a las 10:00 🗑️ | Ir al registro civil · mañana a las 09:00 🗑️ | Llevar el carro al taller · el lunes 21 a las 09:00 🗑️ | Pagar la tarjeta · el viernes 25 a las 09:00 🗑️ | Llamar al plomero · hoy a las 09:10 🗑️ | Comprar gas · hoy a las 09:10 🗑️ | Fiesta de Pedro · mañana a las 09:00 🗑️ | Otra vez · hoy a las 08:15 🗑️ | 😀 comprar torta 🎂 · el sábado 19 a las 09:00 🗑️ | Comprar pan · hoy a las 09:10 🗑️ | Compar pan · mañana a las 09:00 🗑️ | Comprar pan · hoy a las 18:00 🗑️ | Reunión con el contador para revisar los impuestos · mañana a las 10:00 🗑️ | Ir a recoger a los niños · mañana a las 12:00 🗑️ | Comprar el regalo de Ana · mañana a las 09:00 🗑️ || 🛡️ Para no borrar algo importante por error, no borro todo de golpe. Toca 🗑️ en cada uno que quieras quitar (y siempre puedes deshacer).",
+"ok": true
+},
+{
+"f": "borra todos mis recordatorios",
+"r": "Tus recordatorios: | Tomar la pastilla (cada 8 h) · todos los días a las 16:10 🗑️ | Tomar la pastilla (cada 8 h) · todos los días a las 00:10 🗑️ | Tomar la pastilla (cada 8 h) · todos los días a las 08:10 🗑️ | Tomar la pastilla (cada 8 h) · todos los días a las 06:00 🗑️ | Tomar la pastilla (cada 8 h) · todos los días a las 14:00 🗑️ | Tomar la pastilla (cada 8 h) · todos los días a las 22:00 🗑️ | El medicamento · todos los días a las 07:00 🗑️ | El medicamento · todos los días a las 19:00 🗑️ | Sacar la ropa · hoy a las 10:10 🗑️ | Apagar la cocina · hoy a las 08:25 🗑️ | Llamar al doctor · el sábado 19 a las 15:00 🗑️ | Ver la película · mañana a las 20:00 🗑️ | Pagar el agua · hoy a las 15:30 🗑️ | La reunión · hoy a las 17:00 🗑️ | La reunión · hoy a las 15:00 🗑️ | Almorzar · hoy a las 12:00 🗑️ | Apagar el router · hoy a las 23:59 🗑️ | Sacar la basura · cada lunes a las 09:00 🗑️ | Ir a levantarme · de lunes a viernes a las 06:00 🗑️ | Regar las plantas · los fines de semana a las 09:00 🗑️ | Cortarme el pelo · cada 15 días a las 09:00 (desde hoy) 🗑️ | El aniversario · cada año, el 10 de junio, a las 09:00 🗑️ | Cita médica en el IESS · el domingo 20 a las 10:00 🗑️ | Ir al registro civil · mañana a las 09:00 🗑️ | Llevar el carro al taller · el lunes 21 a las 09:00 🗑️ | Pagar la tarjeta · el viernes 25 a las 09:00 🗑️ | Llamar al plomero · hoy a las 09:10 🗑️ | Comprar gas · hoy a las 09:10 🗑️ | Fiesta de Pedro · mañana a las 09:00 🗑️ | Otra vez · hoy a las 08:15 🗑️ | 😀 comprar torta 🎂 · el sábado 19 a las 09:00 🗑️ | Comprar pan · hoy a las 09:10 🗑️ | Compar pan · mañana a las 09:00 🗑️ | Comprar pan · hoy a las 18:00 🗑️ | Reunión con el contador para revisar los impuestos · mañana a las 10:00 🗑️ | Ir a recoger a los niños · mañana a las 12:00 🗑️ | Comprar el regalo de Ana · mañana a las 09:00 🗑️ || 🛡️ Para no borrar algo importante por error, no borro todo de golpe. Toca 🗑️ en cada uno que quieras quitar (y siempre puedes deshacer).",
+"ok": true
+},
+{
+"f": "deshacer",
+"r": "↩️ Listo, lo dejé como estaba.",
+"ok": true
+},
+{
+"f": "ups me equivoqué",
+"r": "🗑️ Borré el recordatorio «Ir a recoger a los niños». | ↩️ Deshacer",
+"ok": true
+},
+{
+"f": "no era eso",
+"r": "🙏 Perdón. Esto es lo que guardé hace poco. Toca 🗑️ en lo que esté mal: | Reunión con el contador para revisar los impuestos · mañana a las 10:00 🗑️ | Comprar pan · hoy a las 18:00 🗑️ | Compar pan · mañana a las 09:00 🗑️ | Comprar pan · hoy a las 09:10 🗑️ | comprar torta 🎂 · el sábado 19 a las 09:00 🗑️ | Otra vez · hoy a las 08:15 🗑️ | Fiesta de Pedro · mañana a las 09:00 🗑️ | Comprar gas · hoy a las 09:10 🗑️ | 🗑️ Borrar todo esto",
+"ok": true
+},
+{
+"f": "eso no",
+"r": "No te entendí 🤔. Prueba con «recuérdame…», «anota…», «¿qué tengo hoy?» o toca 🗂️ Mis cosas. Si quieres enseñarme, dime «enséñate: …». | ⏰ Recordatorio | 📝 Nota | 🧠 Un dato | ❓ Ayuda",
+"ok": true
+},
+{
+"f": "no, a las 5",
+"r": "No te entendí 🤔. Prueba con «recuérdame…», «anota…», «¿qué tengo hoy?» o toca 🗂️ Mis cosas. Si quieres enseñarme, dime «enséñate: …». | ⏰ Recordatorio | 📝 Nota | 🧠 Un dato | ❓ Ayuda",
+"ok": true
+},
+{
+"f": "no, el jueves",
+"r": "✏️ Listo, lo cambié: Reunión con el contador para revisar los impuestos · el jueves 24 a las 10:00. | ↩️ Como estaba",
+"ok": true
+},
+{
+"f": "era de la tarde",
+"r": "🤔 Las 10:00 no es de la tarde. Dime la hora así: «a las 4 de la tarde».",
+"ok": true
+},
+{
+"f": "modo noche",
+"r": "🌙 Listo, modo noche.",
+"ok": true
+},
+{
+"f": "letra grande",
+"r": "🔠 Listo, letra grande.",
+"ok": true
+},
+{
+"f": "apaga la voz",
+"r": "🔇 Listo, ya no hablo. Dime «activa la voz» cuando quieras.",
+"ok": true
+},
+{
+"f": "habla más despacio",
+"r": "🔊 Todavía no puedo cambiar mi velocidad. Si no me entendiste, dime «repite».",
+"ok": true
+},
+{
+"f": "cambia tu nombre a Luna",
+"r": "😊 ¡Listo! Desde ahora me llamo Luna.",
+"ok": true
+},
+{
+"f": "llámame Doctor",
+"r": "😊 ¡Mucho gusto, Doctor! Desde ahora te llamo así.",
+"ok": true
+},
+{
+"f": "cómo me llamo",
+"r": "🙂 Te llamas Doctor. Si quieres que te llame de otra forma, dime «llámame…».",
+"ok": true
+}
+],
+"errs": [],
+"fallas": 0,
+"desborde": false
+}
