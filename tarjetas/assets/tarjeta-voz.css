@@ -135,3 +135,6 @@ button{font:inherit;color:inherit}
 .acciones .b:not(.main):last-child:nth-child(even){grid-column:auto}
 .acciones .b.gc,.acciones .b.ancho{grid-column:1/-1!important}
 .acciones .b.gc{justify-content:center;min-height:60px;border:2px solid var(--c2);font-size:16px;width:100%;text-align:left;color:inherit;font-family:inherit}
+/* 1.0.12 · color principal claro: el degradado del frente empieza oscuro para que el nombre blanco se lea */
+[data-c1claro] .frente{background:linear-gradient(135deg,var(--c1o) 0%,var(--c1d) 60%,#0a0e17 100%)}
+[data-c1claro] .lg,[data-c1claro] .qrb .ql{color:var(--c1o)}

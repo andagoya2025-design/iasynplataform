@@ -19,6 +19,13 @@
   const r = document.documentElement;
   r.style.setProperty('--c1', c1); r.style.setProperty('--c2', c2);
   r.style.setProperty('--on', lum(c2) > .30 ? '#111' : '#fff');
+  /* 1.10.19 · color principal CLARO (blanco, amarillo, celeste…): el texto blanco de la cabecera y las iniciales/íconos de ese color
+     no se leían. Solo en ese caso: marca data-c1claro y --c1t (el mismo color oscurecido hasta leerse sobre blanco). Colores oscuros: sin cambios. */
+  if (/^#[0-9a-f]{6}$/i.test(c1) && lum(c1) > .30) {
+    const n1 = parseInt(c1.slice(1), 16); let k = 1, t = c1;
+    while (k > .05) { k -= .05; t = '#' + [n1 >> 16, (n1 >> 8) & 255, n1 & 255].map(v => Math.round(v * k).toString(16).padStart(2, '0')).join(''); if (lum(t) <= .18) break; }
+    r.dataset.c1claro = '1'; r.style.setProperty('--c1t', t);
+  }
   r.dataset.d = dis;
   /* Estilos extra (todos opcionales; sin ellos la tarjeta se ve como siempre) */
   const OP = { fuente: ['moderna','elegante','redonda','fuerte','clasica'], botones: ['redondo','cuadrado','pildora'], estiloBoton: ['relleno','borde','sombra'], fondo: ['color','degradado','foto'] };
@@ -193,7 +200,7 @@ ${d.firma ? `<footer class="f">${esc(d.firma)}</footer>` : ''}
   if (conVoz && document.getElementById('tvoz')) {
     window.TARJETA_SOLO_ASISTENTE = true;
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'assets/tarjeta-asistente.css?v=1.10.0'; document.head.appendChild(l);
-    const cola = ['assets/asis-motor.js?v=1.0.1', 'assets/asis-voz.js?v=1.2.6', 'assets/tarjeta-mente.js?v=1.0.1', 'assets/tarjeta-voz.js?v=1.0.11'];
+    const cola = ['assets/asis-motor.js?v=1.0.1', 'assets/asis-voz.js?v=1.2.6', 'assets/tarjeta-mente.js?v=1.0.1', 'assets/tarjeta-voz.js?v=1.0.12'];
     const sig = () => { const u = cola.shift(); if (!u) return; const s = document.createElement('script'); s.src = base + u; s.onload = sig; document.body.appendChild(s); };
     sig();
   }

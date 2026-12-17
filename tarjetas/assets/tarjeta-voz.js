@@ -19,6 +19,8 @@
   var R = document.documentElement, A1 = rgb(c1), A2 = rgb(c2);
   if (!SOLO) { R.style.setProperty('--c1', c1); R.style.setProperty('--c2', c2); }
   R.style.setProperty('--c1d', hx(A1.map(function (v) { return v * .55; })));
+  /* 1.0.12 · color principal claro: el nombre (blanco) no se leía al inicio del degradado del frente */
+  if (lum(c1) > .30) { R.dataset.c1claro = '1'; R.style.setProperty('--c1o', hx(A1.map(function (v) { return v * .42; }))); }
   R.style.setProperty('--c2d', hx(A2.map(function (v) { return v * .72; })));
   R.style.setProperty('--g1', 'rgba(' + A1.join(',') + ',.38)'); R.style.setProperty('--g2', 'rgba(' + A2.join(',') + ',.26)');
   if (!SOLO) { R.style.setProperty('--on', lum(c2) > .45 ? '#0b0d12' : '#fff');

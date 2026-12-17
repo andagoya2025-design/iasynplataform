@@ -79,8 +79,28 @@
       m.addEventListener('click', function (e) { e.stopPropagation(); abrir(m); });
       m.addEventListener('keydown', function (e) { e.stopPropagation(); });
       dl.parentNode.appendChild(m);
-      /* si la tarjeta no tiene sitio (pantalla muy angosta o nombre largo) se quita: queda el botón de abajo */
-      var cabe = function () { if (m.parentNode && m.offsetTop + m.offsetHeight > atras.clientHeight - 6) m.remove(); };
+      /* si la tarjeta no tiene sitio (pantalla angosta: la mayoría de Android miden 360 px):
+         1.0.1 · 1) la descripción se reduce a 2 líneas; 2) el botón pasa AL LADO de «Descargar QR» como ícono;
+         3) solo si aun así no cabe, se quita (queda el botón de abajo, como antes) */
+      var sobra = function () { return m.offsetTop + m.offsetHeight > atras.clientHeight - 6; };
+      var cabe = function () {
+        if (!m.parentNode || !sobra()) return;
+        var p = dl.parentNode.querySelector('p');
+        if (p && p.offsetHeight > 0 && !p.dataset.qrt) {
+          p.dataset.qrt = '1'; p.style.display = '-webkit-box'; p.style.webkitLineClamp = '2'; p.style.webkitBoxOrient = 'vertical'; p.style.overflow = 'hidden';
+          if (!sobra()) return;
+        }
+        if (!m.dataset.icono) {
+          m.dataset.icono = '1'; m.innerHTML = ICONO.replace('width="20" height="20"', 'width="18" height="18"');
+          m.setAttribute('aria-label', 'QR de mi tarjeta'); m.title = 'QR de mi tarjeta';
+          m.style.marginTop = '0'; m.style.width = '36px'; m.style.minWidth = '36px'; m.style.padding = '0'; m.style.justifyContent = 'center';
+          var fila = document.createElement('div'); fila.style.cssText = 'display:flex;gap:6px;align-items:center;max-width:100%';
+          dl.parentNode.insertBefore(fila, dl); fila.appendChild(dl); fila.appendChild(m);
+          if (fila.scrollWidth <= fila.parentNode.clientWidth + 1 && !sobra()) return;
+          dl.parentNode.parentNode.insertBefore(dl, fila); fila.remove(); return;
+        }
+        m.remove();
+      };
       cabe(); setTimeout(cabe, 700);
     }
     return !!document.getElementById('bQrT');

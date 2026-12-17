@@ -191,3 +191,8 @@ html[data-fondo=color] .f{color:var(--soft);text-shadow:none}
 [data-d=profesional] .b{box-shadow:0 6px 16px -12px rgba(15,23,42,.45)}
 @media(max-width:360px){[data-d=profesional] .lg{width:148px;height:148px;margin-top:-80px}}
 .ab[hidden]{display:none!important} /* 1.10.7 · la pastilla «Abierto/Cerrado» vacía ya no se ve cuando no hay horario (en todos los diseños) */
+/* 1.10.19 · color principal claro: cabecera de Ejecutiva con texto oscuro; iniciales e íconos con el color oscurecido (--c1t) */
+[data-c1claro][data-d=ejecutiva] .h{color:#111}
+[data-c1claro][data-d=ejecutiva] .t{border-top-color:rgba(0,0,0,.15)}
+[data-c1claro][data-d=ejecutiva] .h::after{border-color:rgba(0,0,0,.06)}
+[data-c1claro] .lg,[data-c1claro] .b svg,[data-c1claro] .rs a,[data-c1claro][data-d=portada] .r,[data-c1claro][data-d=profesional] .r{color:var(--c1t)}
