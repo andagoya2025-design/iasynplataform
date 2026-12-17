@@ -6,7 +6,8 @@
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  * 1.18.0: después de pegar, elige «autorizarResend» y toca ▶ Ejecutar una vez (permiso para enviar por Resend).
  */
-var VERSION = "1.20.0";
+var VERSION = "1.21.0";
+// 1.21.0 · (17/12) REVISIÓN 3: Y1 freno a aceptaciones del contrato en masa (llenaban la hoja) · Y2 lo que escribe el cliente sale como TEXTO también en los avisos de saldo, revisión («quiere cambios») y renovaciones · Y3 freno a tarjetas NUEVAS en masa. Intocables idénticos; huella y contrato sin cambios.
 // 1.20.0 · (17/12) REVISIÓN EXTRA: X1 lo que escribe el cliente (nombre, negocio, ciudad, necesidades) sale como TEXTO en los correos (no como enlace o imagen) · X2 «Revisión contigo» y «Entregado»: el correo sale fuera del candado · X3 cerrar o cambiar el dominio de una cotización con candado · X4 freno a citas en masa · X5 freno a compras en masa · X6 «Anular venta» solo el administrador. Intocables idénticos; huella y contrato sin cambios.
 // 1.19.0 · (16/12) LOTE URGENTE DE LA AUDITORÍA (P1): #15 precios con coma o punto («1.000»=1000 · «350,50»=350.50 · dudoso = se pide sin puntos) · #1 al retomar una confirmación cortada se crean SOLO las licencias que faltan por renglón · #4 «Rechazar» con candado · #9/N2 una tarjeta ya vendida cambia de venta/plan recién al CONFIRMAR y al rechazar/anular vuelve como estaba · #6 cada licencia de tarjeta guarda su tarjeta_id (columna nueva al final) · #2/N3 clientes del exterior se reconocen por el número completo (Ecuador sigue con 9 dígitos y los MISMOS enlaces). avisar, tablaItems, reenviarCorreo, claveCliente y correoCliente idénticas. Columnas nuevas (se agregan solas, al final): Licencias.tarjeta_id · Tarjetas.venta_pendiente, venta_anterior.
 // 1.19.0 · también P2/P3: #7 la factura exige el XML y compara número, cédula/RUC y total · #12 N.º de factura único · #13 cambiar la clave cierra las sesiones viejas · #11 fecha de vencimiento mal escrita = licencia cerrada + aviso en el panel · #3 la cotización se revisa y se apunta DENTRO del candado · #10 correos y Drive fuera del candado (confirmar, cobrar saldo, factura) · #16 límites de tarjetas se reservan dentro del candado · #5 el mismo comprobante de saldo no se guarda dos veces · N4 un cliente no se duplica por el formato del celular. expedienteLegal NO se toca (prueba legal).
@@ -164,7 +165,7 @@ function doPost(e) {
   try { d = JSON.parse((e && e.postData && e.postData.contents) || "{}"); } catch (x) { return salida({ ok: false, mensaje: "Solicitud no válida." }); }
   try {
     switch (d.accion) {
-      case "prepararContratacion": return salida(prepararContratacion(d));
+      case "prepararContratacion": if (!limite("pc_" + (idCel(d.celular) || "x"), 30, 3600) || !limite("pc_todo", 300, 3600)) return salida({ ok: false, mensaje: "Recibimos muchos intentos seguidos. Espera unos minutos o escríbenos por WhatsApp." }); return salida(prepararContratacion(d)); // 1.21.0 Y1
       case "crearCompra": { var rc = crearCompra(d); if(rc && rc.ok) expedienteDespuesCompra(rc.codigo); return salida(rc && rc.repetida ? rc : f01DespuesVenta(cotDespues(rc, "", "aceptada"))); }
       case "crearCita": return salida(crearCita(d));
       case "crearCotizacion": return salida(cotCrear(d)); // 1.10.11
@@ -1287,7 +1288,7 @@ function pagarSaldo(d) {
     historial(r, V, "Cliente envió el pago del saldo" + (porWa ? " (comprobante por WhatsApp)" : "") + (d.medio ? " · " + limpio(d.medio, 30) : ""));
     bitacora("público", "saldo", c + " · $" + saldoDe(V));
   } finally { lock.releaseLock(); }
-  avisar("Pago de saldo por revisar · " + c, "<p>El cliente <b>" + limpio(V.nombre, 60) + "</b> envió el pago del saldo (<b>$" + saldoDe(V) + "</b>) de la compra " + c + ".</p><p><a href=\"" + urlPanel() + "\">Abrir mi panel</a> y tocar «💵 Cobrar saldo» después de verlo en tu cuenta.</p>");
+  avisar("Pago de saldo por revisar · " + c, "<p>El cliente <b>" + txt(V.nombre, 60) + "</b> envió el pago del saldo (<b>$" + saldoDe(V) + "</b>) de la compra " + c + ".</p><p><a href=\"" + urlPanel() + "\">Abrir mi panel</a> y tocar «💵 Cobrar saldo» después de verlo en tu cuenta.</p>");
   return { ok: true };
 }
 function cobrarSaldo(d, u) {
@@ -2400,6 +2401,7 @@ function cotDespues(res, codVenta, evento) {
 }
 
 function guardarTarjeta(d) {
+  if (!d.id && !limite("gt_nuevas", 60, 3600)) return { ok: false, mensaje: "Recibimos muchas tarjetas nuevas seguidas. Espera unos minutos o escríbenos por WhatsApp." }; // 1.21.0 Y3: solo tarjetas NUEVAS (editar la tuya no cuenta)
   var LIM = limitesAntes(d); // 1.11.0: null si el interruptor está apagado o la tarjeta no está publicada
   if (LIM && LIM.bloqueo) return LIM.bloqueo;
   var res = f01Activo() ? f01Guardar(d) : guardarTarjetaLegacy(d);
@@ -2503,7 +2505,7 @@ function vencimientos(cfg) {
 function textoVenc(x) { return x.negocio || x.cliente || x.codigo; }
 function correoRenovacion(x, cfg) {
   if (String(cfg.renovacion_baja || "").toLowerCase().split(/[\s,;]+/).indexOf(String(x.correo || "").toLowerCase()) >= 0) return true; // 1.15.0: pidió no recibir avisos
-  var wa = celularOk(cfg.whatsapp), nombre = limpio(String(x.cliente || "").split(" ")[0], 40) || "hola";
+  var wa = celularOk(cfg.whatsapp), nombre = txt(String(x.cliente || "").split(" ")[0], 40) || "hola"; // 1.21.0 Y2
   var asunto = x.dias < 0 ? "Tu licencia venció · " + x.sistema : "Tu licencia vence pronto · " + x.sistema;
   var html = "<h2>Hola, " + nombre + "</h2><p>" + x.mensaje + "</p><p><b>" + x.sistema + (x.opcion ? " · " + x.opcion : "") + "</b><br>Vence: <b>" + x.vence + "</b></p>" +
     (wa ? '<p><a href="https://wa.me/' + wa + "?text=" + encodeURIComponent("Hola, quiero renovar mi licencia " + x.codigo) + '" style="display:inline-block;background:#1f9d55;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Renovar por WhatsApp</a></p>' : "") +
@@ -2527,8 +2529,8 @@ function revisarVencimientos(simular, forzar) {
   });
   if (cfgSi(cfg.renovacion_aviso_dueno, true) && (enviados || sin.length)) {
     avisar("Renovaciones: " + enviados + " aviso" + (enviados === 1 ? "" : "s") + " enviado" + (enviados === 1 ? "" : "s") + (sin.length ? " · " + sin.length + " sin correo" : ""),
-      "<p><b>Avisos de renovación de hoy</b></p><ul>" + L.filter(function (x) { return x.correo; }).map(function (x) { return "<li>" + textoVenc(x) + " · " + x.sistema + " · vence " + x.vence + " (se le escribió)</li>"; }).join("") + "</ul>" +
-      (sin.length ? "<p><b>Sin correo: avísales por WhatsApp</b></p><ul>" + sin.map(function (x) { return "<li>" + textoVenc(x) + " · " + x.sistema + " · vence " + x.vence + " · " + (x.celular || "sin celular") + "</li>"; }).join("") + "</ul>" : "") + '<p><a href="' + urlPanel() + '">Abrir mi panel IASYN</a></p>');
+      "<p><b>Avisos de renovación de hoy</b></p><ul>" + L.filter(function (x) { return x.correo; }).map(function (x) { return "<li>" + expEsc(textoVenc(x)) + " · " + x.sistema + " · vence " + x.vence + " (se le escribió)</li>"; }).join("") + "</ul>" +
+      (sin.length ? "<p><b>Sin correo: avísales por WhatsApp</b></p><ul>" + sin.map(function (x) { return "<li>" + expEsc(textoVenc(x)) + " · " + x.sistema + " · vence " + x.vence + " · " + (x.celular || "sin celular") + "</li>"; }).join("") + "</ul>" : "") + '<p><a href="' + urlPanel() + '">Abrir mi panel IASYN</a></p>');
   }
   bitacora("sistema", "renovaciones", enviados + " avisos, " + sin.length + " sin correo, " + fallo + " con falla");
   return { ok: true, enviados: enviados, sin_correo: sin.length, fallos: fallo, lista: lista };
@@ -2694,7 +2696,7 @@ function revisionCliente(d) {
     historial(r, V, dec === "ok" ? "Cliente: todo bien, publícala" : "Cliente pidió cambios: " + nota);
     bitacora("público", "revisión cliente", c + " · " + dec);
   } finally { lock.releaseLock(); }
-  avisar((dec === "ok" ? "✅ Todo bien, publícala · " : "✏️ Quiere cambios · ") + c, "<p>El cliente <b>" + limpio(V.nombre, 60) + "</b> " + (dec === "ok" ? "aprobó su compra " + c + ": ya puedes publicarla y entregarla." : "pidió cambios en " + c + ":</p><p><i>" + nota + "</i>") + "</p><p><a href=\"" + urlPanel() + "\">Abrir mi panel</a></p>");
+  avisar((dec === "ok" ? "✅ Todo bien, publícala · " : "✏️ Quiere cambios · ") + c, "<p>El cliente <b>" + txt(V.nombre, 60) + "</b> " + (dec === "ok" ? "aprobó su compra " + c + ": ya puedes publicarla y entregarla." : "pidió cambios en " + c + ":</p><p><i>" + expEsc(nota) + "</i>") /* 1.21.0 Y2 */ + "</p><p><a href=\"" + urlPanel() + "\">Abrir mi panel</a></p>");
   return { ok: true, decision: dec };
 }
 function estadoCompra(c, filasT) {
