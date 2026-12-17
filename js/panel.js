@@ -142,7 +142,7 @@
     var v = document.createElement("div"), avisado = false; v.className = "dlg-avisar";
     v.innerHTML = '<div class="dlg-caja"><h3>' + esc(o.titulo) + '</h3><p class="nota">' + esc(o.pregunta) + "</p>" +
       (o.conEnlace ? '<div class="campo" style="margin-top:10px"><label for="enlE">Enlace de ' + esc(o.que) + " (opcional)</label>" + '<input id="enlE" type="url" inputmode="url" autocomplete="off" placeholder="https://" value="' + esc(o.enlace || "") + '" style="width:100%"></div><p class="nota" id="enlAv" style="color:#f0b35a;margin:6px 0 0" role="alert"></p>' : "") +
-      (o.conPrueba ? '<label class="nota" style="display:flex;gap:8px;margin-top:10px;align-items:center"><input type="checkbox" id="enlP"> Es una prueba (no avisar al cliente)</label>' : "") +
+      (o.conPrueba ? '<label class="nota" style="display:flex;gap:8px;margin-top:10px;align-items:center"><input type="checkbox" id="enlP"' + (o.marcada ? " checked" : "") + '> Es una prueba (no avisar al cliente)</label>' : "") +
       '<div class="fila-btn" style="margin-top:14px"><button class="btn btn-verde" type="button" id="enlOk">' + esc(o.boton) + '</button><button class="btn btn-gris" type="button" id="enlNo">Cancelar</button></div></div>';
     document.body.appendChild(v);
     var ok = v.querySelector("#enlOk"), av = v.querySelector("#enlAv"), inp = v.querySelector("#enlE"), pr = v.querySelector("#enlP");
@@ -189,7 +189,7 @@
   var NUM_SEL = 'tr[data-p] input, .item.cot input[data-f="pp"], .item.cot input[data-f="pd"]';
   document.addEventListener("input", function (e) { var t = e.target; if (t && t.matches && t.matches(NUM_SEL)) pintaNum(t); });
   function conTodas(cel, txt) { var k = CT[idCel(cel)]; return !k || String(txt).indexOf("cliente.html?t=") >= 0 ? txt : txt + "\n\n📋 Todas tus compras: " + TODAS + k; }
-  function wa(cel, txt) { txt = conTodas(cel, txt); var n = String(cel || "").replace(/\D/g, ""); if (n.charAt(0) === "0") n = "593" + n.slice(1); return "https://wa.me/" + n + "?text=" + encodeURIComponent(txt); }
+  function wa(cel, txt) { txt = conTodas(cel, txt); var n = String(cel || "").replace(/\D/g, ""); if (n.charAt(0) === "0") n = "593" + n.slice(1); else if (/^9\d{8}$/.test(n)) n = "593" + n; /* 1.10.47: la hoja quita el 0 (986535080) */ return "https://wa.me/" + n + "?text=" + encodeURIComponent(txt); }
   function guardarSesion() { try { sessionStorage.setItem("iasyn_t", S.token); sessionStorage.setItem("iasyn_n", S.nombre); } catch (e) {} }
   function falla() { aviso("Sin conexión por ahora. Inténtalo otra vez.", "error"); }
 
@@ -222,7 +222,7 @@
   $("btnSalir").onclick = function () { salir(false); };
   /* 1.10.23 · VERSIONES siempre a la vista (pedido del dueño 08/12): panel + script que está corriendo en Google.
      Si el script es más viejo que el que este panel espera, avisa «Pega el script X». Subir SCRIPT_ESPERADO cada vez que se entrega un script nuevo. */
-  var PANEL_V = "1.10.46", SCRIPT_ESPERADO = "1.19.0"; // 1.10.46: precio entendido antes de guardar (#15), enlace «Todas tus compras» del exterior (#2), XML obligatorio en «📎 Enviar factura» (#7), aviso de fechas mal escritas en Licencias (#11) y «🧪 Marcar como prueba» · 1.10.45: ✉️ Correos (Resend), 📁 Carpeta de expedientes, 📎 Enviar factura · // 1.10.40: etiqueta al día (antes decía 1.10.37) y avisa si el script es anterior a 1.14.1
+  var PANEL_V = "1.10.47", SCRIPT_ESPERADO = "1.19.0"; // 1.10.46: precio entendido antes de guardar (#15), enlace «Todas tus compras» del exterior (#2), XML obligatorio en «📎 Enviar factura» (#7), aviso de fechas mal escritas en Licencias (#11) y «🧪 Marcar como prueba» · 1.10.45: ✉️ Correos (Resend), 📁 Carpeta de expedientes, 📎 Enviar factura · // 1.10.40: etiqueta al día (antes decía 1.10.37) y avisa si el script es anterior a 1.14.1
   function cmpV(a, b) { a = String(a || "0").split(".").map(Number); b = String(b || "0").split(".").map(Number); for (var i = 0; i < 3; i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
   function pintarVersiones() {
     var el = $("versiones"); if (!el) return;
@@ -362,7 +362,7 @@
     /* 1.10.1 · desplegable: una línea sencilla; al tocarla se abren el código y los botones */
     return '<div class="item lic lic-' + est + (abiertaVista ? " abierta" : "") + '" data-cod="' + esc(l.codigo) + '">' +
       '<button type="button" class="lic-fila" data-abrir="' + esc(l.codigo) + '" aria-expanded="' + abiertaVista + '"><span class="lic-ico" aria-hidden="true">' + tipo + '</span>' +
-      '<span class="lic-nom"><b>' + esc(l.negocio || l.cliente || "Sin nombre") + '</b><small>' + esc(l.sistema) + (l.nivel || l.opcion ? " · " + esc(l.nivel || l.opcion) : "") + "</small></span>" +
+      '<span class="lic-nom"><b>' + esc(l.negocio || l.cliente || "Sin nombre") + '</b><small>' + esc(l.sistema) + ((l.nivel || l.opcion) && (l.nivel || l.opcion) !== l.sistema ? " · " + esc(l.nivel || l.opcion) : "") /* 1.10.47: sin «Agenda de citas · Agenda de citas» */ + "</small></span>" +
       '<span class="lic-der"><span class="chip ' + chip[1] + '">' + chip[0] + '</span><small class="vence-' + est + '">' + corto + '</small></span><span class="lic-flecha" aria-hidden="true">▾</span></button>' +
       '<div class="lic-cuerpo">' +
       '<div class="lic-info">' +
@@ -921,7 +921,7 @@
           if (CFG_PASO[k]) return /^\d+([.,]\d+)?$/.test(v) ? "" : "Escribe solo un número";
           return "";
         };
-        var waUrl = function (v) { var n = String(v || "").replace(/\D/g, ""); if (/^0\d{9}$/.test(n)) n = "593" + n.slice(1); return n.length >= 10 ? "https://wa.me/" + n : ""; };
+        var waUrl = function (v) { var n = String(v || "").replace(/\D/g, ""); if (/^0\d{9}$/.test(n)) n = "593" + n.slice(1); else if (/^9\d{8}$/.test(n)) n = "593" + n; /* 1.10.47 */ return n.length >= 10 ? "https://wa.me/" + n : ""; };
         var pintarAbrir = function (k) {
           document.querySelectorAll('[data-abrir="' + k + '"]').forEach(function (a) {
             var v = S.cfgV[k] || "", u = k === "whatsapp" ? waUrl(v) : /^https:\/\//.test(v) ? v : "";
@@ -1462,7 +1462,7 @@
     /* 1.10.42 · tarjeta premium: misma información, ordenada en cabecera + 3 bloques + barra de botones */
     var comprado = '<ul class="its">' + its.map(function (i) { return "<li><span>" + ((i.cantidad || 1) > 1 ? i.cantidad + " × " : "") + esc(i.sistema) + (i.opcion && i.opcion !== i.sistema ? " · <b>" + esc(i.opcion) + "</b>" : "") + (i.duracion && i.duracion !== "1 año" ? " · " + esc(duracionVista(i)) : "") + (i.tarjeta_id ? " · tarjeta «" + esc((TJ[i.tarjeta_id] || {}).nombre || i.tarjeta_id) + "»" : "") + "</span><b>" + dinero(i.subtotal) + "</b></li>"; }).join("") + "</ul>" +
       '<div class="meta">💳 ' + esc(x.medio) + (x.modalidad && x.modalidad !== "Pago completo" ? " · " + esc(x.modalidad) : "") + "</div>" +
-      (pa ? '<div class="meta pago-a">🏦 Dijo que pagó a: <b>' + esc(pa[1]) + "</b></div>" : "") +
+      (pa ? '<div class="meta pago-a pago-banco">🏦 Dijo que pagó a: <b>' + esc(pa[1]) + "</b></div>" : "") +
       (porWa && !x.comprobante && pend ? '<div class="meta pago-wa">📲 Envía el comprobante por WhatsApp · revisa tu chat</div>' : "") +
       (num(x.a_pagar) && num(x.a_pagar) < num(x.total) && pend ? '<div class="meta pago-a">💵 Paga ahora <b>' + dinero(x.a_pagar) + '</b> · saldo ' + dinero(num(x.total) - num(x.a_pagar)) + ' antes de entregar (' + esc(x.modalidad) + ')</div>' : "") +
       (x.estado === "Confirmada" && num(x.saldo) > 0 ? '<div class="meta pago-a">💵 Pagado <b>' + dinero(x.pagado) + '</b> · Saldo pendiente <b>' + dinero(x.saldo) + '</b>' + (x.saldo_revision === "sí" ? ' · <b style="color:#57d896">📲 El cliente envió el pago del saldo</b>' + (x.comprobante2 ? ' · <a target="_blank" rel="noopener" style="color:#57d896" href="https://drive.google.com/file/d/' + encodeURIComponent(x.comprobante2) + '/view">ver foto</a>' : "") : "") + "</div>" : "") +
@@ -1473,9 +1473,9 @@
       (x.factura_enviada ? '<div class="meta" style="color:#57d896">📎 Factura ' + esc(x.factura_sri || "") + ' enviada · ' + esc(String(x.factura_enviada).split(" · ")[0]) + (/^https:\/\/drive\.google\.com\//.test(x.factura_carpeta || "") ? ' · <a target="_blank" rel="noopener" style="color:#57d896" href="' + esc(x.factura_carpeta) + '">ver carpeta</a>' : "") + "</div>" : "") + /* 1.10.45 */
       (notaLimpia ? '<div class="meta">📝 Nota: ' + esc(notaLimpia) + "</div>" : "") + (x.licencia && !(tarj.length && tarj.length === its.length) ? '<div class="meta">🔑 Licencia: <b>' + esc(x.licencia) + "</b></div>" : "") + (x.motivo ? '<div class="meta">Motivo: ' + esc(x.motivo) + "</div>" : "") +
       (pend ? '<div class="meta pago-bloq vp-aviso">⛔ <b>No actives nada hasta ver el dinero en tu cuenta.</b></div>' : "");
-    var cliente = '<div class="vp-dato">' + (x.celular ? "📱 " + esc(x.celular) + "<br>" : "") + (x.correo ? "✉️ " + esc(x.correo) + "<br>" : "") + (x.ruc ? "🪪 " + (x.pais && x.pais !== "Ecuador" ? esc(x.tipo_documento || "ID") : "C.I./RUC") + " " + esc(x.ruc) + "<br>" : "") + (x.ciudad ? "📍 " + esc(x.ciudad) : "") + (x.pais && x.pais !== "Ecuador" ? "<br>🌎 " + esc(x.pais) : "") + "</div>";
+    var cliente = '<div class="vp-dato">' + (x.celular ? "📱 " + esc(/^9\d{8}$/.test(String(x.celular).replace(/\D/g, "")) ? "0" + String(x.celular).replace(/\D/g, "") : x.celular) + "<br>" : "") + (x.correo ? "✉️ " + esc(x.correo) + "<br>" : "") + (x.ruc ? "🪪 " + (x.pais && x.pais !== "Ecuador" ? esc(x.tipo_documento || "ID") : "C.I./RUC") + " " + esc(x.ruc) + "<br>" : "") + (x.ciudad ? "📍 " + esc(x.ciudad) : "") + (x.pais && x.pais !== "Ecuador" ? "<br>🌎 " + esc(x.pais) : "") + "</div>";
     var foto = x.comprobante ? '<a class="vp-foto" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + encodeURIComponent(x.comprobante) + '/view" title="Toca para ampliar"><img loading="lazy" alt="Comprobante" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(x.comprobante) + '&sz=w400" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'btn btn-gris btn-peq\',textContent:\'Ver comprobante\'}))"><small>Toca para ampliar</small></a>' : '<div class="meta">' + (porWa ? "📲 Llega por WhatsApp" : "Sin foto") + "</div>";
-    return '<div data-buscar="' + esc([x.ruc, x.correo, String(x.celular || "").replace(/\D/g, "")].join(" ")) + '" class="item ven vp' + (pend ? " pend" : "") + '" data-col="' + col + '" data-cod="' + esc(x.codigo) + '" data-nom="' + esc(x.nombre) + '" data-cel="' + esc(x.celular) + '" data-tot="' + esc(dinero(x.total)) + '">' +
+    return '<div data-buscar="' + esc([x.ruc, x.correo, String(x.celular || "").replace(/\D/g, "")].join(" ")) + '" class="item ven vp' + (pend ? " pend" : "") + '" data-col="' + col + '" data-cod="' + esc(x.codigo) + '" data-nom="' + esc(x.nombre) + '" data-cel="' + esc(x.celular) + '" data-tot="' + esc(dinero(num(x.a_pagar) && num(x.a_pagar) < num(x.total) && !num(x.pagado) ? x.a_pagar : x.total)) /* 1.10.47: en 50 % se verifica lo que pagó ahora */ + '">' +
       '<div class="vp-cab"><div class="vp-quien"><h3>' + esc(x.nombre) + '</h3><div class="meta">' + esc(x.negocio) + (x.ciudad ? " · " + esc(x.ciudad) : "") + (x.pais && x.pais !== "Ecuador" ? " · 🇺🇸 " + esc(x.pais) : "") + "</div>" + chipEstado(x.estado === "Confirmada" ? pasoV(x) : x.estado) + "</div>" +
       '<div class="vp-monto"><b>' + dinero(x.total) + "</b><div>" + esc(x.codigo) + " · " + esc(fechaBonita(x.fecha)) + "</div></div></div>" +
       '<div class="vp-cuerpo"><div class="vp-b"><div class="vp-et">LO QUE COMPRÓ</div>' + comprado + "</div>" +
@@ -1508,7 +1508,7 @@
       filtrar("qVen", ".ven");
       document.querySelectorAll("[data-conf]").forEach(function (b) {
         b.onclick = function () {
-          var it = b.closest(".ven"), tot = it ? it.dataset.tot : "", pa = it && it.querySelector(".pago-a b"); /* 1.10.13: antes leía todo el texto de la tarjeta */
+          var it = b.closest(".ven"), tot = it ? it.dataset.tot : "", pa = it && it.querySelector(".pago-banco b"); /* 1.10.47: solo el banco (antes podía tomar «Paga ahora») */ /* 1.10.13: antes leía todo el texto de la tarjeta */
           if (!pedirOk(b, { titulo: "Verificar pago", ok: "Sí, ya lo vi en mi cuenta", texto: "Abre la app de tu banco y confirma que llegaron " + (tot || "el pago") + (pa ? " a " + String(pa.textContent || "").trim() : "") + ".\n\n¿Ya verificaste el ingreso real en tu cuenta? Al confirmar se activa la compra." })) return;
           b.disabled = true;
           api("confirmarVenta", { codigo: b.dataset.conf }).then(function (x) {
@@ -1516,7 +1516,7 @@
             CACHE = {};
             var lics = (x.licencias || [{ codigo: x.licencia, sistema: x.sistema, vence: x.vence }]).filter(function (l) { return !/tarjeta/i.test(l.sistema || ""); });
             var msg = "Hola " + x.nombre + " 👋 Tu pago de " + (x.pagado ? dinero(x.pagado) : (tot || "tu compra")) + " ya se confirmó en nuestra cuenta ✅" + (x.saldo > 0 ? "\n💵 Saldo pendiente: " + dinero(x.saldo) + " (se paga al entregarte tu sistema)." : "") +
-              (lics.length ? "\n\n" + lics.map(function (l) { return "🔑 " + l.sistema + (l.opcion ? " · " + l.opcion : "") + "\nCódigo: " + l.codigo + " · Válida hasta: " + fechaLarga(l.vence); }).join("\n") + "\nEn breve coordinamos tu instalación." : "") +
+              (lics.length ? "\n\n" + lics.map(function (l) { return "🔑 " + l.sistema + (l.opcion && l.opcion !== l.sistema ? " · " + l.opcion : "") + "\nCódigo: " + l.codigo + " · Válida hasta: " + fechaLarga(l.vence); }).join("\n") + "\nEn breve coordinamos tu instalación." : "") +
               (x.tarjeta || (/tarjeta/i.test(x.sistema || "") && !/servicio/i.test(x.sistema || "")) ? "\n\n📇 Estamos preparando tu tarjeta digital; apenas esté publicada te enviamos el enlace." : "") +
               /* 1.10.26 (TARJETAS) · servicios de tarjeta: renovación Elite y extras */
               (x.servicio && x.servicio.renovada ? "\n\n⭐ Tu Premium Elite quedó renovada hasta el " + fechaLarga(x.servicio.renovada) + ". Ya puedes seguir editando tu tarjeta." : "") +
@@ -1535,7 +1535,7 @@
           if (av === "Entregado" && tp !== "tarjeta") { /* 1.10.32: entrega con enlace opcional y casilla de prueba */
             var conEnl = tp === "tienda" || tp === "pagina", que = tp === "pagina" ? "la página" : "la tienda";
             return dlgEntrega({ titulo: conEnl ? "Marcar como entregada" : "Marcar como entregado", pregunta: conEnl ? "¿Ya publicaste " + que + " del cliente y le diste su enlace?" : "¿Ya dejaste el sistema funcionando para el cliente?",
-              que: que, conEnlace: conEnl, conPrueba: true, boton: conEnl ? "Marcar como entregada" : "Marcar como entregado", avisoSinEnlace: "Sin enlace, el cliente verá «entregada» sin botón. Toca de nuevo para entregar sin enlace.",
+              que: que, conEnlace: conEnl, conPrueba: true, marcada: !!(it && it.querySelector('[data-prueba][data-v="no"]')) /* 1.10.47: venta ya marcada 🧪 = casilla marcada */, boton: conEnl ? "Marcar como entregada" : "Marcar como entregado", avisoSinEnlace: "Sin enlace, el cliente verá «entregada» sin botón. Toca de nuevo para entregar sin enlace.",
               ok: function (url, prueba, cerrar, fallo) {
                 api("avanceVenta", { codigo: b.dataset.cod, avance: av, url_entrega: url, prueba: prueba }).then(function (x) {
                   if (!x.ok) return fallo(x.mensaje || "No se pudo entregar.");
