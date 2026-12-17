@@ -1,4 +1,4 @@
-/* IASYN · comprar · 1.16.0: compras desde Estados Unidos (interruptor venta_eeuu) · v1.9.9 (venta configurable desde el panel; sin cuotas; 1 sistema por línea; duración en tarjetas) · antes v1.9.0 · carrito en 3 pasos (Carrito → Tus datos → Pago), como MiPedido */
+/* IASYN · comprar · 1.17.0: textos legales L-1.5 · P-1.3 · E-1.1 y Agenda/Odontología como productos de salud · 1.16.0: compras desde Estados Unidos (interruptor venta_eeuu) · v1.9.9 (venta configurable desde el panel; sin cuotas; 1 sistema por línea; duración en tarjetas) · antes v1.9.0 · carrito en 3 pasos (Carrito → Tus datos → Pago), como MiPedido */
 (function () {
   "use strict";
   var I = window.IASYN, D = window.IASYN_DATOS, K = I.carrito;
@@ -241,7 +241,7 @@
     if (TIPO[pc[1]]) return falta("correo", "¿Quisiste escribir " + pc[0] + "@" + TIPO[pc[1]] + "?");
     if (!v("negocio") || v("negocio").replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, "").length < 3 || /^(.)\1+$/.test(v("negocio").replace(/\s/g, "").toLowerCase()) || /^(..)\1+.?$/.test(v("negocio").replace(/\s/g, "").toLowerCase())) return falta("negocio", "Escribe el nombre real de tu negocio o tu profesión.");
     if (ext) {
-      if (necesitaAnexo()) return falta("pais", "Los sistemas médicos (IASYN Médico) se venden solo en Ecuador por ahora. Quítalo del carrito para comprar desde Estados Unidos.");
+      if (necesitaAnexo()) return falta("pais", "Los productos de salud (IASYN Médico, Agenda de citas y Odontología) se venden solo en Ecuador por ahora. Quítalo del carrito para comprar desde Estados Unidos.");
       if (!$("region").value) return falta("region", "Elige tu estado.");
       if (!/^[A-Z0-9-]{5,20}$/.test(docLimpio())) return falta("ruc", "Escribe el número de tu pasaporte (de 5 a 20 letras o números).");
     } else { var nd = I.soloNumeros(v("ruc")).length; if (nd !== 10 && nd !== 13) return falta("ruc", "Escribe tu cédula (10 números) o tu RUC (13 números)."); }
@@ -380,12 +380,12 @@
 
   /* 1.11.0 · Aceptación con prueba. Solo actúa si la hoja Configuracion tiene aceptacion_activa = sí; si no, todo queda como antes.
      El navegador manda la versión y la huella SHA-256 del texto que el cliente pudo leer; el script las comprueba y las guarda. */
-  var LEGAL = { contrato: ["contrato", "L-1.4", "Contrato de licencia"], privacidad: ["privacidad", "P-1.2", "Política de privacidad"], anexo: ["anexo-datos", "D-1.1", "Anexo de datos de pacientes"], condiciones: ["condiciones-compra", "C-1.2", "Condiciones de la compra"], eeuu: ["condiciones-eeuu", "E-1.0", "Condiciones para compras desde Estados Unidos"] }; // 1.16.0: eeuu
+  var LEGAL = { contrato: ["contrato", "L-1.5", "Contrato de licencia"], privacidad: ["privacidad", "P-1.3", "Política de privacidad"], anexo: ["anexo-datos", "D-1.1", "Anexo de datos de pacientes"], condiciones: ["condiciones-compra", "C-1.2", "Condiciones de la compra"], eeuu: ["condiciones-eeuu", "E-1.1", "Condiciones para compras desde Estados Unidos"] }; // 1.16.0: eeuu
   function aceptOn() { var a = String((I.config || {}).aceptacion_activa || "").toLowerCase(); return a === "sí" || a === "si"; }
   function legalVer(k) { return String((I.config || {})[k + "_version"] || LEGAL[k][1]); }
   function legalUrl(k) { return "legal/" + LEGAL[k][0] + "-" + legalVer(k) + ".html"; }
   function necesitaAnexo() {
-    var c = I.config || {}, l = String(c.anexo_sistemas == null ? "iasyn-medico,aurosanax-erp" : c.anexo_sistemas).split(",").map(function (x) { return x.trim(); });
+    var c = I.config || {}, l = String(c.anexo_sistemas == null ? "iasyn-medico,aurosanax-erp,agenda-de-citas,pagina-odontologia" : c.anexo_sistemas).split(",").map(function (x) { return x.trim(); });
     return K.leer().some(function (x) { return l.indexOf(x.s) >= 0; });
   }
   function enlaceLegal(k) { return '<a class="mas" style="margin:0;display:inline" data-legal="' + k + '" href="' + legalUrl(k) + '" target="_blank" rel="noopener">' + LEGAL[k][2] + "</a>"; }

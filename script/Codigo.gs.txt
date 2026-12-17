@@ -6,7 +6,8 @@
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  * 1.18.0: después de pegar, elige «autorizarResend» y toca ▶ Ejecutar una vez (permiso para enviar por Resend).
  */
-var VERSION = "1.21.0";
+var VERSION = "1.22.0";
+// 1.22.0 · (17/12) AUDITORÍA LEGAL DE LA TIENDA: Contrato L-1.5 (EE. UU. + pasaporte), Privacidad P-1.3 (datos obligatorios), EE. UU. E-1.1 (sin Agenda; sin «texto de prueba») y Agenda de citas + Odontología = productos de salud (Anexo de datos, solo Ecuador). Se activa solo una vez al abrir la tienda.
 // 1.21.0 · (17/12) REVISIÓN 3: Y1 freno a aceptaciones del contrato en masa (llenaban la hoja) · Y2 lo que escribe el cliente sale como TEXTO también en los avisos de saldo, revisión («quiere cambios») y renovaciones · Y3 freno a tarjetas NUEVAS en masa. Intocables idénticos; huella y contrato sin cambios.
 // 1.20.0 · (17/12) REVISIÓN EXTRA: X1 lo que escribe el cliente (nombre, negocio, ciudad, necesidades) sale como TEXTO en los correos (no como enlace o imagen) · X2 «Revisión contigo» y «Entregado»: el correo sale fuera del candado · X3 cerrar o cambiar el dominio de una cotización con candado · X4 freno a citas en masa · X5 freno a compras en masa · X6 «Anular venta» solo el administrador. Intocables idénticos; huella y contrato sin cambios.
 // 1.19.0 · (16/12) LOTE URGENTE DE LA AUDITORÍA (P1): #15 precios con coma o punto («1.000»=1000 · «350,50»=350.50 · dudoso = se pide sin puntos) · #1 al retomar una confirmación cortada se crean SOLO las licencias que faltan por renglón · #4 «Rechazar» con candado · #9/N2 una tarjeta ya vendida cambia de venta/plan recién al CONFIRMAR y al rechazar/anular vuelve como estaba · #6 cada licencia de tarjeta guarda su tarjeta_id (columna nueva al final) · #2/N3 clientes del exterior se reconocen por el número completo (Ecuador sigue con 9 dígitos y los MISMOS enlaces). avisar, tablaItems, reenviarCorreo, claveCliente y correoCliente idénticas. Columnas nuevas (se agregan solas, al final): Licencias.tarjeta_id · Tarjetas.venta_pendiente, venta_anterior.
@@ -87,7 +88,7 @@ var CONFIG_INICIAL = [
   ["anexo_hash", "", "Huella SHA-256 del texto vigente del anexo (opcional)"],
   ["privacidad_version", "P-1.0", "Versión vigente de la Política de privacidad"],
   ["privacidad_hash", "", "Huella SHA-256 del texto vigente de la política (opcional)"],
-  ["anexo_sistemas", "iasyn-medico,aurosanax-erp", "Productos que piden aceptar también el Anexo de datos (separados por coma)"],
+  ["anexo_sistemas", "iasyn-medico,aurosanax-erp,agenda-de-citas,pagina-odontologia", "Productos de salud: piden aceptar también el Anexo de datos y no se venden a EE. UU. (separados por coma)"],
   ["aceptacion_guardar_navegador", "sí", "Guardar el navegador del cliente como parte de la prueba (confirmar con tu abogado)"],
   /* 1.11.0 · límites de cambios de tarjetas publicadas (valor vacío = sin límite) */
   ["limites_activos", "no", "Límites de cambios por mes en tarjetas publicadas (sí/no). Interruptor general"],
@@ -367,7 +368,7 @@ function activarLegalEcuador() {
     if (pr.getProperty("legal_ec_1120") === "1") return;
     var fijar = function (k, val) { var r = buscarFila("Configuracion", "clave", k); if (r) poner(r, "Configuracion", "valor", val); else agregar("Configuracion", { clave: k, valor: val }); };
     LEGAL_EC_1120.forEach(function (x) { fijar(x[0], x[1]); });
-    if (!buscarFila("Configuracion", "clave", "anexo_sistemas")) fijar("anexo_sistemas", "iasyn-medico,aurosanax-erp");
+    if (!buscarFila("Configuracion", "clave", "anexo_sistemas")) fijar("anexo_sistemas", "iasyn-medico,aurosanax-erp,agenda-de-citas,pagina-odontologia");
     fijar("aceptacion_activa", "sí");
     SpreadsheetApp.flush();
     pr.setProperty("legal_ec_1120", "1");
@@ -388,12 +389,32 @@ function activarLegal1170() {
     bitacora("sistema", "legal", "Condiciones para compras desde EE. UU. E-1.0 activadas");
   } finally { lock.releaseLock(); }
 }
+/* 1.22.0 · Contrato L-1.5 (EE. UU. y pasaporte), Privacidad P-1.3 (datos obligatorios), EE. UU. E-1.1 (sin Agenda; sin «texto de prueba»)
+   y Agenda de citas + Odontología como productos de salud (Anexo de datos y solo Ecuador). Una sola vez; respeta cambios posteriores del panel. */
+function activarLegal1220() {
+  var pr = PropertiesService.getScriptProperties();
+  if (pr.getProperty("legal_1220") === "1" || pr.getProperty("legal_ec_1120") !== "1" || !instalado()) return;
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    if (pr.getProperty("legal_1220") === "1") return;
+    var fijar = function (k, val) { var r = buscarFila("Configuracion", "clave", k); if (r) poner(r, "Configuracion", "valor", val); else agregar("Configuracion", { clave: k, valor: val }); };
+    fijar("contrato_version", "L-1.5"); fijar("contrato_hash", "7d3f9789a3079137c962927e73e282df9c42971f5a0e3da3b28c6270ca467c92");
+    fijar("privacidad_version", "P-1.3"); fijar("privacidad_hash", "aaa980d280c28e40be070d00b0f20323fd3e59353b027feba989595b93c8a17b");
+    if (pr.getProperty("legal_us_1170") === "1") { fijar("eeuu_version", "E-1.1"); fijar("eeuu_hash", "e657f7a42960bd83b58a7d819114fe5c66b563c6cd9d18ef611122332ee840dc"); }
+    var fa = buscarFila("Configuracion", "clave", "anexo_sistemas"), lista = String(fa ? fa.o.valor : "iasyn-medico,aurosanax-erp").split(",").map(function (x) { return x.trim(); }).filter(String);
+    ["agenda-de-citas", "pagina-odontologia"].forEach(function (x) { if (lista.indexOf(x) < 0) lista.push(x); });
+    fijar("anexo_sistemas", lista.join(","));
+    SpreadsheetApp.flush(); pr.setProperty("legal_1220", "1"); borrarCachePublico();
+    bitacora("sistema", "legal", "Contrato L-1.5, Privacidad P-1.3, EE. UU. E-1.1 y productos de salud (Agenda, Odontología) activados");
+  } finally { lock.releaseLock(); }
+}
 function publico() {
   activarLegalEcuador(); // 1.12.0
   activarLegal1130(); // 1.13.0
   activarLegal1131(); // 1.13.1
   activarLegal1140(); // 1.14.0
   activarLegal1170(); // 1.17.0
+  activarLegal1220(); // 1.22.0
   var c = CacheService.getScriptCache(), g = c.get("publico");
   if (g) return JSON.parse(g);
   migrarCatalogo();
@@ -550,7 +571,7 @@ function paisCompra(d, cfg, items) {
   var reg = String(d.region || "").toUpperCase();
   if (ESTADOS_US.indexOf(reg) < 0) return { ok: false, mensaje: "Elige tu estado." };
   if (!/^[A-Z0-9-]{5,20}$/.test(String(d.ruc || "").toUpperCase().replace(/[\s.]/g, ""))) return { ok: false, mensaje: "Revisa el número de tu pasaporte." };
-  if (items && necesitaAnexo(items, cfg)) return { ok: false, mensaje: "Los sistemas médicos se venden solo en Ecuador por ahora." };
+  if (items && necesitaAnexo(items, cfg)) return { ok: false, mensaje: "Los productos de salud (IASYN Médico, Agenda de citas y Odontología) se venden solo en Ecuador por ahora." };
   return { ok: true, cod: "US", nombre: "Estados Unidos", region: reg, tipo: "Pasaporte" };
 }
 function crearCompra(d) {
@@ -641,7 +662,7 @@ function crearCompra(d) {
    Nota técnica: un Apps Script publicado como web no puede leer la IP del cliente; por eso no se guarda IP. */
 function cfgSi(v, def) { var t = String(v == null ? "" : v).trim().toLowerCase(); return t === "" ? !!def : /^(si|sí|s|1|true|yes)$/.test(t); }
 function necesitaAnexo(items, cfg) {
-  var lista = String(cfg.anexo_sistemas == null ? "iasyn-medico,aurosanax-erp" : cfg.anexo_sistemas).split(",").map(function (x) { return x.trim(); }).filter(Boolean);
+  var lista = String(cfg.anexo_sistemas == null ? "iasyn-medico,aurosanax-erp,agenda-de-citas,pagina-odontologia" : cfg.anexo_sistemas).split(",").map(function (x) { return x.trim(); }).filter(Boolean);
   return items.some(function (x) { return lista.indexOf(String(x.sistema_id)) >= 0; });
 }
 var DOC_ACEPTACION = [["contrato", "L-1.0", "el Contrato de licencia y la Política de privacidad"], ["privacidad", "P-1.0", "el Contrato de licencia y la Política de privacidad"], ["anexo", "D-1.0", "el Anexo de datos de pacientes"], ["condiciones", "C-1.1", "las Condiciones de la compra"], ["eeuu", "E-1.0", "las Condiciones para compras desde Estados Unidos"]]; // 1.13.1 · 1.17.0 eeuu

@@ -8,3 +8,6 @@
 # 06/12: AUROSANAX ERP sale de la tienda (es el mismo ERP médico que IASYN Médico)
 /aurosanax-erp.html  /iasyn-medico  301
 /aurosanax-erp       /iasyn-medico  301
+# 17/12: el borrador viejo (precios antiguos) ya no existe
+/borrador/*  /  301
+/borrador    /  301
