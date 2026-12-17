@@ -6,7 +6,8 @@
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  * 1.18.0: después de pegar, elige «autorizarResend» y toca ▶ Ejecutar una vez (permiso para enviar por Resend).
  */
-var VERSION = "1.19.0";
+var VERSION = "1.20.0";
+// 1.20.0 · (17/12) REVISIÓN EXTRA: X1 lo que escribe el cliente (nombre, negocio, ciudad, necesidades) sale como TEXTO en los correos (no como enlace o imagen) · X2 «Revisión contigo» y «Entregado»: el correo sale fuera del candado · X3 cerrar o cambiar el dominio de una cotización con candado · X4 freno a citas en masa · X5 freno a compras en masa · X6 «Anular venta» solo el administrador. Intocables idénticos; huella y contrato sin cambios.
 // 1.19.0 · (16/12) LOTE URGENTE DE LA AUDITORÍA (P1): #15 precios con coma o punto («1.000»=1000 · «350,50»=350.50 · dudoso = se pide sin puntos) · #1 al retomar una confirmación cortada se crean SOLO las licencias que faltan por renglón · #4 «Rechazar» con candado · #9/N2 una tarjeta ya vendida cambia de venta/plan recién al CONFIRMAR y al rechazar/anular vuelve como estaba · #6 cada licencia de tarjeta guarda su tarjeta_id (columna nueva al final) · #2/N3 clientes del exterior se reconocen por el número completo (Ecuador sigue con 9 dígitos y los MISMOS enlaces). avisar, tablaItems, reenviarCorreo, claveCliente y correoCliente idénticas. Columnas nuevas (se agregan solas, al final): Licencias.tarjeta_id · Tarjetas.venta_pendiente, venta_anterior.
 // 1.19.0 · también P2/P3: #7 la factura exige el XML y compara número, cédula/RUC y total · #12 N.º de factura único · #13 cambiar la clave cierra las sesiones viejas · #11 fecha de vencimiento mal escrita = licencia cerrada + aviso en el panel · #3 la cotización se revisa y se apunta DENTRO del candado · #10 correos y Drive fuera del candado (confirmar, cobrar saldo, factura) · #16 límites de tarjetas se reservan dentro del candado · #5 el mismo comprobante de saldo no se guarda dos veces · N4 un cliente no se duplica por el formato del celular. expedienteLegal NO se toca (prueba legal).
 // 1.18.0 · (15/12) CORREO CON DOMINIO PROPIO: los correos al CLIENTE salen por Resend desde correo_remitente (contacto@iasyndigital.fyi) si correo_envio = resend y hay clave; si Resend falla o llega al límite, salen por Hotmail (MailApp) como antes. correo_envio nace en «hotmail» (= igual que 1.17.0). Copia oculta al dueño: interruptor correo_copia_dueno (nace en «no»). Clave de Resend: en Propiedades del script (nunca en la hoja ni en el panel). «📎 Enviar factura» (PDF + XML del SRI) y el N.º de factura también queda en el expediente. avisar, tablaItems, reenviarCorreo y claveCliente idénticas; en correoCliente solo cambia la línea de envío (+ adjuntos opcionales).
@@ -198,7 +199,7 @@ function doPost(e) {
       case "probarCorreo": return salida(u.rol === "Administrador" ? probarCorreo(u) : { ok: false, mensaje: "Solo el administrador." }); // 1.18.0
       case "carpetaExpedientes": return salida(u.rol === "Administrador" ? carpetaExpedientes() : { ok: false, mensaje: "Solo el administrador." }); // 1.18.0: solo lectura
       case "cobrarSaldo": return salida(f01DespuesVenta(cotDespues(cobrarSaldo(d, u), d.codigo, "saldo"), d.codigo)); // 1.9.0 · 1.14.0 cotización «Pagada» al cobrar el saldo
-      case "anularVenta": return salida(f01DespuesVenta(cotDespues(pausarTarjetasAnuladas(anularVenta(d, u), u), d.codigo, "liberar"), d.codigo)); // 1.5.0
+      case "anularVenta": if (u.rol !== "Administrador") return salida({ ok: false, mensaje: "Solo el administrador puede anular una venta." }); return salida(f01DespuesVenta(cotDespues(pausarTarjetasAnuladas(anularVenta(d, u), u), d.codigo, "liberar"), d.codigo)); // 1.5.0
       case "clientes": return salida({ ok: true, datos: filas("Clientes").reverse() });
       case "clavesClientes": return salida(clavesClientes()); // 1.10.7: el panel arma «📋 Todas tus compras» en cada WhatsApp
       case "reenviarCorreo": return salida(reenviarCorreo(d, u)); // 1.10.8: «📧 Reenviar correo» de una venta
@@ -559,6 +560,7 @@ function crearCompra(d) {
   var porWa = d.comprobante_whatsapp === true && !(d.archivo && d.archivo.b64);
   if (!porWa && (!d.archivo || !d.archivo.b64)) return { ok: false, mensaje: "Sube la foto de tu comprobante." };
   if (!porWa && String(d.archivo.b64).length > 11000000) return { ok: false, mensaje: "El comprobante es muy grande." };
+  if (!limite("cc_" + (idCel(d.celular) || "x"), 10, 3600) || !limite("cc_todo", 80, 3600)) return { ok: false, mensaje: "Recibimos muchos envíos seguidos. Espera unos minutos o escríbenos por WhatsApp." }; // 1.20.0 X5: freno a compras en masa (no toca el contrato)
   var tipo = !porWa && /^(image\/(jpeg|png|webp)|application\/pdf)$/.test(d.archivo.tipo) ? d.archivo.tipo : "image/jpeg";
   var cfg = mapa("Configuracion", "clave", "valor"), C = itemsDeCompra(d, cfg);
   if (C.error) return { ok: false, mensaje: C.error };
@@ -618,13 +620,13 @@ function crearCompra(d) {
   } finally { lock.releaseLock(); }
   avisar("Nueva compra " + cod + " · $" + C.total + " · " + limpio(d.nombre, 60),
     "<p><b>Llegó una compra nueva por confirmar.</b></p><ul>" + textoItems(I).map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul><p>Total: <b>$" + C.total + "</b>" + (PP.saldo > 0 ? " · Paga ahora <b>$" + PP.a_pagar + "</b> · saldo $" + PP.saldo + " al entregar" : "") + "<br>" +
-    limpio(d.nombre, 100) + " · " + limpio(d.negocio, 100) + " · " + limpio(d.celular, 20) + "</p>" +
+    txt(d.nombre, 100) + " · " + txt(d.negocio, 100) + " · " + txt(d.celular, 20) + "</p>" + // 1.20.0 X1
     (porWa ? "<p><b>El cliente enviará el comprobante por WhatsApp.</b></p>" : "") +
-    (PA.cod !== "EC" ? "<p>🌎 Compra desde <b>" + PA.nombre + "</b> · " + limpio(d.ciudad, 60) + " · " + PA.tipo + " " + limpio(d.ruc, 20) + "</p>" : "") +
+    (PA.cod !== "EC" ? "<p>🌎 Compra desde <b>" + PA.nombre + "</b> · " + txt(d.ciudad, 60) + " · " + PA.tipo + " " + txt(d.ruc, 20) + "</p>" : "") +
     (I.some(function (x) { return x.tarjeta_id; }) ? "<p>Trae diseño de tarjeta: <b>" + I.filter(function (x) { return x.tarjeta_id; }).map(function (x) { return x.tarjeta_id; }).join(", ") + "</b>.</p>" : "") +
     '<p><a href="' + urlPanel() + '">Abrir mi panel IASYN</a> para revisar el comprobante y confirmar.</p>');
   correoCliente(d.correo, "Recibimos tu compra " + cod,
-    "<h2>¡Gracias, " + limpio(String(d.nombre).split(" ")[0], 40) + "!</h2><p>Recibimos tu compra <b>" + cod + "</b>.</p>" + tablaItems(I, C.total) + (PP.descuento > 0 ? "<p>Incluye tu descuento por pago completo: <b>$" + PP.descuento + "</b>.</p>" : "") +
+    "<h2>¡Gracias, " + txt(String(d.nombre).split(" ")[0], 40) + "!</h2><p>Recibimos tu compra <b>" + cod + "</b>.</p>" + tablaItems(I, C.total) + (PP.descuento > 0 ? "<p>Incluye tu descuento por pago completo: <b>$" + PP.descuento + "</b>.</p>" : "") +
     (PP.saldo > 0 ? "<p>Pagas ahora <b>$" + PP.a_pagar + "</b>. El saldo de <b>$" + PP.saldo + "</b> se paga al entregarte tu sistema.</p>" : "") +
     "<p>⏳ <b>Estamos verificando tu pago.</b> Apenas lo veamos en nuestra cuenta, te avisamos y activamos tu compra.</p>" +
     '<p><a href="' + urlCliente() + "?c=" + cod + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Seguir mi compra</a></p>', d.celular);
@@ -836,6 +838,8 @@ function resumenLegible(cod,snap){return ["RESUMEN DE CONTRATACIÓN · "+cod,"",
    solo se separa en títulos, párrafos y viñetas con las marcas de su versión; si algo no calza, sale en bloque (nunca se altera). */
 var EXP_MARCAS = {"L-1.4": [["h", "1. Quién vende"], ["p", "El proveedor es ANIBAL ARMANDO VELASCO S"], ["h", "2. Qué compras"], ["p", "Una licencia de uso del sistema, tarjeta"], ["h", "3. Lo que no se puede hacer"], ["p", "Copiar, descompilar, modificar, revender"], ["h", "4. Propiedad intelectual"], ["p", "El programa, su código, diseño, bases, d"], ["h", "5. Pago, entrega, vigencia y renovación"], ["p", "El Cliente paga el precio de su compra. "], ["h", "6. Servicios aparte (instalación, capaci"], ["p", "Su precio y alcance están escritos por s"], ["h", "7. Soporte, compatibilidad y garantía"], ["p", "Soporte por WhatsApp en horario hábil, p"], ["h", "8. Responsabilidad"], ["l", "Si el Cliente es un negocio o revendedor"], ["l", "IASYN no responde por pérdidas causadas "], ["l", "Lo que no esté limitado aquí se rige por"], ["h", "9. Sistemas de salud y tus datos"], ["p", "Solo si compras un sistema de salud (por"], ["p", "Tus datos (todos los sistemas): son del "], ["h", "10. Devolución, garantía y reclamos"], ["p", "Los derechos de devolución y de garantía"], ["h", "11. Compras desde el exterior"], ["p", "Por ahora, IASYN atiende compras de clie"], ["h", "12. Datos personales y confidencialidad"], ["p", "Los datos del Cliente se tratan según la"], ["h", "13. Aceptación electrónica y prueba"], ["p", "El Cliente acepta marcando la casilla an"], ["h", "14. Cambios, controversias y reclamos"], ["p", "IASYN puede publicar versiones nuevas; c"], ["h", "15. Falta de pago"], ["p", "Si el Cliente no paga el saldo o la reno"], ["h", "16. Terminación"], ["p", "El Cliente puede dejar de usar el Sistem"], ["h", "17. Caso fortuito o fuerza mayor"], ["p", "Ninguna de las partes responde por demor"], ["h", "18. Avisos"], ["p", "Los avisos entre las partes se envían po"], ["h", "19. Cesión"], ["p", "El Cliente no puede ceder ni transferir "], ["h", "20. Acuerdo completo"], ["p", "Este contrato, las condiciones particula"], ["h", "21. Responsabilidades del Cliente"], ["p", "Conforme a la Ley Orgánica de Defensa de"], ["l", "Antes de pagar, revisa la descripción, e"], ["l", "Da datos verdaderos y propios, o de quie"], ["l", "Es el único responsable de lo que carga "], ["l", "Cuida sus usuarios y claves. Lo que se h"], ["l", "Cumple las leyes de su propia actividad "], ["l", "Usa equipos, navegador e internet propio"], ["p", "Esta cláusula no limita los derechos que"], ["h", "22. Datos, seguridad e incidentes"], ["l", "IASYN aplica medidas de seguridad razona"], ["l", "Ningún sistema conectado a internet es i"], ["l", "Si IASYN conoce un incidente que afecte "], ["l", "El Cliente guarda sus claves en reserva,"], ["l", "El Cliente exporta o respalda su informa"], ["p", "Esta cláusula no limita los derechos que"]], "L-1.3": [["h", "1. Quién vende"], ["p", "El proveedor es ANIBAL ARMANDO VELASCO S"], ["h", "2. Qué compras"], ["p", "Una licencia de uso del sistema, tarjeta"], ["h", "3. Lo que no se puede hacer"], ["p", "Copiar, descompilar, modificar, revender"], ["h", "4. Propiedad intelectual"], ["p", "El programa, su código, diseño, bases, d"], ["h", "5. Pago, entrega, vigencia y renovación"], ["p", "El Cliente paga el precio de su compra. "], ["h", "6. Servicios aparte (instalación, capaci"], ["p", "Su precio y alcance están escritos por s"], ["h", "7. Soporte, compatibilidad y garantía"], ["p", "Soporte por WhatsApp en horario hábil, p"], ["h", "8. Responsabilidad"], ["l", "Si el Cliente es un negocio o revendedor"], ["l", "IASYN no responde por pérdidas causadas "], ["l", "Lo que no esté limitado aquí se rige por"], ["h", "9. Sistemas de salud y tus datos"], ["p", "Solo si compras un sistema de salud (por"], ["p", "Tus datos (todos los sistemas): son del "], ["h", "10. Devolución, garantía y reclamos"], ["p", "Los derechos de devolución y de garantía"], ["h", "11. Compras desde el exterior"], ["p", "Por ahora, IASYN atiende compras de clie"], ["h", "12. Datos personales y confidencialidad"], ["p", "Los datos del Cliente se tratan según la"], ["h", "13. Aceptación electrónica y prueba"], ["p", "El Cliente acepta marcando la casilla an"], ["h", "14. Cambios, controversias y reclamos"], ["p", "IASYN puede publicar versiones nuevas; c"], ["h", "15. Falta de pago"], ["p", "Si el Cliente no paga el saldo o la reno"], ["h", "16. Terminación"], ["p", "El Cliente puede dejar de usar el Sistem"], ["h", "17. Caso fortuito o fuerza mayor"], ["p", "Ninguna de las partes responde por demor"], ["h", "18. Avisos"], ["p", "Los avisos entre las partes se envían po"], ["h", "19. Cesión"], ["p", "El Cliente no puede ceder ni transferir "], ["h", "20. Acuerdo completo"], ["p", "Este contrato, las condiciones particula"], ["h", "21. Responsabilidades del Cliente"], ["p", "Conforme a la Ley Orgánica de Defensa de"], ["l", "Antes de pagar, revisa la descripción, e"], ["l", "Da datos verdaderos y propios, o de quie"], ["l", "Es el único responsable de lo que carga "], ["l", "Cuida sus usuarios y claves. Lo que se h"], ["l", "Cumple las leyes de su propia actividad "], ["l", "Usa equipos, navegador e internet propio"], ["p", "Esta cláusula no limita los derechos que"]], "C-1.2": [["h", "1. Quién vende"], ["p", "ANIBAL ARMANDO VELASCO SANCHEZ, RUC 1204"], ["h", "2. Qué compras y cómo se entrega"], ["p", "Compras lo que muestra el resumen de tu "], ["h", "3. Precio y pago"], ["p", "Precio en dólares de los Estados Unidos."], ["h", "4. Prueba antes de comprar y tus respons"], ["p", "Antes de pagar debes revisar la descripc"], ["h", "5. Devolución, cambio o cesación"], ["p", "Si eres consumidor según la ley, puedes "], ["l", "Sistemas (licencias): al devolver se des"], ["l", "Tarjetas digitales: son un diseño person"], ["l", "Páginas web y trabajos a medida: se cobr"], ["l", "Dominios: no se devuelven, porque se pag"], ["l", "Renovaciones: se descuenta el tiempo ya "], ["p", "Si compras como negocio o revendedor que"], ["h", "6. Cómo pedirla"], ["p", "Por escrito, dentro del plazo, por Whats"], ["h", "7. Reembolso"], ["p", "Cuando corresponda, en dinero, por el mi"], ["h", "8. Confirmación y copia"], ["p", "Al aceptar recibes por correo la copia d"]], "C-1.1": [["h", "1. Quién vende"], ["p", "ANIBAL ARMANDO VELASCO SANCHEZ, RUC 1204"], ["h", "2. Qué compras y cómo se entrega"], ["p", "Compras lo que muestra el resumen de tu "], ["h", "3. Precio y pago"], ["p", "Precio en dólares de los Estados Unidos."], ["h", "4. Prueba antes de comprar y tus respons"], ["p", "Antes de pagar debes revisar la descripc"], ["h", "5. Devolución, cambio o cesación"], ["p", "Si eres consumidor según la ley, puedes "], ["l", "Sistemas (licencias): al devolver se des"], ["l", "Tarjetas digitales: son un diseño person"], ["l", "Páginas web y trabajos a medida: se cobr"], ["l", "Dominios: no se devuelven, porque se pag"], ["l", "Renovaciones: se descuenta el tiempo ya "], ["p", "Si compras como negocio o revendedor que"], ["h", "6. Cómo pedirla"], ["p", "Por escrito, dentro del plazo, por Whats"], ["h", "7. Reembolso"], ["p", "Cuando corresponda, en dinero, por el mi"], ["h", "8. Confirmación y copia"], ["p", "Al aceptar recibes por correo la copia d"]], "P-1.2": [["h", "1. Quién es responsable"], ["p", "ANIBAL ARMANDO VELASCO SANCHEZ, RUC 1204"], ["h", "2. Qué datos pedimos"], ["p", "Nombre, cédula o RUC, celular, correo, c"], ["h", "3. Para qué y con qué base legal"], ["p", "Para ejecutar tu compra y el contrato (p"], ["h", "4. Con quién los compartimos"], ["p", "Solo con proveedores que hacen posible e"], ["h", "5. Cuánto tiempo"], ["p", "Mientras tengas licencia y el tiempo que"], ["h", "6. Tus derechos"], ["p", "Puedes acceder, rectificar, eliminar, op"], ["h", "7. Seguridad, voz, menores y cambios"], ["p", "Aplicamos medidas de seguridad razonable"]], "D-1.1": [["h", "1. Roles y objeto"], ["p", "El Cliente declara ser el titular de la "], ["h", "2. Datos tratados"], ["p", "Datos de salud (categoría especial: hist"], ["h", "3. Qué hace y qué no hace IASYN"], ["p", "IASYN no vende ni usa los datos para pub"], ["h", "4. Qué hace el Cliente"], ["p", "Tener una base legal y el consentimiento"], ["h", "5. Seguridad y vulneraciones"], ["p", "IASYN aplica medidas adecuadas al riesgo"], ["h", "6. Proveedores y transferencias"], ["p", "IASYN usa Google (Apps Script, Drive, Ma"], ["h", "7. Derechos de los pacientes"], ["p", "Las solicitudes de los pacientes se diri"], ["h", "8. Salida, eliminación, auditoría y resp"], ["p", "Al terminar la relación contractual, el "]]};
 var EXP_NOMBRES = {contrato:"Contrato de licencia de uso de software",privacidad:"Política de privacidad",anexo:"Anexo de datos de pacientes",condiciones:"Condiciones de la compra",eeuu:"Condiciones para compras desde Estados Unidos"};
+/* 1.20.0 X1 · texto del cliente dentro de un correo: limpio + sin HTML */
+function txt(v, max) { return expEsc(limpio(v, max)); }
 function expEsc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function expFormato(texto,ver){
   var m=EXP_MARCAS[ver]; if(!m) return null;
@@ -965,6 +969,7 @@ function citaPermitida(fecha, hora) {
 function crearCita(d) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.fecha || "") || !/^\d{2}:\d{2}$/.test(d.hora || "")) return { ok: false, mensaje: "Elige el día y la hora." };
   if (!String(d.nombre || "").trim() || String(d.celular || "").replace(/\D/g, "").length < 9) return { ok: false, mensaje: "Revisa tu nombre y celular." };
+  if (!limite("ci_" + (idCel(d.celular) || "x"), 3, 3600) || !limite("ci_todo", 40, 3600)) return { ok: false, mensaje: "Ya recibimos varias citas seguidas. Escríbenos por WhatsApp y te ayudamos." }; // 1.20.0 X4
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     if (ocupados(d.fecha, d.fecha).datos.indexOf(d.fecha + " " + d.hora) >= 0) return { ok: false, mensaje: "Esa hora acaba de ocuparse. Elige otra." };
@@ -1151,7 +1156,7 @@ function confirmarVenta(d, u) {
     poner(r, "Ventas", "pagado", pag); poner(r, "Ventas", "saldo", sal > 0 ? sal : 0);
     bitacora(u.usuario, "venta confirmada", V.codigo + " → " + lics.map(function (x) { return x.codigo; }).join(", "));
     envio = [V.correo, "Tu pago fue confirmado · " + V.codigo, // 1.19.0 #10: el correo sale después de soltar el candado
-      "<h2>✅ ¡Pago confirmado!</h2><p>Hola " + String(V.nombre).split(" ")[0] + ", ya vimos tu pago de <b>$" + pag + "</b> en nuestra cuenta.</p>" + (sal > 0 ? "<p>Saldo pendiente: <b>$" + sal + "</b>, se paga al entregarte tu sistema.</p>" : "") + tablaItems(itemsDeVenta(V).map(function (x) { x.cantidad = Number(x.cantidad) || 1; return x; }), V.total) +
+      "<h2>✅ ¡Pago confirmado!</h2><p>Hola " + txt(String(V.nombre).split(" ")[0], 40) + ", ya vimos tu pago de <b>$" + pag + "</b> en nuestra cuenta.</p>" + (sal > 0 ? "<p>Saldo pendiente: <b>$" + sal + "</b>, se paga al entregarte tu sistema.</p>" : "") + tablaItems(itemsDeVenta(V).map(function (x) { x.cantidad = Number(x.cantidad) || 1; return x; }), V.total) +
       (lics.some(function (l) { return !/tarjeta/i.test(l.sistema); }) ? "<p><b>Tus licencias:</b><br>" + lics.filter(function (l) { return !/tarjeta/i.test(l.sistema); }).map(function (l) { return l.sistema + " · " + l.opcion + " — código <b>" + l.codigo + "</b> · vigencia " + vigTxt(l); }).join("<br>") + "</p>" : "") +
       '<p><a href="' + urlCliente() + "?c=" + V.codigo + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Ver mi compra</a></p>', V.celular];
     out = { ok: true, licencia: primero ? primero.codigo : "", vence: primero ? primero.vence : "", licencias: lics, celular: V.celular, nombre: V.nombre, sistema: V.sistema, total: V.total, pagado: pag, saldo: sal > 0 ? sal : 0,
@@ -1185,7 +1190,7 @@ function urlEntregaOk(x) {
   return x;
 }
 function avanceVenta(d, u) {
-  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  var lock = LockService.getScriptLock(); lock.waitLock(20000); var envio = null, out = null; // 1.20.0 X2
   try {
     var r = buscarFila("Ventas", "codigo", d.codigo); if (!r) return { ok: false, mensaje: "No encontramos esa venta." };
     var V = r.o, F = flujoDe(V), av = d.avance === "En preparación" ? F[1] : d.avance;
@@ -1199,16 +1204,18 @@ function avanceVenta(d, u) {
     bitacora(u.usuario, "venta", V.codigo + " → " + av + (prueba ? " (prueba)" : ""));
     if (av === "Entregado") { poner(r, "Ventas", "fecha_entrega", ahora()); if (enl) poner(r, "Ventas", "url_entrega", enl); if (prueba) poner(r, "Ventas", "entrega_prueba", "sí"); } // 1.10.15
     if (av === "Entregado") licenciasDesdeEntrega(V, u); // 1.10.14
-    if (av === "Revisión contigo" && saldoDe(V) > 0) correoCliente(V.correo, "Tu compra está lista para revisar · " + V.codigo, // 1.10.14: aquí se pide el saldo
-      "<h2>👀 ¡Ya puedes revisar, " + limpio(String(V.nombre).split(" ")[0], 40) + "!</h2><p>Tu compra <b>" + V.codigo + "</b> está lista para que la revises con nosotros.</p>" +
+    if (av === "Revisión contigo" && saldoDe(V) > 0) envio = [V.correo, "Tu compra está lista para revisar · " + V.codigo, // 1.10.14: aquí se pide el saldo · 1.20.0 X2: sale después del candado
+      "<h2>👀 ¡Ya puedes revisar, " + txt(String(V.nombre).split(" ")[0], 40) + "!</h2><p>Tu compra <b>" + V.codigo + "</b> está lista para que la revises con nosotros.</p>" +
       "<p>Para entregártela falta el saldo de <b>$" + saldoDe(V) + "</b>. Entra a «Ver mi compra», sube la foto del pago y dinos si todo está bien o si quieres cambios.</p>" +
-      '<p><a href="' + urlCliente() + "?c=" + V.codigo + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Ver mi compra</a></p>', V.celular);
-    if (av === "Entregado" && !prueba) correoCliente(V.correo, "Tu compra fue entregada · " + V.codigo,
-      "<h2>🎉 ¡Listo, " + limpio(String(V.nombre).split(" ")[0], 40) + "!</h2><p>Tu compra <b>" + V.codigo + "</b> ya está entregada y funcionando.</p>" + tablaItems(itemsDeVenta(V).map(function (x) { x.cantidad = Number(x.cantidad) || 1; return x; }), V.total) +
+      '<p><a href="' + urlCliente() + "?c=" + V.codigo + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Ver mi compra</a></p>', V.celular];
+    if (av === "Entregado" && !prueba) envio = [V.correo, "Tu compra fue entregada · " + V.codigo,
+      "<h2>🎉 ¡Listo, " + txt(String(V.nombre).split(" ")[0], 40) + "!</h2><p>Tu compra <b>" + V.codigo + "</b> ya está entregada y funcionando.</p>" + tablaItems(itemsDeVenta(V).map(function (x) { x.cantidad = Number(x.cantidad) || 1; return x; }), V.total) +
       "<p>Cualquier duda, escríbenos por WhatsApp. ¡Gracias por confiar en nosotros!</p>" +
-      '<p><a href="' + urlCliente() + "?c=" + V.codigo + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Ver mi compra</a></p>', V.celular);
-    return { ok: true, avance: av, tipo: tipoVenta(V), celular: V.celular, nombre: V.nombre, total: V.total, url_entrega: enl || "", prueba: prueba };
+      '<p><a href="' + urlCliente() + "?c=" + V.codigo + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Ver mi compra</a></p>', V.celular];
+    out = { ok: true, avance: av, tipo: tipoVenta(V), celular: V.celular, nombre: V.nombre, total: V.total, url_entrega: enl || "", prueba: prueba };
   } finally { lock.releaseLock(); }
+  if (envio) correoCliente(envio[0], envio[1], envio[2], envio[3]); // 1.20.0 X2
+  return out;
 }
 /* 1.10.15 · agregar, cambiar o quitar el enlace de una compra YA entregada (tienda/página/sistema; no tarjetas). url vacía = quitar. */
 function enlaceEntrega(d, u) {
@@ -2279,11 +2286,11 @@ function cotCrear(d) {
   if (!res.ok) return res;
   try { bitacora("cliente", "cotización nueva", res.codigo + " · " + limpio(d.negocio, 60)); } catch (e) {}
   try {
-    avisar("Nueva cotización " + res.codigo + " · " + limpio(d.negocio, 60), "<h2>Nueva solicitud de cotización</h2><p><b>" + limpio(d.nombre, 80) + "</b> · " + limpio(d.negocio, 80) + "<br>Celular: " + limpio(d.celular, 20) + "<br>Correo: " + limpio(d.correo, 80) + "<br>Tipo: " + (tipo === "dominio" ? "con dominio propio" : "económica") +
-      (d.dominio_deseado ? "<br>Dominio deseado: " + limpio(d.dominio_deseado, 120) : "") + "<br>Necesita: " + limpio(d.necesidades, 600) + '</p><p><a href="' + urlPanel() + '">Abrir el panel › Cotizaciones</a></p>');
+    avisar("Nueva cotización " + res.codigo + " · " + limpio(d.negocio, 60), "<h2>Nueva solicitud de cotización</h2><p><b>" + txt(d.nombre, 80) + "</b> · " + txt(d.negocio, 80) + "<br>Celular: " + txt(d.celular, 20) + "<br>Correo: " + txt(d.correo, 80) + "<br>Tipo: " + (tipo === "dominio" ? "con dominio propio" : "económica") +
+      (d.dominio_deseado ? "<br>Dominio deseado: " + txt(d.dominio_deseado, 120) : "") + "<br>Necesita: " + txt(d.necesidades, 600) + '</p><p><a href="' + urlPanel() + '">Abrir el panel › Cotizaciones</a></p>');
   } catch (e) {}
   var enviado = correoCliente(String(d.correo).trim(), "Recibimos tu solicitud de cotización · " + res.codigo,
-    "<h2>✅ Recibimos tu solicitud</h2><p>Hola " + String(d.nombre).trim().split(/\s+/)[0] + ", en breve te enviamos el precio de tu página web.</p><p>Tu código: <b>" + res.codigo + '</b></p><p><a href="' + cotUrl(res.codigo, res.k) + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Ver mi cotización</a></p>');
+    "<h2>✅ Recibimos tu solicitud</h2><p>Hola " + txt(String(d.nombre).trim().split(/\s+/)[0], 40) + ", en breve te enviamos el precio de tu página web.</p><p>Tu código: <b>" + res.codigo + '</b></p><p><a href="' + cotUrl(res.codigo, res.k) + '" style="display:inline-block;background:#d4af37;color:#111;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Ver mi cotización</a></p>');
   return { ok: true, codigo: res.codigo, k: res.k, url: cotUrl(res.codigo, res.k), correo: enviado };
 }
 function cotVer(c, k) {
@@ -2316,7 +2323,7 @@ function cotEnviar(d, u) {
   var C = r.o; if (C.estado !== "Cotizada" && C.estado !== "Aceptada") return { ok: false, mensaje: "Primero fija el precio." };
   var url = cotUrl(C.codigo, C.k), tot = cotTotal(C);
   var ok = correoCliente(C.correo, "Tu cotización · " + C.codigo,
-    "<h2>Tu cotización de página web</h2><p>Hola " + String(C.nombre).trim().split(/\s+/)[0] + ", este es el precio de tu página para <b>" + C.negocio + "</b>.</p>" +
+    "<h2>Tu cotización de página web</h2><p>Hola " + txt(String(C.nombre).trim().split(/\s+/)[0], 40) + ", este es el precio de tu página para <b>" + txt(C.negocio, 80) + "</b>.</p>" /* 1.20.0 X1 */ +
     '<table style="width:100%;border-collapse:collapse;margin:10px 0"><tr><td style="padding:6px 0;border-bottom:1px solid #eee">Página web</td><td style="padding:6px 0;border-bottom:1px solid #eee;text-align:right">$' + cotNum(C.precio_pagina) + "</td></tr>" +
     (cotNum(C.precio_dominio) > 0 ? '<tr><td style="padding:6px 0;border-bottom:1px solid #eee">Dominio propio</td><td style="padding:6px 0;border-bottom:1px solid #eee;text-align:right">$' + cotNum(C.precio_dominio) + "</td></tr>" : "") +
     '<tr><td style="padding:8px 0"><b>Total</b></td><td style="padding:8px 0;text-align:right"><b>$' + tot + "</b></td></tr></table>" + (C.nota ? "<p>" + C.nota + "</p>" : "") +
@@ -2325,13 +2332,15 @@ function cotEnviar(d, u) {
   else { try { bitacora("sistema", "cotización", "No salió el correo de " + C.codigo); } catch (e) {} }
   return { ok: true, enviado: ok, url: url, mensaje: ok ? "Cotización enviada por correo." : "No salió el correo. Envía este enlace por WhatsApp." };
 }
-function cotDominio(d, u) {
+function cotDominio(d, u) { return cotLock(function () { return cotDominio0(d, u); }); } // 1.20.0 X3
+function cotDominio0(d, u) {
   var r = buscarFila("Cotizaciones", "codigo", String(d.codigo || "").trim().toUpperCase()); if (!r) return { ok: false, mensaje: "No encontramos esa cotización." };
   var e = ["Por cotizar", "Pendiente de conectar", "Conectado"].indexOf(d.estado) >= 0 ? d.estado : ""; if (!e) return { ok: false, mensaje: "Estado no válido." };
   poner(r, "Cotizaciones", "dominio_estado", e); cotHist(r, "Dominio: " + e + " (" + u.usuario + ")"); bitacora(u.usuario, "cotización dominio", r.o.codigo + " → " + e);
   return { ok: true };
 }
-function cotCerrar(d, u) {
+function cotCerrar(d, u) { return cotLock(function () { return cotCerrar0(d, u); }); } // 1.20.0 X3: el estado se revisa con candado (no se cierra una cotización que se está pagando)
+function cotCerrar0(d, u) {
   var r = buscarFila("Cotizaciones", "codigo", String(d.codigo || "").trim().toUpperCase()); if (!r) return { ok: false, mensaje: "No encontramos esa cotización." };
   if (["Aceptada", "Pagada 50 %", "Pagada"].indexOf(r.o.estado) >= 0) return { ok: false, mensaje: "Ya tiene un pago; no se puede cerrar." };
   poner(r, "Cotizaciones", "estado", "Rechazada"); cotHist(r, "Cerrada por " + u.usuario + (d.motivo ? ": " + limpio(d.motivo, 120) : "")); bitacora(u.usuario, "cotización cerrada", r.o.codigo);
