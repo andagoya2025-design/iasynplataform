@@ -165,7 +165,30 @@
      enlace personal cliente.html?t=CLAVE (la clave la da el script 1.10.7, acción clavesClientes). Con el script viejo no sale nada (sin error). */
   var TODAS = location.href.split("?")[0].replace(/[^/]*$/, "") + "cliente.html?t=", CT = {}, ctT = 0;
   function cargarClaves() { if (!S.token || Date.now() - ctT < 60000) return; ctT = Date.now(); api("clavesClientes").then(function (r) { if (!r || !r.ok || !r.datos) return; var nuevo = JSON.stringify(r.datos) !== JSON.stringify(CT); CT = r.datos; /* los botones de WhatsApp ya pintados se rehacen una vez con el enlace */ if (nuevo && ["pagos", "ventas", "licencias", "tarjetas", "clientes"].indexOf(S.sec) >= 0 && !document.querySelector(".dlg-avisar")) ir(S.sec, true); }).catch(function () {}); }
-  function conTodas(cel, txt) { var k = CT[String(cel || "").replace(/\D/g, "").slice(-9)]; return !k || String(txt).indexOf("cliente.html?t=") >= 0 ? txt : txt + "\n\n📋 Todas tus compras: " + TODAS + k; }
+  /* 1.10.46 · #2 · igual que idCel del script 1.19.0: Ecuador = últimos 9 dígitos (como antes); exterior = «x» + número completo */
+  function idCel(cel) { var d = String(cel == null ? "" : cel).replace(/\D/g, "").replace(/^00/, ""); return d.length < 9 ? "" : d.length === 9 || /^(0|593)/.test(d) ? d.slice(-9) : "x" + d; }
+  /* 1.10.46 · #15 · igual que numEc del script 1.19.0: «1.000» = 1000 · «350,50» = 350.50 · dudoso = NaN */
+  function numEc(v) {
+    var s = String(v == null ? "" : v).replace(/\s|\$|usd/gi, ""); if (!s) return null;
+    if (!/^\d[\d.,]*$/.test(s) || /[.,]$/.test(s)) return NaN;
+    var r = function (x) { return Math.round(Number(x) * 100) / 100; }, n = (s.match(/[.,]/g) || []).length; if (!n) return r(s);
+    var ul = Math.max(s.lastIndexOf("."), s.lastIndexOf(",")), sep = s.charAt(ul), otro = sep === "." ? "," : ".", ent = s.slice(0, ul), dec = s.slice(ul + 1);
+    var miles = function (x, c) { return new RegExp("^[1-9]\\d{0,2}(\\" + c + "\\d{3})*$").test(x); };
+    if (s.indexOf(otro) >= 0) return ent.indexOf(sep) < 0 && miles(ent, otro) && dec.length <= 2 ? r(ent.split(otro).join("") + "." + dec) : NaN;
+    if (n > 1) return miles(s, sep) ? r(s.split(sep).join("")) : NaN;
+    if (dec.length === 3) return miles(s, sep) ? r(ent + dec) : NaN;
+    return dec.length <= 2 ? r(ent + "." + dec) : NaN;
+  }
+  function pintaNum(inp) {
+    var n = numEc(inp.value), s = inp.nextElementSibling;
+    if (!s || !s.classList.contains("num-ent")) { s = document.createElement("small"); s.className = "num-ent"; inp.parentNode.insertBefore(s, inp.nextSibling); }
+    s.style.cssText = "display:block;font-size:12px;margin-top:3px;line-height:1.3;color:" + (isNaN(n) ? "#ff8a80" : "#9fb3a6");
+    s.textContent = n === null ? "" : isNaN(n) ? "⚠️ No está claro: escríbelo sin puntos (1000 o 350.50)" : "Se guardará: $" + (n % 1 ? n.toFixed(2) : n);
+    return n;
+  }
+  var NUM_SEL = 'tr[data-p] input, .item.cot input[data-f="pp"], .item.cot input[data-f="pd"]';
+  document.addEventListener("input", function (e) { var t = e.target; if (t && t.matches && t.matches(NUM_SEL)) pintaNum(t); });
+  function conTodas(cel, txt) { var k = CT[idCel(cel)]; return !k || String(txt).indexOf("cliente.html?t=") >= 0 ? txt : txt + "\n\n📋 Todas tus compras: " + TODAS + k; }
   function wa(cel, txt) { txt = conTodas(cel, txt); var n = String(cel || "").replace(/\D/g, ""); if (n.charAt(0) === "0") n = "593" + n.slice(1); return "https://wa.me/" + n + "?text=" + encodeURIComponent(txt); }
   function guardarSesion() { try { sessionStorage.setItem("iasyn_t", S.token); sessionStorage.setItem("iasyn_n", S.nombre); } catch (e) {} }
   function falla() { aviso("Sin conexión por ahora. Inténtalo otra vez.", "error"); }
@@ -199,7 +222,7 @@
   $("btnSalir").onclick = function () { salir(false); };
   /* 1.10.23 · VERSIONES siempre a la vista (pedido del dueño 08/12): panel + script que está corriendo en Google.
      Si el script es más viejo que el que este panel espera, avisa «Pega el script X». Subir SCRIPT_ESPERADO cada vez que se entrega un script nuevo. */
-  var PANEL_V = "1.10.45", SCRIPT_ESPERADO = "1.18.0"; // 1.10.45: ✉️ Correos (Resend), 📁 Carpeta de expedientes, 📎 Enviar factura · // 1.10.40: etiqueta al día (antes decía 1.10.37) y avisa si el script es anterior a 1.14.1
+  var PANEL_V = "1.10.46", SCRIPT_ESPERADO = "1.19.0"; // 1.10.46: precio entendido antes de guardar (#15), enlace «Todas tus compras» del exterior (#2), XML obligatorio en «📎 Enviar factura» (#7), aviso de fechas mal escritas en Licencias (#11) y «🧪 Marcar como prueba» · 1.10.45: ✉️ Correos (Resend), 📁 Carpeta de expedientes, 📎 Enviar factura · // 1.10.40: etiqueta al día (antes decía 1.10.37) y avisa si el script es anterior a 1.14.1
   function cmpV(a, b) { a = String(a || "0").split(".").map(Number); b = String(b || "0").split(".").map(Number); for (var i = 0; i < 3; i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
   function pintarVersiones() {
     var el = $("versiones"); if (!el) return;
@@ -323,7 +346,7 @@
   function tarjetaLic(l, hoy, r) {
     var calc = l.calc || "vigente", anul = l.estado === "Anulada", abierta = l.activa !== "No", sv = !/^\d{4}-\d{2}-\d{2}/.test(String(l.vence || "")), d = l.dias;
     var chip = anul ? ["Anulada", "rojo"] : !abierta ? ["En pausa", "rojo"] : { vigente: ["Al día", "verde"], aviso: ["Vence pronto", "oro"], gracia: ["En gracia", "naranja"], cerrada: ["Cerrada", "rojo"] }[calc] || ["—", ""];
-    var vence = anul ? "Venta anulada" : sv ? "Sin vencimiento" : (d < 0 ? "Venció el " : "Vence el ") + fechaBonita(l.vence) + (d == null ? "" : d === 0 ? " · hoy" : d > 0 ? " · faltan " + d + (d === 1 ? " día" : " días") : " · hace " + -d + (d === -1 ? " día" : " días"));
+    var vence = anul ? "Venta anulada" : l.fecha_mala ? "⚠️ Fecha mal escrita («" + esc(String(l.vence || "")) + "»): toca «+1 año» o «+1 mes» y queda bien escrita" : sv ? "Sin vencimiento" : (d < 0 ? "Venció el " : "Vence el ") + fechaBonita(l.vence) + (d == null ? "" : d === 0 ? " · hoy" : d > 0 ? " · faltan " + d + (d === 1 ? " día" : " días") : " · hace " + -d + (d === -1 ? " día" : " días"));
     var tipo = (TIPOS_LIC.filter(function (t) { return t[0] === tipoLic(l); })[0] || ["", "📦"])[1].split(" ")[0];
     var esT = tipoLic(l) === "tarjeta", inst = enlaceInstalacion(l, r), conex = l.ultima_conexion ? "Última conexión " + esc(fechaBonita(l.ultima_conexion)) + (l.version ? " · versión " + esc(l.version) : "") : "Aún no se conecta";
     var b = function (que, txt, extra) { return '<button class="btn btn-gris btn-peq" data-lic="' + esc(l.codigo) + '" data-que="' + que + '"' + (extra || "") + ">" + txt + "</button>"; };
@@ -334,7 +357,7 @@
         (l.celular ? '<a class="btn btn-verde btn-peq" target="_blank" rel="noopener" href="' + wa(l.celular, "Hola " + String(l.cliente || "").split(" ")[0] + " 👋 Aquí está el enlace de tu tarjeta digital:\n👉 " + linkT + "\n\n¡Gracias por confiar en IASYN!") + '">📲 Enviar enlace</a>' : "") : "") +
         (pubT ? '<button type="button" class="btn btn-gris btn-peq" data-ltar="' + esc(l.tarjeta_id) + '" data-v="Suspendida">⏸️ Suspender tarjeta</button>' : l.tarjeta_estado === "Suspendida" && !anul ? '<button type="button" class="btn btn-gris btn-peq" data-ltar="' + esc(l.tarjeta_id) + '" data-v="Publicada">▶️ Reactivar tarjeta</button>' : "");
     }
-    var corto = anul ? "Anulada" : sv ? "Sin vencimiento" : d == null ? fechaBonita(l.vence) : d < 0 ? "Venció hace " + -d + (d === -1 ? " día" : " días") : d === 0 ? "Vence hoy" : "Faltan " + d + (d === 1 ? " día" : " días");
+    var corto = anul ? "Anulada" : l.fecha_mala ? "⚠️ Fecha mal escrita" : sv ? "Sin vencimiento" : d == null ? fechaBonita(l.vence) : d < 0 ? "Venció hace " + -d + (d === -1 ? " día" : " días") : d === 0 ? "Vence hoy" : "Faltan " + d + (d === 1 ? " día" : " días");
     var abiertaVista = !!(S.licAbiertas || {})[l.codigo], est = anul || !abierta ? "cerrada" : calc;
     /* 1.10.1 · desplegable: una línea sencilla; al tocarla se abren el código y los botones */
     return '<div class="item lic lic-' + est + (abiertaVista ? " abierta" : "") + '" data-cod="' + esc(l.codigo) + '">' +
@@ -544,6 +567,8 @@
           '<div class="lic-chips" role="tablist">' + TIPOS_LIC.map(function (t) { return '<button type="button" class="lic-chip' + (filtro === t[0] ? " sel" : "") + (t[0] !== "todo" && !cuenta[t[0]] ? " cero" : "") + '" data-fil="' + t[0] + '">' + t[1] + " <b>" + (cuenta[t[0]] || 0) + "</b></button>"; }).join("") + "</div>" +
           '<div class="lic-resumen">' + RES_LIC.map(function (e) { return '<button type="button" class="lic-res res-' + e[2] + (fEst === e[0] ? " sel" : "") + '" data-est="' + e[0] + '"><b>' + (cEst[e[0]] || 0) + "</b><span>" + e[1] + "</span></button>"; }).join("") + "</div>" +
           buscador("qLic", "Buscar cliente, código o producto…") + lista(vista, function (l) { return tarjetaLic(l, hoy, r); }, fEst ? "No hay licencias en este estado." : filtro === "todo" ? "Todavía no hay licencias. Se crean solas al confirmar un pago, o con «+ Nueva licencia sin venta»." : "No hay licencias de este producto todavía.");
+        var malas = L.filter(function (l) { return l.fecha_mala; }).length; /* 1.10.46 #11 */
+        if (malas) $("sec").insertAdjacentHTML("afterbegin", '<div class="item" style="border-color:#f0b35a;margin-bottom:12px"><b style="color:#f0b35a">⚠️ ' + malas + (malas === 1 ? " licencia tiene" : " licencias tienen") + ' la fecha de vencimiento mal escrita.</b><div class="meta">Quedan cerradas hasta que la corrijas. Búscalas abajo («Fecha mal escrita») y toca «+1 año» o «+1 mes»: la fecha queda bien escrita.</div></div>');
         filtrar("qLic", ".lic");
         var pie = document.createElement("p"); pie.className = "meta"; pie.style.cssText = "text-align:center;opacity:.75;margin-top:14px"; /* 1.10.32: aclaración + tiempo que tardó el script */
         pie.textContent = "🔑 La licencia se crea sola al verificar el primer pago y es solo el registro. La tienda, la página o la agenda se arman a mano." + (r.ms != null ? " · El script las leyó en " + (Number(r.ms) / 1000).toFixed(1) + " s." : "");
@@ -720,6 +745,8 @@
           lista.map(function (p) { return '<tr data-p="' + esc(p.sistema_id) + "|" + esc(p.opcion_id) + '" data-s="' + esc(p.sistema) + '" data-o="' + esc(p.opcion) + '"><td>' + esc(p.sistema) + (p.nuevo ? ' <b style="color:#b8860b">· nuevo</b>' : "") + "</td><td>" + esc(p.opcion) + '</td><td><input inputmode="decimal" value="' + esc(p.precio) + '"></td><td><select><option value="sí"' + (p.activo !== "no" ? " selected" : "") + '>Sí</option><option value="no"' + (p.activo === "no" ? " selected" : "") + ">No</option></select></td></tr>"; }).join("") +
           '</tbody></table></div><div class="guardar"><button class="btn btn-oro" id="gPrecios">Guardar precios</button></div>';
         $("gPrecios").onclick = function () {
+          var malo = [].filter.call(document.querySelectorAll("tr[data-p] input"), function (i) { return isNaN(pintaNum(i)); })[0]; // 1.10.46 #15
+          if (malo) { malo.focus(); return aviso("Un precio no está claro: escríbelo sin puntos, por ejemplo 1000 o 350.50.", "error"); }
           var datos = [].map.call(document.querySelectorAll("tr[data-p]"), function (tr) { var k = tr.dataset.p.split("|"); return { sistema_id: k[0], opcion_id: k[1], sistema: tr.dataset.s, opcion: tr.dataset.o, precio: tr.querySelector("input").value, activo: tr.querySelector("select").value }; });
           api("guardarPrecios", { datos: datos }).then(function (x) { aviso(x.ok ? (x.nuevos ? "Precios guardados. Productos nuevos activados: " + x.nuevos + "." : "Precios guardados.") : x.mensaje, x.ok ? "" : "error"); if (x.ok && x.nuevos) ir("precios"); }).catch(falla);
         };
@@ -1213,8 +1240,8 @@
     v.innerHTML = '<div class="dlg-caja"><h3>📎 ' + (x.factura_enviada ? "Reenviar" : "Enviar") + ' factura</h3><p class="nota">Factura <b>' + esc(x.factura_sri) + "</b> · venta <b>" + esc(x.codigo) + "</b><br>Le llega a <b>" + esc(x.correo) + "</b></p>" +
       (x.factura_enviada ? '<p class="nota" style="color:#f0b35a">Ya se envió el ' + esc(String(x.factura_enviada).split(" · ")[0]) + ". Si la mandas otra vez, le llega de nuevo.</p>" : "") +
       '<div class="campo"><label for="facPdf">PDF de la factura · obligatorio</label><input id="facPdf" type="file" accept="application/pdf,.pdf"></div>' +
-      '<div class="campo"><label for="facXml">XML de la factura · recomendado</label><input id="facXml" type="file" accept=".xml,text/xml,application/xml"></div>' +
-      '<p class="nota">Los dos te los da el Facturador SRI al emitir la factura. El XML es el que vale ante el SRI.</p><p class="nota" id="facAv" style="min-height:18px"></p>' +
+      '<div class="campo"><label for="facXml">XML de la factura · obligatorio</label><input id="facXml" type="file" accept=".xml,text/xml,application/xml"></div>' +
+      '<p class="nota">Los dos te los da el Facturador SRI al emitir la factura. Revisamos que el XML sea de esta venta: número, cédula/RUC y total.</p><p class="nota" id="facAv" style="min-height:18px"></p>' +
       '<div class="fila-btn" style="margin-top:8px"><button class="btn btn-verde" type="button" id="facOk">📎 Enviar al cliente</button><button class="btn btn-gris" type="button" id="facNo">Cerrar</button></div></div>';
     document.body.appendChild(v);
     var av = v.querySelector("#facAv"), ok = v.querySelector("#facOk"), listo = function () { ok.disabled = false; ok.textContent = "📎 Enviar al cliente"; };
@@ -1225,7 +1252,8 @@
       if (!fp) { av.textContent = "Elige el PDF de la factura."; return; }
       if (!/\.pdf$/i.test(fp.name) && fp.type !== "application/pdf") { av.textContent = "El primero tiene que ser un PDF."; return; }
       if (fp.size > 5 * 1024 * 1024) { av.textContent = "El PDF pesa más de 5 MB."; return; }
-      if (fx && (!/\.xml$/i.test(fx.name) || fx.size > 2 * 1024 * 1024)) { av.textContent = "El segundo tiene que ser el XML (máximo 2 MB)."; return; }
+      if (!fx) { av.textContent = "Elige también el XML de la factura."; return; } // 1.10.46 #7
+      if (!/\.xml$/i.test(fx.name) || fx.size > 2 * 1024 * 1024) { av.textContent = "El segundo tiene que ser el XML (máximo 2 MB)."; return; }
       ok.disabled = true; ok.textContent = "Enviando…"; av.textContent = "";
       Promise.all([leerB64(fp), fx ? leerB64(fx) : Promise.resolve("")]).then(function (b) {
         return api("enviarFactura", { codigo: x.codigo, pdf: { b64: b[0], nombre: fp.name }, xml: b[1] ? { b64: b[1], nombre: fx.name } : null });
@@ -1236,6 +1264,9 @@
     });
   }
   document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-fact]"); if (!b) return; var x = VV[b.dataset.fact]; if (x) dlgFactura(x); });
+  /* 1.10.46 · «🧪 Marcar como prueba» (script 1.19.0): no borra nada; la venta deja de contar en los totales */
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-prueba]"); if (!b) return; b.disabled = true;
+    api("marcarPrueba", { codigo: b.dataset.prueba, prueba: b.dataset.v === "sí" }).then(function (r) { if (!r || !r.ok) { b.disabled = false; return aviso((r && r.mensaje) || "Esto necesita el script 1.19.0.", "error"); } CACHE = {}; aviso(r.prueba ? "🧪 Marcada como prueba: ya no cuenta en los totales." : "Listo: vuelve a contar en los totales."); ir(S.sec); }).catch(function () { b.disabled = false; falla(); }); });
   /* 1.10.43 · «🧾 Datos para el SRI»: lo que se copia y pega en Facturador SRI → Emisión → Factura, en el mismo orden de esa pantalla.
      Solo copia datos de la venta; no emite nada. Después se anota el N.º de factura (script 1.16.0). */
   var SRI_COD = { "iasyn-medico": "IASYN-MEDICO", "aurosanax-erp": "IASYN-MEDICO", "mipedido": "MIPEDIDO", "agenda-de-citas": "AGENDA-DE-CITAS", "toque-urbano": "WEB DE BOUTIQUE",
@@ -1284,6 +1315,7 @@
     var otra = function (m, t) { b.disabled = false; aviso(m, t); };
     if (a === "copiar") { var u = b.dataset.u; try { navigator.clipboard.writeText(u).then(function () { aviso("✓ Enlace copiado"); }, function () { prompt("Copia el enlace:", u); }); } catch (x) { prompt("Copia el enlace:", u); } return; }
     b.disabled = true;
+    if (a === "fijar" && [].some.call(it.querySelectorAll('input[data-f="pp"], input[data-f="pd"]'), function (i) { return isNaN(pintaNum(i)); })) return otra("El precio no está claro: escríbelo sin puntos, por ejemplo 1000 o 350.50.", "error"); // 1.10.46 #15
     if (a === "fijar") api("cotFijar", { codigo: cod, precio_pagina: v("pp"), precio_dominio: v("pd"), nota: v("nt") }).then(function (r) { if (r && r.ok) { aviso("✓ Precio guardado: $" + r.total); CACHE = {}; ir("cotizaciones"); } else otra((r && r.mensaje) || "No se pudo guardar.", "error"); }).catch(function () { otra("Sin conexión.", "error"); });
     else if (a === "enviar") api("cotEnviar", { codigo: cod }).then(function (r) { if (r && r.ok) { aviso(r.enviado ? "✓ Cotización enviada por correo" : "El correo no salió: usa WhatsApp o copia el enlace.", r.enviado ? "" : "error"); CACHE = {}; ir("cotizaciones"); } else otra((r && r.mensaje) || "No se pudo enviar.", "error"); }).catch(function () { otra("Sin conexión.", "error"); });
     else if (a === "cerrar") { b.disabled = false; preguntar({ titulo: "Cerrar cotización", ok: "Cerrar", peligro: true, texto: "El cliente ya no podrá pagarla." }).then(function (q) { if (!q) return; b.disabled = true; api("cotCerrar", { codigo: cod }).then(function (r) { if (r && r.ok) { aviso("Cotización cerrada"); CACHE = {}; ir("cotizaciones"); } else otra((r && r.mensaje) || "No se pudo cerrar.", "error"); }).catch(function () { otra("Sin conexión.", "error"); }); }); }
@@ -1421,6 +1453,7 @@
     btns += '<a class="btn btn-borde btn-peq" target="_blank" rel="noopener" href="' + wa(x.celular, "Hola " + x.nombre + ", te escribe IASYN sobre tu compra " + x.codigo + ".\n📦 Síguela aquí: " + SEG + encodeURIComponent(x.codigo)) + '">💬 WhatsApp</a>';
     if (/@/.test(String(x.correo || "")) && !/rechaz|anulad/i.test(String(x.estado))) btns += '<button class="btn btn-borde btn-peq" data-reenviar="' + esc(x.codigo) + '" data-correo="' + esc(x.correo) + '">📧 Reenviar correo</button>'; /* 1.10.28 */
     btns += expd; // 1.10.38
+    btns += '<button type="button" class="btn btn-gris btn-peq" data-prueba="' + esc(x.codigo) + '" data-v="' + (x.prueba === "sí" ? "no" : "sí") + '">🧪 ' + (x.prueba === "sí" ? "Ya no es prueba" : "Marcar como prueba") + "</button>"; // 1.10.46
     VV[x.codigo] = x; if (x.estado === "Confirmada") btns += '<button type="button" class="btn btn-borde btn-peq" data-sri="' + esc(x.codigo) + '">🧾 ' + (x.factura_sri ? "Factura " + esc(x.factura_sri) : "Datos para el SRI") + "</button>"; // 1.10.43
     if (x.estado === "Confirmada" && x.factura_sri && /@/.test(String(x.correo || ""))) btns += '<button type="button" class="btn ' + (x.factura_enviada ? "btn-borde" : "btn-oro") + ' btn-peq" data-fact="' + esc(x.codigo) + '">📎 ' + (x.factura_enviada ? "Reenviar factura" : "Enviar factura") + "</button>"; // 1.10.45
     btns += rech; // 1.10.42: al final y separado
@@ -1435,6 +1468,7 @@
       (x.estado === "Confirmada" && num(x.saldo) > 0 ? '<div class="meta pago-a">💵 Pagado <b>' + dinero(x.pagado) + '</b> · Saldo pendiente <b>' + dinero(x.saldo) + '</b>' + (x.saldo_revision === "sí" ? ' · <b style="color:#57d896">📲 El cliente envió el pago del saldo</b>' + (x.comprobante2 ? ' · <a target="_blank" rel="noopener" style="color:#57d896" href="https://drive.google.com/file/d/' + encodeURIComponent(x.comprobante2) + '/view">ver foto</a>' : "") : "") + "</div>" : "") +
       (x.revision_cliente === "ok" ? '<div class="meta" style="color:#57d896"><i class="tilde" aria-hidden="true"></i> <b>El cliente dice: todo bien, publícala</b></div>' : x.revision_cliente === "cambios" ? '<div class="meta" style="color:#f0b35a">✏️ <b>El cliente pide cambios:</b> ' + esc(x.revision_nota) + "</div>" : "") +
       (x.estado === "Confirmada" && /^https:\/\//.test(x.url_entrega || "") ? '<div class="meta">🔗 Enlace entregado: <a target="_blank" rel="noopener" style="color:#57d896" href="' + esc(x.url_entrega) + '">' + esc(String(x.url_entrega).replace(/^https:\/\//, "").slice(0, 60)) + "</a></div>" : "") +
+      (x.prueba === "sí" ? '<div class="meta" style="color:#f0b35a">🧪 <b>Venta de prueba</b> · no cuenta en los totales</div>' : "") + /* 1.10.46 */
       (x.entrega_prueba === "sí" ? '<div class="meta" style="color:#f0b35a">🧪 <b>Entrega de prueba</b> · el cliente no fue avisado</div>' : "") +
       (x.factura_enviada ? '<div class="meta" style="color:#57d896">📎 Factura ' + esc(x.factura_sri || "") + ' enviada · ' + esc(String(x.factura_enviada).split(" · ")[0]) + (/^https:\/\/drive\.google\.com\//.test(x.factura_carpeta || "") ? ' · <a target="_blank" rel="noopener" style="color:#57d896" href="' + esc(x.factura_carpeta) + '">ver carpeta</a>' : "") + "</div>" : "") + /* 1.10.45 */
       (notaLimpia ? '<div class="meta">📝 Nota: ' + esc(notaLimpia) + "</div>" : "") + (x.licencia && !(tarj.length && tarj.length === its.length) ? '<div class="meta">🔑 Licencia: <b>' + esc(x.licencia) + "</b></div>" : "") + (x.motivo ? '<div class="meta">Motivo: ' + esc(x.motivo) + "</div>" : "") +

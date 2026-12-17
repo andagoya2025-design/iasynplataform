@@ -95,7 +95,7 @@
     pedir(1)
       .then(r => {
         clearTimeout(lento);
-        if (!r.ok) { if (!guardada) fallo(r.mensaje || ''); return; }
+        if (!r.ok) { if (guardada && /no está disponible|todavía no está publicada|no existe/i.test(r.mensaje || '')) { try { localStorage.removeItem(k ? VK : CK); } catch (e) {} location.reload(); return; } if (!guardada) fallo(r.mensaje || ''); return; } // 1.19.0 #8: pausada o anulada → se borra la copia del teléfono (sin internet sigue la copia)
         try { localStorage.setItem(k ? VK : CK, JSON.stringify(r)); } catch (e) {}
         if (!guardada || JSON.stringify(guardada) !== JSON.stringify(r)) { if (guardada) location.reload(); else dibujar(r); }
       })
