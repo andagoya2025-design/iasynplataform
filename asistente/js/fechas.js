@@ -18,7 +18,12 @@
   function leer(n) {
     var t = ' ' + String(n).replace(/\b(\d{1,2}) (\d{2})\b/g, '$1:$2') + ' ', o = {}, hoy = new Date();
     /* repeticiones */
-    if (/ (todos los dias|todas las mananas|todas las noches|todas las tardes|cada dia|diario|diariamente|a diario) /.test(t)) o.rep = 'diario';
+    /* 3.6 · cada año, fines de semana, cada N días */
+    var cnd = / cada (\d{1,2}|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince|veinte|treinta) dias /.exec(t), NUMD = { dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, quince: 15, veinte: 20, treinta: 30 };
+    if (cnd) { var nD = /^\d/.test(cnd[1]) ? +cnd[1] : NUMD[cnd[1]]; o.rep = nD === 1 ? 'diario' : nD === 7 ? 'semanal' : 'd' + nD; }
+    else if (/ (cada ano|todos los anos|anualmente|cada aniversario) /.test(t)) o.rep = 'anual';
+    else if (/ (los fines de semana|cada fin de semana|todos los fines de semana|fines de semana|el fin de semana de cada semana) /.test(t) && !/ (este|el proximo|proximo) fin de semana /.test(t)) o.rep = 'finde';
+    else if (/ (todos los dias|todas las mananas|todas las noches|todas las tardes|cada dia|diario|diariamente|a diario) /.test(t)) o.rep = 'diario';
     else if (/ (de lunes a viernes|entre semana|dias laborables|todos los dias de trabajo) /.test(t)) o.rep = 'lab';
     else { var cs = / (cada|todos los|todas las) (lunes|martes|miercoles|jueves|viernes|sabados?|domingos?) /.exec(t); if (cs) { o.rep = 'semanal'; o.dsem = DSEM[cs[2].replace(/s$/, '')]; }
       else if (/ (cada mes|todos los meses|mensual|mensualmente) /.test(t)) o.rep = 'mensual';
@@ -84,6 +89,7 @@
     if (o.dmes) { if (o.anio && o.mes >= 0) { d.setFullYear(o.anio, o.mes, o.dmes); return d; } if (o.mes >= 0 && o.mes !== undefined) { d.setMonth(o.mes, o.dmes); if (d < ahora) d.setFullYear(d.getFullYear() + 1); } else { for (var k = 0; k <= 12; k++) { var y0 = d.getFullYear(), m0 = d.getMonth() + k; if (o.dmes <= new Date(y0, m0 + 1, 0).getDate()) { var c0 = new Date(y0, m0, o.dmes, d.getHours(), d.getMinutes(), 0, 0); if (c0 >= ahora) return c0; } } d.setDate(o.dmes); } return d; } /* 2.5 · «el 31» en un mes de 30 días va al próximo mes que tenga 31 (antes saltaba al 1) */
     if (o.dsem !== undefined) { var dif = (o.dsem - d.getDay() + 7) % 7; d.setDate(d.getDate() + dif); if (d < ahora) d.setDate(d.getDate() + 7); return d; }
     if (o.rep === 'lab') { while (d < ahora || d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1); return d; }
+    if (o.rep === 'finde') { while (d < ahora || (d.getDay() !== 0 && d.getDay() !== 6)) d.setDate(d.getDate() + 1); return d; } /* 3.6 */
     if (d < ahora) d.setDate(d.getDate() + 1); /* solo hora: hoy si no pasó, si no mañana */
     return d;
   }
@@ -98,6 +104,9 @@
     if (r.rep === 'diario') return hora;
     if (r.rep === 'lab') return dia.getDay() >= 1 && dia.getDay() <= 5 ? hora : null;
     if (r.rep === 'semanal') return dia.getDay() === b.getDay() ? hora : null;
+    if (r.rep === 'anual') return dia.getMonth() === b.getMonth() && dia.getDate() === b.getDate() ? hora : null; /* 3.6 */
+    if (r.rep === 'finde') return dia.getDay() === 0 || dia.getDay() === 6 ? hora : null;
+    var mN = /^d(\d{1,2})$/.exec(r.rep || ''); if (mN) return Math.round((d0 - b0) / 86400000) % (+mN[1]) === 0 ? hora : null;
     if (r.rep === 'mensual') { var ult = new Date(dia.getFullYear(), dia.getMonth() + 1, 0).getDate(); return dia.getDate() === Math.min(b.getDate(), ult) ? hora : null; } /* 2.5 · «cada 31» avisa el último día en meses cortos */
     return null;
   }
@@ -108,6 +117,9 @@
     if (rep === 'lab') return 'de lunes a viernes a las ' + h;
     if (rep === 'semanal') return 'cada ' + NDIA[d.getDay()] + ' a las ' + h;
     if (rep === 'mensual') return 'cada mes, el ' + d.getDate() + ', a las ' + h;
+    if (rep === 'anual') return 'cada año, el ' + d.getDate() + ' de ' + MESES[d.getMonth()] + ', a las ' + h; /* 3.6 */
+    if (rep === 'finde') return 'los fines de semana a las ' + h;
+    if (/^d\d+$/.test(rep || '')) return 'cada ' + rep.slice(1) + ' días a las ' + h + ' (desde ' + (iso(d) === iso(hoy) ? 'hoy' : iso(d) === iso(man) ? 'mañana' : 'el ' + NDIA[d.getDay()] + ' ' + d.getDate()) + ')';
     var dia = iso(d) === iso(hoy) ? 'hoy' : iso(d) === iso(man) ? 'mañana' : 'el ' + NDIA[d.getDay()] + ' ' + d.getDate() + (d.getMonth() !== hoy.getMonth() || d.getFullYear() !== hoy.getFullYear() ? ' de ' + MESES[d.getMonth()] : '') + (d.getFullYear() !== hoy.getFullYear() && d - hoy > 300 * 86400000 ? ' de ' + d.getFullYear() : ''); /* 1.10.0 · año */
     return dia + ' a las ' + h;
   }

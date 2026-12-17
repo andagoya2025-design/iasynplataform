@@ -100,6 +100,7 @@
   function sincronizar() { if (MODO !== 'drive' || !S.token) return; N.sincronizar(S, { estado: function (e) { estadoNube = e; pintarDias(); if (e === 'clave') pedirClave('Tu clave cambió o tu sesión terminó. Escríbela otra vez.'); },
     datos: function () { if (!$('#app').hidden) { pintarHoy(); refrescarCfg(); } } }); }
 
+  setTimeout(function () { if (window.ASIS_SIN_GUARDAR) try { aviso('⚠️ Tu navegador no deja guardar: lo que anotes se borra al cerrar. Abre Max en una ventana normal (no privada).'); } catch (e) {} }, 2500); /* 3.6 */
   function aviso(t) { var a = $('#aviso'); a.textContent = t; a.classList.add('ver'); clearTimeout(aviso.t); aviso.t = setTimeout(function () { a.classList.remove('ver'); }, 3800); }
   function nid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function A() { return S && S.cfg ? S.cfg.asis : 'Max'; }
@@ -331,7 +332,8 @@
   var ULT_FRASE = {};
   function una(k, lista) { var o = lista.filter(function (x) { return x !== ULT_FRASE[k]; }), x = o[Math.floor(Math.random() * o.length)] || lista[0]; ULT_FRASE[k] = x; return x; }
   /* palabras que el teléfono oye mal */
-  var ARREGLOS = [[/\bhoy\s+(en\s+el\s+)?d[ií]a\b/gi, 'hoy'], [/^\s*mi\s+d[ií]a(\s+de\s+hoy)?\s*[?.!]*$/i, 'qué tengo hoy'], [/^\s*(mi\s+|la\s+)?agenda\s+(de\s+|para\s+)?(hoy|ma[nñ]ana)\s*[?.!]*$/i, 'qué tengo $3'], [/\bnom[aá]s\b\s*/gi, ''], [/\bahorita\s+(?=(hoy|ma[nñ]ana)\b)/gi, ''], /* 1.8.1 · «qué nomás tengo para hoy día» */
+  var ARREGLOS = [[/\b(recu[eé]dame|recu[eé]rame|recurdame|recurdeme|recu[eé]rdeme|record[aá]me|recu[eé]rdamelo|recuedame|reuerdame|recueerdame)\b/gi, 'recuérdame'], [/\ba (la )?media ?noche\b/gi, 'a las 12 de la noche'], /* 3.6 · errores de tipeo y medianoche */
+    [/\bhoy\s+(en\s+el\s+)?d[ií]a\b/gi, 'hoy'], [/^\s*mi\s+d[ií]a(\s+de\s+hoy)?\s*[?.!]*$/i, 'qué tengo hoy'], [/^\s*(mi\s+|la\s+)?agenda\s+(de\s+|para\s+)?(hoy|ma[nñ]ana)\s*[?.!]*$/i, 'qué tengo $3'], [/\bnom[aá]s\b\s*/gi, ''], [/\bahorita\s+(?=(hoy|ma[nñ]ana)\b)/gi, ''], /* 1.8.1 · «qué nomás tengo para hoy día» */
     [/\bmercao\b/gi, 'mercado'], [/\bpasti(a|ya|lla)\b/gi, 'pastilla'], [/\bpastias\b/gi, 'pastillas'], [/\bdot[oó]r\b/gi, 'doctor'], [/\bdotora\b/gi, 'doctora'], [/\bospital\b/gi, 'hospital'], [/\bcolejio\b/gi, 'colegio'], [/\byamar\b/gi, 'llamar'], [/\byamame\b/gi, 'llámame'], [/\baser\b/gi, 'hacer'], [/\baora\b/gi, 'ahora'], [/\bkiero\b/gi, 'quiero'], [/\bq\b/gi, 'que'], [/\b(tmb|tb|tmbn)\b/gi, 'también'], [/\bmñn\b/gi, 'mañana'], [/\bxfa\b/gi, 'por favor'], [/\bpa\s+(el|la|los|las|mi)\b/gi, 'para $1'], [/\bfarmasia\b/gi, 'farmacia'], [/\bcumpleaño\b/gi, 'cumpleaños'], [/\breunion\b/gi, 'reunión'], /* 1.7.0 */
     [/\blus\b/gi, 'luz'], [/\bquinse\b/gi, 'quince'], [/\bsinco\b/gi, 'cinco'], [/\bdies\b/gi, 'diez'], [/\bonse\b/gi, 'once'], [/\bdose\b/gi, 'doce'], [/\btrese\b/gi, 'trece'],
     [/\bcatorse\b/gi, 'catorce'], [/\bbeinte\b/gi, 'veinte'], [/\bsero\b/gi, 'cero'], [/\bkilometro(s)?\b/gi, 'kilómetro$1'], [/\b([a-z]{3})[\s-]?(\d{1,2}) (\d{2})\b/gi, '$1-$2$3'], [/\bpor fa\b/gi, 'por favor']];
@@ -339,11 +341,11 @@
   var DIA_LETRAS = { primero: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20, veintiuno: 21, veintiun: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25, veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29, treinta: 30, 'treinta y uno': 31, 'treinta y un': 31 };
   function diaEnLetras(t) { return t.replace(/\b(primero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|diecis[eé]is|diecisiete|dieciocho|diecinueve|veinte|veinti[uú]no|veinti[uú]n|veintid[oó]s|veintitr[eé]s|veinticuatro|veinticinco|veintis[eé]is|veintisiete|veintiocho|veintinueve|treinta y uno|treinta y un|treinta)(\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre))\b/gi,
       function (m0, n, resto) { var k = n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), v = DIA_LETRAS[k]; return v ? v + resto : m0; }); }
-  function arreglar(t) { t = String(t || ''); ARREGLOS.forEach(function (a) { t = t.replace(a[0], a[1]); }); return diaEnLetras(t); }
+  function arreglar(t) { t = String(t || ''); var LT = t.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g, ''); if (LT.length >= 6 && LT.replace(/[^A-ZÁÉÍÓÚÑ]/g, '').length / LT.length > 0.8) t = t.toLowerCase(); /* 3.6 · TODO EN MAYÚSCULAS */ ARREGLOS.forEach(function (a) { t = t.replace(a[0], a[1]); }); return diaEnLetras(t); }
 
   /* quitar del texto la orden y la fecha para quedarnos con «qué» */
   var RE_ORDEN = /^\s*(oye\s+)?(por\s*favor\s+)?(ahorita\s+|ahora\s+)?(recu[eé]rdame|recordarme|recordar|av[ií]same|no me dejes olvidar|ponme un recordatorio( para| de)?|pon un recordatorio( para| de)?|agenda(me)?|tengo que|debo|necesito)\s+(que\s+|de\s+|para\s+)?/i;
-  var RE_FECHA = [/\b(el\s+)?d[ií]a\s+(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\b/gi, /* 1.3.2 · «el día lunes» */
+  var RE_FECHA = [/\b(los |cada |todos los )?fines? de semana\b/gi, /\bcada \d{1,2} d[ií]as\b/gi, /\b(cada|todos los) a[nñ]os?\b/gi, /* 3.6 */ /\b(el\s+)?d[ií]a\s+(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\b/gi, /* 1.3.2 · «el día lunes» */
     /\b(todos los d[ií]as|todas las (ma[nñ]anas|tardes|noches)|cada d[ií]a|a diario|diariamente|de lunes a viernes|entre semana|cada (lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados?|domingos?|semana|mes)|todos los (lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados|domingos|meses))\b/gi,
     /\b(en|dentro de)\s+(\d{1,3}|un|una|dos|tres|cuatro|cinco|diez|quince|veinte|treinta|cuarenta|media)\s+(minutos?|min|horas?)\b/gi,
     /\b(ahorita|ahoritita|ahora mismo|ahora|en este momento|en este instante|ya mismo|enseguida|en seguida|de inmediato|inmediatamente|de una|al tiro|al toque|en un ratito|en un rato|al ratito|al rato|dentro de un rato|m[aá]s tarde|luego|despu[eé]s|en un momento|en un momentito)\b/gi,
@@ -359,6 +361,7 @@
     /\b(la\s+)?(pr[oó]xima|otra|siguiente)\s+semana\b|\bla\s+semana\s+que\s+viene\b/gi, /\b(a\s+|al\s+|para\s+)?(fin|final|finales)\s+de(l)?\s+mes\b/gi,
     /\b(el\s+)?[uú]ltimo\s+(d[ií]a|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\s+del\s+mes\b/gi, /\b(de|del)\s+(a[nñ]o\s+)?20\d\d\b/gi, /* 1.10.0 · el año */ /\b(cada|todos\s+los)\s+(\d{1,2}|primero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte|veinti\w+|treinta)\b(\s+de\s+cada\s+mes)?/gi, /\bde\s+cada\s+mes\b/gi];
   function queTexto(orig) {
+    orig = String(orig || '').replace(/^\s*(?:(?:oye|max|porfa|por favor),?\s+)*(?:dentro de|en) (?:\d+|un|una|media|dos|tres|cinco|diez|quince|veinte|treinta) (?:minutos?|horas?|hora)\s+(?:recu[eé]rdame|av[ií]same|acu[eé]rdame)(?:\s+(?:que|de))?\s+/i, ''); /* 3.6 · «dentro de 15 minutos recuérdame apagar la cocina» */
     var t = ' ' + String(orig).replace(RE_ORDEN, '').replace(/^\s*(ahorita|ahora mismo|ahora|ya mismo|en este momento)\s+/i, '').replace(/^\s*(lo\s+)?(que\s+)?(tengo\s+que|debo|hay\s+que|necesito)\s+/i, '') + ' ';
     RE_FECHA.forEach(function (re) { t = t.replace(re, ' '); });
     t = t.replace(/^\s*(tengo|tendr[eé]|hay)\s+(una?\s+|mi\s+)?(?=(reuni[oó]n|cita|junta|examen|prueba|clase|turno|entrevista|partido|vuelo|viaje|consulta|evento|fiesta|misa|almuerzo|cena|control|terapia|vacaciones|boda|graduaci[oó]n|matrimonio|bautizo|velorio|paseo|feriado|cumplea[nñ]os|vacuna|operaci[oó]n|cirug[ií]a|deber|tarea|exposici[oó]n|ensayo|lecci[oó]n|guardia|trabajo final|proyecto|informe)\b)/i, '');
@@ -369,6 +372,8 @@
     t = t.replace(/^(es|son|ser[aá])\s+(el|la|los|las|mi|mis)\s+/i, function (m0, v, a) { return /^(mi|mis)$/i.test(a) ? a + ' ' : ''; });
     t = t.replace(/^(voy|vamos|ir[eé]|iremos)\s+a\s+(?=\S+(ar|er|ir)\b)/i, ''); /* 1.10.0 · «voy a viajar» → «Viajar» */
     t = t.replace(/^(\S+)(?=\s)/, function (w) { var k = INF[w.toLowerCase()]; return k || w; });
+    t = t.replace(/^\s*(?:recu[eé]rdame|av[ií]same|acu[eé]rdame)(?:\s+(?:que|de))?\s+/i, ''); /* 3.6 */
+    t = t.replace(/^\s*cuando (?:sean|den|lleguen|llegue|marque) (?:las?\s+)?(?:\d{1,2}(?::\d\d)?|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)(?:\s+de la \w+)?(?:\s+(?:para|y|que))?\s*/i, ''); /* 3.6 · «avísame cuando sean las 6 para salir» → «salir» */
     return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
   }
 
@@ -1066,7 +1071,7 @@
     responder(esc(txt), txt, null, false, r.g);
   }
   function borrarUltimo() { var r = S.rec.filter(function (x) { return !x.hecho; }).sort(function (a, b) { return b.creado - a.creado; })[0], nt = S.notas[0];
-    if (r && (!nt || r.creado >= nt.fecha)) { S.rec = S.rec.filter(function (x) { return x !== r; }); guardar(); nube('rec', 'borrar', { id: r.id }); pintarHoy(); responder('🗑️ Borré el recordatorio «' + esc(r.texto) + '».', 'Borrado.'); }
+    if (r && (!nt || r.creado >= nt.fecha)) { S.rec = S.rec.filter(function (x) { return x !== r; }); guardar(); nube('rec', 'borrar', { id: r.id }); pintarHoy(); ponerDeshacer(function () { if (!S.rec.some(function (z) { return z.id === r.id; })) { S.rec.push(r); guardar(); nube('rec', 'guardar', r); pintarHoy(); } }); responder('🗑️ Borré el recordatorio «' + esc(r.texto) + '».', 'Borrado.', [['↩️ Deshacer', 'deshacer-ult']]); } /* 3.6 · con Deshacer */
     else if (nt) { S.notas.shift(); guardar(); nube('nota', 'borrar', { id: nt.id }); responder('🗑️ Borré la nota «' + esc(nt.texto) + '».', 'Borrada.'); }
     else responder('No hay nada que borrar.', 'No hay nada que borrar.'); }
   function borrarPorTexto(q, hecho) {
@@ -1081,7 +1086,7 @@
 
   /* ---------- calendario ---------- */
   function fmtUTC(d) { return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
-  function rrule(r) { var d = new Date(r.cuando); return r.rep === 'diario' ? 'RRULE:FREQ=DAILY' : r.rep === 'lab' ? 'RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR' : r.rep === 'semanal' ? 'RRULE:FREQ=WEEKLY;BYDAY=' + ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'][d.getDay()] : r.rep === 'mensual' ? 'RRULE:FREQ=MONTHLY;BYMONTHDAY=' + d.getDate() : ''; }
+  function rrule(r) { var d = new Date(r.cuando), mN = /^d(\d+)$/.exec(r.rep || ''); return r.rep === 'anual' ? 'RRULE:FREQ=YEARLY' : r.rep === 'finde' ? 'RRULE:FREQ=WEEKLY;BYDAY=SA,SU' : mN ? 'RRULE:FREQ=DAILY;INTERVAL=' + mN[1] : r.rep === 'diario' ? 'RRULE:FREQ=DAILY' : r.rep === 'lab' ? 'RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR' : r.rep === 'semanal' ? 'RRULE:FREQ=WEEKLY;BYDAY=' + ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'][d.getDay()] : r.rep === 'mensual' ? 'RRULE:FREQ=MONTHLY;BYMONTHDAY=' + d.getDate() : ''; }
   function gcal(r) { var d = new Date(r.cuando), e = new Date(d.getTime() + 15 * 60000);
     return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(r.texto) + '&dates=' + fmtUTC(d) + '/' + fmtUTC(e) + '&details=' + encodeURIComponent('Recordatorio de ' + A() + ' (IASYN)') + (rrule(r) ? '&recur=' + encodeURIComponent(rrule(r)) : ''); }
   function ics(r) { var d = new Date(r.cuando), e = new Date(d.getTime() + 15 * 60000), rr = rrule(r);
