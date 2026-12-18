@@ -6,7 +6,8 @@
  * 1.4.0: después de pegar, elige la función «autorizar» arriba y toca ▶ Ejecutar una vez (da permiso de correo y Drive).
  * 1.18.0: después de pegar, elige «autorizarResend» y toca ▶ Ejecutar una vez (permiso para enviar por Resend).
  */
-var VERSION = "1.22.0";
+var VERSION = "1.23.0";
+// 1.23.0 · (18/12) MÓDULOS POR LICENCIA (IASYN Médico · Ginecología): columna nueva «modulos» en Licencias (se agrega sola), catálogo en el código (se puede cambiar con la clave «modulos_medico» en Configuración), acción licenciaAccion «modulos» (solo administrador, queda en Bitácora) y los campos «modulos» y «modulos_control» en la respuesta de la licencia (licenciaPublica y validarLicencia). Licencia SIN módulos anotados = modulos_control falso = el sistema del cliente NO cambia nada (como hoy). Las licencias NUEVAS de IASYN Médico nacen con «base». No toca avisar, tablaItems, reenviarCorreo, claveCliente, correoAceptacion ni expedienteLegal. VERSION_CATALOGO no cambia.
 // 1.22.0 · (17/12) AUDITORÍA LEGAL DE LA TIENDA: Contrato L-1.5 (EE. UU. + pasaporte), Privacidad P-1.3 (datos obligatorios), EE. UU. E-1.1 (sin Agenda; sin «texto de prueba») y Agenda de citas + Odontología = productos de salud (Anexo de datos, solo Ecuador). Se activa solo una vez al abrir la tienda.
 // 1.21.0 · (17/12) REVISIÓN 3: Y1 freno a aceptaciones del contrato en masa (llenaban la hoja) · Y2 lo que escribe el cliente sale como TEXTO también en los avisos de saldo, revisión («quiere cambios») y renovaciones · Y3 freno a tarjetas NUEVAS en masa. Intocables idénticos; huella y contrato sin cambios.
 // 1.20.0 · (17/12) REVISIÓN EXTRA: X1 lo que escribe el cliente (nombre, negocio, ciudad, necesidades) sale como TEXTO en los correos (no como enlace o imagen) · X2 «Revisión contigo» y «Entregado»: el correo sale fuera del candado · X3 cerrar o cambiar el dominio de una cotización con candado · X4 freno a citas en masa · X5 freno a compras en masa · X6 «Anular venta» solo el administrador. Intocables idénticos; huella y contrato sin cambios.
@@ -30,7 +31,7 @@ var HOJAS = {
   Ventas: ["codigo", "fecha", "estado", "sistema_id", "sistema", "opcion_id", "opcion", "duracion_id", "duracion", "total", "medio", "modalidad", "nombre", "celular", "correo", "negocio", "ruc", "ciudad", "nota", "comprobante", "revisado_por", "fecha_revision", "motivo", "licencia", "items", "avance", "historial", "a_pagar", "pagado", "saldo", "comprobante2", "saldo_revision", "enlaces_tarjetas", "revision_cliente", "revision_nota", "revision_fecha", "url_entrega", "entrega_prueba", "fecha_entrega", "factura_sri", "pais", "tipo_documento", "factura_enviada", "factura_carpeta", "prueba"], // 1.19.0: «🧪 Marcar como prueba» (no borra; no cuenta en totales) · 1.18.0: factura enviada al cliente y su carpeta · 1.17.0: país y tipo de documento (compras desde EE. UU.; columnas nuevas, se agregan solas) · 1.16.0: N.º de factura del SRI (columna nueva, se agrega sola) · 1.10.14: revisión del cliente · 1.10.15: enlace de entrega y entrega de prueba (columnas nuevas, se agregan solas)
   Clientes: ["id", "fecha", "nombre", "celular", "correo", "negocio", "ruc", "ciudad", "pais"], // 1.17.0: + pais
   Licencias: ["codigo", "fecha", "cliente", "negocio", "celular", "sistema", "opcion", "duracion", "inicio", "vence", "estado", "venta", "total",
-    "activa", "producto_tipo", "nivel", "usuarios", "gmail", "url_exec", "instalado", "ultima_conexion", "version", "nota", "avisos", "avisos_vence", "tarjeta_id"], // 1.19.0: tarjeta_id (#6) · 1.10.0: columnas nuevas (se agregan solas, por nombre)
+    "activa", "producto_tipo", "nivel", "usuarios", "gmail", "url_exec", "instalado", "ultima_conexion", "version", "nota", "avisos", "avisos_vence", "tarjeta_id", "modulos"], // 1.19.0: tarjeta_id (#6) · 1.10.0: columnas nuevas (se agregan solas, por nombre)
   Citas: ["id", "creada", "fecha", "hora", "estado", "nombre", "celular", "interes", "modalidad", "nota"],
   Usuarios: ["usuario", "nombre", "sal", "hash", "rol", "activo", "creado"],
   Bitacora: ["fecha", "usuario", "accion", "detalle"],
@@ -1161,7 +1162,7 @@ function confirmarVenta(d, u) {
         var lic = codigo("IAS"); nuevas++;
         agregar("Licencias", { codigo: lic, fecha: ahora(), cliente: V.nombre, negocio: V.negocio, celular: V.celular, sistema: it.sistema, opcion: it.opcion,
           duracion: it.duracion, inicio: f(hoy), vence: vence, estado: "Activa", venta: V.codigo, total: Math.round(Number(it.subtotal) / Math.max(1, Number(it.cantidad) || 1) * 100) / 100,
-          activa: "Sí", producto_tipo: tipoLicencia(it.sistema_id, it.sistema), nivel: it.opcion, usuarios: usuariosDe(it.sistema_id, it.opcion_id),
+          activa: "Sí", producto_tipo: tipoLicencia(it.sistema_id, it.sistema), nivel: it.opcion, usuarios: usuariosDe(it.sistema_id, it.opcion_id), modulos: modulosInicial(tipoLicencia(it.sistema_id, it.sistema), it.sistema_id, it.sistema),
           nota: vence !== "Sin vencimiento" && !/tarjeta/i.test(it.sistema) ? "Vigencia provisional: empieza el día de la entrega" : "", tarjeta_id: it.sistema_id === "tarjeta-digital" ? texto(it.tarjeta_id) : "" }); // 1.19.0 #6: tarjeta_id · 1.10.0 · 1.10.14: la vigencia real empieza al entregar
         lics.push({ codigo: lic, sistema: it.sistema, opcion: it.opcion, vence: vence, dur: it.duracion });
         if (!primero) primero = lics[0];
@@ -1336,6 +1337,29 @@ function cobrarSaldo(d, u) {
    (GET accion=licencia) y la plataforma solo RESPONDE: desde afuera no se cambia nada ni se ven datos de clientes.
    Columnas por NOMBRE: activa (Sí/No) es el interruptor; «estado» se conserva (Activa / Anulada) como antes. */
 var COLOR_LICENCIA = { vigente: "verde", aviso: "amarillo", gracia: "naranja", cerrada: "rojo" };
+/* 1.23.0 · MÓDULOS: «id|Nombre|tipo|estado;…» · tipo base/extra · estado listo/pronto (pronto = aún no se vende). Se puede cambiar en Configuración › modulos_medico (mismo formato). */
+var MODULOS_MEDICO_DEF = "base|Paquete base Ginecología (incluye Obstetricia)|base|listo;pediatria|Pediatría|extra|pronto;mastologia|Mastología|extra|pronto;estetica|Estética|extra|pronto";
+function catalogoModulos() {
+  var txt = MODULOS_MEDICO_DEF;
+  try { var f = buscarFila("Configuracion", "clave", "modulos_medico"); if (f && String(f.o.valor || "").trim()) txt = String(f.o.valor); } catch (x) {}
+  var out = [];
+  String(txt).split(";").forEach(function (t) {
+    var a = t.split("|"), id = String(a[0] || "").trim().toLowerCase();
+    if (/^[a-z0-9_]{2,20}$/.test(id)) out.push({ id: id, nombre: String(a[1] || id).trim(), tipo: /extra/i.test(a[2] || "") ? "extra" : "base", estado: /pron/i.test(a[3] || "") ? "pronto" : "listo" });
+  });
+  return out;
+}
+/* texto «base;pediatria» → solo los que existen en el catálogo, sin repetir, «base» siempre primero si viene */
+function modulosLimpios(v) {
+  var ok = {}; catalogoModulos().forEach(function (m) { ok[m.id] = 1; });
+  var vistos = {}, out = [];
+  String(v == null ? "" : v).toLowerCase().split(/[;,\s]+/).forEach(function (x) { if (ok[x] && !vistos[x]) { vistos[x] = 1; out.push(x); } });
+  out.sort(function (a, b) { return (b === "base") - (a === "base"); });
+  return out.join(";");
+}
+function modulosLic(L) { return modulosLimpios(L && L.modulos); }
+/* las licencias NUEVAS de IASYN Médico nacen con el paquete base; las demás, vacío (sin control) */
+function modulosInicial(tipo, id, nombre) { return tipo === "clinica" && /m[eé]dico/i.test(String(id || "") + " " + String(nombre || "")) ? "base" : ""; }
 function tipoLicencia(id, nombre) {
   var t = String(id || "") + " " + String(nombre || "");
   if (/odonto/i.test(t)) return "odontologia"; // 1.10.1 · consultorios de Odontología (instalador propio en aurosanax/Odontologia-Pamela)
@@ -1432,6 +1456,7 @@ function licenciaPublica(cod, version, exec) {
   } catch (x) {}
   return { ok: true, codigo: L.codigo, producto: L.sistema, producto_tipo: e.producto_tipo, nivel: L.nivel || L.opcion || "", usuarios: Number(L.usuarios) || 0,
     vence: fechaLic(L.vence), estado: e.estado, color: e.color, dias: e.dias, puede_agregar: e.puede_agregar, mensaje: e.mensaje,
+    modulos: modulosLic(L).split(";").filter(Boolean), modulos_control: !!modulosLic(L), // 1.23.0
     whatsapp: celularOk(mapa("Configuracion", "clave", "valor").whatsapp), hoy: hoy };
 }
 function fechaLic(v) { return /^\d{4}-\d{2}-\d{2}/.test(String(v || "")) ? String(v).slice(0, 10) : "Sin vencimiento"; }
@@ -1442,7 +1467,8 @@ function validarLicencia(d) {
   var L = r.o, e = estadoLicencia(L, hoyTxt(), (tarjetaDeLicencia(L) || {}).estado);
   if (e.estado === "cerrada") return { ok: false, mensaje: e.mensaje, estado: e.estado, color: e.color };
   return { ok: true, codigo: L.codigo, producto: L.sistema, producto_tipo: e.producto_tipo, nivel: L.nivel || L.opcion || "", usuarios: Number(L.usuarios) || 0,
-    vence: fechaLic(L.vence), cliente: L.negocio || L.cliente, instalada: !!L.url_exec, estado: e.estado, color: e.color };
+    vence: fechaLic(L.vence), cliente: L.negocio || L.cliente, instalada: !!L.url_exec, estado: e.estado, color: e.color,
+    modulos: modulosLic(L).split(";").filter(Boolean), modulos_control: !!modulosLic(L) }; // 1.23.0
 }
 /* POST amarrarLicencia {codigo, url_exec, gmail, version} → una sola vez por licencia (el panel tiene «♻ Liberar instalación») */
 function amarrarLicencia(d) {
@@ -1478,7 +1504,7 @@ function licenciasPanel() {
   var vistos = {}, productos = [];
   filas("Precios").forEach(function (p) { if (!vistos[p.sistema_id]) { vistos[p.sistema_id] = 1; productos.push({ id: p.sistema_id, nombre: p.sistema, tipo: tipoLicencia(p.sistema_id, p.sistema) }); } });
   var cfg = mapa("Configuracion", "clave", "valor");
-  return { ok: true, datos: datos, hoy: hoy, productos: productos, instalador: cfg.url_instalador_medico || "https://medico.iasyndigital.fyi/instalacion.html", molde: cfg.url_molde_medico || "", ms: Date.now() - t0 };
+  return { ok: true, datos: datos, hoy: hoy, productos: productos, modulos_catalogo: catalogoModulos(), /* 1.23.0 */ instalador: cfg.url_instalador_medico || "https://medico.iasyndigital.fyi/instalacion.html", molde: cfg.url_molde_medico || "", ms: Date.now() - t0 };
 }
 function licenciaAccion(d, u) {
   if (u.rol !== "Administrador") return { ok: false, mensaje: "Solo el administrador puede cambiar licencias." };
@@ -1497,6 +1523,10 @@ function licenciaAccion(d, u) {
     else if (que === "usuarios") { var n = Math.max(0, Math.min(99, Math.floor(Number(d.valor) || 0))); poner(r, "Licencias", "usuarios", n); det = "usuarios = " + n; }
     else if (que === "nivel") { poner(r, "Licencias", "nivel", limpio(d.valor, 60)); det = "nivel = " + limpio(d.valor, 60); }
     else if (que === "nota") { poner(r, "Licencias", "nota", limpio(d.valor, 300)); det = "nota"; }
+    else if (que === "modulos") { /* 1.23.0 · solo licencias de clínica; vacío = sin control (el sistema del cliente deja todo como está) */
+      if ((L.producto_tipo || tipoLicencia("", L.sistema)) !== "clinica") return { ok: false, mensaje: "Los módulos solo aplican a licencias de clínica." };
+      var mv = modulosLimpios(d.valor); poner(r, "Licencias", "modulos", mv); det = "módulos = " + (mv || "(sin control)");
+    }
     else if (que === "liberar") { poner(r, "Licencias", "url_exec", ""); poner(r, "Licencias", "instalado", ""); det = "instalación liberada (se puede reinstalar)"; }
     else return { ok: false, mensaje: "Acción no reconocida." };
     try { CacheService.getScriptCache().remove("lc_" + L.codigo); } catch (x) {}
@@ -1519,7 +1549,7 @@ function nuevaLicencia(d, u) {
     var cod = codigo("IAS"); while (buscarFila("Licencias", "codigo", cod)) cod = codigo("IAS");
     agregar("Licencias", { codigo: cod, fecha: ahora(), cliente: cliente || negocio, negocio: negocio || cliente, celular: limpio(d.celular, 20), sistema: nombre,
       opcion: limpio(d.nivel, 60), duracion: plazos[plazo], inicio: hoy, vence: vence, estado: "Activa", venta: "", total: "",
-      activa: "Sí", producto_tipo: tipo, nivel: limpio(d.nivel, 60), usuarios: d.usuarios === "" || d.usuarios == null ? "" : Math.max(0, Math.min(99, Math.floor(Number(d.usuarios) || 0))), nota: limpio(d.nota, 300) });
+      activa: "Sí", producto_tipo: tipo, nivel: limpio(d.nivel, 60), usuarios: d.usuarios === "" || d.usuarios == null ? "" : Math.max(0, Math.min(99, Math.floor(Number(d.usuarios) || 0))), nota: limpio(d.nota, 300), modulos: modulosInicial(tipo, pid, nombre) });
     bitacora(u.usuario, "licencia", cod + " · nueva sin venta · " + nombre + " · " + (negocio || cliente) + " · vence " + vence);
     return { ok: true, codigo: cod, vence: vence, producto_tipo: tipo };
   } finally { lock.releaseLock(); }

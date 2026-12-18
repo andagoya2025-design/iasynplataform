@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="iconos/favicon.png">
 <link rel="apple-touch-icon" href="iconos/icono-192.png"><link rel="manifest" href="manifest-cliente.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IASYN"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/iasyn.css?v=1.11.1">
+<link rel="stylesheet" href="css/iasyn.css?v=1.11.2">
 
 <style>
 /* Catálogo premium: solo afecta la página Sistemas */
@@ -43,7 +43,7 @@
 
 <section class="portada portada-mini"><div class="contenedor"><span class="etiqueta">Sistemas</span><h1>Soluciones tecnológicas <em>especializadas</em></h1><p>Tecnología de gestión diseñada para optimizar procesos, centralizar información y fortalecer tu operación. Implementación adaptada a cada solución.</p></div></section>
 <section style="padding-top:10px"><div class="contenedor"><div class="acciones" id="filtros" style="margin-bottom:24px"><button class="btn btn-oro btn-peq" data-f="">Todos</button><button class="btn btn-gris btn-peq" data-f="Salud">Salud</button><button class="btn btn-gris btn-peq" data-f="Restaurantes">Restaurantes</button><button class="btn btn-gris btn-peq" data-f="Tiendas">Tiendas</button><button class="btn btn-gris btn-peq" data-f="Express">Express</button></div><div class="rejilla r3" id="listaSistemas"><div data-tipo="Salud"><a class="tarjeta" href="iasyn-medico.html"><div class="catalogo-visual"><img src="img/premium/catalogo-iasyn-medico.webp" width="800" height="450" alt="Médica con panel clínico ilustrativo" loading="eager" decoding="async"><span class="catalogo-ilustracion">Vista ilustrativa</span></div>
-<h3>IASYN Médico</h3><p>Gestión clínica digital y documentación electrónica.</p><ul class="lista"><li>Historia clínica, receta y certificados</li><li>Firma electrónica con QR verificable</li><li>Funciona en todas tus computadoras y celular</li></ul>
+<h3>IASYN Médico · Ginecología</h3><p>Gestión clínica digital y documentación electrónica para Ginecología y Obstetricia.</p><ul class="lista"><li>Historia clínica, receta y certificados</li><li>Firma electrónica con QR verificable</li><li>Funciona en todas tus computadoras y celular</li></ul>
 <div class="precio-desde" data-desde="iasyn-medico">Desde $1.000 <small>· licencia de 1 año</small></div><span class="mas">Ver sistema →</span></a>
 </div><div data-tipo="Salud"><a class="tarjeta" href="odontologia.html"><div class="catalogo-visual"><img src="img/premium/catalogo-odontologia.webp" width="800" height="450" alt="Agenda de citas de un consultorio dental ilustrativa" loading="eager" decoding="async"><span class="catalogo-ilustracion">Vista ilustrativa</span></div>
 <h3>Odontología</h3><p>Tu consultorio dental en línea.</p><ul class="lista"><li>Citas en línea las 24 horas</li><li>Recordatorios por WhatsApp</li><li>Pacientes, servicios y promociones</li></ul>
@@ -81,7 +81,7 @@
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 <script src="js/config.js?v=1.9.3"></script>
 <script src="js/datos.js?v=1.11.0"></script>
-<script src="js/iasyn.js?v=1.11.1"></script>
+<script src="js/iasyn.js?v=1.11.2"></script>
 <script src="js/app.js?v=1.8.0"></script>
 <script>document.querySelectorAll("#filtros button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#filtros button").forEach(x=>x.className="btn btn-gris btn-peq");b.className="btn btn-oro btn-peq";document.querySelectorAll("#listaSistemas>div").forEach(d=>d.style.display=!b.dataset.f||d.dataset.tipo===b.dataset.f?"":"none")});</script><script src="js/asis-ventas.js?v=1.11.0-p6" defer></script>
 </body>

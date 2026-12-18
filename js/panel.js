@@ -115,6 +115,29 @@
   }
   /* Para botones: la 1.ª vez abre el cuadro y devuelve false; si el usuario acepta, el botón se toca solo y la 2.ª vez devuelve true
      (así el resto del código del botón queda igual que antes). El texto escrito queda en b.dataset.pqv y la casilla en b.dataset.pqk. */
+  /* 1.10.48 · 🧩 Módulos de una licencia de clínica: casillas (el paquete base va siempre). Sin ninguna anotada = «sin control» (todo como hoy). */
+  function nombresModulos(val, cat) {
+    var ids = String(val || "").split(";").filter(Boolean);
+    if (!ids.length) return "Módulos: sin control (todo activo)";
+    return "Módulos: " + ids.map(function (i) { var m = cat.filter(function (x) { return x.id === i; })[0]; return m ? m.nombre.replace(/\s*\(.*\)/, "") : i; }).join(" + ");
+  }
+  function dlgModulos(codigo, val, cat, ok) {
+    var v = document.createElement("div"), act = String(val || "").split(";").filter(Boolean), sinControl = !act.length; v.className = "dlg-avisar";
+    v.innerHTML = '<div class="dlg-caja"><h3>🧩 Módulos de ' + esc(codigo) + '</h3><p class="nota">Marca lo que el cliente pagó. El paquete base va siempre. «Pronto» = todavía no se vende.</p>' +
+      '<label class="nota" style="display:flex;gap:8px;margin-top:10px;align-items:center"><input type="checkbox" id="modSin"' + (sinControl ? " checked" : "") + '> Sin control (el sistema del cliente deja todo como está)</label><div id="modLista">' +
+      cat.map(function (m) { return '<label class="nota" style="display:flex;gap:8px;margin-top:8px;align-items:center"><input type="checkbox" data-mod="' + esc(m.id) + '"' + (act.indexOf(m.id) >= 0 || (m.id === "base" && !sinControl) ? " checked" : "") + (m.id === "base" ? " disabled" : "") + '> ' + esc(m.nombre) + (m.tipo === "extra" ? " (extra)" : "") + (m.estado === "pronto" ? " · pronto" : "") + "</label>"; }).join("") + '</div>' +
+      '<p class="nota" id="modAv" role="alert" style="color:#f0b35a;margin:8px 0 0"></p><div class="fila-btn" style="margin-top:14px"><button class="btn btn-verde" type="button" id="modOk">Guardar</button><button class="btn btn-gris" type="button" id="modNo">Cancelar</button></div></div>';
+    document.body.appendChild(v);
+    var sin = v.querySelector("#modSin"), lista = v.querySelector("#modLista"), okb = v.querySelector("#modOk"), av = v.querySelector("#modAv");
+    function pinta() { lista.style.opacity = sin.checked ? ".45" : "1"; Array.prototype.forEach.call(lista.querySelectorAll("input"), function (c) { c.disabled = sin.checked || c.dataset.mod === "base"; }); }
+    sin.addEventListener("change", pinta); pinta();
+    function cerrar() { v.remove(); }
+    v.addEventListener("click", function (e) { if (e.target === v || e.target.id === "modNo") cerrar(); });
+    okb.addEventListener("click", function () {
+      var val2 = sin.checked ? "" : ["base"].concat(Array.prototype.filter.call(lista.querySelectorAll("input[data-mod]"), function (c) { return c.checked && c.dataset.mod !== "base"; }).map(function (c) { return c.dataset.mod; })).join(";");
+      okb.disabled = true; ok(val2, cerrar, function (m) { okb.disabled = false; av.textContent = m || "No se pudo guardar."; });
+    });
+  }
   function pedirOk(b, o) {
     if (b.dataset.okc === "1") { b.dataset.okc = ""; return true; }
     if (b.dataset.pq === "1") return false;
@@ -222,7 +245,7 @@
   $("btnSalir").onclick = function () { salir(false); };
   /* 1.10.23 · VERSIONES siempre a la vista (pedido del dueño 08/12): panel + script que está corriendo en Google.
      Si el script es más viejo que el que este panel espera, avisa «Pega el script X». Subir SCRIPT_ESPERADO cada vez que se entrega un script nuevo. */
-  var PANEL_V = "1.10.47", SCRIPT_ESPERADO = "1.19.0"; // 1.10.46: precio entendido antes de guardar (#15), enlace «Todas tus compras» del exterior (#2), XML obligatorio en «📎 Enviar factura» (#7), aviso de fechas mal escritas en Licencias (#11) y «🧪 Marcar como prueba» · 1.10.45: ✉️ Correos (Resend), 📁 Carpeta de expedientes, 📎 Enviar factura · // 1.10.40: etiqueta al día (antes decía 1.10.37) y avisa si el script es anterior a 1.14.1
+  var PANEL_V = "1.10.48", SCRIPT_ESPERADO = "1.19.0"; // 1.10.46: precio entendido antes de guardar (#15), enlace «Todas tus compras» del exterior (#2), XML obligatorio en «📎 Enviar factura» (#7), aviso de fechas mal escritas en Licencias (#11) y «🧪 Marcar como prueba» · 1.10.45: ✉️ Correos (Resend), 📁 Carpeta de expedientes, 📎 Enviar factura · // 1.10.40: etiqueta al día (antes decía 1.10.37) y avisa si el script es anterior a 1.14.1
   function cmpV(a, b) { a = String(a || "0").split(".").map(Number); b = String(b || "0").split(".").map(Number); for (var i = 0; i < 3; i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
   function pintarVersiones() {
     var el = $("versiones"); if (!el) return;
@@ -373,12 +396,12 @@
       '<div class="lic-datos"><span class="copiable" data-copiar="' + esc(l.codigo) + '" title="Copiar código">' + esc(l.codigo) + ' ⧉</span><span>' + vence + "</span>" +
       (tipoLic(l) === "clinica" ? "<span>🖥️ " + (!Number(l.usuarios) ? "Firmas ilimitadas" : esc(l.usuarios) + (String(l.usuarios) === "1" ? " computadora que firma" : " computadoras que firman")) + "</span>" /* 1.10.25 · IASYN 2 */
         : (l.usuarios !== "" && l.usuarios != null ? "<span>👥 " + esc(l.usuarios) + (String(l.usuarios) === "1" ? " usuario" : " usuarios") + "</span>" : "")) + (l.tarjeta_estado ? "<span>Tarjeta " + esc(l.tarjeta_estado === "Suspendida" ? "pausada" : l.tarjeta_estado.toLowerCase()) + "</span>" : "") +
-      (esT ? "" : "<span>" + (l.instalada ? "🔗 Instalada" + (l.instalado ? " " + esc(fechaBonita(l.instalado)) : "") + " · " : "") + conex + "</span>") + (l.nota ? '<span class="lic-nota">📝 ' + esc(l.nota) + "</span>" : "") + "</div>" +
+      (esT ? "" : "<span>" + (l.instalada ? "🔗 Instalada" + (l.instalado ? " " + esc(fechaBonita(l.instalado)) : "") + " · " : "") + conex + "</span>") + (l.nota ? '<span class="lic-nota">📝 ' + esc(l.nota) + "</span>" : "") + (tipoLic(l) === "clinica" && r.modulos_catalogo ? "<span>🧩 " + esc(nombresModulos(l.modulos, r.modulos_catalogo)) + "</span>" : "") + "</div>" +
       '<div class="fila-btn">' + (anul ? "" :
         '<button class="interruptor' + (abierta ? " si" : "") + '" data-lic="' + esc(l.codigo) + '" data-que="' + (abierta ? "no" : "si") + '" aria-pressed="' + abierta + '" title="' + (abierta ? "Poner en pausa (No)" : "Activar (Sí)") + '"><i></i><span>' + (abierta ? "Activa" : "En pausa") + "</span></button>" +
         (sv ? "" : b("mes", "+1 mes") + b("anio", "+1 año"))) +
       (l.celular ? '<a class="btn btn-verde btn-peq" target="_blank" rel="noopener" href="' + wa(l.celular, "Hola " + String(l.cliente || "").split(" ")[0] + ", te escribe IASYN sobre tu licencia de " + l.sistema + " (" + l.codigo + ")" + (sv ? "." : ", válida hasta el " + fechaLarga(l.vence) + ".")) + '">WhatsApp</a>' : "") + "</div>" +
-      '<div class="fila-btn lic-mas">' + (anul ? "" : (esT ? "" : b("usuarios", tipoLic(l) === "clinica" ? "🖥️ Computadoras que firman" : "👥 Usuarios", ' data-val="' + esc(l.usuarios) + '"' + (tipoLic(l) === "clinica" ? ' data-firma="1"' : "")) + b("nivel", "⚙️ Nivel", ' data-val="' + esc(l.nivel || l.opcion) + '"')) + b("nota", "📝 Nota", ' data-val="' + esc(l.nota) + '"') +
+      '<div class="fila-btn lic-mas">' + (anul || tipoLic(l) !== "clinica" || !r.modulos_catalogo ? "" : '<button type="button" class="btn btn-gris btn-peq" data-modlic="' + esc(l.codigo) + '" data-modval="' + esc(l.modulos || "") + '">🧩 Módulos</button>') + (anul ? "" : (esT ? "" : b("usuarios", tipoLic(l) === "clinica" ? "🖥️ Computadoras que firman" : "👥 Usuarios", ' data-val="' + esc(l.usuarios) + '"' + (tipoLic(l) === "clinica" ? ' data-firma="1"' : "")) + b("nivel", "⚙️ Nivel", ' data-val="' + esc(l.nivel || l.opcion) + '"')) + b("nota", "📝 Nota", ' data-val="' + esc(l.nota) + '"') +
         (l.instalada ? b("liberar", "♻ Liberar") : "") + (inst ? '<button type="button" class="btn btn-gris btn-peq" data-copiar="' + esc(inst) + '">🔗 Enlace de instalación</button>' : "") +
         (tipoLic(l) === "pedidos" && l.instalada ? '<button type="button" class="btn btn-oro btn-peq" data-qrapps="' + esc(l.codigo) + '">📲 Ver QR de las apps</button>' : "") +
         (segUrl(l) ? '<button type="button" class="btn btn-oro btn-peq" data-seg="' + esc(l.codigo) + '">🔒 Revisar seguridad</button>' : "") +
@@ -613,6 +636,16 @@
             if (!pedirOk(b, { titulo: susp ? "Suspender tarjeta" : "Reactivar tarjeta", ok: susp ? "Suspender" : "Reactivar", peligro: susp, texto: susp ? "Dejará de verse en internet hasta que la reactives." : "La tarjeta volverá a verse en internet." })) return;
             b.disabled = true;
             api("estadoTarjeta", { id: b.dataset.ltar, estado: b.dataset.v }).then(function (x) { b.disabled = false; aviso(x.ok ? (susp ? "Tarjeta pausada." : "Tarjeta activa otra vez.") : x.mensaje, x.ok ? "" : "error"); if (x.ok) { delete CACHE.licencias; delete CACHE.tarjetas; VISTAS.licencias(); } }).catch(function () { b.disabled = false; falla(); });
+          };
+        });
+        document.querySelectorAll("[data-modlic]").forEach(function (b) {
+          b.onclick = function () {
+            dlgModulos(b.dataset.modlic, b.dataset.modval, r.modulos_catalogo || [], function (val, cerrar, fallo) {
+              api("licenciaAccion", { codigo: b.dataset.modlic, que: "modulos", valor: val }).then(function (x) {
+                if (!x.ok) { fallo(x.mensaje); return; }
+                cerrar(); aviso("Módulos guardados.", ""); delete CACHE.licencias; delete CACHE.resumen; VISTAS.licencias();
+              }).catch(function () { fallo("Sin conexión. Intenta otra vez."); });
+            });
           };
         });
         document.querySelectorAll("[data-lic]").forEach(function (b) {
