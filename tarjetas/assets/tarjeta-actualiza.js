@@ -5,7 +5,7 @@
    Si algo falla, no hace nada y la tarjeta sigue igual. No se carga en crear/ (ahí hay formularios sin guardar). */
 (function () {
   'use strict';
-  var S = document.currentScript, ACTUAL = '1.10.19', MEMO = 'iasyn-tarj-recargado', ultima = 0, esperando = false;
+  var S = document.currentScript, ACTUAL = '1.10.20', MEMO = 'iasyn-tarj-recargado', ultima = 0, esperando = false;
   if (!S || !S.src || !/^https?:/.test(location.protocol)) return;
   var URL_V; try { URL_V = new URL('../version.json', S.src).href; } catch (e) { return; }
   document.addEventListener('keydown', function () { ultima = Date.now(); }, true);
