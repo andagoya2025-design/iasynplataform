@@ -129,8 +129,11 @@
       '<p class="nota" id="modAv" role="alert" style="color:#f0b35a;margin:8px 0 0"></p><div class="fila-btn" style="margin-top:14px"><button class="btn btn-verde" type="button" id="modOk">Guardar</button><button class="btn btn-gris" type="button" id="modNo">Cancelar</button></div></div>';
     document.body.appendChild(v);
     var sin = v.querySelector("#modSin"), lista = v.querySelector("#modLista"), okb = v.querySelector("#modOk"), av = v.querySelector("#modAv");
-    function pinta() { lista.style.opacity = sin.checked ? ".45" : "1"; Array.prototype.forEach.call(lista.querySelectorAll("input"), function (c) { c.disabled = sin.checked || c.dataset.mod === "base"; }); }
-    sin.addEventListener("change", pinta); pinta();
+    /* 1.10.49 · las casillas de los extras NUNCA quedan bloqueadas: al marcar un extra se quita solo «Sin control» (antes, con «Sin control» marcado no dejaban marcar) */
+    function pinta() { lista.style.opacity = sin.checked ? ".55" : "1"; var bs = lista.querySelector("[data-mod=base]"); if (bs) bs.checked = !sin.checked; }
+    sin.addEventListener("change", pinta);
+    Array.prototype.forEach.call(lista.querySelectorAll("input[data-mod]"), function (c) { if (c.dataset.mod !== "base") c.addEventListener("change", function () { if (c.checked && sin.checked) { sin.checked = false; pinta(); } }); });
+    pinta();
     function cerrar() { v.remove(); }
     v.addEventListener("click", function (e) { if (e.target === v || e.target.id === "modNo") cerrar(); });
     okb.addEventListener("click", function () {
@@ -245,7 +248,7 @@
   $("btnSalir").onclick = function () { salir(false); };
   /* 1.10.23 · VERSIONES siempre a la vista (pedido del dueño 08/12): panel + script que está corriendo en Google.
      Si el script es más viejo que el que este panel espera, avisa «Pega el script X». Subir SCRIPT_ESPERADO cada vez que se entrega un script nuevo. */
-  var PANEL_V = "1.10.48", SCRIPT_ESPERADO = "1.19.0"; // 1.10.46: precio entendido antes de guardar (#15), enlace «Todas tus compras» del exterior (#2), XML obligatorio en «📎 Enviar factura» (#7), aviso de fechas mal escritas en Licencias (#11) y «🧪 Marcar como prueba» · 1.10.45: ✉️ Correos (Resend), 📁 Carpeta de expedientes, 📎 Enviar factura · // 1.10.40: etiqueta al día (antes decía 1.10.37) y avisa si el script es anterior a 1.14.1
+  var PANEL_V = "1.10.49", SCRIPT_ESPERADO = "1.19.0"; // 1.10.46: precio entendido antes de guardar (#15), enlace «Todas tus compras» del exterior (#2), XML obligatorio en «📎 Enviar factura» (#7), aviso de fechas mal escritas en Licencias (#11) y «🧪 Marcar como prueba» · 1.10.45: ✉️ Correos (Resend), 📁 Carpeta de expedientes, 📎 Enviar factura · // 1.10.40: etiqueta al día (antes decía 1.10.37) y avisa si el script es anterior a 1.14.1
   function cmpV(a, b) { a = String(a || "0").split(".").map(Number); b = String(b || "0").split(".").map(Number); for (var i = 0; i < 3; i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; }
   function pintarVersiones() {
     var el = $("versiones"); if (!el) return;
