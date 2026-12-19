@@ -331,3 +331,28 @@ section.columna-ven{padding:0}
 .sri-item>b{display:block;margin:0 2px 6px;font-size:.85rem;color:var(--oro)}
 .sri-caja input#sriN{width:100%;min-height:44px;border-radius:12px;border:1px solid rgba(217,182,88,.45);background:#0e1a2c;color:#f4f1e8;padding:0 12px;font:inherit}
 @media(max-width:430px){.sri-caja{padding:16px}}
+
+/* 1.10.50 · PANEL › LICENCIAS premium (solo estilo): filtros que nunca se cortan, menú de instalar, tarjetas con más orden, botones de ventanas legibles */
+.lic-top{align-items:flex-start;gap:10px}
+.lic-top .btn{min-height:46px;white-space:nowrap}
+.lic-inst{position:relative;border:0!important;background:none!important;padding:0!important;margin:0!important;box-shadow:none!important}
+.lic-inst>summary{list-style:none;cursor:pointer;display:flex;width:100%}.lic-inst>summary::after{content:"▾"!important;margin-left:8px;color:var(--oro);position:static!important;transform:none!important}.lic-inst>summary::-webkit-details-marker{display:none}
+.lic-inst-lista{position:absolute;z-index:30;top:calc(100% + 6px);left:0;min-width:230px;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:16px;background:#151922;border:1px solid rgba(212,175,55,.45);box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.lic-inst-lista .btn{justify-content:flex-start;width:100%}
+@media(max-width:560px){.lic-top>*{flex:1 1 100%}.lic-inst-lista{position:static;margin-top:6px;box-shadow:none}}
+@media(min-width:700px){.lic-chips{flex-wrap:wrap;overflow-x:visible}}
+.lic-chips{scroll-snap-type:x proximity;padding-right:14px}.lic-chip{scroll-snap-align:start}
+.item.lic{border-radius:18px;padding:0;background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.01)),var(--tarjeta);box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.item.lic .lic-ico{background:linear-gradient(135deg,rgba(240,215,122,.22),rgba(184,146,42,.12));border-color:rgba(212,175,55,.45)}
+.lic-fila{padding:16px 18px;border-radius:18px}
+.lic-nom b{font-size:1.05rem;letter-spacing:.1px}
+.lic-der .chip{font-weight:800;letter-spacing:.2px}
+.lic-cuerpo{padding:4px 18px 18px}
+.lic-mas .btn-peq,.fila-btn .btn-peq{min-height:38px}
+.dlg-avisar{background:rgba(6,9,16,.78)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.dlg-caja{background:#141a26;border-color:rgba(212,175,55,.6)}
+.dlg-caja .btn{min-width:112px;min-height:44px;opacity:1!important;filter:none!important}
+.dlg-caja .btn-verde{background:linear-gradient(135deg,#2fbf71,#0e7a40)!important;color:#fff!important}
+.dlg-caja .btn-gris{background:#2f3646!important;color:#fff!important;border-color:rgba(255,255,255,.18)!important}
+.dlg-caja input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#d4af37}
+.dlg-caja label.nota{color:var(--texto)}
